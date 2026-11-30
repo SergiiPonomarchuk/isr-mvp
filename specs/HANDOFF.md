@@ -7,9 +7,9 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 ## Current checkpoint: offline Contribution implemented, 2026-11-30
 
 - Author approved the CR/CS offline plan and explicitly confirmed current-issue CS only. [Contract](05-contribution.md), [task](tasks/Contribution-offline-pilot.md), [corrected pilot](tasks/Contribution-evidence-20261130-corrected/README.md). JS public preparation performs CS/current CR once; each action gets independent historical CR. Action effects remain unchanged.
-- Focused20 Node/8 Python checks pass.24 retained, non-deferred, unambiguous synthetic profile projections/120 synthetic actions/3 publics/360 readings pass independent full-structure comparison with zero numeric difference. Initial duplicate-source refusal and superseded snapshot-inconsistent pilot remain retained; no claim of live-source freshness or observed behavior.
+- Focused21 Node checks and full Python254 tests (4 optional skips) pass.24 retained, non-deferred, unambiguous synthetic profile projections/120 synthetic actions/3 publics/360 readings pass independent full-structure comparison with zero numeric difference. Initial duplicate-source refusal and superseded snapshot-inconsistent pilot remain retained; no claim of live-source freshness or observed behavior.
 - Existing C placeholder/application scores, R/E, closed/frozen votes and source Values are unchanged. No database, provider, credential-loader, emulator or deploy operations. Generated texts/results need author review before integration; negative-final-ISR/ledger policy remain separately gated. Sol Medium sufficient, zero paid AI cost.
-- PR67 already merged1651d91. E2 proposal PR68 remains separate and unapproved for execution. Do not reset old C3/E1 budgets. Current branch full-suite/CI and PR receipt are recorded before handoff.
+- PR67 already merged1651d91. E2 proposal PR68 remains separate and unapproved for execution. Do not reset old C3/E1 budgets. [PR69](https://github.com/SergiiPonomarchuk/isr-mvp/pull/69) is open; full standard CI is verified before handoff. Review generated texts/results, then explicit merge PR69. No emulator integration is automatic.
 
 ## Previous checkpoint: E1 bounded completion finished; PR67 review-ready, 2026-11-25
 
