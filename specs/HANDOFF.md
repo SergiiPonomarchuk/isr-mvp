@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: E1 SDK matrix passed; forced-termination proof remains, 2026-11-30
+## Current checkpoint: approved E1 parent-kill proof prepared, 2026-11-30
+
+- Author approved exactly one additional 120-second verification case, preserving all previous charges and original global limits. [Approved scope](tasks/Contribution-emulator-e1-kill-proof-proposal.md), [new admission](tasks/Contribution-emulator-e1-parent-kill-admission.json).
+- Completed-session carry and same-deadline recovery adapter are implemented. Conservative combined inventory fits: 5,913 reads / 3,019 writes / 4,615,435 bytes / 605 commits / 2,327 paths. Old ten-case evidence remains immutable; no new emulator execution at this source checkpoint.
+- Local full Node: 379 passed / 7 optional skips / 1 retained C3 regression-pool capacity refusal; no pool reset or cap increase. Focused E1 checks pass.
+- Next: final source-head full suites in fresh CI, then run `python scripts/run_contribution_emulator.py --parent-kill-proof` exactly once in this feature worktree. A technical failure stops; no automatic repeat. Success requires recorded parent kill, nonzero child exit, resume from cursor 4 and independent actual-SDK read-back parity. Draft PR71 remains open. No merge/deploy/live operation. Sol Medium sufficient; no paid AI calls.
+
+## Previous checkpoint: E1 SDK matrix passed; forced-termination proof remains, 2026-11-30
 
 - Author-approved remaining-time continuation ran once at a42e486:10 harness flags passed,1446 actual SDK action readings/297 member rows match independent Python exactly. Carried charges included:4661 reads/2338 writes/3505485 bytes/471 commits/1893 paths,122.187s whole time/55.952s admitted case time. All target ports closed. [Audited evidence](tasks/Contribution-emulator-e1-evidence/sdk-summary.json).
 - Evidence review identified a case3 gap: process checkpoint/resume passed but successful parent-force termination was not retained, and an unresolved Promise can allow natural exit. Do not claim hard-kill acceptance. Keepalive and explicit termination-proof handling plus an offline owned-process regression are fixed; no extra emulator test was run.

@@ -64,10 +64,22 @@ def resolver_retry_history(original,a):
     if totals!={'reads':1,'writes':0,'bytes':0,'commits':0}:raise RuntimeError('read_charge_changed')
     return old
 
+def completed_history(original,a):
+    prior=original/'continuation-2';binding=a['completed_carry']
+    if set(binding['files'])!={'report.json','rpc-journal.jsonl','admission.json'}:raise RuntimeError('completed_history_files')
+    for name,sha in binding['files'].items():
+        if name not in ('report.json','rpc-journal.jsonl','admission.json') or digest(prior/name)!=sha:raise RuntimeError('completed_history_changed')
+    old=json.loads((prior/'report.json').read_text(encoding='utf-8'))
+    if old.get('status')!='completed' or not old.get('ports_closed') or len(old.get('cases',[]))!=10 or any(c['status']!='passed' for c in old['cases']):raise RuntimeError('completed_history_state')
+    if old['source_commit']!=a['previous_completed_source'] or old['elapsed_seconds']!=a['retained_elapsed_seconds'] or old['admitted_case_seconds']!=a['retained_case_seconds'] or old['reserved_file_bytes']!=256*1024**2:raise RuntimeError('completed_history_charge')
+    if a['cases']!=['e1-11-parent-kill-proof'] or not 0<=a['retained_elapsed_seconds']<1500 or not 0<=a['retained_case_seconds']<1200:raise RuntimeError('completed_schedule')
+    return old
+
 def main():
+    parent_kill='--parent-kill-proof' in sys.argv
     resolver_retry='--continue-resolver' in sys.argv
     continuing='--continue-startup' in sys.argv
-    a_path=ROOT/('specs/tasks/Contribution-emulator-e1-resolver-admission.json' if resolver_retry else 'specs/tasks/Contribution-emulator-e1-continuation-admission.json' if continuing else 'specs/tasks/Contribution-emulator-e1-admission.json')
+    a_path=ROOT/('specs/tasks/Contribution-emulator-e1-parent-kill-admission.json' if parent_kill else 'specs/tasks/Contribution-emulator-e1-resolver-admission.json' if resolver_retry else 'specs/tasks/Contribution-emulator-e1-continuation-admission.json' if continuing else 'specs/tasks/Contribution-emulator-e1-admission.json')
     a=json.loads(a_path.read_text(encoding='utf-8'))
     if a['project']!='demo-contribution-e1' or a['host']!='127.0.0.1:8186' or a['session_id']!='contribution_e1_20261130_01':raise RuntimeError('admission_target')
     verify_pins(a)
@@ -79,9 +91,10 @@ def main():
     if not cli or not cli.is_file() or not jar.is_file():raise RuntimeError('installed_emulator_prerequisite')
     base=ROOT/'scratch/contribution-emulator-e1';base.mkdir(parents=True,exist_ok=True)
     original=base/a['session_id']
-    if resolver_retry:resolver_retry_history(original,a)
+    if parent_kill:completed_history(original,a)
+    elif resolver_retry:resolver_retry_history(original,a)
     elif continuing:continuation_history(original,a)
-    directory=original/'continuation-2' if resolver_retry else original/'continuation-1' if continuing else original
+    directory=original/'parent-kill-proof' if parent_kill else original/'continuation-2' if resolver_retry else original/'continuation-1' if continuing else original
     directory.mkdir(exist_ok=False)
     (directory/'admission.json').write_bytes(a_path.read_bytes())
     (directory/'java-tmp').mkdir();(directory/'tmp').mkdir()
@@ -98,6 +111,8 @@ def main():
     session_start=time.monotonic()-a.get('retained_elapsed_seconds',0);report['retained_elapsed_seconds']=a.get('retained_elapsed_seconds',0);emulator=None
     out=(directory/'emulator-stdout.txt').open('w',encoding='utf-8');err=(directory/'emulator-stderr.txt').open('w',encoding='utf-8')
     try:
+        if parent_kill:
+            subprocess.run(['node','--max-old-space-size=256',str(ROOT/'functions/experiments/contribution-emulator/parent-preflight.js'),str(directory/'admission.json'),str(directory/'offline-inventory.json')],cwd=ROOT,env=env,stdout=out,stderr=err,creationflags=FLAGS,timeout=30,check=True)
         emulator=subprocess.Popen(['node','-r',str(ROOT/'functions/experiments/contribution-emulator/startup-network.js'),str(cli),'emulators:start','--only','firestore','--project',a['project'],'--config',str(directory/'firebase.json'),'--non-interactive'],cwd=directory,env=env,stdout=out,stderr=err,creationflags=FLAGS)
         ready=False
         for _ in range(180):
@@ -120,7 +135,7 @@ def main():
             meta={'admission_hash':binding,'case_id':case,'wall_deadline':wall_deadline}
             (directory/('case-'+case+'.json')).write_text(json.dumps(meta),encoding='utf-8')
             item={'case_id':case,'status':'running','attempts':[]};report['cases'].append(item);save()
-            for attempt in range(2 if index==2 else 1):
+            for attempt in range(2 if index==2 or parent_kill else 1):
                 if free_memory()<1024**3:raise RuntimeError('worker_memory_prerequisite')
                 args=['node','--max-old-space-size=256',str(ROOT/'functions/experiments/contribution-emulator/worker.js'),str(directory),case]
                 if attempt:args.append('--resume')
@@ -135,9 +150,9 @@ def main():
                         if time.monotonic()-case_start>case_allowance or time.time()*1000>wall_deadline:reason='case_deadline';break
                         if total_bytes(base)>256*1024**2:reason='session_disk_limit';break
                         marker=directory/'interrupt-ready'
-                        if index==2 and attempt==0 and marker.exists():
+                        if (index==2 or parent_kill) and attempt==0 and marker.exists():
                             checkpoint=json.loads(marker.read_text(encoding='utf-8'))
-                            if checkpoint.get('pid')!=worker.pid:reason='interrupt_owner';break
+                            if checkpoint.get('pid')!=worker.pid or parent_kill and (checkpoint.get('cursor')!=4 or checkpoint.get('run')!='run_11_parent_kill'):reason='interrupt_owner';break
                             termination=stop(worker)
                             controlled=termination['requested'] and termination['command_succeeded'] and termination['exit_code'] not in (None,0)
                             if not controlled:reason='controlled_termination_unproven'
@@ -150,7 +165,9 @@ def main():
                 item['attempts'].append({'attempt':attempt+1,'exit_code':worker.returncode,'peak_rss_bytes':peak,'controlled_interruption':controlled,'termination':termination,'stop':reason})
                 if controlled:save();continue
                 if reason or worker.returncode!=0:item['status']=reason or 'technical_stop';break
-                result=json.loads((directory/(case+'-worker.json')).read_text(encoding='utf-8'));item['worker']=result;item['status']=result['status'];break
+                result=json.loads((directory/(case+'-worker.json')).read_text(encoding='utf-8'));
+                if parent_kill and (attempt!=1 or not item['attempts'][0]['controlled_interruption'] or result.get('resumed_cursor')!=4):raise RuntimeError('parent_kill_recovery_unproven')
+                item['worker']=result;item['status']=result['status'];break
             item['elapsed_seconds']=time.monotonic()-case_start;report['admitted_case_seconds']+=item['elapsed_seconds'];verify_pins(a);save()
             if item['status']!='passed':raise RuntimeError('matrix_stopped')
         report['status']='completed'

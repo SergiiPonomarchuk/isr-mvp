@@ -1,5 +1,10 @@
 ## 2026-11-30 - E1 actual SDK parity and recovery-proof gap
 
+## 2026-11-30 — Approved E1 forced-shutdown proof preparation
+
+- Add one explicitly approved parent-kill verification case with hash-bound completed-session carry; retain all old charges, cases, paths and deadlines under the unchanged global limits.
+- Preflight the fresh seed and same-deadline recovery before launch; require successful parent termination and actual stored cursor 4 on resume. No additional emulator case executed at this checkpoint.
+
 - Retain the complete a42e486 SDK matrix/read-back:10 harness flags,1446 action readings/297 member rows exact, all original caps with prior charges and all ports closed.
 - Audit distinguishes checkpoint restart from unproven parent-forced termination; keepalive/termination proof corrected and offline owned-process test added. No extra emulator test performed.
 - Propose one explicit120s parent-kill verification with a new declared per-case allowance under unchanged original global limits. PR71 remains draft pending acceptance; no application/live changes.

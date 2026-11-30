@@ -26,3 +26,7 @@
 - Approved remaining-time continuation ran once at a42e486:10 harness passes;1446 action readings/297 member rows independently match exactly, all caps recounted with prior charges and all ports closed. Evidence review found parent-forced termination unproven in case3 (natural exit possible/no taskkill receipt). Preserve raw flags; E1 incomplete pending one explicit kill-proof case. Keepalive/termination-proof correction and offline owned-process regression added. No additional emulator run.
 
 - Final evidence/correction verification: full Node suite 378 passed, 7 optional skips; full Python suite 262 tests passed, 4 optional skips; focused Node suite 16 passed. Archived actual-SDK evidence hashes and independent read-back audits verified. No additional emulator run.
+
+- Author approved one additional parent-kill case. Implemented completed-session carry, exact-case admission, offline combined inventory, stored-cursor resume check and recorded termination proof. Original ten-case evidence stays immutable. Focused Node 18 passed; Python 263 tests passed with 4 optional skips. Full final source-head Node/Python CI precedes the single emulator attempt. See Contribution-emulator-e1-kill-proof-proposal.md.
+
+- Local full Node run: 379 passed, 7 optional skips, 1 failure in the unrelated retained C3 regression pool (`regression_file_limit`). Preserve that pool; do not clear or expand it. The 18 focused E1 checks pass. Fresh full standard CI must pass on this head before actual admission; no emulator attempt was made because of this local test result.

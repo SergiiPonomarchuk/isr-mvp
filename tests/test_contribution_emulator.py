@@ -84,3 +84,16 @@ class EmulatorAuditTests(unittest.TestCase):
         summary=json.loads((folder.parent/'sdk-summary.json').read_text(encoding='utf-8'))
         self.assertFalse(summary['parent_forced_termination_proven'])
         self.assertEqual(summary['e1_acceptance'],'pending_explicit_parent_termination_proof')
+
+    def test_completed_carry_requires_exact_all_case_history_and_preserves_time(self):
+        import hashlib,uuid
+        folder=ROOT/'scratch/contribution-emulator-e1/unit'/('complete-'+str(uuid.uuid4()));prior=folder/'continuation-2';prior.mkdir(parents=True)
+        old={'status':'completed','ports_closed':True,'cases':[{'status':'passed'} for _ in range(10)],'source_commit':'source','elapsed_seconds':122.187,'admitted_case_seconds':55.952,'reserved_file_bytes':256*1024**2}
+        (prior/'report.json').write_text(json.dumps(old),encoding='utf-8')
+        (prior/'admission.json').write_text('{}',encoding='utf-8');(prior/'rpc-journal.jsonl').write_text('charged',encoding='utf-8')
+        a={'completed_carry':{'files':{name:hashlib.sha256((prior/name).read_bytes()).hexdigest() for name in ('report.json','admission.json','rpc-journal.jsonl')}},'previous_completed_source':'source','retained_elapsed_seconds':122.187,'retained_case_seconds':55.952,'cases':['e1-11-parent-kill-proof']}
+        self.assertEqual(Supervisor.completed_history(folder,a),old)
+        a['retained_case_seconds']=0
+        with self.assertRaisesRegex(RuntimeError,'charge'):Supervisor.completed_history(folder,a)
+        a['retained_case_seconds']=55.952;(prior/'rpc-journal.jsonl').write_text('altered',encoding='utf-8')
+        with self.assertRaisesRegex(RuntimeError,'changed'):Supervisor.completed_history(folder,a)

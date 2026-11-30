@@ -21,3 +21,10 @@ Current global charges are4661 reads,2338 writes,3505485 reserved request bytes,
 Retain122.187s whole-session and55.952s case time already used. The original25-minute whole-session and20-minute admitted-case ceilings remain in force; one new120s case fits both remaining balances. Preflight the exact full reseed/recovery inventory before any write; refuse rather than increase caps. Execution requires a precommitted one-case admission with all old report/journal hashes and corrected code pins. No additional failures are approved for automatic replay.
 
 Suggested authorization: **Approve one additional E1 parent-kill verification case, up to120 seconds, retaining all previous charges and the original global limits.** This approves implementing the completed-session carry/one-case admission and executing it once after offline tests/CI/preflight. No PR merge is required for branch rehearsal. Sol Medium sufficient, cost0.
+
+## Approved implementation status
+
+- 2026-11-30: Author approved the exact additional-case proposal. Completed-session carry is implemented with hash-bound original admission/report/journal and a fsynced carry before the first RPC. It retains all ten old cases, steps, paths and totals. The one new case has its own allowance under the original global ceilings.
+- New admission: [source pins](Contribution-emulator-e1-parent-kill-admission.json). The supervisor performs the offline combined inventory again before emulator launch. The worker requires stored cursor 4 on resume; the parent requires successful owned-process termination and nonzero exit. No natural exit can satisfy acceptance.
+- Conservative combined inventory: 5,913 reads; 3,019 writes; 4,615,435 bytes; 605 commits; 2,327 distinct paths (434 additional). All fit the original global limits. Maximum measured request remains below 16 KiB.
+- Offline guards and full suites/CI are checked before execution. The actual additional case has not run at this source checkpoint.
