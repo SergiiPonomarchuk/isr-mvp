@@ -14,3 +14,7 @@
 
 - Offline guard6 and fake-store lifecycle4 checks pass. No actual SDK writes or emulator cases have run at this source checkpoint. Initial RAM inventory was below2GiB; author freed memory and a later check observed3.42GiB. Supervisor still rechecks all prerequisites at actual startup/each worker.
 - Next: required suites/CI and fixed-session admission once. Actual failure stops remaining cases, with all failed/unrun evidence retained and no automatic retry for acceptance. Zero provider/credential-loader calls; no production data or deployment.
+
+- Actual attempt at f89f386 stopped during emulator startup after35.64s: no case or RPC admitted, ten unrun, all ports closed. Network fuse blocked numeric loopback lookup. Correction and regression implemented; no automatic rerun. See Contribution-emulator-e1-startup-continuation.md for the reviewed bounded continuation. E1 incomplete.
+
+- Startup correction focused Node12 checks pass; full Python259 tests/4 optional skips pass. Draft PR71 retains original source/run evidence. Corrected startup is prepared but not executed; explicit continuation approval is required by the original stop rule. Final source-head standard CI checked before handoff.

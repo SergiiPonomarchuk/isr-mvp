@@ -1,3 +1,8 @@
+## 2026-11-30 - E1 startup refusal retained; loopback correction
+
+- Preserve the sole emulator attempt: startup refused numeric loopback lookup, zero cases/RPCs, ten unrun, all ports closed. Retain35.64s/file charges.
+- Permit only literal127.0.0.1 identity lookup locally; external DNS/TLS/network still refused. Add regression and an explicit bounded continuation proposal; no automatic rerun or scoring change.
+
 ## 2026-11-30 - Contribution E1 guarded implementation
 
 - Implement isolated target/path/wire guards, durable attempted-RPC accounting, source sealing, staged diagnostic outputs and immutable receipts with original-deadline recovery.

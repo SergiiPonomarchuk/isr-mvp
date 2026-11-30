@@ -36,8 +36,18 @@ def stop(process):
     else:process.terminate()
     try:process.wait(timeout=10)
     except subprocess.TimeoutExpired:process.kill();process.wait(timeout=5)
+def continuation_history(original,a):
+    prior=original/'report.json'
+    if digest(prior)!=a['previous_startup_report_sha256']:raise RuntimeError('previous_startup_changed')
+    old=json.loads(prior.read_text(encoding='utf-8'))
+    if old.get('status')!='stopped' or old.get('code')!='emulator_start_failed' or old.get('cases') or not old.get('ports_closed') or (original/'rpc-journal.jsonl').exists() or list(original.glob('case-*.json')):raise RuntimeError('continuation_not_zero_rpc_startup')
+    if old.get('source_commit')!=a['previous_source_commit'] or old.get('elapsed_seconds')!=a['retained_elapsed_seconds'] or old.get('reserved_file_bytes')!=256*1024**2:raise RuntimeError('retained_charge_changed')
+    if not 0<=a['retained_elapsed_seconds']<25*60:raise RuntimeError('retained_time_exhausted')
+    return old
+
 def main():
-    a_path=ROOT/'specs/tasks/Contribution-emulator-e1-admission.json'
+    continuing='--continue-startup' in sys.argv
+    a_path=ROOT/('specs/tasks/Contribution-emulator-e1-continuation-admission.json' if continuing else 'specs/tasks/Contribution-emulator-e1-admission.json')
     a=json.loads(a_path.read_text(encoding='utf-8'))
     if a['project']!='demo-contribution-e1' or a['host']!='127.0.0.1:8186' or a['session_id']!='contribution_e1_20261130_01':raise RuntimeError('admission_target')
     verify_pins(a)
@@ -48,12 +58,15 @@ def main():
     jar=Path.home()/'.cache/firebase/emulators/cloud-firestore-emulator-v1.19.8.jar'
     if not cli or not cli.is_file() or not jar.is_file():raise RuntimeError('installed_emulator_prerequisite')
     base=ROOT/'scratch/contribution-emulator-e1';base.mkdir(parents=True,exist_ok=True)
-    directory=base/a['session_id'];directory.mkdir(exist_ok=False)
+    original=base/a['session_id']
+    if continuing:continuation_history(original,a)
+    directory=original/'continuation-1' if continuing else original
+    directory.mkdir(exist_ok=False)
     (directory/'admission.json').write_bytes(a_path.read_bytes())
     (directory/'java-tmp').mkdir();(directory/'tmp').mkdir()
     env=os.environ.copy()
     for name in ('GEMINI_API_KEY','FIREBASE_TOKEN','GOOGLE_API_KEY'):env.pop(name,None)
-    env.update(CONTRIBUTION_EMULATOR_TESTS='1',GCLOUD_PROJECT=a['project'],FIRESTORE_EMULATOR_HOST=a['host'],NODE_PATH='C:/isr-mvp/functions/node_modules' if os.name=='nt' else env.get('NODE_PATH',''),JAVA_TOOL_OPTIONS='-Xmx1g -Djava.io.tmpdir='+str(directory/'java-tmp'),FIREBASE_CLI_DISABLE_USAGE_REPORTING='1',NO_UPDATE_NOTIFIER='1',CI='1',GOOGLE_APPLICATION_CREDENTIALS=str(directory/'credentials-forbidden.json'),TMP=str(directory/'tmp'),TEMP=str(directory/'tmp'),TMPDIR=str(directory/'tmp'))
+    env.update(CONTRIBUTION_EMULATOR_TESTS='1',GCLOUD_PROJECT=a['project'],FIRESTORE_EMULATOR_HOST=a['host'],NODE_PATH='C:/isr-mvp/functions/node_modules' if os.name=='nt' else env.get('NODE_PATH',''),JAVA_TOOL_OPTIONS='-Xmx1g -Djava.io.tmpdir='+str(directory/'java-tmp'),FIREBASE_CLI_DISABLE_USAGE_REPORTING='1',NO_UPDATE_NOTIFIER='1',CI='1',PYTHONDONTWRITEBYTECODE='1',GOOGLE_APPLICATION_CREDENTIALS=str(directory/'credentials-forbidden.json'),TMP=str(directory/'tmp'),TEMP=str(directory/'tmp'),TMPDIR=str(directory/'tmp'))
     config={'emulators':{'firestore':{'host':'127.0.0.1','port':8186,'websocketPort':9156},'hub':{'host':'127.0.0.1','port':44896},'logging':{'host':'127.0.0.1','port':45896},'ui':{'enabled':False},'singleProjectMode':True}}
     (directory/'firebase.json').write_text(json.dumps(config),encoding='utf-8')
     report={'version':a['version'],'admission_sha256':digest(a_path),'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'source_pins':a['source_pins'],'cases':[],'project':a['project'],'initial_free_bytes':free_memory(),'provider_requests':0,'production_writes':0,'status':'starting','reserved_file_bytes':256*1024**2}
@@ -61,7 +74,7 @@ def main():
         report['new_file_bytes']=total_bytes(base)
         if report['new_file_bytes']>256*1024**2:raise RuntimeError('session_disk_limit')
         (directory/'report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
-    session_start=time.monotonic();emulator=None
+    session_start=time.monotonic()-a.get('retained_elapsed_seconds',0);report['retained_elapsed_seconds']=a.get('retained_elapsed_seconds',0);emulator=None
     out=(directory/'emulator-stdout.txt').open('w',encoding='utf-8');err=(directory/'emulator-stderr.txt').open('w',encoding='utf-8')
     try:
         emulator=subprocess.Popen(['node','-r',str(ROOT/'functions/experiments/contribution-emulator/startup-network.js'),str(cli),'emulators:start','--only','firestore','--project',a['project'],'--config',str(directory/'firebase.json'),'--non-interactive'],cwd=directory,env=env,stdout=out,stderr=err,creationflags=FLAGS)

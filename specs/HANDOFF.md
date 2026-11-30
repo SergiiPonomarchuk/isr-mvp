@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: PR70 merged; Contribution E1 implementation prepared, 2026-11-30
+## Current checkpoint: Contribution E1 startup stop; correction/continuation prepared, 2026-11-30
+
+- PR70 merged8c386c8/main CI passed and E1 sections3-5 approved. Draft [PR71](https://github.com/SergiiPonomarchuk/isr-mvp/pull/71) source f89f386 passed full CI before one actual attempt.
+- Attempt stopped during emulator startup (numeric loopback lookup blocked by network fuse), before any case or RPC. All ten cases unrun, ports closed;35.64s and old file charges retained. [Evidence](tasks/Contribution-emulator-e1-evidence/README.md). No automatic rerun.
+- Local-only IPv4 identity lookup fix and regression prepared; external DNS/network stays refused. [Bounded continuation proposal](tasks/Contribution-emulator-e1-startup-continuation.md) and exact corrected admission preserve the original limits, allocation and previous report hash/time. Needs explicit approval before corrected startup. No merge is required for branch rehearsal. E1 incomplete; no scoring/UI/rules/source/model/production/deploy changes.
+- Required suites/CI are verified on final correction head before handoff. Sol Medium sufficient; cost0. Old C3/E1 pools remain untouched.
+
+## Previous checkpoint: PR70 merged; Contribution E1 implementation prepared, 2026-11-30
 
 - Author explicitly approved merge PR70 and Contribution E1 sections3-5. PR70 merged8c386c8 with matching reviewed tree and passing main CI. [Implementation](tasks/Contribution-emulator-e1-implementation.md), [fixed admission](tasks/Contribution-emulator-e1-admission.json).
 - Offline guard6/fake-store4 tests pass; full Python258 tests passes with4 optional skips. Conservative installed-SDK matrix inventory is below all approved caps. Actual ten-case session has not run at this source checkpoint; do not claim emulator acceptance.

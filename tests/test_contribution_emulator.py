@@ -35,3 +35,14 @@ class EmulatorAuditTests(unittest.TestCase):
             Supervisor.stop(process)
             self.assertEqual(run.call_args.args[0],['taskkill','/PID','98765','/T','/F'])
             process.wait.assert_called_once()
+
+    def test_continuation_requires_unchanged_zero_rpc_failure_and_retained_time(self):
+        import hashlib,uuid
+        folder=ROOT/'scratch/contribution-emulator-e1/unit'/('continuation-'+str(uuid.uuid4()))
+        folder.mkdir(parents=True)
+        old={'status':'stopped','code':'emulator_start_failed','cases':[],'ports_closed':True,'source_commit':'source','elapsed_seconds':35.64,'reserved_file_bytes':256*1024**2}
+        p=folder/'report.json';p.write_text(json.dumps(old),encoding='utf-8')
+        a={'previous_startup_report_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'previous_source_commit':'source','retained_elapsed_seconds':35.64}
+        self.assertEqual(Supervisor.continuation_history(folder,a),old)
+        (folder/'rpc-journal.jsonl').write_text('reserved',encoding='utf-8')
+        with self.assertRaisesRegex(RuntimeError,'zero_rpc'):Supervisor.continuation_history(folder,a)
