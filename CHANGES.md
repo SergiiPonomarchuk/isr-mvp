@@ -1,3 +1,9 @@
+## 2026-11-30 - Offline Contribution and CR/CS pilot
+
+- Prepare current-issue CS/current CR once per public, then independent historical CR per action; preserve signed effects and origin marks. Add pure JS calculator, independent Python checker and strict null/provenance/immutable-snapshot regressions.
+- Add signed C normalization and separate Values aggregation without changing application placeholders, old scoring or live data. Capture approved domain mapping and current-only CS precedence over the amendment.
+- Generate the bounded24-profile/120-action synthetic pilot and compare360 readings exactly; retain initial duplicate-source refusal and superseded snapshot-inconsistent evidence. Source freshness, actual AI vectorization, negative-final-ISR and emulator integration remain unproven/separate.
+
 ## 2026-11-25 - E1 six-case bounded completion
 
 - Finish the approved six-case admission once:100/301 full Node/Python and9150-record structural19 passes;1000 Node exact but audit timeout,9150 candidate timeout, structural100 timeout. No new technical stop.

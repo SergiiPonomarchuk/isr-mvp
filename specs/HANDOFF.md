@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: E1 bounded completion finished; PR67 review-ready, 2026-11-25
+## Current checkpoint: offline Contribution implemented, 2026-11-30
+
+- Author approved the CR/CS offline plan and explicitly confirmed current-issue CS only. [Contract](05-contribution.md), [task](tasks/Contribution-offline-pilot.md), [corrected pilot](tasks/Contribution-evidence-20261130-corrected/README.md). JS public preparation performs CS/current CR once; each action gets independent historical CR. Action effects remain unchanged.
+- Focused20 Node/8 Python checks pass.24 retained, non-deferred, unambiguous synthetic profile projections/120 synthetic actions/3 publics/360 readings pass independent full-structure comparison with zero numeric difference. Initial duplicate-source refusal and superseded snapshot-inconsistent pilot remain retained; no claim of live-source freshness or observed behavior.
+- Existing C placeholder/application scores, R/E, closed/frozen votes and source Values are unchanged. No database, provider, credential-loader, emulator or deploy operations. Generated texts/results need author review before integration; negative-final-ISR/ledger policy remain separately gated. Sol Medium sufficient, zero paid AI cost.
+- PR67 already merged1651d91. E2 proposal PR68 remains separate and unapproved for execution. Do not reset old C3/E1 budgets. Current branch full-suite/CI and PR receipt are recorded before handoff.
+
+## Previous checkpoint: E1 bounded completion finished; PR67 review-ready, 2026-11-25
 
 - Author approved the exact six-case completion with fresh120s deadlines and retained prior charges. Executed once at509b26c: all six attempted in510.172s; three whole-case passes, three guarded time refusals/unproven, zero new technical stops. [Evidence](tasks/M3-c3a-e1-evidence/README.md), [carried-budget/delta summary](tasks/M3-c3a-e1-evidence/completion-summary.json).
 -100/301 profiles passed full Node/independent Python, serialize/readers.1000 candidate/serialize/readers/exact Node2001 Create+Join rows completed; independent Python hit the shared deadline.9150 source/oracle completed, candidate exhausted remaining39.687s. Structural19 sealed9150 records; structural100 timed out unsealed. These results are not full9150 numerical or intended-policy acceptance.

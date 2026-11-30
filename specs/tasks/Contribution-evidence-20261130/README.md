@@ -1,0 +1,3 @@
+# Superseded pilot evidence
+
+This initial120-action dataset passed numeric JS/Python comparison but is **not accepted**. Review found different supplied historical context content under reused snapshot IDs. The corrected run uses one consistent supplied original-public snapshot per source issue, and both calculators now refuse conflicting snapshot content. No source Values were changed; the original outputs/hashes remain here without relabeling their old complete flag as current acceptance. A source-selection test fixture also initially used a deferred UID, corrected before final acceptance. See ../Contribution-evidence-20261130-corrected/README.md.

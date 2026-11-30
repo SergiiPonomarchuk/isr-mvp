@@ -7,6 +7,8 @@ This folder is the single, living specification of the ISR MVP. For each compone
 
 Task specs live in `tasks/` and decisions in `decisions/`.
 
+Current Contribution work: [offline component](05-contribution.md), [task/120-action pilot](tasks/Contribution-offline-pilot.md). Current-only CS/current CR prepared once, historical CR per action; application integration remains pending.
+
 Current checkpoint: [E1 bounded completion/evidence](tasks/M3-c3a-e1-evidence/README.md) finished; PR67 review-ready. Six cases attempted:100/301 numerical and structural19 pass;1000 exact Node but audit timeout,9150 candidate timeout, structural100 timeout. Prior charges/caps retained; C3b remains NO-GO. Next is explicit PR67 review/merge, then a separate offline performance design.
 
 Previous checkpoint: [R1 optional Values metadata recovery](tasks/Values-optional-metadata-recovery.md), live dry run ready224/zero conflicts and synthetic recovery passed; [author-only runbook](tasks/Values-optional-metadata-author-runbook.md) prepared. No live apply or AI calls.
@@ -82,7 +84,7 @@ Current checkpoint: [M3 context correction](tasks/M3-context-contract-fix-propos
 | [02-data-model.md](02-data-model.md) | Collections, fields, invariants | PARTIAL | S0 batch 1 |
 | [03-relevance.md](03-relevance.md) | Relevance R = D, G, S, X | PARTIAL | S0 batch 1 |
 | [04-expertise.md](04-expertise.md) | Expertise E, canonical baseline and intended mr1 | PARTIAL; mr1 specified, not implemented | M3 |
-| 05-contribution.md | Contribution C | planned | S0 batch 2 |
+| [05-contribution.md](05-contribution.md) | Contribution C | offline implementation; app integration pending | Contribution |
 | [06-aggregation-and-voting.md](06-aggregation-and-voting.md) | Normalisation, member ISR, vote tally, options | PARTIAL | S0 batch 1 |
 | 07-analyzer.md | Issue Analyzer | planned | S0 batch 2 |
 | 08-values-subsystem.md | Values narratives, vectors, public VoV | planned | S0 batch 2 |
