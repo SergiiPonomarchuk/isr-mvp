@@ -1,0 +1,23 @@
+{
+  "case_id": "e1-08-corrupt-or-missing",
+  "status": "passed",
+  "metrics": {
+    "case": {
+      "deadline": 1796071908940,
+      "reads": 271,
+      "writes": 2,
+      "bytes": 3083,
+      "commits": 2,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 4393,
+      "writes": 2328,
+      "bytes": 3492268,
+      "commits": 466
+    },
+    "documents": 1886,
+    "max_request_bytes": 1627,
+    "max_document_bytes": 1435
+  }
+}

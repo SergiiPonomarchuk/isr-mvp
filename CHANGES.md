@@ -1,3 +1,36 @@
+## 2026-11-30 - E1 actual SDK parity and recovery-proof gap
+
+## 2026-11-30 — Contribution E1 recovery proof completed
+
+- One explicitly approved additional emulator case proves parent-forced shutdown, same-deadline/counter resume from stored cursor 4, and independent 360/72 read-back parity. Retain all original attempts and evidence.
+- Original global caps respected; all ports closed; E1 SDK-only acceptance complete. Application scores, production, providers, UI and rules remain unchanged.
+
+## 2026-11-30 — Approved E1 forced-shutdown proof preparation
+
+- Add one explicitly approved parent-kill verification case with hash-bound completed-session carry; retain all old charges, cases, paths and deadlines under the unchanged global limits.
+- Preflight the fresh seed and same-deadline recovery before launch; require successful parent termination and actual stored cursor 4 on resume. No additional emulator case executed at this checkpoint.
+
+- Retain the complete a42e486 SDK matrix/read-back:10 harness flags,1446 action readings/297 member rows exact, all original caps with prior charges and all ports closed.
+- Audit distinguishes checkpoint restart from unproven parent-forced termination; keepalive/termination proof corrected and offline owned-process test added. No extra emulator test performed.
+- Propose one explicit120s parent-kill verification with a new declared per-case allowance under unchanged original global limits. PR71 remains draft pending acceptance; no application/live changes.
+
+## 2026-11-30 - E1 resolver constructor failure retained and corrected
+
+- Retain the approved startup continuation at60fe651: startup succeeded, first case failed before writes; charge1 read,64.296s combined time/11.828s case time. Nine cases remain unrun; ports closed.
+- Preserve resolver construction while refusing DNS queries; test actual installed-gRPC channel initialization offline. Preserve primary-error reports through SDK cleanup failure.
+- Prepare explicit remaining108.17s case1 continuation and durable counter/attempt carry without resetting any original cap. No repeat executed or application/production changes.
+
+## 2026-11-30 - E1 startup refusal retained; loopback correction
+
+- Preserve the sole emulator attempt: startup refused numeric loopback lookup, zero cases/RPCs, ten unrun, all ports closed. Retain35.64s/file charges.
+- Permit only literal127.0.0.1 identity lookup locally; external DNS/TLS/network still refused. Add regression and an explicit bounded continuation proposal; no automatic rerun or scoring change.
+
+## 2026-11-30 - Contribution E1 guarded implementation
+
+- Implement isolated target/path/wire guards, durable attempted-RPC accounting, source sealing, staged diagnostic outputs and immutable receipts with original-deadline recovery.
+- Add independent SDK read-back audit and fixed ten-case supervisor/admission. Offline inventory and regression checks pass; actual emulator acceptance remains pending at this source checkpoint.
+- No live scoring, source Values, UI, rules, provider or deploy changes.
+
 ## 2026-11-30 - Contribution emulator persistence/replay proposal
 
 - Record PR69 merged8e5125c/main CI passed; propose a separate default-off tiny SDK persistence/read-back slice using the frozen120-action pilot.

@@ -4,7 +4,49 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: PR69 merged; Contribution emulator E1 proposal prepared, 2026-11-30
+## Current checkpoint: Contribution E1 SDK acceptance complete, 2026-11-30
+
+- Author-approved single parent-kill case ran once at 95c69ad after fresh full Node/Python CI passed. Successful forced termination (exit 1), one resume from persisted cursor 4 with the same deadline/counters, and actual SDK/Python 360 action readings / 72 member rows match exactly. Case 13.453 seconds; ports closed. [Final evidence](tasks/Contribution-emulator-e1-evidence/final-sdk-summary.json).
+- Earlier ten-case evidence and failures remain unchanged. All charges retained: 5,882 reads / 3,011 writes / 4,582,667 bytes / 597 commits / 2,327 paths. Whole elapsed 154.405s; admitted case time 69.405s. All original global limits respected; no providers or production writes. Across successful runs, independent parity covers 1,806 action readings and 369 member rows.
+- PR71 is ready for review after final evidence-head CI. Explicit author `merge PR 71` is still required. No more emulator run, no deploy. No application C/ISR weights, source Values, R/E, UI, rules, live data or model changes. Existing exhausted local C3 regression pool remains untouched; fresh full CI passes.
+- Next after merge: specification-first proposal for the application Contribution boundary, including negative-final-ISR policy and versioned current/public/historical snapshots; do not wire scores into application voting without separate approved design. Sol Medium is sufficient for review/merge; no paid AI calls needed.
+
+## Previous checkpoint: approved E1 parent-kill proof prepared, 2026-11-30
+
+- Author approved exactly one additional 120-second verification case, preserving all previous charges and original global limits. [Approved scope](tasks/Contribution-emulator-e1-kill-proof-proposal.md), [new admission](tasks/Contribution-emulator-e1-parent-kill-admission.json).
+- Completed-session carry and same-deadline recovery adapter are implemented. Conservative combined inventory fits: 5,913 reads / 3,019 writes / 4,615,435 bytes / 605 commits / 2,327 paths. Old ten-case evidence remains immutable; no new emulator execution at this source checkpoint.
+- Local full Node: 379 passed / 7 optional skips / 1 retained C3 regression-pool capacity refusal; no pool reset or cap increase. Focused E1 checks pass.
+- Next: final source-head full suites in fresh CI, then run `python scripts/run_contribution_emulator.py --parent-kill-proof` exactly once in this feature worktree. A technical failure stops; no automatic repeat. Success requires recorded parent kill, nonzero child exit, resume from cursor 4 and independent actual-SDK read-back parity. Draft PR71 remains open. No merge/deploy/live operation. Sol Medium sufficient; no paid AI calls.
+
+## Previous checkpoint: E1 SDK matrix passed; forced-termination proof remains, 2026-11-30
+
+- Author-approved remaining-time continuation ran once at a42e486:10 harness flags passed,1446 actual SDK action readings/297 member rows match independent Python exactly. Carried charges included:4661 reads/2338 writes/3505485 bytes/471 commits/1893 paths,122.187s whole time/55.952s admitted case time. All target ports closed. [Audited evidence](tasks/Contribution-emulator-e1-evidence/sdk-summary.json).
+- Evidence review identified a case3 gap: process checkpoint/resume passed but successful parent-force termination was not retained, and an unresolved Promise can allow natural exit. Do not claim hard-kill acceptance. Keepalive and explicit termination-proof handling plus an offline owned-process regression are fixed; no extra emulator test was run.
+- [One-case parent-kill verification proposal](tasks/Contribution-emulator-e1-kill-proof-proposal.md) needs explicit approval: one additional120s case, its own declared per-case allowance under the unchanged original global limits, preserving all prior counters/files/time. Completed-session carry/new admission implementation is included in that proposed scope. Draft [PR71](https://github.com/SergiiPonomarchuk/isr-mvp/pull/71) remains incomplete until this acceptance gap is resolved; no merge needed for branch rehearsal.
+- No application scores, source Values, UI, rules, production/provider/deploy changes. Full CI checked before handoff; Sol Medium sufficient/cost0. Old C3/E1 pools untouched.
+
+## Previous checkpoint: E1 startup passed, first case stopped; resolver correction prepared, 2026-11-30
+
+- Author approved startup continuation; one attempt at60fe651 started the emulator, then case1 failed at gRPC DNS resolver construction.0 passes/1 failed/9 unrun; all ports closed. Preserve1 reserved read/attempt, zero writes/commits,64.296s combined session and11.828s case time. [Evidence](tasks/Contribution-emulator-e1-evidence/README.md).
+- Native resolver constructors now work while query methods remain refused. Actual installed-gRPC initialization and failure-report/SDK-close regressions pass offline. Draft [PR71](https://github.com/SergiiPonomarchuk/isr-mvp/pull/71) is updated; E1 acceptance remains incomplete.
+- [Remaining-time continuation proposal](tasks/Contribution-emulator-e1-resolver-continuation.md) and corrected source-pinned admission are prepared, not executed. Requires explicit approval for case1's remaining108.17s, retaining all prior counters/attempts/files/time and original limits; no merge needed for branch rehearsal. Old reports/journals/admissions remain immutable. No automatic repeat or production/scoring/UI/rules/provider/deploy changes. Sol Medium sufficient; cost0.
+- Required full CI is verified on final correction head before handoff. Old C3/E1 pools remain untouched.
+
+## Previous checkpoint: Contribution E1 startup stop; correction/continuation prepared, 2026-11-30
+
+- PR70 merged8c386c8/main CI passed and E1 sections3-5 approved. Draft [PR71](https://github.com/SergiiPonomarchuk/isr-mvp/pull/71) source f89f386 passed full CI before one actual attempt.
+- Attempt stopped during emulator startup (numeric loopback lookup blocked by network fuse), before any case or RPC. All ten cases unrun, ports closed;35.64s and old file charges retained. [Evidence](tasks/Contribution-emulator-e1-evidence/README.md). No automatic rerun.
+- Local-only IPv4 identity lookup fix and regression prepared; external DNS/network stays refused. [Bounded continuation proposal](tasks/Contribution-emulator-e1-startup-continuation.md) and exact corrected admission preserve the original limits, allocation and previous report hash/time. Needs explicit approval before corrected startup. No merge is required for branch rehearsal. E1 incomplete; no scoring/UI/rules/source/model/production/deploy changes.
+- Required suites/CI are verified on final correction head before handoff. Sol Medium sufficient; cost0. Old C3/E1 pools remain untouched.
+
+## Previous checkpoint: PR70 merged; Contribution E1 implementation prepared, 2026-11-30
+
+- Author explicitly approved merge PR70 and Contribution E1 sections3-5. PR70 merged8c386c8 with matching reviewed tree and passing main CI. [Implementation](tasks/Contribution-emulator-e1-implementation.md), [fixed admission](tasks/Contribution-emulator-e1-admission.json).
+- Offline guard6/fake-store4 tests pass; full Python258 tests passes with4 optional skips. Conservative installed-SDK matrix inventory is below all approved caps. Actual ten-case session has not run at this source checkpoint; do not claim emulator acceptance.
+- Exact demo target/paths and source pins, durable attempted-RPC accounting, independent read-back audit and supervised interruption are implemented. Author freed RAM; all prerequisites are still checked at actual admission. No source/profile generation, production scoring/rules/UI/provider or deploy changes. Old C3/E1 pools/evidence remain untouched.
+- Next: verify full standard Node/Python CI on the source head, then admit the precommitted ten-case schedule once. Any actual technical/capacity stop leaves remaining cases unrun and needs a reviewed follow-up. No automatic acceptance retry.
+
+## Previous checkpoint: PR69 merged; Contribution emulator E1 proposal prepared, 2026-11-30
 
 - PR69 merged8e5125c, reviewed d1357c4 tree matched; main Node/Python CI passed. No deploy/application-score change followed.
 - [Contribution E1 proposal](tasks/Contribution-emulator-e1-proposal.md) is documentation only: SDK persist/read-back the frozen120 synthetic actions/three publics, independent360/72 diagnostic verification, immutable contexts and receipts. No application voting weights/UI or new action generation. Negative-final-ISR remains a separate decision.

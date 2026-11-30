@@ -1,3 +1,10 @@
 # Preserve source-pinned offline evidence bytes on Windows checkouts.
 specs/tasks/Contribution-evidence-20261130*/**/*.json -text
 specs/tasks/Contribution-evidence-20261130*/*.json -text
+
+# Preserve exact retained E1 reports and charged journal bytes.
+specs/tasks/Contribution-emulator-e1-evidence/*.json -text
+specs/tasks/Contribution-emulator-e1-evidence/*.jsonl -text
+
+specs/tasks/Contribution-emulator-e1-evidence/**/*.json -text
+specs/tasks/Contribution-emulator-e1-evidence/**/*.jsonl -text

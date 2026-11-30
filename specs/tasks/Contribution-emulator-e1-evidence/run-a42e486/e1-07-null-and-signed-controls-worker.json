@@ -1,0 +1,37 @@
+{
+  "case_id": "e1-07-null-and-signed-controls",
+  "status": "passed",
+  "independent": {
+    "complete": true,
+    "publics": 3,
+    "action_readings": 6,
+    "member_rows": 9,
+    "max_absolute_error": 0
+  },
+  "receipt": {
+    "run": "run_07",
+    "binding": "6ae84e24bf25b7ac1147251c1efcff58f6828aea5ff3e8fe518b1e29d35fca03",
+    "output_hash": "aa650d3026cefe9513a8a271c997b421f7041667455b3856d09a23af1160ba32",
+    "records": 15,
+    "complete": true
+  },
+  "metrics": {
+    "case": {
+      "deadline": 1796071905876,
+      "reads": 281,
+      "writes": 22,
+      "bytes": 29893,
+      "commits": 6,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 4122,
+      "writes": 2326,
+      "bytes": 3489185,
+      "commits": 464
+    },
+    "documents": 1884,
+    "max_request_bytes": 6431,
+    "max_document_bytes": 2739
+  }
+}

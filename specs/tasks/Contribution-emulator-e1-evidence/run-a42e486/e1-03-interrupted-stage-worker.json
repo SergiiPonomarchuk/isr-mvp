@@ -1,0 +1,37 @@
+{
+  "case_id": "e1-03-interrupted-stage",
+  "status": "passed",
+  "independent": {
+    "complete": true,
+    "publics": 3,
+    "action_readings": 360,
+    "member_rows": 72,
+    "max_absolute_error": 0
+  },
+  "receipt": {
+    "run": "run_03",
+    "binding": "7da20e991939e1925bf0b4486c203a6c2694747d8ccd1d6942967e95603aedd5",
+    "output_hash": "40d0338609a35590cc12d64e13b852a584deb0d594a44bfed908a333809692ce",
+    "records": 432,
+    "complete": true
+  },
+  "metrics": {
+    "case": {
+      "deadline": 1796071882835,
+      "reads": 831,
+      "writes": 543,
+      "bytes": 833478,
+      "commits": 110,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 2183,
+      "writes": 1216,
+      "bytes": 1902701,
+      "commits": 236
+    },
+    "documents": 998,
+    "max_request_bytes": 8275,
+    "max_document_bytes": 2732
+  }
+}

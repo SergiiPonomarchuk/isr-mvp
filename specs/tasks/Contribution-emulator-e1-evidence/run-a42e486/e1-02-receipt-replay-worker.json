@@ -1,0 +1,30 @@
+{
+  "case_id": "e1-02-receipt-replay",
+  "status": "passed",
+  "receipt": {
+    "binding": "e82ac6e37462d7b2804b87f3fd7d12053f40df9dbeea9da92048a7fb58ca41d4",
+    "complete": true,
+    "output_hash": "0f86463dfd87f3ad15ae3abb33e154d88a2ff291b01d62f350c0e1eb0c9ed497",
+    "records": 432,
+    "run": "run_01"
+  },
+  "metrics": {
+    "case": {
+      "deadline": 1796071880671,
+      "reads": 264,
+      "writes": 0,
+      "bytes": 0,
+      "commits": 0,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 1352,
+      "writes": 673,
+      "bytes": 1069223,
+      "commits": 126
+    },
+    "documents": 564,
+    "max_request_bytes": 0,
+    "max_document_bytes": 0
+  }
+}

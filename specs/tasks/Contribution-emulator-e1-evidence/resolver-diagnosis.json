@@ -1,0 +1,20 @@
+{
+  "source_commit": "60fe651ad4c770bc3c88860fcd62a228acf655cf",
+  "case_id": "e1-01-sealed-parity",
+  "code": "dns_1.promises.Resolver is not a constructor",
+  "admitted": 1,
+  "passed": 0,
+  "failed": 1,
+  "unrun": 9,
+  "charged_rpc_totals": {
+    "reads": 1,
+    "writes": 0,
+    "bytes": 0,
+    "commits": 0
+  },
+  "prior_case_seconds": 11.827999999979511,
+  "retained_total_seconds": 64.29600000032224,
+  "ports_closed": true,
+  "worker_report_missing_due_to_cleanup_error": true,
+  "correction": "Preserve DNS Resolver construction but refuse resolution methods; preserve primary error during SDK close."
+}

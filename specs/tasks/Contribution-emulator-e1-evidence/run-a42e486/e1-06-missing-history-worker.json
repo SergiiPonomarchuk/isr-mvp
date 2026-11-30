@@ -1,0 +1,37 @@
+{
+  "case_id": "e1-06-missing-history",
+  "status": "passed",
+  "independent": {
+    "complete": true,
+    "publics": 3,
+    "action_readings": 360,
+    "member_rows": 72,
+    "max_absolute_error": 0
+  },
+  "receipt": {
+    "run": "run_06",
+    "binding": "bf6545d91539e6f5c711f4d871e0ebcd408d54bef31e98857bf32cec07b3114b",
+    "output_hash": "cf1c60814a72c724b85743afa91561ac0a8384c43ecc6f628da1678261c4d59b",
+    "records": 432,
+    "complete": true
+  },
+  "metrics": {
+    "case": {
+      "deadline": 1796071899290,
+      "reads": 698,
+      "writes": 543,
+      "bytes": 718688,
+      "commits": 110,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 3841,
+      "writes": 2304,
+      "bytes": 3459292,
+      "commits": 458
+    },
+    "documents": 1867,
+    "max_request_bytes": 6998,
+    "max_document_bytes": 2739
+  }
+}
