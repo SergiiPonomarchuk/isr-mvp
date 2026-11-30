@@ -7,6 +7,8 @@ This folder is the single, living specification of the ISR MVP. For each compone
 
 Task specs live in `tasks/` and decisions in `decisions/`.
 
+Current checkpoint: PR69 merged8e5125c/main CI passed. [Contribution emulator E1 proposal](tasks/Contribution-emulator-e1-proposal.md) prepared: isolated SDK persistence/read-back, proposed exact paths/limits/ten cases; implementation approval remains required. Application scores remain unchanged.
+
 Current Contribution work: [offline component](05-contribution.md), [task/120-action pilot](tasks/Contribution-offline-pilot.md). Current-only CS/current CR prepared once, historical CR per action; application integration remains pending.
 
 Current checkpoint: [E1 bounded completion/evidence](tasks/M3-c3a-e1-evidence/README.md) finished; PR67 review-ready. Six cases attempted:100/301 numerical and structural19 pass;1000 exact Node but audit timeout,9150 candidate timeout, structural100 timeout. Prior charges/caps retained; C3b remains NO-GO. Next is explicit PR67 review/merge, then a separate offline performance design.
