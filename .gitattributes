@@ -1,0 +1,3 @@
+# Preserve source-pinned offline evidence bytes on Windows checkouts.
+specs/tasks/Contribution-evidence-20261130*/**/*.json -text
+specs/tasks/Contribution-evidence-20261130*/*.json -text

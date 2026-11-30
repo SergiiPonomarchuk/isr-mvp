@@ -53,3 +53,12 @@ class ContributionTests(unittest.TestCase):
     def test_conflicting_snapshot_content(self):
         f=copy.deepcopy(CASES[2]);b=copy.deepcopy(f['action']);b['action_id']='other';b['historical_snapshot']['preferences'][0]=20
         with self.assertRaisesRegex(ValueError,'snapshot_conflict'):C.evaluate(f['public'],[f['action'],b],['2'])
+
+    def test_retained_corrected_pilot(self):
+        import hashlib
+        root=Path(__file__).resolve().parents[1]/'specs/tasks/Contribution-evidence-20261130-corrected'
+        raw=(root/'pilot.json').read_bytes();summary=json.loads((root/'summary.json').read_text(encoding='utf-8'))
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),summary['pilot_sha256'])
+        x=json.loads(raw);self.assertEqual(len(x['actions']),120);self.assertEqual(len(x['members']),24)
+        for public in x['publics']:
+            C.compare(C.evaluate(public,x['actions'],x['members']),x['results'][public['public_id']])
