@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: offline Contribution implemented, 2026-11-30
+## Current checkpoint: PR69 merged; Contribution emulator E1 proposal prepared, 2026-11-30
+
+- PR69 merged8e5125c, reviewed d1357c4 tree matched; main Node/Python CI passed. No deploy/application-score change followed.
+- [Contribution E1 proposal](tasks/Contribution-emulator-e1-proposal.md) is documentation only: SDK persist/read-back the frozen120 synthetic actions/three publics, independent360/72 diagnostic verification, immutable contexts and receipts. No application voting weights/UI or new action generation. Negative-final-ISR remains a separate decision.
+- Next: review/explicit merge of this proposal PR, then approve E1 including section3 emulator-only path exception, section4 limits and section5 ten-case schedule. No inherited path/budget authority from C2b. Sol Medium sufficient; zero paid AI cost. E2 PR68/full-population and16 deferred Values cases remain separate.
+- Standard final-head Node/Python CI checked before handoff. No emulator/DB/source export/provider/loader operation; old pools/preview/evidence unchanged.
+
+## Previous checkpoint: offline Contribution implemented, 2026-11-30
 
 - Author approved the CR/CS offline plan and explicitly confirmed current-issue CS only. [Contract](05-contribution.md), [task](tasks/Contribution-offline-pilot.md), [corrected pilot](tasks/Contribution-evidence-20261130-corrected/README.md). JS public preparation performs CS/current CR once; each action gets independent historical CR. Action effects remain unchanged.
 - Focused21 Node checks and full Python254 tests (4 optional skips) pass.24 retained, non-deferred, unambiguous synthetic profile projections/120 synthetic actions/3 publics/360 readings pass independent full-structure comparison with zero numeric difference. Initial duplicate-source refusal and superseded snapshot-inconsistent pilot remain retained; no claim of live-source freshness or observed behavior.

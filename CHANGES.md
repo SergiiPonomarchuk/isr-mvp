@@ -1,3 +1,8 @@
+## 2026-11-30 - Contribution emulator persistence/replay proposal
+
+- Record PR69 merged8e5125c/main CI passed; propose a separate default-off tiny SDK persistence/read-back slice using the frozen120-action pilot.
+- Specify exact demo target/path exception, finite session/resource accounting and ten acceptance cases. No new voting weights, runtime/data/model/rules/UI/docs changes or experiment execution. Implementation requires explicit scope approval.
+
 ## 2026-11-30 - Offline Contribution and CR/CS pilot
 
 - Prepare current-issue CS/current CR once per public, then independent historical CR per action; preserve signed effects and origin marks. Add pure JS calculator, independent Python checker and strict null/provenance/immutable-snapshot regressions.
