@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: PR69 merged; Contribution emulator E1 proposal prepared, 2026-11-30
+## Current checkpoint: PR70 merged; Contribution E1 implementation prepared, 2026-11-30
+
+- Author explicitly approved merge PR70 and Contribution E1 sections3-5. PR70 merged8c386c8 with matching reviewed tree and passing main CI. [Implementation](tasks/Contribution-emulator-e1-implementation.md), [fixed admission](tasks/Contribution-emulator-e1-admission.json).
+- Offline guard6/fake-store4 tests pass; full Python258 tests passes with4 optional skips. Conservative installed-SDK matrix inventory is below all approved caps. Actual ten-case session has not run at this source checkpoint; do not claim emulator acceptance.
+- Exact demo target/paths and source pins, durable attempted-RPC accounting, independent read-back audit and supervised interruption are implemented. Author freed RAM; all prerequisites are still checked at actual admission. No source/profile generation, production scoring/rules/UI/provider or deploy changes. Old C3/E1 pools/evidence remain untouched.
+- Next: verify full standard Node/Python CI on the source head, then admit the precommitted ten-case schedule once. Any actual technical/capacity stop leaves remaining cases unrun and needs a reviewed follow-up. No automatic acceptance retry.
+
+## Previous checkpoint: PR69 merged; Contribution emulator E1 proposal prepared, 2026-11-30
 
 - PR69 merged8e5125c, reviewed d1357c4 tree matched; main Node/Python CI passed. No deploy/application-score change followed.
 - [Contribution E1 proposal](tasks/Contribution-emulator-e1-proposal.md) is documentation only: SDK persist/read-back the frozen120 synthetic actions/three publics, independent360/72 diagnostic verification, immutable contexts and receipts. No application voting weights/UI or new action generation. Negative-final-ISR remains a separate decision.

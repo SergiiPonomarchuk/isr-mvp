@@ -1,0 +1,16 @@
+# Contribution E1 implementation
+
+2026-11-30. Author explicitly approved merge PR70 and E1 sections3-5. PR70 merged8c386c8; reviewed tree matched and main CI passed. Governing [proposal](Contribution-emulator-e1-proposal.md) fully applies; this task does not increase any limit or path authority. No application-score/rules/UI/source Values changes.
+
+## Concrete implementation
+
+1. Isolated guard enforces target, paths, typed logical hashing, installed-SDK wire/doc limits and fsynced append-only pre-RPC reservations. Torn journals, changed bindings, exhausted attempts, changed deadlines and non-passing prior cases refuse. SDK retries are explicitly disabled; controlled case3 restarts retain the original counters/deadline.
+2. Store original actions with immutable context references, six historical contexts and three revisioned target inputs. Validate exact read-back source digest before sealing inputs. Each diagnostic run binds source epoch/hash and its explicit derived control. Stage at most four result rows with the cursor update atomically; verified complete outputs and receipt publish together only after a final source CAS.
+3. Independent Python checks actual SDK read-back member/action rows and once-prepared public values. No direct in-memory comparison substitutes for stored reads. Preserve original/frozen receipt and incomplete builds.
+4. Parent owns the exact hidden Firebase launcher tree and Node workers, monitors original case/session deadlines,512MiB worker RSS,1GiB worker memory prerequisite and256MiB combined files (pre-reserved as a whole before launch). Java uses1GiB heap and a dedicated temp folder; no accepted snapshot import/export. Only occupied approved ports are inspected; no unrelated process termination.
+5. Exact [admission](Contribution-emulator-e1-admission.json) and source pins are committed before any emulator write. [Offline inventory](Contribution-emulator-e1-evidence/offline-inventory.json) proves conservative matrix totals4980 reads/2418 writes/3833167 bytes/551 commits/1893 documents; max sampled request16348B under16384. It is not emulator acceptance. Preflight/unit files count within the new256MiB allocation; prior C3/E1 budgets remain unchanged.
+
+## Status
+
+- Offline guard6 and fake-store lifecycle4 checks pass. No actual SDK writes or emulator cases have run at this source checkpoint. Initial RAM inventory was below2GiB; author freed memory and a later check observed3.42GiB. Supervisor still rechecks all prerequisites at actual startup/each worker.
+- Next: required suites/CI and fixed-session admission once. Actual failure stops remaining cases, with all failed/unrun evidence retained and no automatic retry for acceptance. Zero provider/credential-loader calls; no production data or deployment.

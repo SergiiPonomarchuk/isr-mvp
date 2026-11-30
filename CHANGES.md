@@ -1,3 +1,9 @@
+## 2026-11-30 - Contribution E1 guarded implementation
+
+- Implement isolated target/path/wire guards, durable attempted-RPC accounting, source sealing, staged diagnostic outputs and immutable receipts with original-deadline recovery.
+- Add independent SDK read-back audit and fixed ten-case supervisor/admission. Offline inventory and regression checks pass; actual emulator acceptance remains pending at this source checkpoint.
+- No live scoring, source Values, UI, rules, provider or deploy changes.
+
 ## 2026-11-30 - Contribution emulator persistence/replay proposal
 
 - Record PR69 merged8e5125c/main CI passed; propose a separate default-off tiny SDK persistence/read-back slice using the frozen120-action pilot.

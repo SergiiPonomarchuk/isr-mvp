@@ -1,0 +1,37 @@
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'scripts'))
+import contribution_offline as C
+import check_contribution_emulator as Audit
+import run_contribution_emulator as Supervisor
+
+class EmulatorAuditTests(unittest.TestCase):
+    def data(self):
+        x=json.loads((ROOT/'specs/tasks/Contribution-evidence-20261130-corrected/pilot.json').read_text(encoding='utf-8'))
+        x['prepared_publics']={p['public_id']:C.prepare_public(p) for p in x['publics']}
+        return x
+    def test_actual_readback_shape_is_checked_including_public_preparation(self):
+        x=self.data();r=Audit.check(x)
+        self.assertTrue(r['complete']);self.assertEqual(r['action_readings'],360);self.assertEqual(r['member_rows'],72)
+        altered=copy.deepcopy(x);altered['prepared_publics'][x['publics'][0]['public_id']]['current'][0]+=.01
+        with self.assertRaises(ValueError):Audit.check(altered)
+    def test_corrupt_member_or_missing_row_cannot_pass_independent_audit(self):
+        x=self.data();x['results'][x['publics'][0]['public_id']]['members'][0]['C']+=1
+        with self.assertRaises(ValueError):Audit.check(x)
+        x=self.data();x['results'][x['publics'][0]['public_id']]['actions'].pop()
+        with self.assertRaises(ValueError):Audit.check(x)
+    def test_memory_gate_precedes_launcher_or_report_directory_creation(self):
+        with patch.object(Supervisor,'verify_pins'),patch.object(Supervisor,'closed_ports',return_value=True),patch.object(Supervisor,'free_memory',return_value=1024**3),patch.object(Supervisor.subprocess,'Popen') as popen:
+            with self.assertRaisesRegex(RuntimeError,'startup_memory_prerequisite'):Supervisor.main()
+            popen.assert_not_called()
+    def test_stop_targets_only_the_exact_owned_process(self):
+        process=unittest.mock.Mock();process.pid=98765;process.poll.return_value=None
+        with patch.object(Supervisor.os,'name','nt'),patch.object(Supervisor.subprocess,'run') as run:
+            Supervisor.stop(process)
+            self.assertEqual(run.call_args.args[0],['taskkill','/PID','98765','/T','/F'])
+            process.wait.assert_called_once()

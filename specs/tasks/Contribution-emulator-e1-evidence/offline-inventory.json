@@ -1,0 +1,151 @@
+{
+  "version": "contribution-emulator-1",
+  "network_calls": 0,
+  "cases": [
+    {
+      "case_id": "e1-01-sealed-parity",
+      "reads": 1087,
+      "writes": 673,
+      "bytes": 1069223,
+      "commits": 126,
+      "max_request": 16348,
+      "max_document": 3331,
+      "reserved_reads": 1119,
+      "reserved_writes": 681,
+      "reserved_bytes": 1101991,
+      "reserved_commits": 134
+    },
+    {
+      "case_id": "e1-02-receipt-replay",
+      "reads": 264,
+      "writes": 0,
+      "bytes": 0,
+      "commits": 0,
+      "max_request": 0,
+      "max_document": 0,
+      "reserved_reads": 296,
+      "reserved_writes": 8,
+      "reserved_bytes": 32768,
+      "reserved_commits": 8
+    },
+    {
+      "case_id": "e1-03-interrupted-stage",
+      "reads": 831,
+      "writes": 543,
+      "bytes": 833478,
+      "commits": 110,
+      "max_request": 8275,
+      "max_document": 2732,
+      "reserved_reads": 863,
+      "reserved_writes": 551,
+      "reserved_bytes": 866246,
+      "reserved_commits": 118
+    },
+    {
+      "case_id": "e1-04-current-context-change",
+      "reads": 829,
+      "writes": 545,
+      "bytes": 837903,
+      "commits": 112,
+      "max_request": 8275,
+      "max_document": 3331,
+      "reserved_reads": 861,
+      "reserved_writes": 553,
+      "reserved_bytes": 870671,
+      "reserved_commits": 120
+    },
+    {
+      "case_id": "e1-05-historical-conflict",
+      "reads": 131,
+      "writes": 0,
+      "bytes": 0,
+      "commits": 0,
+      "max_request": 0,
+      "max_document": 0,
+      "reserved_reads": 163,
+      "reserved_writes": 8,
+      "reserved_bytes": 32768,
+      "reserved_commits": 8
+    },
+    {
+      "case_id": "e1-06-missing-history",
+      "reads": 698,
+      "writes": 543,
+      "bytes": 718688,
+      "commits": 110,
+      "max_request": 6998,
+      "max_document": 2739,
+      "reserved_reads": 730,
+      "reserved_writes": 551,
+      "reserved_bytes": 751456,
+      "reserved_commits": 118
+    },
+    {
+      "case_id": "e1-07-null-and-signed-controls",
+      "reads": 281,
+      "writes": 22,
+      "bytes": 29893,
+      "commits": 6,
+      "max_request": 6431,
+      "max_document": 2739,
+      "reserved_reads": 313,
+      "reserved_writes": 30,
+      "reserved_bytes": 62661,
+      "reserved_commits": 14
+    },
+    {
+      "case_id": "e1-08-corrupt-or-missing",
+      "reads": 271,
+      "writes": 2,
+      "bytes": 3085,
+      "commits": 2,
+      "max_request": 1627,
+      "max_document": 1435,
+      "reserved_reads": 303,
+      "reserved_writes": 10,
+      "reserved_bytes": 35853,
+      "reserved_commits": 10
+    },
+    {
+      "case_id": "e1-09-stale-completion",
+      "reads": 268,
+      "writes": 10,
+      "bytes": 13217,
+      "commits": 5,
+      "max_request": 5125,
+      "max_document": 3331,
+      "reserved_reads": 300,
+      "reserved_writes": 18,
+      "reserved_bytes": 45985,
+      "reserved_commits": 13
+    },
+    {
+      "case_id": "e1-10-target-and-budget-refusal",
+      "reads": 0,
+      "writes": 0,
+      "bytes": 0,
+      "commits": 0,
+      "max_request": 0,
+      "max_document": 0,
+      "reserved_reads": 32,
+      "reserved_writes": 8,
+      "reserved_bytes": 32768,
+      "reserved_commits": 8
+    }
+  ],
+  "conservative_totals": {
+    "reads": 4980,
+    "writes": 2418,
+    "bytes": 3833167,
+    "commits": 551
+  },
+  "distinct_documents": 1893,
+  "max_request_bytes": 16348,
+  "max_document_bytes": 3331,
+  "source_shapes": {
+    "actors": 24,
+    "actions": 120,
+    "contexts": 6,
+    "publics": 3
+  }
+}
