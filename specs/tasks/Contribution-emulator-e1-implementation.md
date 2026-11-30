@@ -18,3 +18,7 @@
 - Actual attempt at f89f386 stopped during emulator startup after35.64s: no case or RPC admitted, ten unrun, all ports closed. Network fuse blocked numeric loopback lookup. Correction and regression implemented; no automatic rerun. See Contribution-emulator-e1-startup-continuation.md for the reviewed bounded continuation. E1 incomplete.
 
 - Startup correction focused Node12 checks pass; full Python259 tests/4 optional skips pass. Draft PR71 retains original source/run evidence. Corrected startup is prepared but not executed; explicit continuation approval is required by the original stop rule. Final source-head standard CI checked before handoff.
+
+- Approved startup continuation ran once at60fe651. Startup passed, first case failed because the guard made the gRPC resolver non-constructable. Retain1 read, zero writes/commits,64.296s total and11.828s case time;9 cases unrun/all ports closed. Constructor-preserving query refusal and primary-error reporting are fixed/tested offline. See Contribution-emulator-e1-resolver-continuation.md for the explicit remaining-time/counter-carry proposal. Not executed.
+
+- Resolver correction:15 focused Node tests pass (including installed-gRPC zero-socket initialization, charged-read/time carry, and primary-error reporting through cleanup failure); full Python260 tests/4 optional skips pass. No repeat executed. Final standard Node/Python CI is checked on the correction head; draft PR71 remains incomplete.

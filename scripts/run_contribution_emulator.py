@@ -1,5 +1,5 @@
 """Approved Contribution E1 supervisor. Fixed demo target and one finite schedule."""
-import hashlib,json,os,shutil,socket,subprocess,sys,time
+import hashlib,json,math,os,shutil,socket,subprocess,sys,time
 from pathlib import Path
 from audit_capacity_phase_a import free_memory,child_memory
 ROOT=Path(__file__).resolve().parents[1]
@@ -45,9 +45,23 @@ def continuation_history(original,a):
     if not 0<=a['retained_elapsed_seconds']<25*60:raise RuntimeError('retained_time_exhausted')
     return old
 
+def resolver_retry_history(original,a):
+    prior=original/'continuation-1'
+    if digest(prior/'report.json')!=a['previous_read_report_sha256'] or digest(prior/'rpc-journal.jsonl')!=a['carry_from']['journal_sha256']:raise RuntimeError('previous_read_failure_changed')
+    old=json.loads((prior/'report.json').read_text(encoding='utf-8'))
+    if old.get('source_commit')!=a['previous_read_source_commit'] or old.get('status')!='stopped' or old.get('code')!='matrix_stopped' or not old.get('ports_closed') or len(old.get('cases',[]))!=1 or old['cases'][0]['case_id']!=a['cases'][0] or old['cases'][0]['status']!='technical_stop':raise RuntimeError('previous_read_state')
+    if sum(c['elapsed_seconds'] for c in old['cases'])!=a['retained_case_seconds'] or a['case1_remaining_ms']!=120000-math.ceil(a['retained_case_seconds']*1000):raise RuntimeError('retained_case_time_changed')
+    if old['elapsed_seconds']!=a['retained_elapsed_seconds'] or not 0<=a['retained_elapsed_seconds']<1500:raise RuntimeError('retained_time_changed')
+    if old.get('reserved_file_bytes')!=256*1024**2:raise RuntimeError('retained_files_changed')
+    events=[json.loads(x) for x in (prior/'rpc-journal.jsonl').read_text(encoding='utf-8').splitlines()]
+    totals={k:sum(x.get(k,0) for x in events) for k in ('reads','writes','bytes','commits')}
+    if totals!={'reads':1,'writes':0,'bytes':0,'commits':0}:raise RuntimeError('read_charge_changed')
+    return old
+
 def main():
+    resolver_retry='--continue-resolver' in sys.argv
     continuing='--continue-startup' in sys.argv
-    a_path=ROOT/('specs/tasks/Contribution-emulator-e1-continuation-admission.json' if continuing else 'specs/tasks/Contribution-emulator-e1-admission.json')
+    a_path=ROOT/('specs/tasks/Contribution-emulator-e1-resolver-admission.json' if resolver_retry else 'specs/tasks/Contribution-emulator-e1-continuation-admission.json' if continuing else 'specs/tasks/Contribution-emulator-e1-admission.json')
     a=json.loads(a_path.read_text(encoding='utf-8'))
     if a['project']!='demo-contribution-e1' or a['host']!='127.0.0.1:8186' or a['session_id']!='contribution_e1_20261130_01':raise RuntimeError('admission_target')
     verify_pins(a)
@@ -59,8 +73,9 @@ def main():
     if not cli or not cli.is_file() or not jar.is_file():raise RuntimeError('installed_emulator_prerequisite')
     base=ROOT/'scratch/contribution-emulator-e1';base.mkdir(parents=True,exist_ok=True)
     original=base/a['session_id']
-    if continuing:continuation_history(original,a)
-    directory=original/'continuation-1' if continuing else original
+    if resolver_retry:resolver_retry_history(original,a)
+    elif continuing:continuation_history(original,a)
+    directory=original/'continuation-2' if resolver_retry else original/'continuation-1' if continuing else original
     directory.mkdir(exist_ok=False)
     (directory/'admission.json').write_bytes(a_path.read_bytes())
     (directory/'java-tmp').mkdir();(directory/'tmp').mkdir()
@@ -86,12 +101,14 @@ def main():
                 if s.connect_ex(('127.0.0.1',8186))==0:ready=True;break
             time.sleep(.5)
         if not ready:raise RuntimeError('emulator_start_timeout')
-        report['status']='running';save()
+        report['status']='running';report['admitted_case_seconds']=a.get('retained_case_seconds',0);save()
         for index,case in enumerate(a['cases']):
             verify_pins(a)
             if time.monotonic()-session_start>=25*60:raise RuntimeError('session_deadline')
             if free_memory()<1024**3:raise RuntimeError('worker_memory_prerequisite')
-            case_start=time.monotonic();wall_deadline=int(time.time()*1000)+120000
+            case_start=time.monotonic();case_allowance=min(120,1200-report['admitted_case_seconds'],a.get('case1_remaining_ms',120000)/1000 if index==0 else 120)
+            if case_allowance<=0:raise RuntimeError('admitted_case_time_exhausted')
+            wall_deadline=int(time.time()*1000)+math.floor(case_allowance*1000)
             # Obtain the exact same typed manifest hash as the Node guard.
             binding=subprocess.check_output(['node','-e',"const G=require(process.argv[1]);console.log(G.hash(JSON.parse(require('fs').readFileSync(process.argv[2],'utf8'))))",str(ROOT/'functions/experiments/contribution-emulator/guard.js'),str(directory/'admission.json')],env=env,cwd=ROOT,text=True).strip()
             meta={'admission_hash':binding,'case_id':case,'wall_deadline':wall_deadline}
@@ -109,7 +126,7 @@ def main():
                         except (OSError,RuntimeError):
                             if worker.poll() is None:reason='rss_monitor_refused';break
                         if peak>512*1024**2:reason='worker_rss_limit';break
-                        if time.monotonic()-case_start>120 or time.time()*1000>wall_deadline:reason='case_deadline';break
+                        if time.monotonic()-case_start>case_allowance or time.time()*1000>wall_deadline:reason='case_deadline';break
                         if total_bytes(base)>256*1024**2:reason='session_disk_limit';break
                         marker=directory/'interrupt-ready'
                         if index==2 and attempt==0 and marker.exists():
@@ -125,7 +142,7 @@ def main():
                 if controlled:save();continue
                 if reason or worker.returncode!=0:item['status']=reason or 'technical_stop';break
                 result=json.loads((directory/(case+'-worker.json')).read_text(encoding='utf-8'));item['worker']=result;item['status']=result['status'];break
-            item['elapsed_seconds']=time.monotonic()-case_start;verify_pins(a);save()
+            item['elapsed_seconds']=time.monotonic()-case_start;report['admitted_case_seconds']+=item['elapsed_seconds'];verify_pins(a);save()
             if item['status']!='passed':raise RuntimeError('matrix_stopped')
         report['status']='completed'
     except Exception as e:

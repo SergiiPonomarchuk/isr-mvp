@@ -1,3 +1,9 @@
+## 2026-11-30 - E1 resolver constructor failure retained and corrected
+
+- Retain the approved startup continuation at60fe651: startup succeeded, first case failed before writes; charge1 read,64.296s combined time/11.828s case time. Nine cases remain unrun; ports closed.
+- Preserve resolver construction while refusing DNS queries; test actual installed-gRPC channel initialization offline. Preserve primary-error reports through SDK cleanup failure.
+- Prepare explicit remaining108.17s case1 continuation and durable counter/attempt carry without resetting any original cap. No repeat executed or application/production changes.
+
 ## 2026-11-30 - E1 startup refusal retained; loopback correction
 
 - Preserve the sole emulator attempt: startup refused numeric loopback lookup, zero cases/RPCs, ten unrun, all ports closed. Retain35.64s/file charges.

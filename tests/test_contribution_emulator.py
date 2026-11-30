@@ -46,3 +46,13 @@ class EmulatorAuditTests(unittest.TestCase):
         self.assertEqual(Supervisor.continuation_history(folder,a),old)
         (folder/'rpc-journal.jsonl').write_text('reserved',encoding='utf-8')
         with self.assertRaisesRegex(RuntimeError,'zero_rpc'):Supervisor.continuation_history(folder,a)
+
+    def test_read_retry_requires_retained_charges_and_only_remaining_case_time(self):
+        import hashlib,uuid
+        folder=ROOT/'scratch/contribution-emulator-e1/unit'/('read-retry-'+str(uuid.uuid4()));prior=folder/'continuation-1';prior.mkdir(parents=True)
+        report={'source_commit':'source','status':'stopped','code':'matrix_stopped','ports_closed':True,'cases':[{'case_id':'e1-01-sealed-parity','status':'technical_stop','elapsed_seconds':12.0}],'elapsed_seconds':64.0,'reserved_file_bytes':256*1024**2}
+        (prior/'report.json').write_text(json.dumps(report),encoding='utf-8');(prior/'rpc-journal.jsonl').write_text(json.dumps({'reads':1,'writes':0,'bytes':0,'commits':0})+'\n',encoding='utf-8')
+        a={'previous_read_report_sha256':hashlib.sha256((prior/'report.json').read_bytes()).hexdigest(),'carry_from':{'journal_sha256':hashlib.sha256((prior/'rpc-journal.jsonl').read_bytes()).hexdigest()},'previous_read_source_commit':'source','retained_elapsed_seconds':64.0,'retained_case_seconds':12.0,'case1_remaining_ms':108000,'cases':['e1-01-sealed-parity']}
+        self.assertEqual(Supervisor.resolver_retry_history(folder,a),report)
+        a['case1_remaining_ms']=120000
+        with self.assertRaisesRegex(RuntimeError,'retained_case_time_changed'):Supervisor.resolver_retry_history(folder,a)

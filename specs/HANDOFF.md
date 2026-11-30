@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: Contribution E1 startup stop; correction/continuation prepared, 2026-11-30
+## Current checkpoint: E1 startup passed, first case stopped; resolver correction prepared, 2026-11-30
+
+- Author approved startup continuation; one attempt at60fe651 started the emulator, then case1 failed at gRPC DNS resolver construction.0 passes/1 failed/9 unrun; all ports closed. Preserve1 reserved read/attempt, zero writes/commits,64.296s combined session and11.828s case time. [Evidence](tasks/Contribution-emulator-e1-evidence/README.md).
+- Native resolver constructors now work while query methods remain refused. Actual installed-gRPC initialization and failure-report/SDK-close regressions pass offline. Draft [PR71](https://github.com/SergiiPonomarchuk/isr-mvp/pull/71) is updated; E1 acceptance remains incomplete.
+- [Remaining-time continuation proposal](tasks/Contribution-emulator-e1-resolver-continuation.md) and corrected source-pinned admission are prepared, not executed. Requires explicit approval for case1's remaining108.17s, retaining all prior counters/attempts/files/time and original limits; no merge needed for branch rehearsal. Old reports/journals/admissions remain immutable. No automatic repeat or production/scoring/UI/rules/provider/deploy changes. Sol Medium sufficient; cost0.
+- Required full CI is verified on final correction head before handoff. Old C3/E1 pools remain untouched.
+
+## Previous checkpoint: Contribution E1 startup stop; correction/continuation prepared, 2026-11-30
 
 - PR70 merged8c386c8/main CI passed and E1 sections3-5 approved. Draft [PR71](https://github.com/SergiiPonomarchuk/isr-mvp/pull/71) source f89f386 passed full CI before one actual attempt.
 - Attempt stopped during emulator startup (numeric loopback lookup blocked by network fuse), before any case or RPC. All ten cases unrun, ports closed;35.64s and old file charges retained. [Evidence](tasks/Contribution-emulator-e1-evidence/README.md). No automatic rerun.

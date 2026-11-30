@@ -1,0 +1,61 @@
+{
+  "version": "contribution-emulator-1",
+  "admission_sha256": "497dbdfa98640d277b1b0e76b82d49acbf581c6bf357f459e4cb046758f7135f",
+  "source_commit": "60fe651ad4c770bc3c88860fcd62a228acf655cf",
+  "source_pins": {
+    "functions/experiments/contribution-emulator/guard.js": "7e69cd784dd7da1c37715c7c5f329508ea3ccf0ba9a9ae8ac320c5c883a4911e",
+    "functions/experiments/contribution-emulator/sdk.js": "b4084a95857f6df8ff2f537adcd105c8836bdf9183ac07c747f87956d6f3d9a9",
+    "functions/experiments/contribution-emulator/worker.js": "455c21769059a3b4e80c54d86fa00da62de5947caa50400dbd2c61865d51f1a8",
+    "functions/experiments/contribution-emulator/startup-network.js": "35855b3fb9cdeb40dd49efa6ef85e16ed579d4019df45ba51719c5f14efaea72",
+    "functions/experiments/contribution-emulator/preflight.js": "08cd94de49ce2f90af7fd7737fd43a97e4ffe39843396221f306a53fa2ef30b3",
+    "functions/experiments/contribution-emulator/loopback-lookup.js": "77454ae3fb4ea1f6763537d132d8b96308910c05f0fa58814ff127bb07f8e334",
+    "functions/contribution-offline.js": "ba0ce1e53ef1e8c0f70ae2d1428e78a30c31a9323cd90c7f5e3d9b651fdaaf1d",
+    "functions/experiments/publication/artifact.js": "adeb78700486c1541710fe91e109023de8a30ea538564f08f3cd854252886b30",
+    "scripts/run_contribution_emulator.py": "00c305d153a9c4e911fe442e7edd4497422a0b613d67b2029423a8983aebffb0",
+    "scripts/check_contribution_emulator.py": "c9cf04cfc8ca772a992d6be4fc4d65b7773f844765227365669da64af60f3f49",
+    "scripts/contribution_offline.py": "7899e339c7f9aa64ab72cff0f7c59a80b2a524d68664a9963fecf053b2e7ad59",
+    "scripts/audit_capacity_phase_a.py": "00384e9335bfcdd4b47d76649cf03069168d4574e7d68f6a02340a1c5524e713",
+    "functions/package-lock.json": "a39381f845aba6e28ec4139e609dbea992340ff3093aa6ae354f381fe8743eec",
+    "functions/test/contribution-emulator-guard.test.js": "c8ab55d05d7daf966cd5f2572444a8d3f44b86d4c79bc48c8494b41744ba9364",
+    "functions/test/contribution-emulator-service.test.js": "acb257d73461ec703de7c8116e04250343eb8ac5d6c90fa2f6f5024c0c661574",
+    "tests/test_contribution_emulator.py": "12575d956744b69776dd83315c8a59523a18d9b223ac18dca59114bfff20bf94"
+  },
+  "cases": [
+    {
+      "case_id": "e1-01-sealed-parity",
+      "status": "technical_stop",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 1,
+          "peak_rss_bytes": 75644928,
+          "controlled_interruption": false,
+          "stop": null
+        }
+      ],
+      "elapsed_seconds": 11.827999999979511
+    }
+  ],
+  "project": "demo-contribution-e1",
+  "initial_free_bytes": 4517150720,
+  "provider_requests": 0,
+  "production_writes": 0,
+  "status": "stopped",
+  "reserved_file_bytes": 268435456,
+  "retained_elapsed_seconds": 35.640000000130385,
+  "new_file_bytes": 55184,
+  "code": "matrix_stopped",
+  "ports_closed": true,
+  "elapsed_seconds": 64.29600000032224,
+  "unrun": [
+    "e1-02-receipt-replay",
+    "e1-03-interrupted-stage",
+    "e1-04-current-context-change",
+    "e1-05-historical-conflict",
+    "e1-06-missing-history",
+    "e1-07-null-and-signed-controls",
+    "e1-08-corrupt-or-missing",
+    "e1-09-stale-completion",
+    "e1-10-target-and-budget-refusal"
+  ]
+}
