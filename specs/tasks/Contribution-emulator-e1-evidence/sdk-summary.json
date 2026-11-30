@@ -1,0 +1,30 @@
+{
+  "source_commit": "a42e4862d259f12d9bcde31d46b410aaaec7cbcc",
+  "harness_passes": 10,
+  "accepted_without_additional_termination_proof": 9,
+  "controlled_checkpoint_resume_passed": true,
+  "parent_forced_termination_proven": false,
+  "recovery_gap": "First child exited0; no successful taskkill result was retained, and an unresolved Promise need not keep Node alive. Do not claim forced-kill acceptance.",
+  "independent_action_readings": 1446,
+  "independent_member_rows": 297,
+  "max_absolute_error": 0,
+  "attempted_rpc_totals_including_carry": {
+    "reads": 4661,
+    "writes": 2338,
+    "bytes": 3505485,
+    "commits": 471
+  },
+  "prior_failed_read_retained": 1,
+  "documents": 1893,
+  "max_reserved_commit_bytes": 16348,
+  "max_document_bytes": 3331,
+  "peak_worker_rss_bytes": 116953088,
+  "total_elapsed_seconds_including_prior": 122.18700000015087,
+  "admitted_case_seconds_including_prior": 55.9519999998156,
+  "monitored_private_file_bytes": 2057414,
+  "reserved_file_bytes": 268435456,
+  "ports_closed": true,
+  "provider_requests": 0,
+  "production_writes": 0,
+  "e1_acceptance": "pending_explicit_parent_termination_proof"
+}

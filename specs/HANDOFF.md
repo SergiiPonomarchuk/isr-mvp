@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: E1 startup passed, first case stopped; resolver correction prepared, 2026-11-30
+## Current checkpoint: E1 SDK matrix passed; forced-termination proof remains, 2026-11-30
+
+- Author-approved remaining-time continuation ran once at a42e486:10 harness flags passed,1446 actual SDK action readings/297 member rows match independent Python exactly. Carried charges included:4661 reads/2338 writes/3505485 bytes/471 commits/1893 paths,122.187s whole time/55.952s admitted case time. All target ports closed. [Audited evidence](tasks/Contribution-emulator-e1-evidence/sdk-summary.json).
+- Evidence review identified a case3 gap: process checkpoint/resume passed but successful parent-force termination was not retained, and an unresolved Promise can allow natural exit. Do not claim hard-kill acceptance. Keepalive and explicit termination-proof handling plus an offline owned-process regression are fixed; no extra emulator test was run.
+- [One-case parent-kill verification proposal](tasks/Contribution-emulator-e1-kill-proof-proposal.md) needs explicit approval: one additional120s case, its own declared per-case allowance under the unchanged original global limits, preserving all prior counters/files/time. Completed-session carry/new admission implementation is included in that proposed scope. Draft [PR71](https://github.com/SergiiPonomarchuk/isr-mvp/pull/71) remains incomplete until this acceptance gap is resolved; no merge needed for branch rehearsal.
+- No application scores, source Values, UI, rules, production/provider/deploy changes. Full CI checked before handoff; Sol Medium sufficient/cost0. Old C3/E1 pools untouched.
+
+## Previous checkpoint: E1 startup passed, first case stopped; resolver correction prepared, 2026-11-30
 
 - Author approved startup continuation; one attempt at60fe651 started the emulator, then case1 failed at gRPC DNS resolver construction.0 passes/1 failed/9 unrun; all ports closed. Preserve1 reserved read/attempt, zero writes/commits,64.296s combined session and11.828s case time. [Evidence](tasks/Contribution-emulator-e1-evidence/README.md).
 - Native resolver constructors now work while query methods remain refused. Actual installed-gRPC initialization and failure-report/SDK-close regressions pass offline. Draft [PR71](https://github.com/SergiiPonomarchuk/isr-mvp/pull/71) is updated; E1 acceptance remains incomplete.

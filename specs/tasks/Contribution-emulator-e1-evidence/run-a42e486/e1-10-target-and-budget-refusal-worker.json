@@ -1,0 +1,23 @@
+{
+  "case_id": "e1-10-target-and-budget-refusal",
+  "status": "passed",
+  "metrics": {
+    "case": {
+      "deadline": 1796071914208,
+      "reads": 0,
+      "writes": 0,
+      "bytes": 0,
+      "commits": 0,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 4661,
+      "writes": 2338,
+      "bytes": 3505485,
+      "commits": 471
+    },
+    "documents": 1893,
+    "max_request_bytes": 0,
+    "max_document_bytes": 0
+  }
+}

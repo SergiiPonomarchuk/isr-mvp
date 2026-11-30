@@ -1,3 +1,9 @@
+## 2026-11-30 - E1 actual SDK parity and recovery-proof gap
+
+- Retain the complete a42e486 SDK matrix/read-back:10 harness flags,1446 action readings/297 member rows exact, all original caps with prior charges and all ports closed.
+- Audit distinguishes checkpoint restart from unproven parent-forced termination; keepalive/termination proof corrected and offline owned-process test added. No extra emulator test performed.
+- Propose one explicit120s parent-kill verification with a new declared per-case allowance under unchanged original global limits. PR71 remains draft pending acceptance; no application/live changes.
+
 ## 2026-11-30 - E1 resolver constructor failure retained and corrected
 
 - Retain the approved startup continuation at60fe651: startup succeeded, first case failed before writes; charge1 read,64.296s combined time/11.828s case time. Nine cases remain unrun; ports closed.

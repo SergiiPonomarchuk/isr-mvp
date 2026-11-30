@@ -31,11 +31,17 @@ def verify_pins(a):
         p=(ROOT/name).resolve()
         if not p.is_relative_to(ROOT) or digest(p)!=value:raise RuntimeError('source_pin_changed')
 def stop(process):
-    if process.poll() is not None:return
-    if os.name=='nt':subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],capture_output=True,creationflags=FLAGS,timeout=15)
-    else:process.terminate()
+    if process.poll() is not None:
+        return {'requested':False,'pid':process.pid,'exit_code':process.returncode,'command_succeeded':False}
+    if os.name=='nt':
+        command=subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],capture_output=True,creationflags=FLAGS,timeout=15)
+        succeeded=command.returncode==0
+    else:
+        process.terminate();succeeded=True
     try:process.wait(timeout=10)
     except subprocess.TimeoutExpired:process.kill();process.wait(timeout=5)
+    return {'requested':True,'pid':process.pid,'exit_code':process.returncode,'command_succeeded':succeeded}
+
 def continuation_history(original,a):
     prior=original/'report.json'
     if digest(prior)!=a['previous_startup_report_sha256']:raise RuntimeError('previous_startup_changed')
@@ -119,7 +125,7 @@ def main():
                 args=['node','--max-old-space-size=256',str(ROOT/'functions/experiments/contribution-emulator/worker.js'),str(directory),case]
                 if attempt:args.append('--resume')
                 stdout=(directory/(case+f'-attempt{attempt+1}-stdout.txt')).open('w',encoding='utf-8');stderr=(directory/(case+f'-attempt{attempt+1}-stderr.txt')).open('w',encoding='utf-8')
-                worker=subprocess.Popen(args,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,creationflags=FLAGS);peak=0;reason=None;controlled=False
+                worker=subprocess.Popen(args,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,creationflags=FLAGS);peak=0;reason=None;controlled=False;termination=None
                 try:
                     while worker.poll() is None:
                         try:peak=max(peak,child_memory(worker.pid))
@@ -132,13 +138,16 @@ def main():
                         if index==2 and attempt==0 and marker.exists():
                             checkpoint=json.loads(marker.read_text(encoding='utf-8'))
                             if checkpoint.get('pid')!=worker.pid:reason='interrupt_owner';break
-                            controlled=True;stop(worker);break
+                            termination=stop(worker)
+                            controlled=termination['requested'] and termination['command_succeeded'] and termination['exit_code'] not in (None,0)
+                            if not controlled:reason='controlled_termination_unproven'
+                            break
                         time.sleep(.05)
                     if reason:stop(worker)
                 finally:
                     if worker.poll() is None:stop(worker)
                     stdout.close();stderr.close()
-                item['attempts'].append({'attempt':attempt+1,'exit_code':worker.returncode,'peak_rss_bytes':peak,'controlled_interruption':controlled,'stop':reason})
+                item['attempts'].append({'attempt':attempt+1,'exit_code':worker.returncode,'peak_rss_bytes':peak,'controlled_interruption':controlled,'termination':termination,'stop':reason})
                 if controlled:save();continue
                 if reason or worker.returncode!=0:item['status']=reason or 'technical_stop';break
                 result=json.loads((directory/(case+'-worker.json')).read_text(encoding='utf-8'));item['worker']=result;item['status']=result['status'];break

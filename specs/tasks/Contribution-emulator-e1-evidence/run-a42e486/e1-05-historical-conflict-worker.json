@@ -1,0 +1,23 @@
+{
+  "case_id": "e1-05-historical-conflict",
+  "status": "passed",
+  "metrics": {
+    "case": {
+      "deadline": 1796071897299,
+      "reads": 131,
+      "writes": 0,
+      "bytes": 0,
+      "commits": 0,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 3143,
+      "writes": 1761,
+      "bytes": 2740604,
+      "commits": 348
+    },
+    "documents": 1433,
+    "max_request_bytes": 0,
+    "max_document_bytes": 0
+  }
+}

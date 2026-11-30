@@ -1,0 +1,40 @@
+{
+  "case_id": "e1-01-sealed-parity",
+  "status": "passed",
+  "independent": {
+    "complete": true,
+    "publics": 3,
+    "action_readings": 360,
+    "member_rows": 72,
+    "max_absolute_error": 0
+  },
+  "receipt": {
+    "run": "run_01",
+    "binding": "e82ac6e37462d7b2804b87f3fd7d12053f40df9dbeea9da92048a7fb58ca41d4",
+    "output_hash": "0f86463dfd87f3ad15ae3abb33e154d88a2ff291b01d62f350c0e1eb0c9ed497",
+    "records": 432,
+    "complete": true
+  },
+  "metrics": {
+    "case": {
+      "deadline": 1796071858652,
+      "reads": 1088,
+      "writes": 673,
+      "bytes": 1069223,
+      "commits": 126,
+      "prior_status": "failed",
+      "remaining_ms": 108172,
+      "prior_deadline": 1796070974793,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 1088,
+      "writes": 673,
+      "bytes": 1069223,
+      "commits": 126
+    },
+    "documents": 564,
+    "max_request_bytes": 16348,
+    "max_document_bytes": 3331
+  }
+}

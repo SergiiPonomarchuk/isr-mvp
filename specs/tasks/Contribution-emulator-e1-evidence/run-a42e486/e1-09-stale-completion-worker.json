@@ -1,0 +1,23 @@
+{
+  "case_id": "e1-09-stale-completion",
+  "status": "passed",
+  "metrics": {
+    "case": {
+      "deadline": 1796071911558,
+      "reads": 268,
+      "writes": 10,
+      "bytes": 13217,
+      "commits": 5,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 4661,
+      "writes": 2338,
+      "bytes": 3505485,
+      "commits": 471
+    },
+    "documents": 1893,
+    "max_request_bytes": 5125,
+    "max_document_bytes": 3331
+  }
+}

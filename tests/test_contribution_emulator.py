@@ -56,3 +56,31 @@ class EmulatorAuditTests(unittest.TestCase):
         self.assertEqual(Supervisor.resolver_retry_history(folder,a),report)
         a['case1_remaining_ms']=120000
         with self.assertRaisesRegex(RuntimeError,'retained_case_time_changed'):Supervisor.resolver_retry_history(folder,a)
+
+    def test_owned_keepalive_process_requires_and_records_real_termination(self):
+        import shutil,subprocess
+        if not shutil.which('node'):self.skipTest('Node unavailable for owned-process stop proof')
+        process=subprocess.Popen(['node','--max-old-space-size=256','-e',"console.log('ready');setInterval(()=>{},1000)"],stdout=subprocess.PIPE,text=True,creationflags=Supervisor.FLAGS)
+        try:
+            self.assertEqual(process.stdout.readline().strip(),'ready')
+            outcome=Supervisor.stop(process)
+            self.assertTrue(outcome['requested']);self.assertTrue(outcome['command_succeeded'])
+            self.assertNotEqual(outcome['exit_code'],0);self.assertEqual(outcome['pid'],process.pid)
+        finally:
+            if process.poll() is None:Supervisor.stop(process)
+            process.stdout.close()
+
+    def test_retained_actual_sdk_readbacks_and_evidence_hashes(self):
+        import hashlib
+        folder=ROOT/'specs/tasks/Contribution-emulator-e1-evidence/run-a42e486'
+        hashes=json.loads((folder/'artifact-hashes.json').read_text(encoding='utf-8'))
+        for name,digest in hashes.items():
+            self.assertEqual(hashlib.sha256((folder/name).read_bytes()).hexdigest(),digest)
+        readings=members=0
+        for p in folder.glob('readback-*.json'):
+            result=Audit.check(json.loads(p.read_text(encoding='utf-8')))
+            readings+=result['action_readings'];members+=result['member_rows']
+        self.assertEqual(readings,1446);self.assertEqual(members,297)
+        summary=json.loads((folder.parent/'sdk-summary.json').read_text(encoding='utf-8'))
+        self.assertFalse(summary['parent_forced_termination_proven'])
+        self.assertEqual(summary['e1_acceptance'],'pending_explicit_parent_termination_proof')

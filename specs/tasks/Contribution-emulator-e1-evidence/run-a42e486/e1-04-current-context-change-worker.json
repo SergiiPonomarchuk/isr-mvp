@@ -1,0 +1,37 @@
+{
+  "case_id": "e1-04-current-context-change",
+  "status": "passed",
+  "independent": {
+    "complete": true,
+    "publics": 3,
+    "action_readings": 360,
+    "member_rows": 72,
+    "max_absolute_error": 0
+  },
+  "receipt": {
+    "run": "run_04",
+    "binding": "99f9404d640b5e7c5ba804ca7ae5d6f9388f377ccdae252ca5d075781cf5406d",
+    "output_hash": "5fbc0f633f0a8b851102b2da1601bc5aca58a92f62846fcf1a10d0484597d73b",
+    "records": 432,
+    "complete": true
+  },
+  "metrics": {
+    "case": {
+      "deadline": 1796071890816,
+      "reads": 829,
+      "writes": 545,
+      "bytes": 837903,
+      "commits": 112,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 3012,
+      "writes": 1761,
+      "bytes": 2740604,
+      "commits": 348
+    },
+    "documents": 1433,
+    "max_request_bytes": 8275,
+    "max_document_bytes": 3331
+  }
+}

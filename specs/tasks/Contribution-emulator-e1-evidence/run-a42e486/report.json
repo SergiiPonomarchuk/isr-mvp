@@ -1,0 +1,494 @@
+{
+  "version": "contribution-emulator-1",
+  "admission_sha256": "d91f48dbb1d90ddc6845a8fe9d95c4f4be5bc061ff657071b348771bffa4fad4",
+  "source_commit": "a42e4862d259f12d9bcde31d46b410aaaec7cbcc",
+  "source_pins": {
+    "functions/experiments/contribution-emulator/guard.js": "fee57cc693b58f83fcfdc1769132d3eea6c630fc5b730031463e5a0109c79442",
+    "functions/experiments/contribution-emulator/sdk.js": "c9e5b202ba05bee5b5fe62bc8cd684bc2f4a6cd255b82f90c8f71bc311fff414",
+    "functions/experiments/contribution-emulator/worker.js": "c9ed65558ced8cd93f2fa29fa7750794c019b5c138fe509ab11d79ef46bd2311",
+    "functions/experiments/contribution-emulator/startup-network.js": "35855b3fb9cdeb40dd49efa6ef85e16ed579d4019df45ba51719c5f14efaea72",
+    "functions/experiments/contribution-emulator/preflight.js": "08cd94de49ce2f90af7fd7737fd43a97e4ffe39843396221f306a53fa2ef30b3",
+    "functions/experiments/contribution-emulator/loopback-lookup.js": "5e966c9b58242696f45b4f2fb154d674e29b250ee77211e6c3dae476e7d44d8b",
+    "functions/contribution-offline.js": "ba0ce1e53ef1e8c0f70ae2d1428e78a30c31a9323cd90c7f5e3d9b651fdaaf1d",
+    "functions/experiments/publication/artifact.js": "adeb78700486c1541710fe91e109023de8a30ea538564f08f3cd854252886b30",
+    "scripts/run_contribution_emulator.py": "0199585c607804e0849c87cb2fd1aa460199a964bfe2fac2a0bdc850933a1e7e",
+    "scripts/check_contribution_emulator.py": "c9cf04cfc8ca772a992d6be4fc4d65b7773f844765227365669da64af60f3f49",
+    "scripts/contribution_offline.py": "7899e339c7f9aa64ab72cff0f7c59a80b2a524d68664a9963fecf053b2e7ad59",
+    "scripts/audit_capacity_phase_a.py": "00384e9335bfcdd4b47d76649cf03069168d4574e7d68f6a02340a1c5524e713",
+    "functions/package-lock.json": "a39381f845aba6e28ec4139e609dbea992340ff3093aa6ae354f381fe8743eec",
+    "functions/test/contribution-emulator-guard.test.js": "28e7b0fd51d82db292735e2b6801b4d2d70e7fb1e7fc363411b1cc9156d5c0b2",
+    "functions/test/contribution-emulator-service.test.js": "cb8459538a536e5301dd2fd17f17d52e90a51bad5f1cac3a1e06cb9fcfa2ff1d",
+    "tests/test_contribution_emulator.py": "24015322781802056fdc99ab906681a3367b18427e3e277e0a44abe6cb8b9486"
+  },
+  "cases": [
+    {
+      "case_id": "e1-01-sealed-parity",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 113418240,
+          "controlled_interruption": false,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "e1-01-sealed-parity",
+        "status": "passed",
+        "independent": {
+          "complete": true,
+          "publics": 3,
+          "action_readings": 360,
+          "member_rows": 72,
+          "max_absolute_error": 0
+        },
+        "receipt": {
+          "run": "run_01",
+          "binding": "e82ac6e37462d7b2804b87f3fd7d12053f40df9dbeea9da92048a7fb58ca41d4",
+          "output_hash": "0f86463dfd87f3ad15ae3abb33e154d88a2ff291b01d62f350c0e1eb0c9ed497",
+          "records": 432,
+          "complete": true
+        },
+        "metrics": {
+          "case": {
+            "deadline": 1796071858652,
+            "reads": 1088,
+            "writes": 673,
+            "bytes": 1069223,
+            "commits": 126,
+            "prior_status": "failed",
+            "remaining_ms": 108172,
+            "prior_deadline": 1796070974793,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 1088,
+            "writes": 673,
+            "bytes": 1069223,
+            "commits": 126
+          },
+          "documents": 564,
+          "max_request_bytes": 16348,
+          "max_document_bytes": 3331
+        }
+      },
+      "elapsed_seconds": 10.141000000061467
+    },
+    {
+      "case_id": "e1-02-receipt-replay",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 96362496,
+          "controlled_interruption": false,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "e1-02-receipt-replay",
+        "status": "passed",
+        "receipt": {
+          "binding": "e82ac6e37462d7b2804b87f3fd7d12053f40df9dbeea9da92048a7fb58ca41d4",
+          "complete": true,
+          "output_hash": "0f86463dfd87f3ad15ae3abb33e154d88a2ff291b01d62f350c0e1eb0c9ed497",
+          "records": 432,
+          "run": "run_01"
+        },
+        "metrics": {
+          "case": {
+            "deadline": 1796071880671,
+            "reads": 264,
+            "writes": 0,
+            "bytes": 0,
+            "commits": 0,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 1352,
+            "writes": 673,
+            "bytes": 1069223,
+            "commits": 126
+          },
+          "documents": 564,
+          "max_request_bytes": 0,
+          "max_document_bytes": 0
+        }
+      },
+      "elapsed_seconds": 2.125
+    },
+    {
+      "case_id": "e1-03-interrupted-stage",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 101765120,
+          "controlled_interruption": true,
+          "stop": null
+        },
+        {
+          "attempt": 2,
+          "exit_code": 0,
+          "peak_rss_bytes": 116436992,
+          "controlled_interruption": false,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "e1-03-interrupted-stage",
+        "status": "passed",
+        "independent": {
+          "complete": true,
+          "publics": 3,
+          "action_readings": 360,
+          "member_rows": 72,
+          "max_absolute_error": 0
+        },
+        "receipt": {
+          "run": "run_03",
+          "binding": "7da20e991939e1925bf0b4486c203a6c2694747d8ccd1d6942967e95603aedd5",
+          "output_hash": "40d0338609a35590cc12d64e13b852a584deb0d594a44bfed908a333809692ce",
+          "records": 432,
+          "complete": true
+        },
+        "metrics": {
+          "case": {
+            "deadline": 1796071882835,
+            "reads": 831,
+            "writes": 543,
+            "bytes": 833478,
+            "commits": 110,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 2183,
+            "writes": 1216,
+            "bytes": 1902701,
+            "commits": 236
+          },
+          "documents": 998,
+          "max_request_bytes": 8275,
+          "max_document_bytes": 2732
+        }
+      },
+      "elapsed_seconds": 7.936999999918044
+    },
+    {
+      "case_id": "e1-04-current-context-change",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 116953088,
+          "controlled_interruption": false,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "e1-04-current-context-change",
+        "status": "passed",
+        "independent": {
+          "complete": true,
+          "publics": 3,
+          "action_readings": 360,
+          "member_rows": 72,
+          "max_absolute_error": 0
+        },
+        "receipt": {
+          "run": "run_04",
+          "binding": "99f9404d640b5e7c5ba804ca7ae5d6f9388f377ccdae252ca5d075781cf5406d",
+          "output_hash": "5fbc0f633f0a8b851102b2da1601bc5aca58a92f62846fcf1a10d0484597d73b",
+          "records": 432,
+          "complete": true
+        },
+        "metrics": {
+          "case": {
+            "deadline": 1796071890816,
+            "reads": 829,
+            "writes": 545,
+            "bytes": 837903,
+            "commits": 112,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 3012,
+            "writes": 1761,
+            "bytes": 2740604,
+            "commits": 348
+          },
+          "documents": 1433,
+          "max_request_bytes": 8275,
+          "max_document_bytes": 3331
+        }
+      },
+      "elapsed_seconds": 6.452999999979511
+    },
+    {
+      "case_id": "e1-05-historical-conflict",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 83169280,
+          "controlled_interruption": false,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "e1-05-historical-conflict",
+        "status": "passed",
+        "metrics": {
+          "case": {
+            "deadline": 1796071897299,
+            "reads": 131,
+            "writes": 0,
+            "bytes": 0,
+            "commits": 0,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 3143,
+            "writes": 1761,
+            "bytes": 2740604,
+            "commits": 348
+          },
+          "documents": 1433,
+          "max_request_bytes": 0,
+          "max_document_bytes": 0
+        }
+      },
+      "elapsed_seconds": 1.952999999979511
+    },
+    {
+      "case_id": "e1-06-missing-history",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 112603136,
+          "controlled_interruption": false,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "e1-06-missing-history",
+        "status": "passed",
+        "independent": {
+          "complete": true,
+          "publics": 3,
+          "action_readings": 360,
+          "member_rows": 72,
+          "max_absolute_error": 0
+        },
+        "receipt": {
+          "run": "run_06",
+          "binding": "bf6545d91539e6f5c711f4d871e0ebcd408d54bef31e98857bf32cec07b3114b",
+          "output_hash": "cf1c60814a72c724b85743afa91561ac0a8384c43ecc6f628da1678261c4d59b",
+          "records": 432,
+          "complete": true
+        },
+        "metrics": {
+          "case": {
+            "deadline": 1796071899290,
+            "reads": 698,
+            "writes": 543,
+            "bytes": 718688,
+            "commits": 110,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 3841,
+            "writes": 2304,
+            "bytes": 3459292,
+            "commits": 458
+          },
+          "documents": 1867,
+          "max_request_bytes": 6998,
+          "max_document_bytes": 2739
+        }
+      },
+      "elapsed_seconds": 6.530999999959022
+    },
+    {
+      "case_id": "e1-07-null-and-signed-controls",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 100306944,
+          "controlled_interruption": false,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "e1-07-null-and-signed-controls",
+        "status": "passed",
+        "independent": {
+          "complete": true,
+          "publics": 3,
+          "action_readings": 6,
+          "member_rows": 9,
+          "max_absolute_error": 0
+        },
+        "receipt": {
+          "run": "run_07",
+          "binding": "6ae84e24bf25b7ac1147251c1efcff58f6828aea5ff3e8fe518b1e29d35fca03",
+          "output_hash": "aa650d3026cefe9513a8a271c997b421f7041667455b3856d09a23af1160ba32",
+          "records": 15,
+          "complete": true
+        },
+        "metrics": {
+          "case": {
+            "deadline": 1796071905876,
+            "reads": 281,
+            "writes": 22,
+            "bytes": 29893,
+            "commits": 6,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 4122,
+            "writes": 2326,
+            "bytes": 3489185,
+            "commits": 464
+          },
+          "documents": 1884,
+          "max_request_bytes": 6431,
+          "max_document_bytes": 2739
+        }
+      },
+      "elapsed_seconds": 3.015000000130385
+    },
+    {
+      "case_id": "e1-08-corrupt-or-missing",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 96858112,
+          "controlled_interruption": false,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "e1-08-corrupt-or-missing",
+        "status": "passed",
+        "metrics": {
+          "case": {
+            "deadline": 1796071908940,
+            "reads": 271,
+            "writes": 2,
+            "bytes": 3083,
+            "commits": 2,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 4393,
+            "writes": 2328,
+            "bytes": 3492268,
+            "commits": 466
+          },
+          "documents": 1886,
+          "max_request_bytes": 1627,
+          "max_document_bytes": 1435
+        }
+      },
+      "elapsed_seconds": 2.577999999979511
+    },
+    {
+      "case_id": "e1-09-stale-completion",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 100454400,
+          "controlled_interruption": false,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "e1-09-stale-completion",
+        "status": "passed",
+        "metrics": {
+          "case": {
+            "deadline": 1796071911558,
+            "reads": 268,
+            "writes": 10,
+            "bytes": 13217,
+            "commits": 5,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 4661,
+            "writes": 2338,
+            "bytes": 3505485,
+            "commits": 471
+          },
+          "documents": 1893,
+          "max_request_bytes": 5125,
+          "max_document_bytes": 3331
+        }
+      },
+      "elapsed_seconds": 2.5939999998081475
+    },
+    {
+      "case_id": "e1-10-target-and-budget-refusal",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 58658816,
+          "controlled_interruption": false,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "e1-10-target-and-budget-refusal",
+        "status": "passed",
+        "metrics": {
+          "case": {
+            "deadline": 1796071914208,
+            "reads": 0,
+            "writes": 0,
+            "bytes": 0,
+            "commits": 0,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 4661,
+            "writes": 2338,
+            "bytes": 3505485,
+            "commits": 471
+          },
+          "documents": 1893,
+          "max_request_bytes": 0,
+          "max_document_bytes": 0
+        }
+      },
+      "elapsed_seconds": 0.7970000000204891
+    }
+  ],
+  "project": "demo-contribution-e1",
+  "initial_free_bytes": 4452683776,
+  "provider_requests": 0,
+  "production_writes": 0,
+  "status": "completed",
+  "reserved_file_bytes": 268435456,
+  "retained_elapsed_seconds": 64.29600000032224,
+  "admitted_case_seconds": 55.9519999998156,
+  "new_file_bytes": 2057414,
+  "ports_closed": true,
+  "elapsed_seconds": 122.18700000015087,
+  "unrun": []
+}
