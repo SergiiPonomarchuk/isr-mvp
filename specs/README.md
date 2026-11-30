@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-11-30): [Contribution E1 SDK acceptance complete](tasks/Contribution-emulator-e1-evidence/final-sdk-summary.json), including explicitly approved forced-shutdown recovery. Review PR71; author merge remains required. Application scoring remains unchanged. Older checkpoints below are historical.
+
 This folder is the single, living specification of the ISR MVP. For each component it records:
 - the **intended design**: links to `docs/`, or to a decision page where one overrides `docs/`;
 - the **as-built** behaviour: verified, with `file:line` evidence;

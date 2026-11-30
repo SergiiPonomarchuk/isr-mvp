@@ -1,0 +1,38 @@
+{
+  "case_id": "e1-11-parent-kill-proof",
+  "status": "passed",
+  "resumed_cursor": 4,
+  "independent": {
+    "complete": true,
+    "publics": 3,
+    "action_readings": 360,
+    "member_rows": 72,
+    "max_absolute_error": 0
+  },
+  "receipt": {
+    "run": "run_11_parent_kill",
+    "binding": "55e0150587065840a1c547c3b07f3eb3e6b4c8391962a604e118ffee2c198f7f",
+    "output_hash": "8842751f8d29c87dc9570ab1777c00ce8b762d5a124d54fe5eebf09c99fb991c",
+    "records": 432,
+    "complete": true
+  },
+  "metrics": {
+    "case": {
+      "deadline": 1796073360470,
+      "reads": 1221,
+      "writes": 673,
+      "bytes": 1077182,
+      "commits": 126,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 5882,
+      "writes": 3011,
+      "bytes": 4582667,
+      "commits": 597
+    },
+    "documents": 2327,
+    "max_request_bytes": 8348,
+    "max_document_bytes": 2757
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "source_commit": "95c69ad60aba9e791b1b3faa66aebc004b4fb2c1",
+  "parent_forced_termination_proven": true,
+  "termination": {
+    "requested": true,
+    "pid": 30212,
+    "exit_code": 1,
+    "command_succeeded": true
+  },
+  "resumed_cursor": 4,
+  "case_seconds": 13.452999999979511,
+  "original_case3_checkpoint_resume_retained": true,
+  "original_schedule_acceptance": "all_ten_acceptance_requirements_satisfied_with_explicit_additional_kill_proof",
+  "extra_cases": 1,
+  "independent_action_readings_this_case": 360,
+  "independent_member_rows_this_case": 72,
+  "independent_action_readings_all_runs": 1806,
+  "independent_member_rows_all_runs": 369,
+  "max_absolute_error": 0,
+  "attempted_rpc_totals_including_all_prior_charges": {
+    "reads": 5882,
+    "writes": 3011,
+    "bytes": 4582667,
+    "commits": 597
+  },
+  "distinct_document_paths": 2327,
+  "max_reserved_commit_bytes_this_case": 16348,
+  "peak_worker_rss_bytes": 115027968,
+  "whole_session_seconds_including_prior": 154.40500000026077,
+  "admitted_case_seconds_including_prior": 69.40499999979511,
+  "monitored_private_file_bytes": 3468612,
+  "reserved_file_bytes": 268435456,
+  "original_limits_respected": true,
+  "ports_closed": true,
+  "provider_requests": 0,
+  "production_writes": 0,
+  "e1_acceptance": "complete_sdk_slice_only"
+}

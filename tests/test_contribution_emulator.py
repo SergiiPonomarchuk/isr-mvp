@@ -97,3 +97,13 @@ class EmulatorAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'charge'):Supervisor.completed_history(folder,a)
         a['retained_case_seconds']=55.952;(prior/'rpc-journal.jsonl').write_text('altered',encoding='utf-8')
         with self.assertRaisesRegex(RuntimeError,'changed'):Supervisor.completed_history(folder,a)
+
+    def test_forced_termination_evidence_hashes_and_independent_readback(self):
+        import hashlib
+        folder=ROOT/'specs/tasks/Contribution-emulator-e1-evidence/run-95c69ad'
+        hashes=json.loads((folder/'artifact-hashes.json').read_text(encoding='utf-8'))
+        for name,digest in hashes.items():self.assertEqual(hashlib.sha256((folder/name).read_bytes()).hexdigest(),digest)
+        check=Audit.check(json.loads((folder/'readback-e1-11-parent-kill-proof.json').read_text(encoding='utf-8')))
+        self.assertEqual(check['action_readings'],360);self.assertEqual(check['member_rows'],72);self.assertEqual(check['max_absolute_error'],0)
+        summary=json.loads((folder.parent/'final-sdk-summary.json').read_text(encoding='utf-8'))
+        self.assertTrue(summary['parent_forced_termination_proven']);self.assertTrue(summary['original_limits_respected']);self.assertEqual(summary['e1_acceptance'],'complete_sdk_slice_only')

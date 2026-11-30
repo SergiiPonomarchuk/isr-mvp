@@ -1,5 +1,10 @@
 ## 2026-11-30 - E1 actual SDK parity and recovery-proof gap
 
+## 2026-11-30 — Contribution E1 recovery proof completed
+
+- One explicitly approved additional emulator case proves parent-forced shutdown, same-deadline/counter resume from stored cursor 4, and independent 360/72 read-back parity. Retain all original attempts and evidence.
+- Original global caps respected; all ports closed; E1 SDK-only acceptance complete. Application scores, production, providers, UI and rules remain unchanged.
+
 ## 2026-11-30 — Approved E1 forced-shutdown proof preparation
 
 - Add one explicitly approved parent-kill verification case with hash-bound completed-session carry; retain all old charges, cases, paths and deadlines under the unchanged global limits.

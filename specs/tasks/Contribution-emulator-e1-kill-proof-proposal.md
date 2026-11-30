@@ -28,3 +28,5 @@ Suggested authorization: **Approve one additional E1 parent-kill verification ca
 - New admission: [source pins](Contribution-emulator-e1-parent-kill-admission.json). The supervisor performs the offline combined inventory again before emulator launch. The worker requires stored cursor 4 on resume; the parent requires successful owned-process termination and nonzero exit. No natural exit can satisfy acceptance.
 - Conservative combined inventory: 5,913 reads; 3,019 writes; 4,615,435 bytes; 605 commits; 2,327 distinct paths (434 additional). All fit the original global limits. Maximum measured request remains below 16 KiB.
 - Offline guards and full suites/CI are checked before execution. The actual additional case has not run at this source checkpoint.
+
+- Executed once at 95c69ad after fresh full CI passed: successful owned-process kill/exit 1, one resume at stored cursor 4, same deadline/counters and independent 360/72 exact parity. Case 13.453s, all ports closed, original global caps retained. The approval is spent; no further emulator execution is authorized. [Final evidence](Contribution-emulator-e1-evidence/final-sdk-summary.json).

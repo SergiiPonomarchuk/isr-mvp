@@ -1,0 +1,104 @@
+{
+  "version": "contribution-emulator-1",
+  "admission_sha256": "eeec6f1924622e777efcb6fc69b8e834ab444bbf5357d50a8cbc3a8e556b53e0",
+  "source_commit": "95c69ad60aba9e791b1b3faa66aebc004b4fb2c1",
+  "source_pins": {
+    "functions/experiments/contribution-emulator/guard.js": "e525a211167bc3018fec192a0738d78a87c6e05c34eef532d94a94c5d1f5fc77",
+    "functions/experiments/contribution-emulator/sdk.js": "a29e4d0b362fc324a42ddfddf9c55915091f4849aa597465061cec8d01e6f020",
+    "functions/experiments/contribution-emulator/worker.js": "8ac6b33660749b6b115fa90d7b61808e30519262e3d7a67cfde368beccc4b5c1",
+    "functions/experiments/contribution-emulator/startup-network.js": "35855b3fb9cdeb40dd49efa6ef85e16ed579d4019df45ba51719c5f14efaea72",
+    "functions/experiments/contribution-emulator/preflight.js": "f78b92d8f18c9059c969cf4e9a04173b360ebe323b51ac0a7793d7323b309ddd",
+    "functions/experiments/contribution-emulator/loopback-lookup.js": "24453a9a980191ae321806b2d5d354ab6b57e1432243c9e8e77299694e06acca",
+    "functions/contribution-offline.js": "ba0ce1e53ef1e8c0f70ae2d1428e78a30c31a9323cd90c7f5e3d9b651fdaaf1d",
+    "functions/experiments/publication/artifact.js": "adeb78700486c1541710fe91e109023de8a30ea538564f08f3cd854252886b30",
+    "scripts/run_contribution_emulator.py": "05a0f1bfeb67d0d5e7c9cb92e9a0c16726f079a75d968a575d9981ef9238e25b",
+    "scripts/check_contribution_emulator.py": "eea018269a86724c7c3773bb258652f743441f72a515b4ed283fc37f751c4c9a",
+    "scripts/contribution_offline.py": "7899e339c7f9aa64ab72cff0f7c59a80b2a524d68664a9963fecf053b2e7ad59",
+    "scripts/audit_capacity_phase_a.py": "00384e9335bfcdd4b47d76649cf03069168d4574e7d68f6a02340a1c5524e713",
+    "functions/package-lock.json": "a39381f845aba6e28ec4139e609dbea992340ff3093aa6ae354f381fe8743eec",
+    "functions/test/contribution-emulator-guard.test.js": "270ced425b259992439b7fdc61b489d16eb37a77fa0d8f8e8f170db504be5115",
+    "functions/test/contribution-emulator-service.test.js": "cb8459538a536e5301dd2fd17f17d52e90a51bad5f1cac3a1e06cb9fcfa2ff1d",
+    "tests/test_contribution_emulator.py": "a1c0c39ffb7c5f4aba9c385b22710d4e690b09d4f26da5ab6439da5403515290",
+    "functions/experiments/contribution-emulator/parent-preflight.js": "48aea53254ae76ab51483480bded3f55610f429c3ed60294721580492718a07a"
+  },
+  "cases": [
+    {
+      "case_id": "e1-11-parent-kill-proof",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 1,
+          "peak_rss_bytes": 109207552,
+          "controlled_interruption": true,
+          "termination": {
+            "requested": true,
+            "pid": 30212,
+            "exit_code": 1,
+            "command_succeeded": true
+          },
+          "stop": null
+        },
+        {
+          "attempt": 2,
+          "exit_code": 0,
+          "peak_rss_bytes": 115027968,
+          "controlled_interruption": false,
+          "termination": null,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "e1-11-parent-kill-proof",
+        "status": "passed",
+        "resumed_cursor": 4,
+        "independent": {
+          "complete": true,
+          "publics": 3,
+          "action_readings": 360,
+          "member_rows": 72,
+          "max_absolute_error": 0
+        },
+        "receipt": {
+          "run": "run_11_parent_kill",
+          "binding": "55e0150587065840a1c547c3b07f3eb3e6b4c8391962a604e118ffee2c198f7f",
+          "output_hash": "8842751f8d29c87dc9570ab1777c00ce8b762d5a124d54fe5eebf09c99fb991c",
+          "records": 432,
+          "complete": true
+        },
+        "metrics": {
+          "case": {
+            "deadline": 1796073360470,
+            "reads": 1221,
+            "writes": 673,
+            "bytes": 1077182,
+            "commits": 126,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 5882,
+            "writes": 3011,
+            "bytes": 4582667,
+            "commits": 597
+          },
+          "documents": 2327,
+          "max_request_bytes": 8348,
+          "max_document_bytes": 2757
+        }
+      },
+      "elapsed_seconds": 13.452999999979511
+    }
+  ],
+  "project": "demo-contribution-e1",
+  "initial_free_bytes": 3655024640,
+  "provider_requests": 0,
+  "production_writes": 0,
+  "status": "completed",
+  "reserved_file_bytes": 268435456,
+  "retained_elapsed_seconds": 122.18700000015087,
+  "admitted_case_seconds": 69.40499999979511,
+  "new_file_bytes": 3468612,
+  "ports_closed": true,
+  "elapsed_seconds": 154.40500000026077,
+  "unrun": []
+}

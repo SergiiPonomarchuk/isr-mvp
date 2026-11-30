@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: approved E1 parent-kill proof prepared, 2026-11-30
+## Current checkpoint: Contribution E1 SDK acceptance complete, 2026-11-30
+
+- Author-approved single parent-kill case ran once at 95c69ad after fresh full Node/Python CI passed. Successful forced termination (exit 1), one resume from persisted cursor 4 with the same deadline/counters, and actual SDK/Python 360 action readings / 72 member rows match exactly. Case 13.453 seconds; ports closed. [Final evidence](tasks/Contribution-emulator-e1-evidence/final-sdk-summary.json).
+- Earlier ten-case evidence and failures remain unchanged. All charges retained: 5,882 reads / 3,011 writes / 4,582,667 bytes / 597 commits / 2,327 paths. Whole elapsed 154.405s; admitted case time 69.405s. All original global limits respected; no providers or production writes. Across successful runs, independent parity covers 1,806 action readings and 369 member rows.
+- PR71 is ready for review after final evidence-head CI. Explicit author `merge PR 71` is still required. No more emulator run, no deploy. No application C/ISR weights, source Values, R/E, UI, rules, live data or model changes. Existing exhausted local C3 regression pool remains untouched; fresh full CI passes.
+- Next after merge: specification-first proposal for the application Contribution boundary, including negative-final-ISR policy and versioned current/public/historical snapshots; do not wire scores into application voting without separate approved design. Sol Medium is sufficient for review/merge; no paid AI calls needed.
+
+## Previous checkpoint: approved E1 parent-kill proof prepared, 2026-11-30
 
 - Author approved exactly one additional 120-second verification case, preserving all previous charges and original global limits. [Approved scope](tasks/Contribution-emulator-e1-kill-proof-proposal.md), [new admission](tasks/Contribution-emulator-e1-parent-kill-admission.json).
 - Completed-session carry and same-deadline recovery adapter are implemented. Conservative combined inventory fits: 5,913 reads / 3,019 writes / 4,615,435 bytes / 605 commits / 2,327 paths. Old ten-case evidence remains immutable; no new emulator execution at this source checkpoint.
