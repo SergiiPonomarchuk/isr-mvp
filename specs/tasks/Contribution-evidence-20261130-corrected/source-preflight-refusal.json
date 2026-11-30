@@ -1,0 +1,13 @@
+{
+  "stage": "source_preflight",
+  "complete": false,
+  "code": "duplicate_source_uid",
+  "uid": "2",
+  "entries": 2,
+  "distinct_record_hashes": 2,
+  "pilot_generated": false,
+  "output_directory_created": false,
+  "provider_requests": 0,
+  "production_writes": 0,
+  "resolution": "Exclude all records of every repeated UID; no authoritative version inferred."
+}

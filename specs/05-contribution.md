@@ -1,0 +1,63 @@
+# 05 Contribution
+
+Status: offline implementation, application integration pending. Verified against this Contribution branch based on main1651d91, 2026-11-30. Governing input: the author's CR/CS amendment and explicit current-only CS confirmation. [Task and limits](tasks/Contribution-offline-pilot.md).
+
+## Calculation contract (contribution-offline-1)
+
+An action records observed effects, not an actor's ideals or motives. Its ten domain effects remain signed [-100,100] or null and are never changed by a public reading. Preserved item evidence is not flattened into a second cosine. Values/taxonomy version remains1.0; calculation, mapping and context schema have independent versions. The domain proxy mapping is cr-domains-1 (the18 ordered pairs in the task's accepted contract); the other18 conflicts remain stored and numerically inactive.
+
+For a declared CR preference p in [0,100] and issue activation s in [0,1]:
+
+    kL = 1 + s*(50-p)/50
+    kR = 1 + s*(p-50)/50
+
+Preferences and activations may be null. Missing is neither balanced50 nor inactive0. For each source independently, average all eligible coefficients affecting each domain, or use1 if none apply. Only mapped pairs with both original base domains non-null, known preference and positive known activation are eligible. A grounded balanced50 contributes1; inactive/null pairs do not enter that mean.
+
+## Prepare once per public and effective context
+
+Use the current public's declared CS shifts (four ten-entry arrays, each [-50,50] or null) and **current-issue CS activation only**. For each non-null base domain:
+
+    vCS_i = min(100, max(0, v_i + sum_c tCurrent_c * shiftCurrent_c,i))
+    vPrepared_i = clip(vCS_i * KCurrent_i)
+    clip(x) = min(100, max(-100,x))
+
+Skip unavailable shifts/activations; do not substitute values into null base domains. The four activations need not sum to1. The author's explicit confirmation supersedes the source amendment's max(current,historical) CS formula. Historical CS is retained and validated as provenance, but has no numerical effect. Cache/reuse preparation only for the same immutable public, Values, mapping and current-context inputs. The implementation returns a deeply frozen preparation with a source digest; forged copied preparations are refused.
+
+## Read each historical action
+
+Start with a fresh copy of vPrepared; apply only that action's original public CR preferences and historical issue activation:
+
+    vAction_i = clip(vPrepared_i * KHistoricalAction_i)
+    A_a = cosine(actionDomains_a, vAction)
+
+Clip after each CR stage. Eligibility and the shared non-null comparison mask use original base domains and unchanged action domains. Zero and null differ. No shared dimensions or either zero norm gives A=0. Non-negative Values/coefficients preserve non-negative temporary Values; mixed signed action effects can align positively or negatively. One action's historical adjustment must never accumulate into the next action. Missing historical context gives a fixed diagnostic and no historical correction; invalid, future, cross-issue or conflicting supplied snapshot content refuses.
+
+Snapshot schema value-context-1 contains original issue ID, snapshot ID, effective time, taxonomy1.0, parameters/VoV versions, original public preferences, and historical activations. Record the snapshot effective at message occurrence or task completion, initial snapshot for an issue's first action. Never reconstruct it from current values or legacy action-impact CR. This offline calculator validates supplied records; it does not prove authenticated source membership or automate snapshot selection from a live revision history.
+
+## Force, marks and member history
+
+    Complexity = ExperienceNormal / max(ExperiencePerson, ExperienceMin)
+    Force = Type * TimeHours * Complexity * Result
+    M = sum_category(count_category / sourceMemberCount * coefficient_category)
+    c_a,P = (A_a,P + M_a) * Force_a
+    C_u,P = sum_historical_closed_issue_actions_of_u c_a,P
+    Chat_u,P = C_u,P / (mean_members_P(abs(C)) + 1)
+
+ExperienceMin is positive; the other magnitude inputs are finite/non-negative. Types: task1, voting message.4, task message.3, chat message.1, pure ballot0. Marks: good1, funny.4, flood-.3, rude-.5, foolish-1, unique eligible source raters per category. No raters/no marks gives0; a mark from an absent rater refuses. Marks belong to the origin public and travel with the action. Pure ballots always have zero Force.
+
+Sum actions by canonical timestamp then action ID, retaining every admitted member including no-history C=0. Normalize over all members, with no all-equal=>1 shortcut: all-zero C gives all-zero Chat. No time decay, topic filter, action correction or final ISR clipping is introduced. Reject malformed numeric values, unknown context versions, duplicate IDs and numeric overflow. Existing R/E and the additive ISR formula are unchanged. Resolving negative-final-ISR voting and integrating C into Create/Join/frozen votes are later tasks; the deployed placeholder remains1.
+
+## Values coverage and historical compatibility
+
+The separate offline aggregate weights declared Values by supplied non-negative relevance weights, excluding null per dimension and recording weight/count coverage. With no contributors, return null, including CR. It never changes legacy public-values.js defaults, which currently return50. The public's Values are determined before C; there is no circular C-weighted Values calculation. Unverified legacy CR=50 is not evidence of a grounded preference. Do not repair or re-vectorize source data in this increment.
+
+Force/marks and action history come from supplied offline records. Online authorization, distributed quotas, ledger edit/correction semantics, gISR, AI activation calibration, real snapshot capture, production recalculation, UI and access controls remain outside acceptance. For a context-free present-side calculation, callers supply zero current activations; historical CR may still apply. No general-score feature is implemented.
+
+## Implementation and acceptance
+
+- JS: functions/contribution-offline.js; no application dispatcher imports it.
+- Independent Python: scripts/contribution_offline.py; full structural comparison and numeric tolerance1e-12.
+- Pilot generator: scripts/run_contribution_pilot.js; explicit retained source path/output path, source/file ceilings, deadline, no provider/database imports and non-overwriting outputs.
+- [Pilot evidence and limitations](tasks/Contribution-evidence-20261130-corrected/README.md). Selected retained Values are not a fresh live inventory; generated behavioral histories and context preferences are explicitly synthetic.
+
+Required acceptance: worked examples, partial/overlapping/independent CR, current-only CS, original-null pair eligibility, clipping order, immutable inputs, per-action isolation, malformed data/provenance refusals, Force/marks, signed/no-history normalization and independent pilot parity. Historical failed/superseded artifacts remain identified. See task Status for exact full-suite/CI results.

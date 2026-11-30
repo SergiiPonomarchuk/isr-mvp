@@ -1,3 +1,5 @@
+> **Accepted offline CR/CS update, 2026-11-30:** [Contribution component](../specs/05-contribution.md) and [implementation task](../specs/tasks/Contribution-offline-pilot.md) govern the new offline path. Prepare current-issue CS then current CR once per public, clipping each stage; apply historical CR separately to a fresh copy per action. Historical CS is provenance only. Action effects never change. Null CR is not default50. These rules supersede conflicting CR/CS descriptions, action-derived CR schemas/prompts and worked examples below; unrelated Force/marks and existing workflow rules remain. Analyzer output, live snapshot storage and application integration are not implemented by this offline increment. PD-9 reference selection remains in force; do not restore fixed-five selection from the amendment. Ledger overwrite/correction conflicts remain unresolved and outside scope.
+
 # ISR AI Vectorization Protocol v1.0 (Two-Step with Intelligent Skipping)
 
 **Split-Phase Processing: Domain Discovery → Conditional Item Evaluation**

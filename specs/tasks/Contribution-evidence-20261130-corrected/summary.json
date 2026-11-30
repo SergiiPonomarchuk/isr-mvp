@@ -1,0 +1,137 @@
+{
+  "version": "contribution-offline-1",
+  "mapping": "cr-domains-1",
+  "generator": "contribution-synthetic-1",
+  "complete": true,
+  "source": {
+    "path": "db/values-vector.json",
+    "sha256": "488b701d4c583135c021ecc55d61ace50751d53a0e3786ff4624658e3a76fd2e",
+    "kind": "retained synthetic Values artifact; not current live inventory",
+    "eligible": 210,
+    "reasons": {
+      "deferred": 16,
+      "ambiguous_duplicate_records": 2
+    },
+    "selected": [
+      {
+        "uid": "10",
+        "projection_sha256": "0b5fc5942f7089eb1f5e249378143d03b91936dc058ec30da114706db7a6014f"
+      },
+      {
+        "uid": "100",
+        "projection_sha256": "56a4f028a5d7e8464799fe8db2923db4330769d849743c98c5f73293e58e7f64"
+      },
+      {
+        "uid": "101",
+        "projection_sha256": "32f3ceb4ebd6ddab5b6030285bf654ab438e6ebe62fa6344a86ef0888191afe1"
+      },
+      {
+        "uid": "102",
+        "projection_sha256": "689a04316b038a98e1f27ddf208a5dbbd448cb460338bdf9419285f1ca765870"
+      },
+      {
+        "uid": "103",
+        "projection_sha256": "93f3c1403703188e33d0f138820f8f525013007ce995cd485aab35544e976bb2"
+      },
+      {
+        "uid": "104",
+        "projection_sha256": "bf0acdb037749af1141f03f9596e590638a63b63e27328caa0892d81e77aa654"
+      },
+      {
+        "uid": "105",
+        "projection_sha256": "02095ccaf17ab3036e6f810299eb27a9ff19fc7a2594f73c3306999a62260bf4"
+      },
+      {
+        "uid": "106",
+        "projection_sha256": "8e5b6f2795f659f20dfa7a5fe26c403ffb88a11e6b62e20c83f12355611ed7fb"
+      },
+      {
+        "uid": "107",
+        "projection_sha256": "722f11e1e82f05bf78590cab7de481255138e1c8f5a5e1f485f3f5ca33c85a40"
+      },
+      {
+        "uid": "108",
+        "projection_sha256": "b246d907c9c6d0391fb317431dc74d6fe2fc62c3aad1aeb271c205ff7658f35a"
+      },
+      {
+        "uid": "109",
+        "projection_sha256": "176a1a006308822e6d1af25d97194391156087ede3258a6b0d35a0750c686432"
+      },
+      {
+        "uid": "11",
+        "projection_sha256": "4cceea8080840780e1b66884a9df6618c05c11d5ca787de65a5975703adee618"
+      },
+      {
+        "uid": "110",
+        "projection_sha256": "97cea3d932e730acc4c67a38e668a26d585f7a0ea2cfb851714d7305b0920bbb"
+      },
+      {
+        "uid": "111",
+        "projection_sha256": "633ec5f99f76070c58316090baf18197b7dfa74c8ba5437878f0f5c0da8c603f"
+      },
+      {
+        "uid": "1113",
+        "projection_sha256": "4f1348aff913931e5c3a792d32a165d8459f57546f367fadc73789f16539d0cc"
+      },
+      {
+        "uid": "112",
+        "projection_sha256": "60a12da9d645e51ad78778af8513480745ee2772c72b463d1227d8d88c33df1c"
+      },
+      {
+        "uid": "113",
+        "projection_sha256": "81a70377b5e438c77ae59d37dcb099da7864edf127648e906f254bbe15818e5c"
+      },
+      {
+        "uid": "114",
+        "projection_sha256": "bbe97066c468b671b6837f3989ebdaa9fe4a513741f4935cb432e1716d205fb5"
+      },
+      {
+        "uid": "115",
+        "projection_sha256": "699175046ab05fdb13a86161421d5eee0bb9338371338e17dc0c8c779a742115"
+      },
+      {
+        "uid": "116",
+        "projection_sha256": "d2326c4ec8b5ebd3e0a09585dc64fb493a784f4a909523f15d4e989a2e785153"
+      },
+      {
+        "uid": "1167",
+        "projection_sha256": "ca2086f49858c530ffa71facc1d4cbd4986c005494f16e01c76e5679dc5fa724"
+      },
+      {
+        "uid": "117",
+        "projection_sha256": "67c421625f3ed9ec4a7279994fd0fe1463ddf5c2d93fdbcddb2ae8b772060678"
+      },
+      {
+        "uid": "118",
+        "projection_sha256": "c6282be9e8dd01c654ff72258d7668fc47d39a03659b38fde94e2d1e632fc282"
+      },
+      {
+        "uid": "119",
+        "projection_sha256": "a212c6ab5807281f52b04b72059d675362d169b3aec4aa84d4c2523aaa33bd1c"
+      }
+    ]
+  },
+  "profiles": 24,
+  "actions": 120,
+  "publics": 3,
+  "readings": 360,
+  "zero_force_actions": 24,
+  "negative_member_readings": 0,
+  "positive_member_readings": 72,
+  "independent_check": {
+    "complete": true,
+    "publics": 3,
+    "action_readings": 360,
+    "max_absolute_error": 0
+  },
+  "pilot_sha256": "ed39b1300eecc4fb48222ec3c7b7b5e41173db61499b934d76d37d05f5c0c19c",
+  "elapsed_seconds": 0.3635932,
+  "provider_requests": 0,
+  "production_writes": 0,
+  "limitations": [
+    "No live profile/source binding",
+    "Supplied synthetic contexts and CR preferences",
+    "No application scoring or voting change",
+    "Legacy CR evidence not repaired"
+  ]
+}
