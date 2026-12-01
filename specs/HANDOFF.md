@@ -4,7 +4,15 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: Contribution E1 SDK acceptance complete, 2026-11-30
+## Current checkpoint: PR71 merged; Contribution voting boundary implemented, 2026-12-01
+
+- Author merged PR71 as77fb794; reviewed tree matched and main Node/Python CI passed. E1 SDK-only acceptance is complete; its allowance is spent, no deploy/application C change.
+- Author approved signed ISR plus max(0,ISR) operational voting power, frozen eligible history through discussion Join, and a complete frozen generation at Start Voting. [Task](tasks/Contribution-voting-boundary.md). Feature codex/contribution-voting-boundary is pure/default-off; strict inputs, consistent consumers, zero-power exclusion and immutable history/Join/freeze. Legacy ISR/Lifecycle/dispatchers unchanged.
+- Focused6 Node checks and independent retained-pilot Python comparisons pass; full Node387/seven skips, Python267/four skips. Final full head CI checked before handoff. No DB/emulator/provider/rules/docs/ operation. Sol Medium sufficient.
+- Next: explicit author merge after review. [New SDK proposal](tasks/Contribution-voting-emulator-proposal.md) needs separate implementation/path/resource approval; no automatic experiment. Actual authentication/source capture, persisted token revalidation, DB CAS/races, UI and C3/X/data gates remain separate.
+- Keep standalone C:/isr-mvp/scratch/AI-AGENT-HANDOFF-2026-12-01.md synchronized at author's request. No action/profile regeneration or16-case recovery.
+
+## Previous checkpoint: Contribution E1 SDK acceptance complete, 2026-11-30
 
 - Author-approved single parent-kill case ran once at 95c69ad after fresh full Node/Python CI passed. Successful forced termination (exit 1), one resume from persisted cursor 4 with the same deadline/counters, and actual SDK/Python 360 action readings / 72 member rows match exactly. Case 13.453 seconds; ports closed. [Final evidence](tasks/Contribution-emulator-e1-evidence/final-sdk-summary.json).
 - Earlier ten-case evidence and failures remain unchanged. All charges retained: 5,882 reads / 3,011 writes / 4,582,667 bytes / 597 commits / 2,327 paths. Whole elapsed 154.405s; admitted case time 69.405s. All original global limits respected; no providers or production writes. Across successful runs, independent parity covers 1,806 action readings and 369 member rows.

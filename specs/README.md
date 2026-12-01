@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-12-01): PR71 merged77fb794. [Contribution voting boundary](tasks/Contribution-voting-boundary.md) implements the approved signed-score/nonnegative-power and history/freeze policies as a pure opt-in module; review/merge pending. [Next SDK proposal](tasks/Contribution-voting-emulator-proposal.md) needs separate approval. Application C remains unchanged.
+
 Current checkpoint (2026-11-30): [Contribution E1 SDK acceptance complete](tasks/Contribution-emulator-e1-evidence/final-sdk-summary.json), including explicitly approved forced-shutdown recovery. Review PR71; author merge remains required. Application scoring remains unchanged. Older checkpoints below are historical.
 
 This folder is the single, living specification of the ISR MVP. For each component it records:

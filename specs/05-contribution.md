@@ -1,5 +1,7 @@
 # 05 Contribution
 
+**2026-12-01 approved policy:** retain signed ISR with distinct voting_weight=max(0,ISR); freeze history at Check, recompute discussion Join under that cutoff and freeze a complete generation at Start Voting. [Pure boundary](tasks/Contribution-voting-boundary.md) is implemented for review; SDK/application wiring is pending. Existing issues/calculator remain unchanged.
+
 Status: offline implementation, application integration pending. Verified against this Contribution branch based on main1651d91, 2026-11-30. Governing input: the author's CR/CS amendment and explicit current-only CS confirmation. [Task and limits](tasks/Contribution-offline-pilot.md).
 
 ## Calculation contract (contribution-offline-1)

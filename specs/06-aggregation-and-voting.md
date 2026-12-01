@@ -1,3 +1,5 @@
+> **2026-12-01 approved voting policy:** new Contribution formats preserve signed ISR with distinct max(0,ISR) voting power consistently across options, management, pool and turnout. Zero-power members remain; zero-only ballots cannot create a winner. [Pure boundary](tasks/Contribution-voting-boundary.md) is implemented; legacy application consumers remain unchanged. SDK wiring is pending.
+
 > **Contribution update, 2026-11-30:** [05](05-contribution.md) defines signed C and C/(mean(abs(C))+1) for the isolated offline path. The application still uses constant C-hat1; no existing public, vote weight, R/E normalization or additive aggregation is changed. Do not apply the R/E all-equal shortcut to signed C.
 
 # 06 Aggregation and voting

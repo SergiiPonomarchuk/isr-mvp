@@ -1,3 +1,9 @@
+## 2026-12-01 - Approved Contribution voting and freeze boundary
+
+- Preserve signed ISR while using distinct nonnegative voting power consistently for options, management and turnout. Zero-power ballots cannot establish a winner; members remain included.
+- Add pure immutable history/generation/Join/freeze helpers and independent Python aggregation, reusing the retained120-action pilot; no legacy dispatcher/math changes.
+- Record approved policy/snapshot boundaries and separately gated tiny SDK proposal. No DB/provider/deploy/source generation or old-budget reset.
+
 ## 2026-11-30 - E1 actual SDK parity and recovery-proof gap
 
 ## 2026-11-30 — Contribution E1 recovery proof completed
