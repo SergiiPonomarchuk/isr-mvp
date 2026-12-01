@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: Contribution voting tiny SDK accepted, 2026-12-01
+## Current checkpoint: PR73 merged; Contribution app/UI plan prepared, 2026-12-01
+
+- Author merged PR73 as81f9c37396479635ae27c728aae1c5ec666885cc; reviewed tree matched, main Node/Python CI passed. Tiny SDK six-case allowance complete/spent; application C/UI/live unchanged.
+- [Application/UI local integration spec](tasks/Contribution-application-ui-integration.md) prepared on codex/contribution-ui-plan, documentation only. Reuse actual renderers/controller seams; explicit signed ISR vs voting power, frozen source/rounds, Check/Create/Join, strict mode/cache/version routing and legacy compatibility. Primary is a fixed synthetic scenario; signed control is read-only, not new observed history or arbitrary Analyzer support.
+- New exact demo-contribution-ui/8080/static5810/API5812 paths/resources, eight automated cases and one bounded human preview are PROPOSED, not approved/executed. No code/docs/ or runtime/data/provider/key/browser/deploy change. Sol Medium sufficient; no paid call proposed.
+- Next: full documentation-head CI and explicit author merge of plan PR; then separate implementation/access/resource/human-review approval including sections5-8. Preserve old sources/evidence/pools and16 deferred Values cases. Keep standalone AI-agent handoff updated.
+
+## Previous checkpoint: Contribution voting tiny SDK accepted, 2026-12-01
 
 - Approved six-case session ran once at9a0d8b5 after full CI and gates. All6 pass: stored Values/C/score/power parity, fourth Join/replay/refusals, real Join/Start CAS race, signed/zero/exact30% controls, persisted management/vote/winner/tasks and parent-forced cursor1 recovery on same deadline/counters. [Evidence](tasks/Contribution-voting-emulator-evidence/README.md).
 - Whole86.578s/admitted46.734s; attempted1062 reads/153 writes/238016 bytes/68 commits/103 paths. All approved caps held; independent19 action readings/22 member rows max error0; ports closed. Approval spent, no automatic rerun.
