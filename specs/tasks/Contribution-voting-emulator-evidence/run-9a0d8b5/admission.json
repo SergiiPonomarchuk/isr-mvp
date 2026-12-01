@@ -1,0 +1,61 @@
+{
+  "version": "contribution-voting-emulator-1",
+  "project": "demo-contribution-voting",
+  "host": "127.0.0.1:8187",
+  "session_id": "contribution_voting_20261201_01",
+  "source_pins": {
+    "functions/experiments/contribution-voting/guard.js": "d1d57f491dc1e1efd25dacebe1cb99b92003256b2870d821c144ce32f2418669",
+    "functions/experiments/contribution-voting/sdk.js": "78de325b12fe091528a7c31bae3eada5dd40af032b6049f165ea5cd41f088a75",
+    "functions/experiments/contribution-voting/loopback-lookup.js": "24453a9a980191ae321806b2d5d354ab6b57e1432243c9e8e77299694e06acca",
+    "functions/experiments/contribution-voting/startup-network.js": "070cfe06e2877eec95f0b405a9e87c6759d03ecb3b66f6b3ce68f0c32b8ddd9e",
+    "functions/experiments/contribution-voting/fixture.js": "c856eab8caf1dc501f2dacac8bf235bb37684c0809613c39665b2486810416ec",
+    "functions/experiments/contribution-voting/service.js": "ff0f9a23a50ae8997ed287b2cf4a0f7d6e2b2e91603aeaee0583085c713c088a",
+    "functions/experiments/contribution-voting/cases.js": "9506ef708f61cd153dfce0f71918ecb471152f9bb56382ae10723c4be32ad6d9",
+    "functions/experiments/contribution-voting/preflight.js": "9bf66421a1eb42437d6173f1ebc1495d5ead0d36a333baa3a7111823eb2004a0",
+    "functions/experiments/contribution-voting/worker.js": "01e79c88d4e8745ce4a80d52d01e9299cef0155053c8f365f109be5958e6344a",
+    "functions/contribution-voting.js": "a736996b04d8e58661a96a00617afd5ed6610a0c850bbcb7de45f877a93d1dfc",
+    "functions/contribution-offline.js": "ba0ce1e53ef1e8c0f70ae2d1428e78a30c31a9323cd90c7f5e3d9b651fdaaf1d",
+    "functions/isr.js": "0f0db88cee6683a28d58cb87bd88cfee305ecfc1d54390419b41d61d831f4f16",
+    "functions/lifecycle.js": "2dec0fa7b10efdedb71f08caa717837301fc6e7ab824bc486a290cd4cf9fb79b",
+    "functions/experiments/publication/artifact.js": "adeb78700486c1541710fe91e109023de8a30ea538564f08f3cd854252886b30",
+    "functions/package-lock.json": "a39381f845aba6e28ec4139e609dbea992340ff3093aa6ae354f381fe8743eec",
+    "scripts/run_contribution_voting_emulator.py": "7d90aff79a1eca955293e8ad6b8599e1136e7180ed4c7d1872d75e989475577f",
+    "scripts/check_contribution_voting_emulator.py": "1e1d1e2be70fd665eb349296e49d1340bdece282ea9a18037450626205ba0d08",
+    "scripts/contribution_offline.py": "7899e339c7f9aa64ab72cff0f7c59a80b2a524d68664a9963fecf053b2e7ad59",
+    "scripts/contribution_voting.py": "f009f574f3bf9a7e94e465dfbf38e525bdd269eef82c5586ef409c704eca54a6",
+    "scripts/isr_core.py": "d51fdb7ec6e97991d2370244ca3409f66098a639f6e0296c9caa3c1dae249cc1",
+    "scripts/audit_capacity_phase_a.py": "00384e9335bfcdd4b47d76649cf03069168d4574e7d68f6a02340a1c5524e713",
+    "functions/test/contribution-voting-emulator.test.js": "7f9b5455a12a12ca854cf89fe1e7fc4f398043eab75dd3b5313b59d6ebe95736",
+    "tests/test_contribution_voting_emulator.py": "45c8ed2618e9476ea0b4770a28c3187b938f91bed6e0b2f0e93057bbe2f8e313",
+    "specs/tasks/Contribution-evidence-20261130-corrected/pilot.json": "ed39b1300eecc4fb48222ec3c7b7b5e41173db61499b934d76d37d05f5c0c19c",
+    "specs/tasks/Contribution-voting-emulator-evidence/offline-inventory-final.json": "30820e298c4a4cf4fd1bd506e7b64b8161464a5bb53f440b814f0e0da4c5e7e8"
+  },
+  "fixture_hash": "d0648cb68e162439bbdf05329169b7b4a6ab8e91a58da1ef1f1ca249d34af30c",
+  "source_ids": {
+    "members": [
+      "10",
+      "100",
+      "101",
+      "102"
+    ],
+    "actions": [
+      "synthetic-action-10-0",
+      "synthetic-action-100-0",
+      "synthetic-action-101-0",
+      "synthetic-action-102-0"
+    ],
+    "public_id": "synthetic-target-0"
+  },
+  "cases": [
+    "cv-01-source-parity",
+    "cv-02-join-replay",
+    "cv-03-join-freeze-race",
+    "cv-04-signed-zero",
+    "cv-05-voting-outcome",
+    "cv-06-parent-recovery"
+  ],
+  "whole_case_ms": 120000,
+  "whole_session_seconds": 900,
+  "admitted_case_seconds_limit": 720,
+  "file_reservation_bytes": 134217728
+}

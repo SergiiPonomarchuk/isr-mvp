@@ -1,0 +1,109 @@
+{
+  "version": "contribution-voting-emulator-1",
+  "network_calls": 0,
+  "cases": [
+    {
+      "case_id": "cv-01-source-parity",
+      "reads": 86,
+      "writes": 25,
+      "bytes": 51318,
+      "commits": 9,
+      "max_request": 16155,
+      "max_document": 10970,
+      "reserved_reads": 110,
+      "reserved_writes": 33,
+      "reserved_bytes": 67702,
+      "reserved_commits": 15
+    },
+    {
+      "case_id": "cv-02-join-replay",
+      "reads": 82,
+      "writes": 16,
+      "bytes": 26753,
+      "commits": 6,
+      "max_request": 13531,
+      "max_document": 10969,
+      "reserved_reads": 106,
+      "reserved_writes": 24,
+      "reserved_bytes": 43137,
+      "reserved_commits": 12
+    },
+    {
+      "case_id": "cv-03-join-freeze-race",
+      "reads": 221,
+      "writes": 37,
+      "bytes": 58660,
+      "commits": 16,
+      "max_request": 13543,
+      "max_document": 10975,
+      "reserved_reads": 245,
+      "reserved_writes": 45,
+      "reserved_bytes": 75044,
+      "reserved_commits": 22
+    },
+    {
+      "case_id": "cv-04-signed-zero",
+      "reads": 2,
+      "writes": 1,
+      "bytes": 5017,
+      "commits": 1,
+      "max_request": 5017,
+      "max_document": 4821,
+      "reserved_reads": 26,
+      "reserved_writes": 9,
+      "reserved_bytes": 21401,
+      "reserved_commits": 7
+    },
+    {
+      "case_id": "cv-05-voting-outcome",
+      "reads": 422,
+      "writes": 30,
+      "bytes": 31079,
+      "commits": 16,
+      "max_request": 2924,
+      "max_document": 1566,
+      "reserved_reads": 446,
+      "reserved_writes": 38,
+      "reserved_bytes": 47463,
+      "reserved_commits": 22
+    },
+    {
+      "case_id": "cv-06-parent-recovery",
+      "reads": 140,
+      "writes": 33,
+      "bytes": 54864,
+      "commits": 14,
+      "max_request": 13535,
+      "max_document": 10971,
+      "reserved_reads": 164,
+      "reserved_writes": 41,
+      "reserved_bytes": 71248,
+      "reserved_commits": 20
+    }
+  ],
+  "conservative_totals": {
+    "reads": 1097,
+    "writes": 190,
+    "bytes": 325995,
+    "commits": 98
+  },
+  "distinct_documents": 97,
+  "max_request_bytes": 16155,
+  "max_document_bytes": 10975,
+  "source_ids": {
+    "members": [
+      "10",
+      "100",
+      "101",
+      "102"
+    ],
+    "actions": [
+      "synthetic-action-10-0",
+      "synthetic-action-100-0",
+      "synthetic-action-101-0",
+      "synthetic-action-102-0"
+    ],
+    "public_id": "synthetic-target-0"
+  },
+  "fixture_hash": "d0648cb68e162439bbdf05329169b7b4a6ab8e91a58da1ef1f1ca249d34af30c"
+}

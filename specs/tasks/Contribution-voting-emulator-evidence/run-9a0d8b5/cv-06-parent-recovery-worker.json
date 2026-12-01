@@ -1,0 +1,30 @@
+{
+  "case_id": "cv-06-parent-recovery",
+  "status": "passed",
+  "resumed_cursor": 1,
+  "independent": {
+    "complete": true,
+    "action_readings": 4,
+    "member_rows": 4,
+    "max_absolute_error": 0
+  },
+  "metrics": {
+    "case": {
+      "deadline": 1796136114629,
+      "reads": 140,
+      "writes": 33,
+      "bytes": 54864,
+      "commits": 14,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 1062,
+      "writes": 153,
+      "bytes": 238016,
+      "commits": 68
+    },
+    "documents": 103,
+    "max_request_bytes": 4603,
+    "max_document_bytes": 1338
+  }
+}

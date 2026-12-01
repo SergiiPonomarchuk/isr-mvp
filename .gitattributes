@@ -8,3 +8,14 @@ specs/tasks/Contribution-emulator-e1-evidence/*.jsonl -text
 
 specs/tasks/Contribution-emulator-e1-evidence/**/*.json -text
 specs/tasks/Contribution-emulator-e1-evidence/**/*.jsonl -text
+
+# Preserve new Contribution voting admission/source/evidence byte pins.
+functions/experiments/contribution-voting/*.js -text
+scripts/run_contribution_voting_emulator.py -text
+scripts/check_contribution_voting_emulator.py -text
+functions/test/contribution-voting-emulator.test.js -text
+tests/test_contribution_voting_emulator.py -text
+specs/tasks/Contribution-voting-emulator-admission.json -text
+specs/tasks/Contribution-voting-emulator-evidence/**/*.json -text
+specs/tasks/Contribution-voting-emulator-evidence/**/*.jsonl -text
+specs/tasks/Contribution-voting-emulator-evidence/*.json -text

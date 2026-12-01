@@ -1,0 +1,29 @@
+{
+  "case_id": "cv-01-source-parity",
+  "status": "passed",
+  "independent": {
+    "complete": true,
+    "action_readings": 3,
+    "member_rows": 3,
+    "max_absolute_error": 0
+  },
+  "metrics": {
+    "case": {
+      "deadline": 1796136074982,
+      "reads": 86,
+      "writes": 25,
+      "bytes": 51318,
+      "commits": 9,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 86,
+      "writes": 25,
+      "bytes": 51318,
+      "commits": 9
+    },
+    "documents": 21,
+    "max_request_bytes": 16155,
+    "max_document_bytes": 10970
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "case_id": "cv-03-join-freeze-race",
+  "status": "passed",
+  "race": {
+    "winner": "join",
+    "loser_refused": true,
+    "round_hash": "181cd21c14dd1779c35481331426b63cd090f7b000c809a5ccb82dd3fcbfb6aa"
+  },
+  "independent": {
+    "complete": true,
+    "action_readings": 4,
+    "member_rows": 4,
+    "max_absolute_error": 0
+  },
+  "metrics": {
+    "case": {
+      "deadline": 1796136085869,
+      "reads": 330,
+      "writes": 48,
+      "bytes": 68985,
+      "commits": 22,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 498,
+      "writes": 89,
+      "bytes": 147056,
+      "commits": 37
+    },
+    "documents": 63,
+    "max_request_bytes": 13543,
+    "max_document_bytes": 10975
+  }
+}

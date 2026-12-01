@@ -1,0 +1,33 @@
+{
+  "case_id": "cv-05-voting-outcome",
+  "status": "passed",
+  "independent": {
+    "complete": true,
+    "action_readings": 4,
+    "member_rows": 4,
+    "max_absolute_error": 0
+  },
+  "outcome": {
+    "winner": 0,
+    "tasks": 1
+  },
+  "metrics": {
+    "case": {
+      "deadline": 1796136101634,
+      "reads": 422,
+      "writes": 30,
+      "bytes": 31079,
+      "commits": 16,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 922,
+      "writes": 120,
+      "bytes": 183152,
+      "commits": 54
+    },
+    "documents": 80,
+    "max_request_bytes": 2924,
+    "max_document_bytes": 1566
+  }
+}
