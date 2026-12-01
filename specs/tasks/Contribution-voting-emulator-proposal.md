@@ -40,3 +40,5 @@ Use exact command/case/source IDs in committed admission before executing. Cases
 Independent actual stored-data parity, retained hash manifest, measured counts/bytes/time/RSS/disk, race/replay/termination receipts, all target ports closed, required full suites and final CI. Actual UI/human acceptance, larger scale, production source access, deploy and migration are later plans.
 
 Recommended order: review/merge pure-boundary PR on author instruction; then review this emulator implementation/resource/path scope. No test command is provided until exact adapter, preflight and source-pinned admission are ready. Approving the two voting/temporal policies alone did not approve this experiment.
+
+2026-12-01 continuation: author explicitly approved emulator integration including sections3-5. Implementation/preflight/admission are on codex/contribution-voting-emulator; see Contribution-voting-emulator-implementation.md. This supersedes earlier pending-approval text for this exact tiny session only. No actual run at this checkpoint.

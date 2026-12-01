@@ -1,0 +1,4 @@
+"use strict";
+const pilot=require('../../../specs/tasks/Contribution-evidence-20261130-corrected/pilot.json');
+function fixture(){const ids=pilot.members.slice(0,4),p=structuredClone(pilot.publics[0]);return {version:'cv-fixture-1',derivation:'synthetic R/E and repeated retained public Values; actions unchanged',members:ids,profiles:ids.map((uid,i)=>({uid,R:(i+1)*.15,E:i+1,values:{domains:p.domains,preferences:p.preferences,shifts:p.shifts}})),actions:ids.map(uid=>structuredClone(pilot.actions.find(a=>a.actor_uid===uid))),cutoff:'2026-12-01T00:00:00.000Z',source_id:'retained-four-action-ledger',public_id:p.public_id,activation:p.activation,weights:{w_relevance:.7,w_expertise:.1,w_contribution:.2},options:[{title:'Professional lock repair',steps:['Inspect completed lock repair']},{title:'Temporary repair',steps:['Inspect temporary repair']}]};}
+module.exports={fixture};

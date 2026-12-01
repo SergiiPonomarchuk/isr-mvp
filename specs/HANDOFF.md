@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: PR71 merged; Contribution voting boundary implemented, 2026-12-01
+## Current checkpoint: Contribution voting SDK integration prepared, 2026-12-01
+
+- PR72 merged cf6c8cf, reviewed tree/main CI verified. Author then approved the tiny Contribution voting emulator integration including sections3-5. [Implementation](tasks/Contribution-voting-emulator-implementation.md), [admission](tasks/Contribution-voting-emulator-admission.json).
+- Feature codex/contribution-voting-emulator implements isolated exact target/paths/quotas, persisted reconstruction, sealed generation visibility, actor/content/revision receipts, management support, Join/freeze CAS and stored outcome/tasks. Six-case independent fake-store checks pass. Final inventory1097 reads/190 writes/325995 bytes/98 commits/97 paths fits approved caps.
+- Actual run has not occurred: commit/final full CI first; startup requires2GiB free RAM (last check1.85GiB; author asked to free memory). Do not lower limits or close user applications. Once gates pass, run the exact source-pinned six-case schedule once; stop on technical failure, no automatic rerun. Preserve all charges/evidence. No app dispatcher/provider/live/UI/rules/docs/ change or generation.
+- Sol Medium sufficient, no paid calls. Keep standalone AI-agent handoff synchronized. Later actual-source authentication, UI/cutover, C3/X and16 deferred Values cases remain separate.
+
+## Previous checkpoint: PR71 merged; Contribution voting boundary implemented, 2026-12-01
 
 - Author merged PR71 as77fb794; reviewed tree matched and main Node/Python CI passed. E1 SDK-only acceptance is complete; its allowance is spent, no deploy/application C change.
 - Author approved signed ISR plus max(0,ISR) operational voting power, frozen eligible history through discussion Join, and a complete frozen generation at Start Voting. [Task](tasks/Contribution-voting-boundary.md). Feature codex/contribution-voting-boundary is pure/default-off; strict inputs, consistent consumers, zero-power exclusion and immutable history/Join/freeze. Legacy ISR/Lifecycle/dispatchers unchanged.
