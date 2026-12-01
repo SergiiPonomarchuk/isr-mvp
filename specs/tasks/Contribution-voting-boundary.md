@@ -1,6 +1,6 @@
 # Contribution application boundary: signed scores and voting power
 
-2026-12-01. Author approved both proposed policies with вЂњok, goвЂќ: preserve signed ISR and use max(0,ISR) consistently as voting power; freeze eligible history at Check, recompute on discussion Join using that cutoff, freeze one complete generation at Start Voting. Based on main77fb794; PR71 is merged and its SDK-only acceptance remains unchanged.
+2026-12-01. Author approved both proposed voting/temporal policies with ok, go. Based on main77fb794; PR71 merged, SDK-only acceptance unchanged.
 
 ## Authorized increment and plan
 

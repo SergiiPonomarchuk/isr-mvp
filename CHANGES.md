@@ -1,17 +1,17 @@
-## 2026-11-30 - E1 actual SDK parity and recovery-proof gap
-
-## 2026-12-01 — Approved Contribution voting and freeze boundary
+## 2026-12-01 - Approved Contribution voting and freeze boundary
 
 - Preserve signed ISR while using distinct nonnegative voting power consistently for options, management and turnout. Zero-power ballots cannot establish a winner; members remain included.
 - Add pure immutable history/generation/Join/freeze helpers and independent Python aggregation, reusing the retained120-action pilot; no legacy dispatcher/math changes.
 - Record approved policy/snapshot boundaries and separately gated tiny SDK proposal. No DB/provider/deploy/source generation or old-budget reset.
 
-## 2026-11-30 — Contribution E1 recovery proof completed
+## 2026-11-30 - E1 actual SDK parity and recovery-proof gap
+
+## 2026-11-30 � Contribution E1 recovery proof completed
 
 - One explicitly approved additional emulator case proves parent-forced shutdown, same-deadline/counter resume from stored cursor 4, and independent 360/72 read-back parity. Retain all original attempts and evidence.
 - Original global caps respected; all ports closed; E1 SDK-only acceptance complete. Application scores, production, providers, UI and rules remain unchanged.
 
-## 2026-11-30 — Approved E1 forced-shutdown proof preparation
+## 2026-11-30 � Approved E1 forced-shutdown proof preparation
 
 - Add one explicitly approved parent-kill verification case with hash-bound completed-session carry; retain all old charges, cases, paths and deadlines under the unchanged global limits.
 - Preflight the fresh seed and same-deadline recovery before launch; require successful parent termination and actual stored cursor 4 on resume. No additional emulator case executed at this checkpoint.
@@ -279,11 +279,11 @@ Author confirmed both interpretation rules. Prompt v5 respects explicit narrowin
 
 Completed all 14 pinned case outcomes, preserving two source-verified v3 cases and running 12 v4 reviews. Ten pass, three clarification and one not_consistent; repeated clarification and unsupported public-policy-only reasoning remain unresolved. Nineteen cumulative reviews, 13 embedding texts, US$0.296917 reserved under original limits. No more calls, live writes or deployment; report specs/tasks/M3-aligned-pilot-report.md. All passes are single-reference; no multi-reference/full-population acceptance claimed.
 
-## 2026-11-17 — Grounding prompt v3 and two actual pilot passes
+## 2026-11-17 � Grounding prompt v3 and two actual pilot passes
 
 Author-approved input quotation clarification passed the lock/pothole cases. Playground response was rejected for neighborhood versus street_segment reference scope. Seven cumulative reviews, three embedding texts, US$0.098801 reserved; no further call or live write. Completed free prompt/validator contract audit and prepared bounded alignment/completion proposal; see specs/tasks/M3-grounding-pilot-report.md. Models, math and validation unchanged.
 
-## 2026-11-17 — Approved technical continuation and grounded-output stop
+## 2026-11-17 � Approved technical continuation and grounded-output stop
 
 Added cumulative 20-attempt continuation preserving all prior reservations and receipts. Diagnosed provider schema state complexity, simplified provider-only constraints while retaining strict validation, and obtained model output. The model copied a reference title as an aspect; strict input grounding rejected it. Four cumulative reviews, zero embeddings, US$0.055576 reserved. No further semantic prompt work or provider request; concrete next proposal in specs/tasks/M3-technical-continuation-report.md. No production/deployment/scoring changes.
 
@@ -439,7 +439,7 @@ Author authorized merge of PR #32. Retargeted directly to main, including the ap
 
 Require unique active titles (case/whitespace normalized), including across locations and beyond the shortlist. Recheck atomically at Create; closed titles may be reused. Remove Continue and enable Create once any required explanation is entered. Node/Python and revised emulator tests passed; author accepted the revised UI; separate creation independently verified read-only on the emulator.
 
-## 2026-11-13 вЂ” U10 similar active issues and explicit joining
+## 2026-11-13 — U10 similar active issues and explicit joining
 
 Approved similar-issue Check flow with Open/member status, explicit discussion-phase Join beyond the initial 100-member cap, and explained separate creation. Recheck/Create and membership writes are transactional; completed creation retries return their original result. Reuse compatible issue vectors and show legacy semantic-coverage limits. Added recorded eight-text calibration and real-handler emulator regressions. Updated U10, data model, relevance and handoff. Author browser acceptance passed duplicate Check and explicit Join to 101; remaining browser cases are pending. No deployment, live writes or rules changes.
 
@@ -526,7 +526,7 @@ Spec: `specs/tasks/P2-homes-and-property.md` (approved 2026-11-10, with the auth
   - **The move:** every home moves to its building's point (address and unit kept; `building` added).
   - **Andim:** its 45 families get city houses around the Andim point, with fictional addresses.
 - **Objects:**
-  - **In apartment blocks:** shops, pharmacies, cafГ©s and salons on an apartment estate's point move to a block's ground floor.
+  - **In apartment blocks:** shops, pharmacies, cafés and salons on an apartment estate's point move to a block's ground floor.
   - **Out of the estates:** other objects inside an estate move just outside (20-300 m), with fictional addresses.
   - **New names:** the 63 numbered objects are renamed ("School 3" -> "Riverside School"; the typos "Phatmacy" and "Kindergarden" are gone).
   - **Workers:** everyone who works at an object follows it.
@@ -564,7 +564,7 @@ Spec: `specs/tasks/A5-local-residential-scope.md`, author's approved P2 locality
 Spec: `specs/tasks/U8-map-tiles.md` (author: option a). Merged after U6.
 
 ### What changed
-- **The tiles:** the map's tiles come from `tile.openstreetmap.org` under the OSMF tile usage policy, with the credit "В© OpenStreetMap contributors". Before, they came from Google's own tile servers without a key or account, which Google's terms do not allow.
+- **The tiles:** the map's tiles come from `tile.openstreetmap.org` under the OSMF tile usage policy, with the credit "© OpenStreetMap contributors". Before, they came from Google's own tile servers without a key or account, which Google's terms do not allow.
 - **One setting:** the URL and the credit live in one constant (`MAP_TILES` in `prototype/js/main.js`). The same credit covers U6's place search.
 - **Dead code removed:** the Google Maps JavaScript API branches never ran, because the page never loaded that library.
 
@@ -595,7 +595,7 @@ Spec: `specs/tasks/U6-issue-location.md` (author: "U6 approved"; "keep the serve
   - it sends at most 1 request a second per instance;
   - it caches answers for 30 days in `geocode_cache`;
   - the switch `config/geocoding` {enabled} can turn it off without a deploy;
-  - it credits "В© OpenStreetMap contributors".
+  - it credits "© OpenStreetMap contributors".
 - **The draft and Create:** the draft keeps the point, its source, a label and the Analyzer's reference. Create uses the draft's point; a different body point gets 409 "The location changed after the check: check again". The issue stores `location_source` and `location_reference`.
 - **The browser:**
   - the form starts at the creator's home, not the Basel centre;
@@ -757,13 +757,13 @@ Spec: `specs/tasks/U3-message-sorting.md` (approved 2026-11-09 with the author's
 
 ### What changed
 - **Message sort buttons:** the message list of the Chat, Voting and ToDo views has the buttons **date, ISR, R, E**.
-  - Date shows newest first; ISR, R and E show the highest first. Pressing the active button again reverses the order (the arrow shows в†“ or в†‘).
+  - Date shows newest first; ISR, R and E show the highest first. Pressing the active button again reverses the order (the arrow shows ↓ or ↑).
   - Messages whose author has no value go last.
   - The description stays on top.
   - The choice is kept while the page is open, for every topic. (`prototype/js/main.js`)
 - **Values on each message:** each author's line shows their values in this ad-hoc public on the right, for example `0.93 R 22 E 2.05` (ISR, R in percent, E; "N/A" when missing). They are read from the public's member documents, the A1 source. (`main.js`, `prototype/styles.css`)
 - **Dashboard order:**
-  - The summary strip reads "Discussions В· Active votes В· To Do".
+  - The summary strip reads "Discussions · Active votes · To Do".
   - The cards are ordered Chat, Voting, To Do; Voting keeps the wider column.
   - The tour text follows the new order. (`main.js`, `prototype/index.html`, `styles.css`)
 - **Test:** `functions/test/message_sort.test.js` runs the sort comparator taken from `main.js` and checks the views, the value format and the order of the strip and the cards.
@@ -912,9 +912,9 @@ Branch `ui-smoke-fixes`. Spec: `specs/tasks/U1-smoke-test-fixes.md`. Both bugs p
 
 - **Voting did not update after "Vote"**: the live listeners of the voting view and of a second detail view called `ensureTopicLocation`, defined inside `initRealTimeDashboardSync` and not visible to them, so every change of the issue or discussion threw a `ReferenceError` before the redraw (only new chat messages redrew the view). The function now sits at the top level of `main.js` (no logic change). Emulator: totals and selection update immediately on vote and re-vote.
 - **Duplicate names in the step-owner lists** ("Propose option" and task step assignment): `participants[]` holds each id as text and as a number; the lists are now deduplicated by id.
-- **Recorded for the paper, not changed**: for an issue without a stored location `ensureTopicLocation` invents one near Basel with Ој/Пѓ from a hash of the title, for display only (`main.js`, the function's body); this applies to the 112 seeded publics without a location.
-- **Live**: merged as #5, hosting released 2026-11-08 17:06; verified by the author: voting updates immediately, each name once. Seen during the test and left for roadmap stage 2: the voting list shows the cached `isr_scores` (1.5 Г— floored relevance, e.g. 1.20) while the topic card shows the member ISR (e.g. 0.44); the vote tally uses the cached number (C-34).
-- **Smoke test results (live, 2026-11-08)**: login by adopting a profile works; Check в†’ Create works after the memory fix (100 members); proposing an option with cost, funding source and resources works; voting works but needed this fix to update immediately. Noted for the next UI task: Esc closes the whole new-issue window even while the geotag map is open; the geotag button downloads all profiles in the browser to show the nearest distance.
+- **Recorded for the paper, not changed**: for an issue without a stored location `ensureTopicLocation` invents one near Basel with μ/σ from a hash of the title, for display only (`main.js`, the function's body); this applies to the 112 seeded publics without a location.
+- **Live**: merged as #5, hosting released 2026-11-08 17:06; verified by the author: voting updates immediately, each name once. Seen during the test and left for roadmap stage 2: the voting list shows the cached `isr_scores` (1.5 × floored relevance, e.g. 1.20) while the topic card shows the member ISR (e.g. 0.44); the vote tally uses the cached number (C-34).
+- **Smoke test results (live, 2026-11-08)**: login by adopting a profile works; Check → Create works after the memory fix (100 members); proposing an option with cost, funding source and resources works; voting works but needed this fix to update immediately. Noted for the next UI task: Esc closes the whole new-issue window even while the geotag map is open; the geotag button downloads all profiles in the browser to show the nearest distance.
 
 ## R0: keep the live MVP alive, consolidate A2/A3 (2026-11-07)
 
@@ -925,28 +925,28 @@ Branch `r0-keep-alive` (from `a3-options-and-g-anchors`). Spec: `specs/tasks/R0-
 - `scripts/check_rules_emulator.py`: 13 unauthenticated checks on the emulator (reads and writes allowed in the prototype collections, every `issue_drafts` access denied). All pass.
 - `scripts/backup_firestore.py`: full read-only JSON backup of all collections and subcollections, with typed values (timestamps, GeoPoints, vectors, references), its own retries, `.part` files and `--resume`; refuses folders inside the repository.
 - `.github/workflows/tests.yml`: Python (numpy) and Node 22 unit tests on every push and pull request. Green on GitHub for this branch.
-- Runbook (spec В§6) with `firebase deploy --dry-run` before the real deploy.
+- Runbook (spec §6) with `firebase deploy --dry-run` before the real deploy.
 
 ### Live backup (read-only, on the author's request)
-- `A:\ISR\mvp\dbbackupВ‚6-11-07`, finished 2026-11-07 01:32 UTC: actions 1,188; discussions 192 (+1,694 messages); issues 80; microcommunities 192; microcommunity_members 3,099; user_packs 37; user_vectors 9,150; users 9,151; total 24,783 documents (all equal to the 2026-10-12 export).
+- `A:\ISR\mvp\dbbackup6-11-07`, finished 2026-11-07 01:32 UTC: actions 1,188; discussions 192 (+1,694 messages); issues 80; microcommunities 192; microcommunity_members 3,099; user_packs 37; user_vectors 9,150; users 9,151; total 24,783 documents (all equal to the 2026-10-12 export).
 - The first attempt stopped on `user_vectors` (a network timeout, then an `AttributeError` inside the Firestore client's own retry path, `query.py:282`). Its incomplete folder was removed; the script now pages 100 documents at a time, retries by itself (up to 7 times, back-off to 60 s) and can resume. The second run needed many retries on `user_vectors` and completed.
 - A second backup is due right before the live migrations.
 
 ### Checks
 - Dress rehearsal on the emulator (fresh seed with names): backup 23,558 documents; A2 dry run and apply (3,045 recomputed, 4 memberships removed); A3 dry run and apply (1,225 recomputed); both second runs change nothing, also A2 after A3.
-- Prototype on the emulator under the new rules: discussions load, writes work, `issue_drafts` read is `permission-denied`; Check в†’ Create still works through the functions.
+- Prototype on the emulator under the new rules: discussions load, writes work, `issue_drafts` read is `permission-denied`; Check → Create still works through the functions.
 - Functions load without emulator variables (exports `analyzeIssue`, `createIssue`, `checkIssue`). The `?emulator=1` switch only acts on localhost.
 - Versions: firebase-tools 14.1.0, firebase-functions 6.6.0 (the emulator says outdated; not upgraded in R0), firebase-admin 12.7.0, @google/generative-ai 0.21.0 (old SDK; replaced in roadmap stage 1).
 
 ### Live runbook (2026-11-07/08)
 - **Pull request** [SergiiPonomarchuk/isr-mvp#2](https://github.com/SergiiPonomarchuk/isr-mvp/pull/2), CI green, merged by the author (merge commit `f3f3bed`).
-- **Pre-migration backup** (agent, read-only): `A:\ISR\mvp\dbbackupВ‚6-11-07-pre-migration`, 24,783 documents, same counts as the first backup.
+- **Pre-migration backup** (agent, read-only): `A:\ISR\mvp\dbbackup6-11-07-pre-migration`, 24,783 documents, same counts as the first backup.
 - **Deploy** (author): `firebase deploy --dry-run` passed; it also enabled the Cloud Functions, Eventarc and Firebase Extensions APIs (Cloud Functions had been off, so no functions were live before). The real deploy released the rules and hosting, but the three functions failed to build: the build ran as the default Compute Engine account `607980677162-compute@developer.gserviceaccount.com`, which had no roles (the project is in an organization, which no longer grants that account rights automatically).
 - **Fix** (author): granted that account `roles/cloudbuild.builds.builder` (build) and `roles/datastore.user` (the functions run as it and read Firestore); deleted the three functions left in state FAILED; redeployed. `analyzeIssue`, `checkIssue`, `createIssue` created (Node.js 22, 2nd gen, us-central1); an empty POST returns HTTP 400 (public, running). Container image cleanup policy: 1 day.
 - **A2 live**: dry run (agent) identical to the `claude_export/` dry run; applied (author): 3,135 updates; second dry run: no changes. Report `specs/tasks/A2-migration-report-live.md`.
 - **A3 live**: dry run (agent): 73 publics, 1,200 members; the app-written public `7P45rAMiYJILlWsiFeaW` was skipped because its 25 member docs store `user_id` as text while `users` stores numbers (the export had converted them, so the rehearsal did not show it). Applied (author): 1,200 updates; second dry run: 73 up to date, no changes. Report `specs/tasks/A3-migration-report-live.md`.
-- **Follow-up** (branch `r0-followup`): both migrations now normalise member user ids at load (`norm_uid`); 2 new tests. A live dry run with the fix recomputes `7P45вЂ¦` (25 members, nearest anchor home) with no change to G, relevance or ISR; applying it only adds `G_anchor_type`.
-- **A3 for `7P45вЂ¦`** (author, after #3): 25 updates, nearest anchor home, no change to G, relevance or ISR. Report `specs/tasks/A3-migration-report-live-2.md`.
+- **Follow-up** (branch `r0-followup`): both migrations now normalise member user ids at load (`norm_uid`); 2 new tests. A live dry run with the fix recomputes `7P45…` (25 members, nearest anchor home) with no change to G, relevance or ISR; applying it only adds `G_anchor_type`.
+- **A3 for `7P45…`** (author, after #3): 25 updates, nearest anchor home, no change to G, relevance or ISR. Report `specs/tasks/A3-migration-report-live-2.md`.
 - **Hosting was not live**: the first combined deploy uploaded the site but never released it (Firebase releases hosting only when the whole deploy succeeds); the live channel's last release was 2026-05-26 and served "Site Not Found". `firebase deploy --only hosting` released it. Runbook lesson: after a failed combined deploy, deploy hosting separately.
 - **Smoke test**: login by adopting a profile works; **Check failed** with HTTP 500: "Memory limit of 256 MiB exceeded with 268 MiB used" (`checkIssue`). Live `user_vectors` documents hold every skill vector besides the profile vector; the emulator seed had profile vectors only and the emulator has no memory limit.
 - **Fix** (branch `r0-memory-fix`): `checkIssue` and `createIssue` read only `uid` and `profile_vector` (`getAll` with `fieldMask`) and run with 512 MiB. Emulator check: same 123 members and S values. `firebase.json`: hosting ignores `scratch/**` (57 developer scripts had been published; no secrets in them).
@@ -963,7 +963,7 @@ Branch `a3-options-and-g-anchors` (from `a2-expertise-cleanup`). Spec: `specs/ta
 - The form shows the issue's analysed needs (`resources_needed`, money first) read-only as guidance.
 - Option cards, the option window and the voting view show cost, funding source and resources; older options show "not stated". The new texts are HTML-escaped.
 
-**G** (`functions/geo.js` new). d is the distance to the nearest of home, work and property; the G formula and the Ој + 3Пѓ cutoff are unchanged. Used by `checkIssue`, `createIssue`, the map preview, the unused browser copy `relevance.js` and `relevance_evaluator.py` (path B keeps its own Ој/Пѓ rule). A user with any anchor is considered; one with none is excluded unless they are the creator or have a place match. Members get `G_anchor_type`.
+**G** (`functions/geo.js` new). d is the distance to the nearest of home, work and property; the G formula and the μ + 3σ cutoff are unchanged. Used by `checkIssue`, `createIssue`, the map preview, the unused browser copy `relevance.js` and `relevance_evaluator.py` (path B keeps its own μ/σ rule). A user with any anchor is considered; one with none is excluded unless they are the creator or have a place match. Members get `G_anchor_type`.
 
 **D** (`functions/demographics.js` new).
 - The Analyzer's `demographic_rules` gets `places` (companies, organisations or properties the issue is about) and `property_kinds` (`flat`, `house`, `land`, `garage`, `commercial`, `other`). Derived like every parameter; cleaned on the server.
@@ -980,15 +980,15 @@ Branch `a3-options-and-g-anchors` (from `a2-expertise-cleanup`). Spec: `specs/ta
 
 ### Existing publics: recomputed where possible (R16a, author decision 2026-11-05)
 
-The stored G of current members cannot be reproduced from the stored data (`specs/tasks/A3-impact-report.md`). It was computed from discussion locations and `affection_distance` values written by seed scripts that are no longer stored. The author chose to recompute the publics whose issue has a stored location, Ој and Пѓ with the server formula, accepting that G changes for most of their members, not only through the new anchors.
+The stored G of current members cannot be reproduced from the stored data (`specs/tasks/A3-impact-report.md`). It was computed from discussion locations and `affection_distance` values written by seed scripts that are no longer stored. The author chose to recompute the publics whose issue has a stored location, μ and σ with the server formula, accepting that G changes for most of their members, not only through the new anchors.
 
-`scripts/migrate_a3.py` (dry run by default; emulator only unless `--project вЂ¦ --i-know-this-is-live`; run after `migrate_a2.py`). Report: `specs/tasks/A3-migration-report.md`.
+`scripts/migrate_a3.py` (dry run by default; emulator only unless `--project … --i-know-this-is-live`; run after `migrate_a2.py`). Report: `specs/tasks/A3-migration-report.md`.
 - Recomputed: 74 publics, 1,229 members (export; 1,225 on the emulator after A2). Unchanged: the 112 publics without a stored location, and 6 publics whose G weight cannot be recovered from the stored values (109, 140, 142, 150, 162, 48).
 - Relevance weights: from the issue for 8 publics, recovered (non-negative, sum 1, reproducing the stored relevance within 0.002, G weight unique) for 66.
 - Nearest anchor: home 1,083, work 146, property 0.
 - G changed for 1,125 members: 981 with home nearest (replacing the non-reproducible stored G) and 144 through a work anchor.
-- Relevance changed for 1,124 members: median в€’0.160, 5% в€’0.700, 95% +0.700, mean |change| 0.404. Nobody falls to 0.15 or below. Membership is unchanged.
-- ISR changed for all 1,179 members with ISR: median в€’0.125, mean |change| 0.284.
+- Relevance changed for 1,124 members: median −0.160, 5% −0.700, 95% +0.700, mean |change| 0.404. Nobody falls to 0.15 or below. Membership is unchanged.
+- ISR changed for all 1,179 members with ISR: median −0.125, mean |change| 0.284.
 - Not changed: the cached `relevance_scores` / `isr_scores` maps on discussions and issues (tally numbers, A1); D, S and X.
 - Emulator: applied after A2; a second run finds all 74 publics up to date and changes nothing.
 
@@ -1006,21 +1006,21 @@ Branch `a2-expertise-cleanup` (from `docs/specs-restructure`). Spec: `specs/task
 
 ### What changed
 
-**Expertise.** E = max(min(age, 30)/30, ОЈ education cos^CBC Г— P) + ОЈ experience cos Г— P. No resources part, no weights, no contemporary importance, no age penalty. The age is taken at the issue's registration moment and is not stored. Reference implementation: `scripts/expertise.py` (education and experience arithmetic ported unchanged from `scratch/backfill_expertise.py`; `activity` skills no longer count).
+**Expertise.** E = max(min(age, 30)/30, Σ education cos^CBC × P) + Σ experience cos × P. No resources part, no weights, no contemporary importance, no age penalty. The age is taken at the issue's registration moment and is not stored. Reference implementation: `scripts/expertise.py` (education and experience arithmetic ported unchanged from `scratch/backfill_expertise.py`; `activity` skills no longer count).
 
 **Nobody types a number.**
 - `functions/ai-helper.js`: the prompt, the normaliser and the keyword fallbacks no longer produce expertise weights, `contemporary_importance`, `age_penalty_threshold` or resource reasoning; those fields are stripped even if the model returns them. `resources_needed` (money included) stays: it describes what the issue needs and feeds the options. The prompt accepts a clarification of the context.
 - `functions/params.js` (new): what the server trusts. The browser sends only text (title, description, location, submitter, clarification).
-- `checkIssue`: derives all parameters on the server and stores them as a draft in the new server-only collection `issue_drafts`. The old `recalculate: true` path, which took Ој, Пѓ and every weight from the browser, is gone.
+- `checkIssue`: derives all parameters on the server and stores them as a draft in the new server-only collection `issue_drafts`. The old `recalculate: true` path, which took μ, σ and every weight from the browser, is gone.
 - `createIssue`: reads every number from the draft (`draftId`); refuses a missing (400), foreign (403), unknown (404) or stale draft (409, title or description changed after Check). Drafts are single-use. Accepts the deadline text (`ends`).
 - `createIssue` used `admin.firestore.FieldValue` / `GeoPoint`, which are undefined in the functions emulator runtime; it now imports them from `firebase-admin/firestore`. The endpoint had not been called by the UI before.
-- UI (`prototype/js/modals.js`, `main.js`, `index.html`): the relevance, ISR and expertise windows show the derived values read-only with the AI reasoning. The number inputs (relevance weights, ISR weights, expertise weights, minimum years) are gone, and Ој / 3Пѓ on the map are read-only. One text field "Clarify the context" and a "Derive again" button replace them. The expertise window shows education and experience without weights, and what the issue needs "for the options, not anyone's weight".
+- UI (`prototype/js/modals.js`, `main.js`, `index.html`): the relevance, ISR and expertise windows show the derived values read-only with the AI reasoning. The number inputs (relevance weights, ISR weights, expertise weights, minimum years) are gone, and μ / 3σ on the map are read-only. One text field "Clarify the context" and a "Derive again" button replace them. The expertise window shows education and experience without weights, and what the issue needs "for the options, not anyone's weight".
 - The browser no longer derives parameters (the local keyword fallback in `main.js` is removed) and no longer writes new issues to Firestore itself: Create calls `createIssue`. Without the server, nothing can be checked or published.
 - `prototype/js/main.js`: opt-in switch `?emulator=1` (localhost only) to use the Firestore emulator.
 
 **`birthDate` required.** `seed_db.py` refuses profiles without a valid `YYYY-MM-DD` date and names the uids.
 
-**Tooling.** `firebase.json`: Firestore emulator on port 8080. `scripts/seed_emulator.py` loads `claude_export/` into the emulator (refuses without `FIRESTORE_EMULATOR_HOST`). `scripts/migrate_a2.py`: dry run by default, emulator only unless `--project вЂ¦ --i-know-this-is-live`.
+**Tooling.** `firebase.json`: Firestore emulator on port 8080. `scripts/seed_emulator.py` loads `claude_export/` into the emulator (refuses without `FIRESTORE_EMULATOR_HOST`). `scripts/migrate_a2.py`: dry run by default, emulator only unless `--project … --i-know-this-is-live`.
 
 ### Data (emulator only; the live project is unchanged)
 
@@ -1028,7 +1028,7 @@ Report: `specs/tasks/A2-migration-report.md`.
 - 3,045 members recomputed. `resources_expertise` deleted from all of them; it was > 0 for 886.
 - Education part raised to the age floor: 1,923 members.
 - E higher for 1,559 and lower for 622 members (by more than 0.001).
-- ISR changed by more than 0.001 for 2,948 members. Median change 0; 90% of changes within В±0.133; extremes в€’0.593 and +0.412; mean |change| 0.057.
+- ISR changed by more than 0.001 for 2,948 members. Median change 0; 90% of changes within ±0.133; extremes −0.593 and +0.412; mean |change| 0.057.
 - Expertise-weight fields deleted from 80 issues and 2 discussions.
 - 4 memberships removed (author decision): users 9119 (publics 90, 172) and 9124 (91, 97) were born in 2025, after those issues were registered. Their docs, their entries in the discussion maps and 1 from each `member_count` were removed.
 - Skipped: 2 app-created publics (`7P45rAMiYJILlWsiFeaW`, `muhSxCg3KQCiyon46dua`, 50 members) that never had Expertise or ISR.
@@ -1037,8 +1037,8 @@ Report: `specs/tasks/A2-migration-report.md`.
 ### Deviations from the spec
 
 1. **The migration uses the stored education and experience parts, not the vectors.** The issue vectors the parts came from are no longer stored (EMBEDDINGS.md fact 12). Both parts are unchanged under A2, so E is recomputed exactly. AC1 was therefore checked as a consistency check: the stored values are reproduced from the stored parts (E max error 0.001, ISR 0.0008).
-2. **ISR weights are recovered from the stored values.** The discussions no longer carry the weights the backfill used. Each of the 190 publics matches exactly one of the three as-built triples: (0.4, 0.3, 0.3) Г— 133, (0.4, 0.2, 0.4) Г— 49, (0.5, 0.2, 0.3) Г— 8, as in IF l.100. This keeps the author's decision to use the weights as built.
-3. **`discussions.isr_scores` is not recomputed.** It is the vote-tally number (1.5 Г— floored relevance, IF l.101), which belongs to A1. Only the entries of the 4 removed memberships are deleted from it.
+2. **ISR weights are recovered from the stored values.** The discussions no longer carry the weights the backfill used. Each of the 190 publics matches exactly one of the three as-built triples: (0.4, 0.3, 0.3) × 133, (0.4, 0.2, 0.4) × 49, (0.5, 0.2, 0.3) × 8, as in IF l.100. This keeps the author's decision to use the weights as built.
+3. **`discussions.isr_scores` is not recomputed.** It is the vote-tally number (1.5 × floored relevance, IF l.101), which belongs to A1. Only the entries of the 4 removed memberships are deleted from it.
 4. **Approved additions:** the `issue_drafts` collection and draft-based `createIssue`; removal of members born after the issue's registration; `npm test` (`node --test`) in `functions/`.
 5. **Not in the spec but required for AC6:** the `FieldValue`/`GeoPoint` import fix and the `?emulator=1` switch.
 
@@ -1054,7 +1054,7 @@ Report: `specs/tasks/A2-migration-report.md`.
 
 - `python -m unittest discover -s tests`: 16 tests, OK (age, floor, docs worked examples, activity skills excluded, CBC, idempotence, weight recovery).
 - `cd functions && npm test`: 7 tests, OK (no obsolete fields in AI output; body numbers never reach the parameters; draft checks; clarification).
-- Emulator, end to end: Check в†’ read-only windows в†’ "Derive again" (clarification stored with the draft) в†’ Create. The issue carries the draft's numbers. A forged request with Ој = 9999 and other weights still produced Ој = 40 and the derived weights. Missing draft, changed text and draft reuse are refused.
+- Emulator, end to end: Check → read-only windows → "Derive again" (clarification stored with the draft) → Create. The issue carries the draft's numbers. A forged request with μ = 9999 and other weights still produced μ = 40 and the derived weights. Missing draft, changed text and draft reuse are refused.
 
 ### Author's steps (not done by the agent)
 

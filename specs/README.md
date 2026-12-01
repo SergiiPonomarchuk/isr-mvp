@@ -1,6 +1,6 @@
 # ISR MVP specification (index)
 
-Current checkpoint (2026-12-01): PR71 merged77fb794. [Contribution voting boundary](tasks/Contribution-voting-boundary.md) implements the approved signed-ISR/nonnegative-power and history/freeze policies as a pure opt-in module; review/merge pending. [Next SDK proposal](tasks/Contribution-voting-emulator-proposal.md) is not execution approval. Application C remains unchanged.
+Current checkpoint (2026-12-01): PR71 merged77fb794. [Contribution voting boundary](tasks/Contribution-voting-boundary.md) implements the approved signed-score/nonnegative-power and history/freeze policies as a pure opt-in module; review/merge pending. [Next SDK proposal](tasks/Contribution-voting-emulator-proposal.md) needs separate approval. Application C remains unchanged.
 
 Current checkpoint (2026-11-30): [Contribution E1 SDK acceptance complete](tasks/Contribution-emulator-e1-evidence/final-sdk-summary.json), including explicitly approved forced-shutdown recovery. Review PR71; author merge remains required. Application scoring remains unchanged. Older checkpoints below are historical.
 
@@ -170,7 +170,7 @@ S0 artefacts: [S0-inventory-report](tasks/S0-inventory-report.md), [S0-structure
 
 ## Contradiction map
 
-The ids come from `tasks/S0-inventory-report.md` В§3, where each contradiction is described in full.
+The ids come from `tasks/S0-inventory-report.md` §3, where each contradiction is described in full.
 
 - *open*: no decision yet.
 - *decided*: a decision page settles the intended design. The code may still differ; see the owning file.
@@ -183,16 +183,16 @@ The ids come from `tasks/S0-inventory-report.md` В§3, where each contradiction
 | C-03 | `AGENTS.md` location | 01 | resolved (it is `.agents/AGENTS.md`) |
 | C-04 | Referenced files missing from the repo | 07 | open |
 | C-05 | One companion file vs two; examples not sent | 07 | open (PD-4 makes the library public and versioned) |
-| C-06 | Threshold sign: в‰Ґ vs > | 03 | open |
+| C-06 | Threshold sign: ≥ vs > | 03 | open |
 | C-07 | Threshold editable or not | 03 | open |
 | C-08 | Top-100 cap, creator always added, seeded membership | 03 | partly decided (PD-1: all affected members take part) |
 | C-09 | Joining by special request | 03 | open |
 | C-10 | D tiers vs binary gate vs heuristic | 03 | decided (PD-1: D is soft, never a gate) |
 | C-11 | Unimplemented employment values; `features` excludes everyone | 03 | partly decided (PD-1: no hard exclusion); A3 adds interests and places to D |
 | C-12 | G anchor home vs home-or-work | 03 | decided (docs 2026-11-04: nearest of home, work and property); implemented by A3 for new publics |
-| C-13 | G cutoff at Ој + 3Пѓ | 03 | open |
-| C-14 | Ој/Пѓ tables differ | 03 | open |
-| C-15 | Meaning of Пѓ ("impact radius") | 03 | open |
+| C-13 | G cutoff at μ + 3σ | 03 | open |
+| C-14 | μ/σ tables differ | 03 | open |
+| C-15 | Meaning of σ ("impact radius") | 03 | open |
 | C-16 | Issue vector stored or not; random fallback | 03 / 12 | open |
 | C-17 | Profile-vector input template | 12 | open |
 | C-18 | Default relevance weights | 03 | open |

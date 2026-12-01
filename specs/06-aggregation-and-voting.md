@@ -1,4 +1,4 @@
-> **2026-12-01 approved voting-policy update:** new Contribution-enabled formats preserve signed ISR but use distinct max(0,ISR) voting power across options, management, positive pool and turnout. Zero-power members remain; zero-only ballots cannot create a winner. Pure default-off implementation is in [Contribution voting boundary](tasks/Contribution-voting-boundary.md). Existing legacy consumers and published issues remain unchanged; SDK/application wiring is pending. Do not interpret the historical tables below as current code.
+> **2026-12-01 approved voting policy:** new Contribution formats preserve signed ISR with distinct max(0,ISR) voting power consistently across options, management, pool and turnout. Zero-power members remain; zero-only ballots cannot create a winner. [Pure boundary](tasks/Contribution-voting-boundary.md) is implemented; legacy application consumers remain unchanged. SDK wiring is pending.
 
 > **Contribution update, 2026-11-30:** [05](05-contribution.md) defines signed C and C/(mean(abs(C))+1) for the isolated offline path. The application still uses constant C-hat1; no existing public, vote weight, R/E normalization or additive aggregation is changed. Do not apply the R/E all-equal shortcut to signed C.
 
@@ -14,16 +14,16 @@ Owns contradictions: C-21, C-33, C-34, C-35 (see [README](README.md#contradictio
 Combines a member's Relevance R ([03](03-relevance.md)), Expertise E (04) and Contribution C (05) into a per-issue member ISR, and uses it to weight votes on the issue's options.
 
 ## Intended design
-- **Formula** ([PD-3](decisions/PD-3-additive-formula.md)): ISR = w_RВ·RМ‚ + w_EВ·ГЉ + w_CВ·Д€, an additive weighted sum.
+- **Formula** ([PD-3](decisions/PD-3-additive-formula.md)): ISR = w_R·R̂ + w_E·Ê + w_C·Ĉ, an additive weighted sum.
   - Compensation among the components is intended; the per-issue weights act as the exchange rate.
   - Stake-gated and multiplicative variants were rejected.
 - **Normalisation** (PD-3): each component is divided by its mean over the members of the same public, so 1.0 = public average. The rule for a zero or negative mean is **open**.
-  - PD-3 lists no overridden docs. It conflicts with the Analyzer protocol В§6.3 (l.679, "normalized to [0, 1]") and with the Request Guide's "Relevance is absolute (not normalized)" (l.404-409); see the PD-3 page.
+  - PD-3 lists no overridden docs. It conflicts with the Analyzer protocol §6.3 (l.679, "normalized to [0, 1]") and with the Request Guide's "Relevance is absolute (not normalized)" (l.404-409); see the PD-3 page.
   - `docs/mvp.html` l.712 (overview, S0-D2) describes the same rule as PD-3.
-- **Aggregation weights:** w_R, w_E and w_C are each in [0,1] and sum to 1, set per issue by the Analyzer. Sources: `docs/ISR-Issue-Analyzer-Protocol-v1.md` В§4 (l.519-541; pattern anchors l.524-530); `docs/ISR-AI-Weight-Evaluation-Instructions.md` В§3 (l.149-252).
-  - The 40/30/30 profile is strictly a fallback for vague issues (Weight Instructions В§6.1, l.327-335; Relevance doc l.225-227).
+- **Aggregation weights:** w_R, w_E and w_C are each in [0,1] and sum to 1, set per issue by the Analyzer. Sources: `docs/ISR-Issue-Analyzer-Protocol-v1.md` §4 (l.519-541; pattern anchors l.524-530); `docs/ISR-AI-Weight-Evaluation-Instructions.md` §3 (l.149-252).
+  - The 40/30/30 profile is strictly a fallback for vague issues (Weight Instructions §6.1, l.327-335; Relevance doc l.225-227).
   - Who may edit the weights is open (PD-4; see 07).
-- **Vote weight:** each member's vote carries their ISR for that issue. Sources: Analyzer l.521-522 ("final ISR vote weight"); `docs/mvp.html` l.359-363 (overview: "your click carries your calculated weight (ISR-score)", "highest weight option wins"). The manifesto's В§4.2 (l.191-193) says the same, but it is vision only (S0-D1).
+- **Vote weight:** each member's vote carries their ISR for that issue. Sources: Analyzer l.521-522 ("final ISR vote weight"); `docs/mvp.html` l.359-363 (overview: "your click carries your calculated weight (ISR-score)", "highest weight option wins"). The manifesto's §4.2 (l.191-193) says the same, but it is vision only (S0-D1).
 - **Options** ([PD-2](decisions/PD-2-resources-and-money.md)): if an issue needs money, each option states its cost and funding source.
 - **Votes on questions affecting all users equally** use gISR, not the per-issue ISR ([PD-5](decisions/PD-5-gisr-and-access.md)); see 05 and 09.
 
@@ -39,11 +39,11 @@ The vote tally and the chat list use the second one (IF l.101-102).
 ### Member ISR (stored on `microcommunity_members`)
 | Statement | Status | Evidence |
 |---|---|---|
-| Member ISR = w_RВ·(R / mean R) + w_EВ·(E / mean E) + w_CВ·1.0, with means over the members of the same public. There is no final normalisation, so values are unbounded (observed 0.452вЂ“3.269). | VERIFIED (data: exact linear fit in 190/190 publics, max error < 0.001) | IF l.99 (`scratch/backfill_expertise.py:231-250`) |
-| If a mean is 0, the normalised value is 0. A negative mean cannot occur, because all inputs are в‰Ґ 0. | VERIFIED | IF l.77, l.91 (`scratch/backfill_expertise.py:245-246`) |
+| Member ISR = w_R·(R / mean R) + w_E·(E / mean E) + w_C·1.0, with means over the members of the same public. There is no final normalisation, so values are unbounded (observed 0.452–3.269). | VERIFIED (data: exact linear fit in 190/190 publics, max error < 0.001) | IF l.99 (`scratch/backfill_expertise.py:231-250`) |
+| If a mean is 0, the normalised value is 0. A negative mean cannot occur, because all inputs are ≥ 0. | VERIFIED | IF l.77, l.91 (`scratch/backfill_expertise.py:245-246`) |
 | C is not computed: `contribution_score` = 0.0 and `normalized_contribution` = 1.0 for every member. | VERIFIED (data) | IF l.86 (`scratch/backfill_expertise.py:247, 259, 262`) |
 | `normalized_experience` actually holds normalised total expertise (it is misnamed). | VERIFIED (data) | IF l.77 |
-| The (w_R, w_E, w_C) used were read from the discussion doc at backfill time (default 0.4/0.3/0.3). The fitted triples are only (0.4, 0.3, 0.3) Г—133, (0.4, 0.2, 0.4) Г—49 and (0.5, 0.2, 0.3) Г—8: keyword-rule outputs of `scratch/seed_topic_weights.py:7-64`, not the Analyzer-style weights now on the issue docs. | VERIFIED (data) | IF l.100 (`scratch/backfill_expertise.py:161-163`) |
+| The (w_R, w_E, w_C) used were read from the discussion doc at backfill time (default 0.4/0.3/0.3). The fitted triples are only (0.4, 0.3, 0.3) ×133, (0.4, 0.2, 0.4) ×49 and (0.5, 0.2, 0.3) ×8: keyword-rule outputs of `scratch/seed_topic_weights.py:7-64`, not the Analyzer-style weights now on the issue docs. | VERIFIED (data) | IF l.100 (`scratch/backfill_expertise.py:161-163`) |
 | Only the offline script computes member ISR. The Cloud Function does not; the 50 members of the 2 app-created publics have no expertise or ISR fields. | VERIFIED (data) | IF l.78 (`functions/index.js:549-562`) |
 | Issue `15` has ISR weights that sum to 0.70; no code checks the sum. | VERIFIED (data) | IF l.204, l.116 |
 
@@ -51,13 +51,13 @@ The vote tally and the chat list use the second one (IF l.101-102).
 | Statement | Status | Evidence |
 |---|---|---|
 | `relevance_scores` is floored: the creator gets max(R, 0.85) and everyone else max(R, 0.20). User "1" (the demo user) is always added. | VERIFIED | IF l.59 (`scratch/populate_discussions_scores.py:82-110`; `seed_db.py:249-266`) |
-| `isr_scores[uid]` = round(1.5 Г— floored relevance, 2) for 3,243/3,243 entries. It matches the member ISR for only 19 of 3,099 members. | VERIFIED (data) | IF l.101 (`scratch/populate_discussions_scores.py:113`; `seed_db.py:266`) |
-| The chat list's "ISR" is taken from `isr_scores`, with fallback `relevance_score Г— 1.5`. | VERIFIED (re-checked 2026-10-12) | `prototype/js/main.js:4101, 4108, 4381, 4388` |
+| `isr_scores[uid]` = round(1.5 × floored relevance, 2) for 3,243/3,243 entries. It matches the member ISR for only 19 of 3,099 members. | VERIFIED (data) | IF l.101 (`scratch/populate_discussions_scores.py:113`; `seed_db.py:266`) |
+| The chat list's "ISR" is taken from `isr_scores`, with fallback `relevance_score × 1.5`. | VERIFIED (re-checked 2026-10-12) | `prototype/js/main.js:4101, 4108, 4381, 4388` |
 
 ### Vote tally
 | Statement | Status | Evidence |
 |---|---|---|
-| Option score = ОЈ over voters choosing that option of `isr_scores[uid]` from the discussion doc (fallback: member `isr_score`, else 1.5 Г— relevance). There is no normalisation, quorum or threshold. It is computed live in the browser and not persisted. | VERIFIED | IF l.102 (`prototype/js/main.js:4371, 4407-4476`); fallback re-checked at `main.js:4420` |
+| Option score = Σ over voters choosing that option of `isr_scores[uid]` from the discussion doc (fallback: member `isr_score`, else 1.5 × relevance). There is no normalisation, quorum or threshold. It is computed live in the browser and not persisted. | VERIFIED | IF l.102 (`prototype/js/main.js:4371, 4407-4476`); fallback re-checked at `main.js:4420` |
 | The stored `issues.options[].score` values are all integer 0 (157 options) and do not equal the live tally in 10 of 29 voted options. `winning_option_index` is only seeded; no code computes it. | VERIFIED (data + grep) | IF l.103 (`prototype/js/main.js:4675, 4863` only read it) |
 | Votes are written by a client transaction `votes[uid] = optionIndex`. Any client can write any uid. | VERIFIED | IF l.104 (`prototype/js/main.js:4578-4583`); open rules, see 09 |
 | Options carry `label`, `score`, `author_name`, `budget` (default "N/A") and `description`. There is no funding-source field (PD-2). | VERIFIED (re-checked 2026-10-12) | `prototype/js/main.js:4436-4456`; SCHEMA l.21518-21527 |
@@ -66,10 +66,10 @@ The vote tally and the chat list use the second one (IF l.101-102).
 | Id | Intended | As built |
 |---|---|---|
 | C-33 | Divide by the public mean (PD-3, *decided*) | Matches (member ISR). Zero mean gives 0, but PD-3 leaves the zero/negative-mean rule open; A1 R3 proposes 1.0 for all-equal and an error otherwise. |
-| C-34 | Vote weight = member ISR (Analyzer l.521-522; `mvp.html` overview). The manifesto (vision) also says "relevance-weighted" (l.80, l.386). | Vote weight = 1.5 Г— floored relevance, which is neither the member ISR nor the raw R |
+| C-34 | Vote weight = member ISR (Analyzer l.521-522; `mvp.html` overview). The manifesto (vision) also says "relevance-weighted" (l.80, l.386). | Vote weight = 1.5 × floored relevance, which is neither the member ISR nor the raw R |
 | C-35 | The ISR-weighted outcome decides the issue (Request Guide l.381-383; `mvp.html` l.362-363) | The tally exists only in the browser; nothing is persisted; `winning_option_index` is never computed |
 | C-21 | 40/30/30 only as a fallback | The stored triples are keyword-rule outputs (40/30/30 on 133 of 190 publics) |
-| (none) | C from Contribution (05) | CМѓ = 1.0 constant for everyone |
+| (none) | C from Contribution (05) | C̃ = 1.0 constant for everyone |
 | (none) | Weights sum to 1 | Not validated; issue `15` sums to 0.70 (see also C-20, owned by 07) |
 | (none) | Options state cost and funding source (PD-2) | `budget` only; no funding source |
 | (none) | gISR for all-user questions (PD-5) | Not implemented |
@@ -87,7 +87,7 @@ The vote tally and the chat list use the second one (IF l.101-102).
 1. Resolved for current R/E by A1: all equal, including all zero, normalize to1; unequal nonpositive mean errors. See PD-9 for one-public mixed-score application.
 2. Should the tally use the stored member ISR, as A1 R8 proposes, and should voters without an ISR be excluded with a visible note (A1 R6)?
 3. Should the tally and the winning option be persisted, and by whom (client or Cloud Function)?
-4. Until Contribution exists, is CМѓ = 1.0 the intended placeholder (A1 R4)?
+4. Until Contribution exists, is C̃ = 1.0 the intended placeholder (A1 R4)?
 
 ## Change history
 - S0 (2026-10-12): created.
