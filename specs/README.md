@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-12-01): PR73 merged81f9c37. [Contribution app/UI local plan](tasks/Contribution-application-ui-integration.md) prepared for review; no code or new runtime approval.
+
 Current checkpoint (2026-12-01): [Contribution voting tiny SDK acceptance](tasks/Contribution-voting-emulator-evidence/README.md) complete; six-case approval spent, final evidence PR73 under review. Application C/UI/live behavior unchanged.
 
 Current checkpoint (2026-12-01): PR72 merged; author approved [tiny Contribution voting SDK integration](tasks/Contribution-voting-emulator-implementation.md). Prepared/final CI and RAM gates precede a single source-pinned six-case run; no actual emulator acceptance yet.

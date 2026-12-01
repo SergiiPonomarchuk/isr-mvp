@@ -1,3 +1,8 @@
+## 2026-12-01 - Contribution application/UI local integration plan
+
+- Record the next actual-page fixed-scenario integration, explicit signed ISR/voting power, frozen round, actor/cache/version/legacy boundaries and source limitations.
+- Propose a new exact local target/path/resource allowance, eight automated cases and bounded human acceptance. Planning only; no existing experiment/deploy/provider allowance reused.
+
 ## 2026-12-01 - Contribution voting tiny SDK acceptance completed
 
 - One approved six-case actual emulator run passed independent stored-data parity, replay/refusal, management/voting/ToDo, Join/freeze race and parent-forced checkpoint recovery. All original limits held; ports closed; raw evidence retained.
