@@ -4,7 +4,15 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: Contribution E1 SDK acceptance complete, 2026-11-30
+## Current checkpoint: PR71 merged; approved Contribution voting boundary implemented, 2026-12-01
+
+- Author merged PR71 as77fb794; reviewed tree matched and main Node/Python CI passed. E1 SDK acceptance is complete, its finite allowance spent; no deployment/application C change.
+- Author approved signed ISR plus max(0,ISR) operational voting power, frozen eligible history through discussion Join, and a complete frozen generation at Start Voting. [Task](tasks/Contribution-voting-boundary.md). Feature codex/contribution-voting-boundary is pure/default-off: distinct signed/power fields, consistent consumers, zero-power exclusion, strict inputs, immutable history/Join/freeze. Legacy ISR/Lifecycle and app dispatchers are untouched.
+- Focused6 Node checks and independent retained-pilot Python comparison pass; full Node387/seven skips, Python267/four skips. Final head fresh CI checked before handoff. No DB/emulator/provider/rules/docs/ or deployment operation. Sol Medium sufficient.
+- Next: explicit author merge of this feature PR after review. [New SDK proposal](tasks/Contribution-voting-emulator-proposal.md) needs separate implementation/path/resource approval; no automatic experiment or spent E1 reuse. Actual source authentication, persisted token validation, DB CAS/races, UI, C3/X/data gates remain separate.
+- Author requested every further move in standalone C:/isr-mvp/scratch/AI-AGENT-HANDOFF-2026-12-01.md; keep it synchronized. No action/profile regeneration or16-case recovery.
+
+## Previous checkpoint: Contribution E1 SDK acceptance complete, 2026-11-30
 
 - Author-approved single parent-kill case ran once at 95c69ad after fresh full Node/Python CI passed. Successful forced termination (exit 1), one resume from persisted cursor 4 with the same deadline/counters, and actual SDK/Python 360 action readings / 72 member rows match exactly. Case 13.453 seconds; ports closed. [Final evidence](tasks/Contribution-emulator-e1-evidence/final-sdk-summary.json).
 - Earlier ten-case evidence and failures remain unchanged. All charges retained: 5,882 reads / 3,011 writes / 4,582,667 bytes / 597 commits / 2,327 paths. Whole elapsed 154.405s; admitted case time 69.405s. All original global limits respected; no providers or production writes. Across successful runs, independent parity covers 1,806 action readings and 369 member rows.
@@ -595,7 +603,7 @@ The older partial counts and resume commands below are historical handoff contex
   - 288 of 9,150 people are embedded. The free tier of `gemini-embedding-001` allows **1,000 texts a day, and every text in a batch counts** (the error names `EmbedContentRequestsPerDayPerProjectPerModel-FreeTier`). The plan had assumed one batch = one request.
   - All texts take about 29 free-tier days, on the emulator and again on live.
   - **Decided by the author on 2026-11-11: option a, billing** on the AI Studio project that owns the key (`C:\isr-mvpunctions\.secret.local`). The author's steps:
-    1. https://aistudio.google.com/api-keys → the key's project → **Set up billing** (Billing Tier column).
+    1. https://aistudio.google.com/api-keys в†’ the key's project в†’ **Set up billing** (Billing Tier column).
     2. Choose or add a Google billing account.
     3. Choose a plan: Prepay (at least $5) or Postpay.
     4. Set a **monthly spend cap** of about $5 at https://aistudio.google.com/spend. With Prepay, turn off or limit the auto-reload at https://aistudio.google.com/billing.
