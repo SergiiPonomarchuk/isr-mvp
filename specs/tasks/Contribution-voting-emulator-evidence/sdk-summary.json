@@ -1,0 +1,40 @@
+{
+  "source_commit": "9a0d8b57c3b0e67cbdae46f2f43291a1ba5b3d03",
+  "status": "six_case_tiny_sdk_acceptance_complete",
+  "cases_passed": 6,
+  "action_readings": 19,
+  "member_rows": 22,
+  "signed_control_rows": 3,
+  "max_actual_numeric_error": 0.0,
+  "attempted_rpc_totals": {
+    "reads": 1062,
+    "writes": 153,
+    "bytes": 238016,
+    "commits": 68
+  },
+  "distinct_paths": 103,
+  "max_commit_bytes": 16155,
+  "max_document_bytes": 10975,
+  "peak_worker_rss_bytes": 110092288,
+  "whole_seconds": 86.57799999997951,
+  "admitted_seconds": 46.73400000017136,
+  "files_bytes": 8735278,
+  "original_limits_respected": true,
+  "parent_termination": {
+    "requested": true,
+    "pid": 9672,
+    "exit_code": 1,
+    "command_succeeded": true
+  },
+  "resumed_cursor": 1,
+  "race": {
+    "winner": "join",
+    "loser_refused": true,
+    "round_hash": "181cd21c14dd1779c35481331426b63cd090f7b000c809a5ccb82dd3fcbfb6aa"
+  },
+  "ports_closed": true,
+  "provider_calls": 0,
+  "production_writes": 0,
+  "nominal_preflight_paths": 97,
+  "preflight_note": "Actual Join-wins race costs more than nominal Start-wins fake-store path; all measured per-case/session limits respected. Preserve original inventory and add both-order offline coverage; no SDK rerun."
+}

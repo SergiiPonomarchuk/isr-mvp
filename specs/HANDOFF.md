@@ -4,7 +4,15 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: Contribution voting SDK integration prepared, 2026-12-01
+## Current checkpoint: Contribution voting tiny SDK accepted, 2026-12-01
+
+- Approved six-case session ran once at9a0d8b5 after full CI and gates. All6 pass: stored Values/C/score/power parity, fourth Join/replay/refusals, real Join/Start CAS race, signed/zero/exact30% controls, persisted management/vote/winner/tasks and parent-forced cursor1 recovery on same deadline/counters. [Evidence](tasks/Contribution-voting-emulator-evidence/README.md).
+- Whole86.578s/admitted46.734s; attempted1062 reads/153 writes/238016 bytes/68 commits/103 paths. All approved caps held; independent19 action readings/22 member rows max error0; ports closed. Approval spent, no automatic rerun.
+- Original nominal fake-store Start-wins inventory97 paths retained; actual Join-wins103. Both-order offline inventory now takes conservative maxima1205 reads/199 writes/334721 bytes/103 commits/103 paths, all within original caps. Checker reports measured max error. No second SDK run; executed source/admission stays9a0d8b5.
+- PR73 review and explicit author merge follow final evidence-head CI. Application C remains1; no UI/dispatcher/live/provider/key/rules/docs/ or deploy changes. Future work is a separately reviewed application/UI boundary using frozen synthetic source, with actual-source authentication/capture and larger population/X/data gates still open. Sol Medium sufficient.
+- Keep standalone AI-agent handoff synchronized; preserve old runtime/pools and16 deferred profiles.
+
+## Previous checkpoint: Contribution voting SDK integration prepared, 2026-12-01
 
 - PR72 merged cf6c8cf, reviewed tree/main CI verified. Author then approved the tiny Contribution voting emulator integration including sections3-5. [Implementation](tasks/Contribution-voting-emulator-implementation.md), [admission](tasks/Contribution-voting-emulator-admission.json).
 - Feature codex/contribution-voting-emulator implements isolated exact target/paths/quotas, persisted reconstruction, sealed generation visibility, actor/content/revision receipts, management support, Join/freeze CAS and stored outcome/tasks. Six-case independent fake-store checks pass. Final inventory1097 reads/190 writes/325995 bytes/98 commits/97 paths fits approved caps.

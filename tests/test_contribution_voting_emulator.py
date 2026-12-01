@@ -26,3 +26,13 @@ class VotingEmulatorTests(unittest.TestCase):
         finally:
             if process.poll() is None:Supervisor.stop(process)
             process.stdout.close()
+
+    def test_precise_error_and_retained_sdk_hashes_and_readbacks(self):
+        import hashlib
+        x=self.frame();x['board']['members'][1]['signed_isr']+=4e-13
+        self.assertGreater(Check.check(x)['max_absolute_error'],0)
+        folder=ROOT/'specs/tasks/Contribution-voting-emulator-evidence/run-9a0d8b5'
+        hashes=json.loads((folder/'artifact-hashes.json').read_text(encoding='utf-8'))
+        for name,digest in hashes.items():self.assertEqual(hashlib.sha256((folder/name).read_bytes()).hexdigest(),digest)
+        checks=[Check.check(json.loads(p.read_text(encoding='utf-8'))) for p in folder.glob('readback-*.json')]
+        self.assertEqual(len(checks),6);self.assertEqual(sum(c['action_readings'] for c in checks),19);self.assertEqual(sum(c['member_rows'] for c in checks),22);self.assertLessEqual(max(c['max_absolute_error'] for c in checks),1e-12)

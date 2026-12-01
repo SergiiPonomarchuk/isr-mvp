@@ -1,0 +1,30 @@
+{
+  "case_id": "cv-04-signed-zero",
+  "status": "passed",
+  "independent": {
+    "complete": true,
+    "control_rows": 3,
+    "action_readings": 0,
+    "member_rows": 3,
+    "max_absolute_error": 0
+  },
+  "metrics": {
+    "case": {
+      "deadline": 1796136098399,
+      "reads": 2,
+      "writes": 1,
+      "bytes": 5017,
+      "commits": 1,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 500,
+      "writes": 90,
+      "bytes": 152073,
+      "commits": 38
+    },
+    "documents": 64,
+    "max_request_bytes": 5017,
+    "max_document_bytes": 4821
+  }
+}

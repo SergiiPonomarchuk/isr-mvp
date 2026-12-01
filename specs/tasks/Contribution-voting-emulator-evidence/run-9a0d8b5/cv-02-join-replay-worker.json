@@ -1,0 +1,29 @@
+{
+  "case_id": "cv-02-join-replay",
+  "status": "passed",
+  "independent": {
+    "complete": true,
+    "action_readings": 4,
+    "member_rows": 4,
+    "max_absolute_error": 0
+  },
+  "metrics": {
+    "case": {
+      "deadline": 1796136080977,
+      "reads": 82,
+      "writes": 16,
+      "bytes": 26753,
+      "commits": 6,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 168,
+      "writes": 41,
+      "bytes": 78071,
+      "commits": 15
+    },
+    "documents": 32,
+    "max_request_bytes": 13531,
+    "max_document_bytes": 10969
+  }
+}

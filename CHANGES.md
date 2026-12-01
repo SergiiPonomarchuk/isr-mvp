@@ -1,3 +1,8 @@
+## 2026-12-01 - Contribution voting tiny SDK acceptance completed
+
+- One approved six-case actual emulator run passed independent stored-data parity, replay/refusal, management/voting/ToDo, Join/freeze race and parent-forced checkpoint recovery. All original limits held; ports closed; raw evidence retained.
+- Retain original nominal inventory; add offline both-race-order coverage and precise error reporting. No additional SDK run or application/live/provider/UI changes.
+
 ## 2026-12-01 - Approved tiny Contribution voting SDK integration
 
 - Add exact isolated guard/SDK/reconstruction and sealed generations, actor-bound replay and management support, Join/freeze CAS and outcome/task persistence.

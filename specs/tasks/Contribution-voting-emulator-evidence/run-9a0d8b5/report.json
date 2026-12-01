@@ -1,0 +1,334 @@
+{
+  "version": "contribution-voting-emulator-1",
+  "admission_sha256": "ec634dc82a8ed6e16317f8dcac9fdc2c2b6571311daebbd3bbc324af05ee6206",
+  "source_commit": "9a0d8b57c3b0e67cbdae46f2f43291a1ba5b3d03",
+  "source_pins": {
+    "functions/experiments/contribution-voting/guard.js": "d1d57f491dc1e1efd25dacebe1cb99b92003256b2870d821c144ce32f2418669",
+    "functions/experiments/contribution-voting/sdk.js": "78de325b12fe091528a7c31bae3eada5dd40af032b6049f165ea5cd41f088a75",
+    "functions/experiments/contribution-voting/loopback-lookup.js": "24453a9a980191ae321806b2d5d354ab6b57e1432243c9e8e77299694e06acca",
+    "functions/experiments/contribution-voting/startup-network.js": "070cfe06e2877eec95f0b405a9e87c6759d03ecb3b66f6b3ce68f0c32b8ddd9e",
+    "functions/experiments/contribution-voting/fixture.js": "c856eab8caf1dc501f2dacac8bf235bb37684c0809613c39665b2486810416ec",
+    "functions/experiments/contribution-voting/service.js": "ff0f9a23a50ae8997ed287b2cf4a0f7d6e2b2e91603aeaee0583085c713c088a",
+    "functions/experiments/contribution-voting/cases.js": "9506ef708f61cd153dfce0f71918ecb471152f9bb56382ae10723c4be32ad6d9",
+    "functions/experiments/contribution-voting/preflight.js": "9bf66421a1eb42437d6173f1ebc1495d5ead0d36a333baa3a7111823eb2004a0",
+    "functions/experiments/contribution-voting/worker.js": "01e79c88d4e8745ce4a80d52d01e9299cef0155053c8f365f109be5958e6344a",
+    "functions/contribution-voting.js": "a736996b04d8e58661a96a00617afd5ed6610a0c850bbcb7de45f877a93d1dfc",
+    "functions/contribution-offline.js": "ba0ce1e53ef1e8c0f70ae2d1428e78a30c31a9323cd90c7f5e3d9b651fdaaf1d",
+    "functions/isr.js": "0f0db88cee6683a28d58cb87bd88cfee305ecfc1d54390419b41d61d831f4f16",
+    "functions/lifecycle.js": "2dec0fa7b10efdedb71f08caa717837301fc6e7ab824bc486a290cd4cf9fb79b",
+    "functions/experiments/publication/artifact.js": "adeb78700486c1541710fe91e109023de8a30ea538564f08f3cd854252886b30",
+    "functions/package-lock.json": "a39381f845aba6e28ec4139e609dbea992340ff3093aa6ae354f381fe8743eec",
+    "scripts/run_contribution_voting_emulator.py": "7d90aff79a1eca955293e8ad6b8599e1136e7180ed4c7d1872d75e989475577f",
+    "scripts/check_contribution_voting_emulator.py": "1e1d1e2be70fd665eb349296e49d1340bdece282ea9a18037450626205ba0d08",
+    "scripts/contribution_offline.py": "7899e339c7f9aa64ab72cff0f7c59a80b2a524d68664a9963fecf053b2e7ad59",
+    "scripts/contribution_voting.py": "f009f574f3bf9a7e94e465dfbf38e525bdd269eef82c5586ef409c704eca54a6",
+    "scripts/isr_core.py": "d51fdb7ec6e97991d2370244ca3409f66098a639f6e0296c9caa3c1dae249cc1",
+    "scripts/audit_capacity_phase_a.py": "00384e9335bfcdd4b47d76649cf03069168d4574e7d68f6a02340a1c5524e713",
+    "functions/test/contribution-voting-emulator.test.js": "7f9b5455a12a12ca854cf89fe1e7fc4f398043eab75dd3b5313b59d6ebe95736",
+    "tests/test_contribution_voting_emulator.py": "45c8ed2618e9476ea0b4770a28c3187b938f91bed6e0b2f0e93057bbe2f8e313",
+    "specs/tasks/Contribution-evidence-20261130-corrected/pilot.json": "ed39b1300eecc4fb48222ec3c7b7b5e41173db61499b934d76d37d05f5c0c19c",
+    "specs/tasks/Contribution-voting-emulator-evidence/offline-inventory-final.json": "30820e298c4a4cf4fd1bd506e7b64b8161464a5bb53f440b814f0e0da4c5e7e8"
+  },
+  "cases": [
+    {
+      "case_id": "cv-01-source-parity",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 100782080,
+          "controlled_interruption": false,
+          "termination": null,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "cv-01-source-parity",
+        "status": "passed",
+        "independent": {
+          "complete": true,
+          "action_readings": 3,
+          "member_rows": 3,
+          "max_absolute_error": 0
+        },
+        "metrics": {
+          "case": {
+            "deadline": 1796136074982,
+            "reads": 86,
+            "writes": 25,
+            "bytes": 51318,
+            "commits": 9,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 86,
+            "writes": 25,
+            "bytes": 51318,
+            "commits": 9
+          },
+          "documents": 21,
+          "max_request_bytes": 16155,
+          "max_document_bytes": 10970
+        }
+      },
+      "elapsed_seconds": 5.766000000061467
+    },
+    {
+      "case_id": "cv-02-join-replay",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 103432192,
+          "controlled_interruption": false,
+          "termination": null,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "cv-02-join-replay",
+        "status": "passed",
+        "independent": {
+          "complete": true,
+          "action_readings": 4,
+          "member_rows": 4,
+          "max_absolute_error": 0
+        },
+        "metrics": {
+          "case": {
+            "deadline": 1796136080977,
+            "reads": 82,
+            "writes": 16,
+            "bytes": 26753,
+            "commits": 6,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 168,
+            "writes": 41,
+            "bytes": 78071,
+            "commits": 15
+          },
+          "documents": 32,
+          "max_request_bytes": 13531,
+          "max_document_bytes": 10969
+        }
+      },
+      "elapsed_seconds": 4.672000000020489
+    },
+    {
+      "case_id": "cv-03-join-freeze-race",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 110092288,
+          "controlled_interruption": false,
+          "termination": null,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "cv-03-join-freeze-race",
+        "status": "passed",
+        "race": {
+          "winner": "join",
+          "loser_refused": true,
+          "round_hash": "181cd21c14dd1779c35481331426b63cd090f7b000c809a5ccb82dd3fcbfb6aa"
+        },
+        "independent": {
+          "complete": true,
+          "action_readings": 4,
+          "member_rows": 4,
+          "max_absolute_error": 0
+        },
+        "metrics": {
+          "case": {
+            "deadline": 1796136085869,
+            "reads": 330,
+            "writes": 48,
+            "bytes": 68985,
+            "commits": 22,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 498,
+            "writes": 89,
+            "bytes": 147056,
+            "commits": 37
+          },
+          "documents": 63,
+          "max_request_bytes": 13543,
+          "max_document_bytes": 10975
+        }
+      },
+      "elapsed_seconds": 12.312000000150874
+    },
+    {
+      "case_id": "cv-04-signed-zero",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 78405632,
+          "controlled_interruption": false,
+          "termination": null,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "cv-04-signed-zero",
+        "status": "passed",
+        "independent": {
+          "complete": true,
+          "control_rows": 3,
+          "action_readings": 0,
+          "member_rows": 3,
+          "max_absolute_error": 0
+        },
+        "metrics": {
+          "case": {
+            "deadline": 1796136098399,
+            "reads": 2,
+            "writes": 1,
+            "bytes": 5017,
+            "commits": 1,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 500,
+            "writes": 90,
+            "bytes": 152073,
+            "commits": 38
+          },
+          "documents": 64,
+          "max_request_bytes": 5017,
+          "max_document_bytes": 4821
+        }
+      },
+      "elapsed_seconds": 2.952999999979511
+    },
+    {
+      "case_id": "cv-05-voting-outcome",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "peak_rss_bytes": 104488960,
+          "controlled_interruption": false,
+          "termination": null,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "cv-05-voting-outcome",
+        "status": "passed",
+        "independent": {
+          "complete": true,
+          "action_readings": 4,
+          "member_rows": 4,
+          "max_absolute_error": 0
+        },
+        "outcome": {
+          "winner": 0,
+          "tasks": 1
+        },
+        "metrics": {
+          "case": {
+            "deadline": 1796136101634,
+            "reads": 422,
+            "writes": 30,
+            "bytes": 31079,
+            "commits": 16,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 922,
+            "writes": 120,
+            "bytes": 183152,
+            "commits": 54
+          },
+          "documents": 80,
+          "max_request_bytes": 2924,
+          "max_document_bytes": 1566
+        }
+      },
+      "elapsed_seconds": 12.75
+    },
+    {
+      "case_id": "cv-06-parent-recovery",
+      "status": "passed",
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 1,
+          "peak_rss_bytes": 102375424,
+          "controlled_interruption": true,
+          "termination": {
+            "requested": true,
+            "pid": 9672,
+            "exit_code": 1,
+            "command_succeeded": true
+          },
+          "stop": null
+        },
+        {
+          "attempt": 2,
+          "exit_code": 0,
+          "peak_rss_bytes": 99401728,
+          "controlled_interruption": false,
+          "termination": null,
+          "stop": null
+        }
+      ],
+      "worker": {
+        "case_id": "cv-06-parent-recovery",
+        "status": "passed",
+        "resumed_cursor": 1,
+        "independent": {
+          "complete": true,
+          "action_readings": 4,
+          "member_rows": 4,
+          "max_absolute_error": 0
+        },
+        "metrics": {
+          "case": {
+            "deadline": 1796136114629,
+            "reads": 140,
+            "writes": 33,
+            "bytes": 54864,
+            "commits": 14,
+            "status": "passed"
+          },
+          "total": {
+            "reads": 1062,
+            "writes": 153,
+            "bytes": 238016,
+            "commits": 68
+          },
+          "documents": 103,
+          "max_request_bytes": 4603,
+          "max_document_bytes": 1338
+        }
+      },
+      "elapsed_seconds": 8.280999999959022
+    }
+  ],
+  "project": "demo-contribution-voting",
+  "initial_free_bytes": 3977158656,
+  "provider_requests": 0,
+  "production_writes": 0,
+  "status": "completed",
+  "reserved_file_bytes": 134217728,
+  "retained_elapsed_seconds": 0,
+  "admitted_case_seconds": 46.73400000017136,
+  "new_file_bytes": 8735278,
+  "ports_closed": true,
+  "elapsed_seconds": 86.57799999997951,
+  "unrun": []
+}

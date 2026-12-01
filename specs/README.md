@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-12-01): [Contribution voting tiny SDK acceptance](tasks/Contribution-voting-emulator-evidence/README.md) complete; six-case approval spent, final evidence PR73 under review. Application C/UI/live behavior unchanged.
+
 Current checkpoint (2026-12-01): PR72 merged; author approved [tiny Contribution voting SDK integration](tasks/Contribution-voting-emulator-implementation.md). Prepared/final CI and RAM gates precede a single source-pinned six-case run; no actual emulator acceptance yet.
 
 Current checkpoint (2026-12-01): PR71 merged77fb794. [Contribution voting boundary](tasks/Contribution-voting-boundary.md) implements the approved signed-score/nonnegative-power and history/freeze policies as a pure opt-in module; review/merge pending. [Next SDK proposal](tasks/Contribution-voting-emulator-proposal.md) needs separate approval. Application C remains unchanged.
