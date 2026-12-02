@@ -1,0 +1,9 @@
+# Offline Contribution source-history prototype evidence
+
+Author approved sections3-6 after PR76 merged. Exact source/admission7da0160c56a0c849a69210328b471c7c6708db16 passed full fresh Node/Python CI before the single admitted smoke. All32 declared cases passed:17 complete selections/calculations and15 exact expected refusals. Independent Python verified44 action readings and4 bridge member rows; maximum numeric error0. Actual source/closure/context truth is not established: assurance remains fixture_bound.
+
+The32 cases cover retained payload replay, temporal boundaries/exclusions, first action/initial context and actor filtering, source marks, completeness, ambiguity/tamper/version/bounds refusals. Focused tests separately verify deep immutability, canonical numeric/Unicode hash conformance and unchanged calculator/Join/frozen-vote behavior. A Windows stdin UTF-8 transport issue was fixed during unit work before the actual admission; no smoke failure/rerun occurred.
+
+Whole smoke1.5s under120s. Node peak RSS52600832B and independent Python20283392B, sequential workers under512MiB; Node heap256MiB. Original artifact measurement500925B; final private+retained evidence/fixtures is independently recounted at closeout, under16MiB total/2MiB reports. No SDK/emulator/provider/credential/network operation, new behavioral pilot or live code/data change. Existing math/source data/archives and C3/E1/UI pools/charges are untouched.
+
+run-7da0160 retains exact admission/deadline, all32 Node source/result/refusal frames, independent full results, parent resource report/logs and SHA256 manifest. Successful arithmetic does not prove source authentication, writer ownership, real issue closure, population capacity or production integration. The one smoke allowance is spent; do not rerun its supervisor/admission. Later source writer/closure/correction/auth/SDK/live work needs a separate reviewed scope.

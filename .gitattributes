@@ -45,3 +45,4 @@ specs/tasks/Contribution-source-history-admission.json -text
 specs/tasks/Contribution-source-history-fixtures/*.json -text
 specs/tasks/Contribution-source-history-evidence/**/*.json -text
 specs/tasks/Contribution-source-history-evidence/*.json -text
+specs/tasks/Contribution-source-history-evidence/** -text

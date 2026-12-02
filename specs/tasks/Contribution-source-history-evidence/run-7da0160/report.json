@@ -1,0 +1,35 @@
+{
+  "version": "contribution-source-prototype-1",
+  "session_id": "source_history_20261202_01",
+  "source_commit": "7da0160c56a0c849a69210328b471c7c6708db16",
+  "admission_sha256": "0e6c53908c4a1e447b752078a4de96f6b5736297dfb2f43f8285357b4d18b5e4",
+  "phases": [
+    {
+      "phase": "node",
+      "exit_code": 0,
+      "peak_rss_bytes": 52600832,
+      "elapsed_seconds": 0.8909999998286366
+    },
+    {
+      "phase": "independent",
+      "exit_code": 0,
+      "peak_rss_bytes": 20283392,
+      "elapsed_seconds": 1.4849999998696148
+    }
+  ],
+  "status": "passed",
+  "provider_calls": 0,
+  "database_calls": 0,
+  "automated_reruns": 0,
+  "deadline": 1796232341.6332173,
+  "artifact_bytes": 500925,
+  "independent_summary": {
+    "complete": true,
+    "case_count": 32,
+    "action_readings": 44,
+    "bridge_member_rows": 4,
+    "max_absolute_error": 0,
+    "assurance": "fixture_bound"
+  },
+  "elapsed_seconds": 1.5
+}

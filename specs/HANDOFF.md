@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: PR76 merged; approved offline source resolver, 2026-12-02
+## Current checkpoint: Offline source-history accepted; PR77 evidence, 2026-12-02
+
+- PR76 merged a300c36/main CI passed; approved resolver implemented in isolated JS/Python. Unchanged retained4-action calculator replay and source/ordinal/context/mark/coverage/immutability/Join/freeze tests pass.
+- One admitted32-case smoke at7da0160 passed17 selections/15 exact refusals,44 independent action readings/4 bridge rows max error0, whole1.5s within original resource caps. [Evidence](tasks/Contribution-source-history-evidence/README.md). Allowance spent, no rerun.
+- PR77 final evidence CI/review/explicit merge next. Assurance fixture_bound only; no real source capture/ownership/authentication or closure-status/correction policy is delivered. No existing math/data/dispatcher/UI/docs/provider/DB/live/deploy change.
+- Preserve old pools/evidence and16 deferred Values cases. Next source-writer/closure design needs its own reviewed scope; PR68/C3/X/access tracks remain separately gated. Keep standalone handoff current.
+
+## Previous checkpoint: PR76 merged; approved offline source resolver, 2026-12-02
 
 - PR76 merged a300c36d30decd510b9ecb5af3d781f765a6691a; tree equals reviewed head/main CI passed. Author approved offline source-history prototype sections3-6.
 - [Concrete implementation/schema](tasks/Contribution-source-history-implementation.md), isolated JS/Python resolver,32 tiny protocol cases and immutable source/Join/voting bridge prepared. Focused Node5/Python4 pass; existing calculators/data/dispatchers unchanged.

@@ -55,3 +55,9 @@ Status: schema finalized before code; implementation in progress. Keep standalon
 Pure JS/Python schema/hash/selection and immutable history bridge implemented.32 declared protocol cases independently agree on full projection/diagnostics or exact expected refusal; unchanged retained calculator replay and Join/freeze/epoch isolation verified. Focused Node5 tests and Python4 tests pass, including independent actual public aggregation and IEEE754/Unicode hash conformance. A Windows stdin-encoding issue was fixed before admission; no smoke attempt occurred.
 
 The exact32-case source/admission is prepared for commit/full fresh CI. No actual smoke, source capture, SDK/provider/browser/live operation yet. No existing calculator or input dataset changed.
+
+## Accepted offline prototype result - 2026-12-02
+
+At source7da0160 after full fresh Node/Python CI, the one120s admitted smoke passed all32 declared cases:17 complete selections/calculations,15 exact expected refusals. Independent44 action readings/4 bridge member rows max error0. Whole1.5s; Node52600832B/Python20283392B peak RSS, sequential under512MiB. [Raw evidence](Contribution-source-history-evidence/README.md) preserves exact pins,frames,readbacks,resources and hashes. Focused Node5/Python4 also passed. New artifacts remain under16MiB/reports2MiB; old pools/charges untouched.
+
+No existing calculator/source dataset/dispatcher/UI/docs changes or DB/provider/key/live/deploy operation. Assurance fixture_bound is intentionally not source authentication. Smoke allowance complete/spent, no rerun. Final evidence-head CI/review/explicit merge follow. Next design concerns source writer/closure/correction/ownership before any actual capture; no online path allowance implied.

@@ -98,3 +98,9 @@ Review/explicit merge of this planning PR first. Recommended subsequent approval
 ## Implementation approval - 2026-12-02
 
 Author explicitly instructed merge PR76 and approved the offline resolver prototype including sections3-6. PR76 merged a300c36 with matching reviewed tree/passing main CI. Concrete schema and implementation: [Contribution-source-history-implementation.md](Contribution-source-history-implementation.md). Prepared32-case strict source validation/selection and independent checker; finite smoke/full CI/evidence precede acceptance. No actual source capture, SDK/provider/live or legacy arithmetic change authorized.
+
+## Accepted offline prototype result - 2026-12-02
+
+At source7da0160 after full fresh Node/Python CI, the one120s admitted smoke passed all32 declared cases:17 complete selections/calculations,15 exact expected refusals. Independent44 action readings/4 bridge member rows max error0. Whole1.5s; Node52600832B/Python20283392B peak RSS, sequential under512MiB. [Raw evidence](Contribution-source-history-evidence/README.md) preserves exact pins,frames,readbacks,resources and hashes. Focused Node5/Python4 also passed. New artifacts remain under16MiB/reports2MiB; old pools/charges untouched.
+
+No existing calculator/source dataset/dispatcher/UI/docs changes or DB/provider/key/live/deploy operation. Assurance fixture_bound is intentionally not source authentication. Smoke allowance complete/spent, no rerun. Final evidence-head CI/review/explicit merge follow. Next design concerns source writer/closure/correction/ownership before any actual capture; no online path allowance implied.
