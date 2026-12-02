@@ -1,5 +1,7 @@
 # 05 Contribution
 
+**Assessed-history local implementation prepared,2026-12-03:** PR82 merged/main CI passed; sections3-8 approved. [New isolated runtime/UI adapter](tasks/Contribution-assessed-history-ui-implementation.md) publishes complete reviewed source epochs, explains per-action Contribution and captures pending report sidecars/feedback while preserving existing Check/Join/vote cutoffs. Ten focused checks/independent error0 pass; actual new session/human acceptance remains pending fullCI/host gates. Existing source/math/voting/card bytes and live C=1 unchanged.
+
 **PR81 merged / next local integration plan,2026-12-02:** Main5b2a8c9 equals reviewed tree and passed full Node/Python CI. Four reviewed synthetic assessments/source proof accepted. [Assessed-history emulator/UI plan](tasks/Contribution-assessed-history-ui-plan.md) is documentation only: new complete source publication and future evaluation, pending new feedback and immutable previous votes. No new runtime authority or live C change; older dated checkpoints below are historical.
 
 **Offline captured assessments accepted,2026-12-02:** [Evidence](tasks/Contribution-assessment-evidence/run-60bbf0f/README.md): all four author-approved synthetic cards enter the unchanged source/calculator/history bridge;16cases/independent full-row error0,1.954s, original limits held. Actual allowance spent, final PR81CI/review next. Assessment intake/proposals remain immutable; no live C/UI storage change.

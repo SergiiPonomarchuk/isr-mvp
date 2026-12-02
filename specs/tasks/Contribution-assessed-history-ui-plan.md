@@ -104,3 +104,10 @@ Planning only on `codex/contribution-assessed-ui-plan`, based on main5b2a8c9. No
 Review and explicitly merge this planning PR, then approve **assessed Contribution history emulator/UI integration, including sections3-8**. The [Firestore skill](../../.agents/skills/query_isr_firestore/SKILL.md) quoted in section6 is the reason the exact disposable path exception must be explicit; it is not a request for live access. Approval authorizes the bounded implementation/preflight/new session/human review above, not arbitrary source generation or new assessment meanings.
 
 Later separate increments: reviewed assessment intake for new live-captured actions; AI producer/rubric calibration and its own small paid allowance; correction/dispute/retraction/reopen policies; genuine identity/ownership/access; new-X data; population capacity/readers/restore;16deferred Values profiles; author-controlled production migration/release. Ordinary live C remains1 until those deployment/source gates are explicitly satisfied. No hidden proposal to rerun completed pilots.
+
+
+## Approved implementation checkpoint - 2026-12-03
+
+PR82 merged61e2298, reviewed tree equal/main CI passed; author explicitly approved sections3-8. Strict runtime/native publication and pending-feedback/frozen-history/controller/UI implementation prepared.10focused Node checks pass including independent Python complete-source/calculation parity, native submillisecond backdating refusal, cold reload/corruption, failed Check counting, both publication and Join/Start orders, strict UTF-8 and replay caps. No actual session yet.
+
+Installed-codec conservative schedule:2798reads/309writes/584435reserved bytes/172commits/130paths,464APIcalls/67mutating attempts including failure/human headroom; largest request6063B/response32488B. Source-pinned admission prepared before actual writes. Initial host2.53GiB freeRAM/A242.49GiB/C9.59GiB/all6portsclosed; must recheck after full fresh CI. No provider/SDK session/browser/live/deploy or old admission rerun. Next commit/full CI/host gates, then one approved eight-case session and author review. Standalone handoff current.

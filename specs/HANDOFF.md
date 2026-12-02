@@ -1,5 +1,12 @@
 # Handoff: state and next steps (2026-11-11)
 
+## Current checkpoint: PR82 merged; assessed-history integration prepared, 2026-12-03
+
+- PR82 merged61e2298784415374bfd3bec8abbc6fd32d1b0eb6; reviewed tree equal/main Node+Python CI passed. Author approved assessed Contribution history emulator/UI integration sections3-8, including the exact new disposable namespace and finite session.
+- [Concrete implementation](tasks/Contribution-assessed-history-ui-implementation.md): new native wrappers/strict chunks/pinned review/source-head CAS; existing calculator/source/voting unchanged; actual renderer adapter/evidence/report Save/pending feedback and original Check/Join/round freeze. Ten focused checks pass; independent complete source/action/member/board audit error0. Conservative installed-codec preflight includes8cases+human flow/100idle refreshes/failure reserve and fits all caps.
+- Exact [admission](tasks/Contribution-assessed-history-ui-admission.json) prepared; commit/full fresh CI and rechecked RAM/disk/ports precede the ONE new session. No emulator/browser SDK session started yet; no live/provider/docs/rules/deploy action. Old admissions spent,16Values deferred. Standalone handoff current; SolMedium sufficient.
+
+
 ## Current checkpoint: PR81 merged; assessed-history UI plan, 2026-12-02
 
 - PR81 merged `5b2a8c93f45e787ef177e308477d97b3abb7e63d`; reviewed tree equal and main Node/Python CI passed. Four exact author-approved synthetic cards and16-case offline proof are accepted; all earlier allowances remain complete/spent.

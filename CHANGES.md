@@ -1,3 +1,7 @@
+## 2026-12-03 - Assessed Contribution history local integration
+
+Prepare a separate guarded native source/assessment publication bridge and actual-renderer UI for the four reviewed captured assessments. Pending reports/new feedback remain separate; Check/Join/vote history stays frozen. Strict chunks/review/source-head CAS/native commit receipts and independent full-source/action/member/board audit; ten focused checks and finite SDK-envelope inventory pass. Exact admission/full fresh CI/host gates precede the single approved emulator session and human review. No original source/math/card/voting/docs/live/provider/deploy change.
+
 ## 2026-12-02 - Assessed Contribution history emulator/UI proposal
 
 Plan a new guarded local integration of the four approved captured assessments into future Check/Join/frozen voting, with native publication/current-head completeness, per-action explanations and append-only pending evidence reports. Specify exact new disposable paths, finite budgets/eight cases/human review and immutable prior histories. Reconcile roadmap/component/handoff with merged PR81 and accepted source/capture/assessment work. Documentation only; no code, docs/, database/provider/session/deploy or old allowance rerun.
