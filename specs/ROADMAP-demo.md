@@ -2,22 +2,22 @@
 
 ## Current execution map - 2026-12-02
 
-Verified main a50b861 (PR75 merged, reviewed tree equal and main Node/Python CI passed). Dated gap tables and developer-day estimates below are historical baselines, not current instructions or remaining-time estimates. Current task specs/decisions and HANDOFF govern.
+Verified main5b2a8c9 (PR81 merged, reviewed tree equal and main Node/Python CI passed). Dated gap tables and developer-day estimates below are historical baselines, not current instructions or remaining-time estimates. Current task specs/decisions and HANDOFF govern.
 
 | Track | Delivered now | Remaining gate |
 |---|---|---|
 | Foundation and D1 | Repaired profiles/current embeddings/maps; author accepted the live guided issue cycle | Preserve live/backup provenance; no need to regenerate completed work |
 | Analyzer/MR1 | Reviewed staged Analyzer and multi-reference core, tiny publication/UI acceptance | New-X flags/MVP candidate policy, source coverage and population consumers are not fully integrated |
 | Values |224 author-verified metadata recoveries |16 profiles deliberately deferred; no automatic repair or wider vectorization |
-| Contribution | Current-only CS/current CR/historical CR arithmetic, retained120-action pilot, SDK/frozen voting and actual-page synthetic UI accepted through PR75 | Ordinary live C remains1; authentic event/closure/context capture and wider source/application integration are not delivered |
+| Contribution | Arithmetic/frozen voting/UI, offline source resolver, native synthetic capture/automatic closure/continued feedback, four reviewed captured assessments and independent proof accepted through PR81 | Next: assessed-history emulator/UI publication and new Check integration; real authentication/source assessment automation and production release remain gated; live C=1 |
 | Population | C1/C2 tiny publication and C3a compatibility engineering evidence | PR68 offline E2 plan unmerged/unapproved; C3b/C3c capacity/source/readers/restore remain gated |
 | D2/live release | Existing author-guided prototype | Authentication, write authorization, source ownership, backup/restore and author-controlled migration/deploy |
 
-**Next proposed Contribution increment:** [offline source-history resolver](tasks/Contribution-source-history-plan.md), before automatic source capture. Bind genuine event identity/closure/context/marks structurally on explicitly synthetic fixtures, preserve existing math and history/vote cutoff rules, and do not claim authentication from a hash. This planning PR needs explicit merge and prototype approval; no new runtime/source access allowance is implied.
+**Next proposed Contribution increment:** [assessed-history emulator/UI integration](tasks/Contribution-assessed-history-ui-plan.md). Publish the exact four approved assessments under a new guarded native source epoch, explain Contribution in the actual page, validate CURRENT-head coverage and preserve Check/Join/vote cutoffs. Planning PR needs explicit merge and sections3-8 implementation/path/resource approval. No runtime or paid allowance is granted by this plan.
 
-Parallel backlog tracks are independent decisions, not authorization for agent delegation or execution: PR68 performance/E2; new-X schema/data/direct-recovery policy; C3 population readers/SDK/restore; D2 access. Later Contribution source writer needs an explicit close/reopen/cancel mapping and correction policy. New plans must not infer completed actions or issue closure from the current To Do/task checkbox.
+Parallel backlog tracks are independent decisions, not authorization for agent delegation or execution: PR68 performance/E2; new-X schema/data/direct-recovery policy; C3 population readers/SDK/restore; D2 access. PD-10 automatic closure/continuing feedback and the bounded synthetic capture writer are implemented; real authentication and correction/reopen/cancel policies remain separate. Captured completion is a claim, not proof of outcome.
 
-All Contribution SDK/UI/review sessions are closed and spent. Preserve raw evidence and all prior charges/pools; do not restart an old admission. No automatic deploy/live scoring cutover or historical rescore follows a merge. Model: Sol Medium sufficient for the proposed source-history design/prototype, provider cost0; application Gemini settings unchanged.
+All Contribution SDK/UI/review sessions are closed and spent. Preserve raw evidence and all prior charges/pools; do not restart an old admission. No automatic deploy/live scoring cutover or historical rescore follows a merge. Model: Sol Medium sufficient for assessed-history integration planning/implementation, provider cost0; application Gemini settings unchanged.
 
 **Latest membership amendment:** PD-9's inclusive direct cohort A and unconditional relative cohort B supersede historical automatic top100/single-threshold descriptions. The new core is implemented; deployed app integration is pending.
 

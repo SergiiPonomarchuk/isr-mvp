@@ -1,5 +1,13 @@
 # Handoff: state and next steps (2026-11-11)
 
+## Current checkpoint: PR81 merged; assessed-history UI plan, 2026-12-02
+
+- PR81 merged `5b2a8c93f45e787ef177e308477d97b3abb7e63d`; reviewed tree equal and main Node/Python CI passed. Four exact author-approved synthetic cards and16-case offline proof are accepted; all earlier allowances remain complete/spent.
+- [Assessed-history emulator/UI plan](tasks/Contribution-assessed-history-ui-plan.md) proposes native complete assessment publication, per-action explanations/report sidecars, CURRENT-head coverage and new Check/Join/frozen voting through existing calculators. Fixed retained four-card evidence only; fresh comments remain pending, no invented assessments or live C replacement.
+- Documentation only. Next planning PR review/explicit merge, then explicit approval including sections3-8 (new disposable path exception/resources/finite session/human review). No implementation or runtime authorization yet. Preserve old evidence/pools/detached C checkout and16deferred Values profiles; standalone handoff synchronized. Sol Medium sufficient, provider cost0.
+
+Previous checkpoints below are historical; this one governs next work.
+
 Claude Code wrote this file when development moved to Codex for about a month. The rules for agents are in `AGENTS.md` (Codex) and `CLAUDE.md` (Claude Code). Each step below points to its spec, whose Status log holds the details.
 
 **Update this file** when a step is done or the plan changes.
