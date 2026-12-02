@@ -4,7 +4,13 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: PR77 merged; automatic closure/feedback plan, 2026-12-02
+## Current checkpoint: PR78 merged; approved capture implementation, 2026-12-02
+
+- PR78 merged1ba9996/main CI passed, reviewed tree equal. Author approved emulator-only Contribution capture including sections3-7 and exact disposable namespace exception.
+- [Implementation](tasks/Contribution-capture-implementation.md): native commit-bound automatic final completion/closure, continuing comments/reactions, Completed access and immutable epochs; assessment-pending source refusal, no invented vectors/live C change. Eight focused checks pass, full fresh CI/admission/readiness pending.
+- No actual SDK/emulator session yet. Six120s cases plus one60min human preview under80min total remain the single approved allowance. Commit exact sources/limits, verify CI and RAM/disk/ports first; preserve old spent pools/evidence and standalone handoff. Reopening/cancel/correction/real auth/assessments/population/X remain separate,16 Values profiles deferred.
+
+## Previous checkpoint: PR77 merged; automatic closure/feedback plan, 2026-12-02
 
 - Main ac7aec9d18f6c0aa8c5bc24399660303fce3cf8a equals reviewed PR77 tree and passed Node/Python CI. Offline source resolver accepted; source smoke and previous UI/E1 allowances spent, all old processes closed.
 - Author decided automatic closure when all tasks are complete, with comments/reaction marks still available afterward: [PD-10](decisions/PD-10-automatic-closure-feedback.md). No closure confirmation vote or automatic feedback lock.

@@ -1,5 +1,7 @@
 # 05 Contribution
 
+**Capture implementation,2026-12-02:** PR78 merged and emulator-only sections3-7 approved. [Separate capture implementation](tasks/Contribution-capture-implementation.md) records automatic closure/continuing feedback through the actual task renderer, native commit metadata and immutable epochs. Eight focused checks passed; actual emulator acceptance/full CI pending. No new action assessments or live scoring change.
+
 **Source-capture decision,2026-12-02:** [PD-10](decisions/PD-10-automatic-closure-feedback.md) requires automatic work closure after all tasks complete while members retain comments/reaction marks afterward. [Capture plan](tasks/Contribution-capture-plan.md) proposes append-only feedback epochs and a guarded emulator writer; no runtime implementation, actual assessments or live scoring change yet. Prior snapshots/frozen voting remain unchanged.
 
 **Offline source prototype,2026-12-02:** [Source resolver](tasks/Contribution-source-history-implementation.md) now validates explicitly supplied synthetic closure/event/context/membership/assessment/mark records and binds an immutable result to the unchanged voting-history engine.32-case independent smoke passed; [evidence](tasks/Contribution-source-history-evidence/README.md). This adds fixture_bound source selection, not actual source capture/authentication or any live C change. Existing missing-context diagnostics/math remain unchanged.
