@@ -5,6 +5,7 @@ function clientGuard(db){G.target();if(db.projectId!==G.PROJECT||db._settings.se
 async function open(directory,admission,caseId){
  G.target();if(admission.version!==G.VERSION||admission.session_id!=='contribution_capture_20261202_01'||admission.project!==G.PROJECT||admission.host!==G.HOST||!(admission.cases.includes(caseId)&&G.CASES.includes(caseId)))fail('admission_refused');
  const local=JSON.parse(fs.readFileSync(path.join(directory,'admission.json'),'utf8'));if(G.hash(local)!==G.hash(admission))fail('handshake_refused');
+ if(G.hash(G.runtime())!==G.hash(admission.preflight.runtime_versions))fail('installed_runtime_changed');
  G.network();const {Firestore}=require('@google-cloud/firestore'),db=new Firestore({projectId:G.PROJECT,host:G.HOST,ssl:false});clientGuard(db);
  const budget=new G.Budget(path.join(directory,'rpc-journal.jsonl'),admission.session_id,G.hash(admission));const meta=JSON.parse(fs.readFileSync(path.join(directory,'case-'+caseId+'.json'),'utf8'));if(meta.admission_hash!==G.hash(admission))fail('case_handshake');budget.start(caseId,meta.wall_deadline);
  const session={db,budget,step:'initialize',metrics:[],admission};const options=db.createCallOptions.bind(db);

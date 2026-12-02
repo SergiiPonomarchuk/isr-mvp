@@ -14,7 +14,7 @@ def native(t):
 def iso(t):
     sec,nano=native(t);ms=sec*1000+(nano+999999)//1000000
     return datetime.datetime.fromtimestamp(ms/1000,datetime.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
-def wrap(row):return {k:row[k] for k in ('value','committed_at','update_time')}
+def wrap(row):return {k:row[k] for k in ('value','committed_at','update_time','request_time')}
 def project(f):
     state=f['epoch']['value']['state'];i=state['instance_id'];opened=iso(f['context']['committed_at'])
     membership=dict(membership_id=state['membership_id'],issue_id=i,effective_at=opened,known_at=opened,member_ids=ACTORS)
@@ -41,9 +41,9 @@ def check(frame,previous=None):
     prefix='contribution_capture_trials/'+frame['session_id']+'/'
     allowed={'controls','tasks','events','contexts','publics','memberships','mark_revisions','commands','epochs','projections'}
     for r in frame['records']:
-        require(set(r)=={'key','value','committed_at','update_time'} and r['key'].startswith(prefix),'record')
+        require(set(r)=={'key','value','committed_at','update_time','request_time'} and r['key'].startswith(prefix),'record')
         parts=r['key'][len(prefix):].split('/');require(len(parts)==2 and parts[0] in allowed,'path')
-        require(r['key'] not in rows,'duplicate');require(native(r['committed_at'])==native(r['update_time']),'commit_binding');S.hash_value(r['value']);rows[r['key']]=r
+        require(r['key'] not in rows,'duplicate');require(native(r['committed_at'])==native(r['update_time']),'commit_binding');native(r['request_time']);S.hash_value(r['value']);rows[r['key']]=r
     if previous:
         for r in previous['records']:
             if r['key'][len(prefix):].split('/')[0] not in ('controls','tasks'):

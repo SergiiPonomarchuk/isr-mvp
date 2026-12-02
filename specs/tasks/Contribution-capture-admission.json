@@ -52,12 +52,12 @@
     "functions/experiments/contribution-capture/cases.js": "752b33136526a6f87614e377e39a0b8e8d5ca6c4607e4cba028ee518d63db30f",
     "functions/experiments/contribution-capture/client.js": "8ff10e96b4fc8d6a66448210f7388517464c43acff0d7230e78d2ddaa877ac07",
     "functions/experiments/contribution-capture/core.js": "0450333172860d4148df1b38481055054b9a1411b06dc2c8ed65eee7cd40fff7",
-    "functions/experiments/contribution-capture/guard.js": "6177ec505b0bcac6d6aa86aa79b4457ee9250aca7bfa5d12bab74b9ede4cd9b8",
+    "functions/experiments/contribution-capture/guard.js": "e2b1b2864573907fb02a28f278963179a710dd701b4d8f3c06c5f33b4d05cc72",
     "functions/experiments/contribution-capture/http.js": "becf192d3b91d84ec40fa9758319778532cf9be692b297a394149d16766e9246",
-    "functions/experiments/contribution-capture/memory.js": "adbac571652189e73e75271393284f900b7bb0e80b91bdd785005472e3b12619",
-    "functions/experiments/contribution-capture/preflight.js": "934974bf75addf9f015c3b6b428a1082e8b23b5bf541d1c9126b437b39d56262",
+    "functions/experiments/contribution-capture/memory.js": "71cec7d4fd5dcb294d6238e0a306089b4be4d56634f30c02a89bbcdc555b171e",
+    "functions/experiments/contribution-capture/preflight.js": "46d3261c8691253880c206ce3259020c337277299b31b514dde3556f557e3ca4",
     "functions/experiments/contribution-capture/router.js": "2947959230a46717a50c24cdc3a695c0dec4b1e9e6bb4b2826d4c43fc07ffe08",
-    "functions/experiments/contribution-capture/sdk.js": "5072993d9ee62ceea10d8d8832d7b2724e4b3ced2e09bae238369d977a60ca75",
+    "functions/experiments/contribution-capture/sdk.js": "88e2f044d830a2c5c1f15adfaed01f847c68b7b263879313477c36472cc6f3ba",
     "functions/experiments/contribution-capture/server.js": "9dd8ae5cce7a02c33eeb1fd1813081cde3b26a150913079defd027230f4091d9",
     "functions/experiments/contribution-capture/startup-network.js": "be65fcee07e1a2394db24572ee5f7e74fa73b0de857d4388b364c3c2b161a672",
     "functions/experiments/contribution-voting/loopback-lookup.js": "24453a9a980191ae321806b2d5d354ab6b57e1432243c9e8e77299694e06acca",
@@ -66,7 +66,7 @@
     "functions/lifecycle.js": "2dec0fa7b10efdedb71f08caa717837301fc6e7ab824bc486a290cd4cf9fb79b",
     "functions/package-lock.json": "a39381f845aba6e28ec4139e609dbea992340ff3093aa6ae354f381fe8743eec",
     "functions/package.json": "b769ab03951c56934c20e5fcc733666d792350f002905928fab920550375c0cf",
-    "functions/test/contribution-capture.test.js": "43a07cd147116959c353beef1d24f30cae0c8b1f0dff6aa9ffa99031573048aa",
+    "functions/test/contribution-capture.test.js": "656a319bf5655fa92d1d449c56fd405c3cd8d85f9cf776d9a028ba004088c281",
     "prototype/index.html": "e2f847af2c8e732d92885c9045557fa4a2575105d99ae01243f00c77f77ca864",
     "prototype/isr-logo.png": "a3253b03b9dbae3975947e947a8e2db6a6b889067a41b7b5ec9bfd1f2493dafb",
     "prototype/js/capture-fixture.js": "62d890d68815ece45f9eccc0aed27ce629e9c03cbaaf069184e57e90774f3f2c",
@@ -82,11 +82,11 @@
     "prototype/js/values.js": "e82490ffdc0eae5608ef66e2bea7769a0fd9ac5ff4c71356d8d1fc6ad77dbc7c",
     "prototype/styles.css": "12836c64ac720c53a6605a6a679a77b74efbababb3875a1ccab0327baf2de465",
     "scripts/audit_capacity_phase_a.py": "00384e9335bfcdd4b47d76649cf03069168d4574e7d68f6a02340a1c5524e713",
-    "scripts/check_contribution_capture.py": "fed65220deacad22b1bac05a197b4a00c1cf610263d3e6d9beb063da35c6dbf9",
+    "scripts/check_contribution_capture.py": "0da826b24932d0fc8d784e0e88d1b7e603fc543905fd3b6fc7677222b3870d25",
     "scripts/contribution_offline.py": "7899e339c7f9aa64ab72cff0f7c59a80b2a524d68664a9963fecf053b2e7ad59",
     "scripts/contribution_source.py": "58f6ce70eaca166e73e52ee53c01528272d6ca0751a8e73af086d10db03cf9bd",
     "scripts/run_contribution_capture.py": "bee4625e7f9187b1b6e74d8509a37255ec67f88bf6165d5b5aed3b8de3812c90",
-    "specs/tasks/Contribution-capture-preflight.json": "1752733c31fa15c5d753132f8a5e36346132e7a5f0d0c99204a46a409cc979a8"
+    "specs/tasks/Contribution-capture-preflight.json": "200909158f1f292163130c51bc217dfd407bb2301fd9ecd6b3d7ae101215744e"
   },
   "preflight": {
     "cases": [
@@ -182,6 +182,11 @@
     "max_request": 7664,
     "max_document": 2608,
     "network_calls": 0,
+    "runtime_versions": {
+      "node": "22.14.0",
+      "firestore": "7.11.6",
+      "protobuf_sha256": "d41daabad1fe56444361bb8bb5963a0184161851452c3a9b17b92429ce6f1b10"
+    },
     "native_commit_transform": "REQUEST_TIME",
     "projection": "ceil_millisecond_with_logical_revision"
   }
