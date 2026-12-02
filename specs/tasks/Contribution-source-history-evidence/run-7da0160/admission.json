@@ -1,0 +1,166 @@
+{
+  "version": "contribution-source-prototype-1",
+  "session_id": "source_history_20261202_01",
+  "source_pins": {
+    "functions/contribution-source.js": "d35f382b0271598b819f1529b8f3513613644847f12f0fa6b94ddce8c2812ac6",
+    "functions/contribution-offline.js": "ba0ce1e53ef1e8c0f70ae2d1428e78a30c31a9323cd90c7f5e3d9b651fdaaf1d",
+    "functions/contribution-voting.js": "a736996b04d8e58661a96a00617afd5ed6610a0c850bbcb7de45f877a93d1dfc",
+    "functions/isr.js": "0f0db88cee6683a28d58cb87bd88cfee305ecfc1d54390419b41d61d831f4f16",
+    "functions/lifecycle.js": "2dec0fa7b10efdedb71f08caa717837301fc6e7ab824bc486a290cd4cf9fb79b",
+    "functions/experiments/publication/artifact.js": "adeb78700486c1541710fe91e109023de8a30ea538564f08f3cd854252886b30",
+    "functions/experiments/contribution-source/fixtures.js": "caf91bce2e879c3bc808dd257616915bddf874c519957ca5aacf39336ef4d385",
+    "functions/experiments/contribution-source/worker.js": "b008bb3d5fd40acd8a201a4907d3469f6545da04b46cf990cac564a3d5915dbc",
+    "functions/experiments/contribution-voting/fixture.js": "c856eab8caf1dc501f2dacac8bf235bb37684c0809613c39665b2486810416ec",
+    "functions/test/contribution-source.test.js": "773bdb32a458628e0b6651717ba40a77b836a025de1f998601b3d528d9a09f8c",
+    "scripts/contribution_source.py": "58f6ce70eaca166e73e52ee53c01528272d6ca0751a8e73af086d10db03cf9bd",
+    "scripts/contribution_offline.py": "7899e339c7f9aa64ab72cff0f7c59a80b2a524d68664a9963fecf053b2e7ad59",
+    "scripts/contribution_voting.py": "f009f574f3bf9a7e94e465dfbf38e525bdd269eef82c5586ef409c704eca54a6",
+    "scripts/isr_core.py": "d51fdb7ec6e97991d2370244ca3409f66098a639f6e0296c9caa3c1dae249cc1",
+    "scripts/check_contribution_source_smoke.py": "524e3e66f476e09c4ef3af9025ffb1f70749ccf73112460e7cd2a518ee2ca466",
+    "scripts/check_contribution_voting_emulator.py": "65faf70672ab49e28d71195e8ef4f21101dd090a54daddf1fead82cd58e911fd",
+    "scripts/run_contribution_source.py": "9ca4bf6fea6b1bab4969fd9fee65fcfc4bebafcce2098d6d6fc42bf057e7579c",
+    "scripts/audit_capacity_phase_a.py": "00384e9335bfcdd4b47d76649cf03069168d4574e7d68f6a02340a1c5524e713",
+    "tests/test_contribution_source.py": "ba58e91398b179bec474e8f846f1c8ccec48925a32351c8f5350716c30011f28",
+    "specs/tasks/Contribution-source-history-fixtures/base.json": "31bbdd753236ab5f7422de1cf6997b8472c90efa8d2468daad2f8513778ffdf3",
+    "specs/tasks/Contribution-evidence-20261130-corrected/pilot.json": "ed39b1300eecc4fb48222ec3c7b7b5e41173db61499b934d76d37d05f5c0c19c"
+  },
+  "cases": [
+    {
+      "case_id": "retained_replay",
+      "error": null
+    },
+    {
+      "case_id": "closure_equality",
+      "error": null
+    },
+    {
+      "case_id": "open_issue",
+      "error": null
+    },
+    {
+      "case_id": "closure_unavailable",
+      "error": null
+    },
+    {
+      "case_id": "late_completion",
+      "error": null
+    },
+    {
+      "case_id": "missing_assessment",
+      "error": "source_incomplete"
+    },
+    {
+      "case_id": "coverage_missing",
+      "error": "source_incomplete"
+    },
+    {
+      "case_id": "complete_empty_actor",
+      "error": null
+    },
+    {
+      "case_id": "global_ordinal_filter",
+      "error": null
+    },
+    {
+      "case_id": "first_initial_exception",
+      "error": null
+    },
+    {
+      "case_id": "context_equality",
+      "error": null
+    },
+    {
+      "case_id": "context_ambiguity",
+      "error": "source_context_ambiguous"
+    },
+    {
+      "case_id": "backdated_context",
+      "error": "source_context_unavailable"
+    },
+    {
+      "case_id": "cross_issue_context",
+      "error": "source_context"
+    },
+    {
+      "case_id": "cross_public_context",
+      "error": "source_binding"
+    },
+    {
+      "case_id": "missing_context",
+      "error": "source_missing_context"
+    },
+    {
+      "case_id": "hash_tamper",
+      "error": "source_hash"
+    },
+    {
+      "case_id": "actor_membership",
+      "error": "source_membership"
+    },
+    {
+      "case_id": "duplicate_event",
+      "error": "source_duplicate"
+    },
+    {
+      "case_id": "duplicate_action",
+      "error": "source_duplicate"
+    },
+    {
+      "case_id": "duplicate_mark",
+      "error": "source_marks"
+    },
+    {
+      "case_id": "source_mark_denominator",
+      "error": null
+    },
+    {
+      "case_id": "zero_null_no_history",
+      "error": null
+    },
+    {
+      "case_id": "changed_epoch",
+      "error": null
+    },
+    {
+      "case_id": "unselected_future_context",
+      "error": null
+    },
+    {
+      "case_id": "future_event_publication",
+      "error": null
+    },
+    {
+      "case_id": "planned_task",
+      "error": null
+    },
+    {
+      "case_id": "late_assessment",
+      "error": null
+    },
+    {
+      "case_id": "late_marks",
+      "error": null
+    },
+    {
+      "case_id": "unknown_version",
+      "error": "source_version"
+    },
+    {
+      "case_id": "forged_authority_field",
+      "error": "source_fields"
+    },
+    {
+      "case_id": "compiled_limit",
+      "error": "source_limit"
+    }
+  ],
+  "limits": {
+    "seconds": 120,
+    "heap_bytes": 268435456,
+    "rss_bytes": 536870912,
+    "artifacts_bytes": 16777216,
+    "report_bytes": 2097152
+  },
+  "assurance": "fixture_bound",
+  "approval": "Author approved offline source-history resolver sections3-6 after merge PR76, 2026-12-02"
+}

@@ -94,3 +94,13 @@ Exit: reviewed strict source envelope, independent exact event/context selection
 Proposal prepared only after verified PR75 merge. No code, docs/, database, emulator/browser, source import/export, provider/key, paid call or deployment operation. Historical source documents/roadmaps are reconciled by explicit dated notes; old contracts/evidence remain unchanged. New development branch codex/contribution-source-plan from main a50b861. Keep C:/isr-mvp/scratch/AI-AGENT-HANDOFF-2026-12-01.md synchronized.
 
 Review/explicit merge of this planning PR first. Recommended subsequent approval: **Approve the offline Contribution source-history resolver prototype, including sections3-6.** This authorizes only the bounded pure offline schema/selection prototype above, not actual source capture, authentication, DB paths, new history generation, population evaluation or deployment. Material ambiguity must be resolved before dependent implementation; routine reversible implementation decisions do not require repeated permission.
+
+## Implementation approval - 2026-12-02
+
+Author explicitly instructed merge PR76 and approved the offline resolver prototype including sections3-6. PR76 merged a300c36 with matching reviewed tree/passing main CI. Concrete schema and implementation: [Contribution-source-history-implementation.md](Contribution-source-history-implementation.md). Prepared32-case strict source validation/selection and independent checker; finite smoke/full CI/evidence precede acceptance. No actual source capture, SDK/provider/live or legacy arithmetic change authorized.
+
+## Accepted offline prototype result - 2026-12-02
+
+At source7da0160 after full fresh Node/Python CI, the one120s admitted smoke passed all32 declared cases:17 complete selections/calculations,15 exact expected refusals. Independent44 action readings/4 bridge member rows max error0. Whole1.5s; Node52600832B/Python20283392B peak RSS, sequential under512MiB. [Raw evidence](Contribution-source-history-evidence/README.md) preserves exact pins,frames,readbacks,resources and hashes. Focused Node5/Python4 also passed. New artifacts remain under16MiB/reports2MiB; old pools/charges untouched.
+
+No existing calculator/source dataset/dispatcher/UI/docs changes or DB/provider/key/live/deploy operation. Assurance fixture_bound is intentionally not source authentication. Smoke allowance complete/spent, no rerun. Final evidence-head CI/review/explicit merge follow. Next design concerns source writer/closure/correction/ownership before any actual capture; no online path allowance implied.

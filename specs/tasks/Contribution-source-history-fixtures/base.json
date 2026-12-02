@@ -1,0 +1,462 @@
+{
+  "manifest": {
+    "version": "contribution-source-1",
+    "selection_version": "contribution-source-selection-1",
+    "hash_version": "contribution-source-hash-1",
+    "calculation_version": "contribution-offline-1",
+    "context_version": "value-context-1",
+    "mapping_version": "cr-domains-1",
+    "taxonomy_version": "1.0",
+    "source_kind": "synthetic_fixture",
+    "source_id": "retained_four_source",
+    "source_revision": "revision_1",
+    "cutoff": "2026-12-01T00:00:00.000Z",
+    "actor_ids": [
+      "10",
+      "100",
+      "101",
+      "102"
+    ],
+    "coverage": {
+      "issues": true,
+      "events": true,
+      "contexts": true,
+      "memberships": true,
+      "assessments": true,
+      "marks": true
+    },
+    "limits": {
+      "actors": 8,
+      "issues": 4,
+      "events": 24,
+      "contexts": 12,
+      "membership_marks": 8
+    },
+    "record_hashes": {
+      "issues/synthetic-contribution-history-0/synthetic-contribution-history-0": "74fe4e801fa59834d153f5bfbad4e07e47daf05897d12835e0d87eb22f30dd8a",
+      "events/synthetic-contribution-history-0/event_0": "d9fa1ac18d32fb89949684a4172050cb930c459f8a6cd47d254eedae51449eb5",
+      "events/synthetic-contribution-history-0/event_1": "740cab3e778616e338f128222e93f45d019c20053fe7182f46a2551de2fc94a6",
+      "events/synthetic-contribution-history-0/event_2": "df1169e2977e47539a20764e352be84645251ce32c8c2737498857fbc11a84aa",
+      "events/synthetic-contribution-history-0/event_3": "168d8d66d30c0e9c7f6c024f8493f897835f05df067fae589de80be586112623",
+      "publics/synthetic-contribution-history-0/public_initial": "395e60325f527296fd42954746dca0c6d597ee666513a38acc5c9c341c5c9a3f",
+      "contexts/synthetic-contribution-history-0/synthetic-contribution-history-0-context-1": "22fab9c96847bcfc0b21cf9d41815143076ec43e45f365525a88a39f04d0a957",
+      "memberships/synthetic-contribution-history-0/members_origin": "b834474522ea79a8837de00edadf2251460929ebf283772dd7b2da6729460472",
+      "assessments/synthetic-contribution-history-0/assessment_0": "ad6da0524a500d25b91a8656ad81b6474b7467a6bd6bf49b387d1c409d5fb391",
+      "assessments/synthetic-contribution-history-0/assessment_1": "53afc70cd7d966238b2f0046a6deff4a8b8d025bf522c0138d0ffcb8f890ecb2",
+      "assessments/synthetic-contribution-history-0/assessment_2": "59d4ec32f4b4d3e091f475f6a3904c21897934b181445690cc8586e9a272c6fd",
+      "assessments/synthetic-contribution-history-0/assessment_3": "bea7fffd0c854d4b52a83be9af55f9ac1b1f1559debdd0501ad83e736c2cba55",
+      "marks/synthetic-contribution-history-0/mark_0": "d71229c629830532f4fd14c35fe4fb73b1fae600485228054dcb0a04d2ffdf32",
+      "marks/synthetic-contribution-history-0/mark_1": "ea8684e9dc310e6a1e6cd9aef6115dfcca88d5e675310a37b3926e5b6607eef2",
+      "marks/synthetic-contribution-history-0/mark_2": "ae925eb30742af40806531bc693a311e79af5286b0d5889db29414fc7c212abb",
+      "marks/synthetic-contribution-history-0/mark_3": "c99242565cdfdb15ef7915452c82c7d56224eb0a7daffa3086ba061ee479aeeb"
+    }
+  },
+  "issues": [
+    {
+      "issue_id": "synthetic-contribution-history-0",
+      "public_id": "source-public-0",
+      "initial_context_id": "synthetic-contribution-history-0-context-1",
+      "lifecycle": [
+        {
+          "state": "open",
+          "effective_at": "2026-10-01T00:00:00.000Z",
+          "known_at": "2026-10-01T00:00:00.000Z",
+          "revision": "open_1"
+        },
+        {
+          "state": "closed",
+          "effective_at": "2026-10-12T00:00:00.000Z",
+          "known_at": "2026-10-12T00:00:00.000Z",
+          "revision": "close_1"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "event_0",
+      "action_id": "synthetic-action-10-0",
+      "issue_id": "synthetic-contribution-history-0",
+      "actor_uid": "10",
+      "kind": "task",
+      "occurred_at": "2026-10-10T12:00:00.000Z",
+      "completed_at": "2026-10-10T12:00:00.000Z",
+      "ordinal": 1,
+      "known_at": "2026-10-10T12:00:00.000Z",
+      "membership_id": "members_origin",
+      "membership_hash": "b834474522ea79a8837de00edadf2251460929ebf283772dd7b2da6729460472",
+      "content_hash": "5fe776c7ad0817b93d2102fba85663a4d25e1f56893ed54413111134116e6ab3"
+    },
+    {
+      "event_id": "event_1",
+      "action_id": "synthetic-action-100-0",
+      "issue_id": "synthetic-contribution-history-0",
+      "actor_uid": "100",
+      "kind": "task",
+      "occurred_at": "2026-10-10T12:00:00.000Z",
+      "completed_at": "2026-10-10T12:00:00.000Z",
+      "ordinal": 2,
+      "known_at": "2026-10-10T12:00:00.000Z",
+      "membership_id": "members_origin",
+      "membership_hash": "b834474522ea79a8837de00edadf2251460929ebf283772dd7b2da6729460472",
+      "content_hash": "c8170a0cf710cc158a72ab13e69f44a59f949ecdde0c2f8c5f715f3c4481ed86"
+    },
+    {
+      "event_id": "event_2",
+      "action_id": "synthetic-action-101-0",
+      "issue_id": "synthetic-contribution-history-0",
+      "actor_uid": "101",
+      "kind": "task",
+      "occurred_at": "2026-10-10T12:00:00.000Z",
+      "completed_at": "2026-10-10T12:00:00.000Z",
+      "ordinal": 3,
+      "known_at": "2026-10-10T12:00:00.000Z",
+      "membership_id": "members_origin",
+      "membership_hash": "b834474522ea79a8837de00edadf2251460929ebf283772dd7b2da6729460472",
+      "content_hash": "00093c2ad29d74ad1eda3e76834db91ef5ec792d8e7acd6590df8a2c69e1a079"
+    },
+    {
+      "event_id": "event_3",
+      "action_id": "synthetic-action-102-0",
+      "issue_id": "synthetic-contribution-history-0",
+      "actor_uid": "102",
+      "kind": "task",
+      "occurred_at": "2026-10-10T12:00:00.000Z",
+      "completed_at": "2026-10-10T12:00:00.000Z",
+      "ordinal": 4,
+      "known_at": "2026-10-10T12:00:00.000Z",
+      "membership_id": "members_origin",
+      "membership_hash": "b834474522ea79a8837de00edadf2251460929ebf283772dd7b2da6729460472",
+      "content_hash": "1978ee822cbf9e47f4a93aa2717bd2f9d6a5d02043caf3422bf5b21bc1352538"
+    }
+  ],
+  "publics": [
+    {
+      "public_snapshot_id": "public_initial",
+      "issue_id": "synthetic-contribution-history-0",
+      "public_id": "source-public-0",
+      "public_vov_version": "synthetic-public-1",
+      "effective_at": "2026-10-01T00:00:00.000Z",
+      "known_at": "2026-10-01T00:00:00.000Z",
+      "preferences": [
+        15,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  ],
+  "contexts": [
+    {
+      "context_id": "synthetic-contribution-history-0-context-1",
+      "issue_id": "synthetic-contribution-history-0",
+      "public_snapshot_id": "public_initial",
+      "public_snapshot_hash": "395e60325f527296fd42954746dca0c6d597ee666513a38acc5c9c341c5c9a3f",
+      "known_at": "2026-10-01T00:00:00.000Z",
+      "value_context": {
+        "version": "value-context-1",
+        "snapshot_id": "synthetic-contribution-history-0-context-1",
+        "issue_id": "synthetic-contribution-history-0",
+        "taxonomy_version": "1.0",
+        "parameters_version": "synthetic-context-1",
+        "public_vov_version": "synthetic-public-1",
+        "effective_from": "2026-10-01T00:00:00.000Z",
+        "preferences": [
+          15,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "activation": {
+          "cr": [
+            1,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "cs": {
+            "work": 0,
+            "family": 0,
+            "private": 0,
+            "crisis": 0
+          }
+        },
+        "provenance": "supplied synthetic public preferences and context; not reconstructed history"
+      }
+    }
+  ],
+  "memberships": [
+    {
+      "membership_id": "members_origin",
+      "issue_id": "synthetic-contribution-history-0",
+      "effective_at": "2026-10-01T00:00:00.000Z",
+      "known_at": "2026-10-01T00:00:00.000Z",
+      "member_ids": [
+        "10",
+        "100",
+        "101",
+        "102"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "assessment_id": "assessment_0",
+      "issue_id": "synthetic-contribution-history-0",
+      "event_id": "event_0",
+      "event_hash": "d9fa1ac18d32fb89949684a4172050cb930c459f8a6cd47d254eedae51449eb5",
+      "known_at": "2026-10-12T00:00:00.000Z",
+      "domains": [
+        null,
+        null,
+        60,
+        null,
+        null,
+        null,
+        50,
+        40,
+        null,
+        null
+      ],
+      "evidence_hash": "827b7a8bdb828edbc1ae84b04cdd7a4c27c1668c987d7ca739351bc205d99d0f",
+      "time_hours": 2,
+      "experience_normal": 2,
+      "experience_person": 1,
+      "experience_min": 1,
+      "result": 1
+    },
+    {
+      "assessment_id": "assessment_1",
+      "issue_id": "synthetic-contribution-history-0",
+      "event_id": "event_1",
+      "event_hash": "740cab3e778616e338f128222e93f45d019c20053fe7182f46a2551de2fc94a6",
+      "known_at": "2026-10-12T00:00:00.000Z",
+      "domains": [
+        null,
+        null,
+        60,
+        null,
+        null,
+        null,
+        50,
+        40,
+        null,
+        null
+      ],
+      "evidence_hash": "91e33322fa72749ae336191b6a1b9a50ac8a91f0e8ed5b4c2ce69c3509474155",
+      "time_hours": 2,
+      "experience_normal": 2,
+      "experience_person": 2,
+      "experience_min": 1,
+      "result": 1
+    },
+    {
+      "assessment_id": "assessment_2",
+      "issue_id": "synthetic-contribution-history-0",
+      "event_id": "event_2",
+      "event_hash": "df1169e2977e47539a20764e352be84645251ce32c8c2737498857fbc11a84aa",
+      "known_at": "2026-10-12T00:00:00.000Z",
+      "domains": [
+        null,
+        null,
+        60,
+        null,
+        null,
+        null,
+        50,
+        40,
+        null,
+        null
+      ],
+      "evidence_hash": "47e086d4d6b6a6d5bb8a22edff043407eb071ed356c1ddbd386684850dcd4787",
+      "time_hours": 2,
+      "experience_normal": 2,
+      "experience_person": 4,
+      "experience_min": 1,
+      "result": 1
+    },
+    {
+      "assessment_id": "assessment_3",
+      "issue_id": "synthetic-contribution-history-0",
+      "event_id": "event_3",
+      "event_hash": "168d8d66d30c0e9c7f6c024f8493f897835f05df067fae589de80be586112623",
+      "known_at": "2026-10-12T00:00:00.000Z",
+      "domains": [
+        null,
+        null,
+        60,
+        null,
+        null,
+        null,
+        50,
+        40,
+        null,
+        null
+      ],
+      "evidence_hash": "67037db579cb692714d5210e2f841c88aa5762d74e1a99376efe1a806b38f5d0",
+      "time_hours": 2,
+      "experience_normal": 2,
+      "experience_person": 1,
+      "experience_min": 1,
+      "result": 0.5
+    }
+  ],
+  "marks": [
+    {
+      "mark_id": "mark_0",
+      "issue_id": "synthetic-contribution-history-0",
+      "event_id": "event_0",
+      "event_hash": "d9fa1ac18d32fb89949684a4172050cb930c459f8a6cd47d254eedae51449eb5",
+      "membership_id": "members_origin",
+      "membership_hash": "b834474522ea79a8837de00edadf2251460929ebf283772dd7b2da6729460472",
+      "known_at": "2026-10-12T00:00:00.000Z",
+      "entries": [
+        {
+          "uid": "100",
+          "tag": "good"
+        }
+      ]
+    },
+    {
+      "mark_id": "mark_1",
+      "issue_id": "synthetic-contribution-history-0",
+      "event_id": "event_1",
+      "event_hash": "740cab3e778616e338f128222e93f45d019c20053fe7182f46a2551de2fc94a6",
+      "membership_id": "members_origin",
+      "membership_hash": "b834474522ea79a8837de00edadf2251460929ebf283772dd7b2da6729460472",
+      "known_at": "2026-10-12T00:00:00.000Z",
+      "entries": [
+        {
+          "uid": "10",
+          "tag": "good"
+        }
+      ]
+    },
+    {
+      "mark_id": "mark_2",
+      "issue_id": "synthetic-contribution-history-0",
+      "event_id": "event_2",
+      "event_hash": "df1169e2977e47539a20764e352be84645251ce32c8c2737498857fbc11a84aa",
+      "membership_id": "members_origin",
+      "membership_hash": "b834474522ea79a8837de00edadf2251460929ebf283772dd7b2da6729460472",
+      "known_at": "2026-10-12T00:00:00.000Z",
+      "entries": [
+        {
+          "uid": "10",
+          "tag": "good"
+        }
+      ]
+    },
+    {
+      "mark_id": "mark_3",
+      "issue_id": "synthetic-contribution-history-0",
+      "event_id": "event_3",
+      "event_hash": "168d8d66d30c0e9c7f6c024f8493f897835f05df067fae589de80be586112623",
+      "membership_id": "members_origin",
+      "membership_hash": "b834474522ea79a8837de00edadf2251460929ebf283772dd7b2da6729460472",
+      "known_at": "2026-10-12T00:00:00.000Z",
+      "entries": [
+        {
+          "uid": "10",
+          "tag": "good"
+        }
+      ]
+    }
+  ]
+}

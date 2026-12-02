@@ -1,0 +1,221 @@
+{
+  "complete": true,
+  "cases": [
+    {
+      "case_id": "retained_replay",
+      "complete": true,
+      "selected": 4,
+      "excluded": 0,
+      "max_absolute_error": 0,
+      "binding": "710ea2aa54e0dc8d4bd58a274a14db2f03019aec907e51f0991a301b2342ca1c"
+    },
+    {
+      "case_id": "closure_equality",
+      "complete": true,
+      "selected": 4,
+      "excluded": 0,
+      "max_absolute_error": 0,
+      "binding": "c5a02e74fb3f8f3c59ae11192ec3ea9b640cbfb91786b26679340dba2e8248a7"
+    },
+    {
+      "case_id": "open_issue",
+      "complete": true,
+      "selected": 0,
+      "excluded": 4,
+      "max_absolute_error": 0,
+      "binding": "b1fa3af27c1969a1f6d82306b8a515c335f06ca602feb185d6294d14b552a374"
+    },
+    {
+      "case_id": "closure_unavailable",
+      "complete": true,
+      "selected": 0,
+      "excluded": 4,
+      "max_absolute_error": 0,
+      "binding": "4de4af217478fde071257c8efbe080f694a48d75ab029ec6af894817c7cd3d59"
+    },
+    {
+      "case_id": "late_completion",
+      "complete": true,
+      "selected": 3,
+      "excluded": 1,
+      "max_absolute_error": 0,
+      "binding": "bcfe659da090062836271b571eba0e0d1461850cd2c03729a29bd5a54a80c82b"
+    },
+    {
+      "case_id": "missing_assessment",
+      "status": "expected_refusal",
+      "code": "source_incomplete"
+    },
+    {
+      "case_id": "coverage_missing",
+      "status": "expected_refusal",
+      "code": "source_incomplete"
+    },
+    {
+      "case_id": "complete_empty_actor",
+      "complete": true,
+      "selected": 0,
+      "excluded": 3,
+      "max_absolute_error": 0,
+      "binding": "e144711539ceb6ad4d71268475a58902ae8dcc8dd9d8693c2cdf97c038d2dd43"
+    },
+    {
+      "case_id": "global_ordinal_filter",
+      "complete": true,
+      "selected": 1,
+      "excluded": 3,
+      "max_absolute_error": 0,
+      "binding": "7a72ce71e37197be272eb97440759113ba66823aa8cb89d56886a907437bfa42"
+    },
+    {
+      "case_id": "first_initial_exception",
+      "complete": true,
+      "selected": 4,
+      "excluded": 0,
+      "max_absolute_error": 0,
+      "binding": "0ea260558e09c33d4c24f4c143e470f931a9e4d13e909c14cfc2efc8f64705db"
+    },
+    {
+      "case_id": "context_equality",
+      "complete": true,
+      "selected": 4,
+      "excluded": 0,
+      "max_absolute_error": 0,
+      "binding": "86a17276bf9a33a20d11867cc5304c7484eb587bca29c8ab381c9af1ddbf8ee5"
+    },
+    {
+      "case_id": "context_ambiguity",
+      "status": "expected_refusal",
+      "code": "source_context_ambiguous"
+    },
+    {
+      "case_id": "backdated_context",
+      "status": "expected_refusal",
+      "code": "source_context_unavailable"
+    },
+    {
+      "case_id": "cross_issue_context",
+      "status": "expected_refusal",
+      "code": "source_context"
+    },
+    {
+      "case_id": "cross_public_context",
+      "status": "expected_refusal",
+      "code": "source_binding"
+    },
+    {
+      "case_id": "missing_context",
+      "status": "expected_refusal",
+      "code": "source_missing_context"
+    },
+    {
+      "case_id": "hash_tamper",
+      "status": "expected_refusal",
+      "code": "source_hash"
+    },
+    {
+      "case_id": "actor_membership",
+      "status": "expected_refusal",
+      "code": "source_membership"
+    },
+    {
+      "case_id": "duplicate_event",
+      "status": "expected_refusal",
+      "code": "source_duplicate"
+    },
+    {
+      "case_id": "duplicate_action",
+      "status": "expected_refusal",
+      "code": "source_duplicate"
+    },
+    {
+      "case_id": "duplicate_mark",
+      "status": "expected_refusal",
+      "code": "source_marks"
+    },
+    {
+      "case_id": "source_mark_denominator",
+      "complete": true,
+      "selected": 4,
+      "excluded": 0,
+      "max_absolute_error": 0,
+      "binding": "78250c96f5b85cd40968389b66b5fa669a49dd203bf32ba2d088fe0c216dec59"
+    },
+    {
+      "case_id": "zero_null_no_history",
+      "complete": true,
+      "selected": 0,
+      "excluded": 0,
+      "max_absolute_error": 0,
+      "binding": "e60a2bfe713867f3bbfc8285be27b63cabfe06c693d30865b4a6b1531fedb3c1"
+    },
+    {
+      "case_id": "changed_epoch",
+      "complete": true,
+      "selected": 4,
+      "excluded": 0,
+      "max_absolute_error": 0,
+      "binding": "b7c4c5de2ec653d67c60f961aeddd2ae9acb69e71f04f75197a49dbcda10b0eb"
+    },
+    {
+      "case_id": "unselected_future_context",
+      "complete": true,
+      "selected": 4,
+      "excluded": 0,
+      "max_absolute_error": 0,
+      "binding": "d1b5a86480f9990dab4789c8105070082b4b846d82fb2305f2df650cfa754adb"
+    },
+    {
+      "case_id": "future_event_publication",
+      "complete": true,
+      "selected": 3,
+      "excluded": 1,
+      "max_absolute_error": 0,
+      "binding": "009eff41fe3dab979d6b9f3cced6085782b9e2556441e4f74e002a8bf6e44249"
+    },
+    {
+      "case_id": "planned_task",
+      "complete": true,
+      "selected": 3,
+      "excluded": 1,
+      "max_absolute_error": 0,
+      "binding": "099635db61a927f9ee4ca296f0494933f6790acf2ecaaa835df5c2de3f056f3d"
+    },
+    {
+      "case_id": "late_assessment",
+      "complete": true,
+      "selected": 3,
+      "excluded": 1,
+      "max_absolute_error": 0,
+      "binding": "aa9aa56d8e29ca07f2f359a97980e6cf1b966b2dd740d9d0a8c0b8fd733c103c"
+    },
+    {
+      "case_id": "late_marks",
+      "complete": true,
+      "selected": 3,
+      "excluded": 1,
+      "max_absolute_error": 0,
+      "binding": "3a7bb899c62c2d5934e279cb2051024d206ef2ccb0619c3cf021d03323eeed60"
+    },
+    {
+      "case_id": "unknown_version",
+      "status": "expected_refusal",
+      "code": "source_version"
+    },
+    {
+      "case_id": "forged_authority_field",
+      "status": "expected_refusal",
+      "code": "source_fields"
+    },
+    {
+      "case_id": "compiled_limit",
+      "status": "expected_refusal",
+      "code": "source_limit"
+    }
+  ],
+  "case_count": 32,
+  "action_readings": 44,
+  "bridge_member_rows": 4,
+  "max_absolute_error": 0,
+  "assurance": "fixture_bound"
+}

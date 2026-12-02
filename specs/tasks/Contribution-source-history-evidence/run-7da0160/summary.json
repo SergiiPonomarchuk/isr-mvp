@@ -1,0 +1,16 @@
+{
+  "source_commit": "7da0160c56a0c849a69210328b471c7c6708db16",
+  "case_count": 32,
+  "selection_passes": 17,
+  "expected_refusals": 15,
+  "action_readings": 44,
+  "bridge_member_rows": 4,
+  "max_absolute_error": 0,
+  "elapsed_seconds": 1.5,
+  "peak_node_rss": 52600832,
+  "peak_python_rss": 20283392,
+  "assurance": "fixture_bound",
+  "provider_calls": 0,
+  "database_calls": 0,
+  "reruns": 0
+}

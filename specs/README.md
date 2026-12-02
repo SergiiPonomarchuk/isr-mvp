@@ -1,5 +1,9 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-12-02): [Offline Contribution source-history acceptance](tasks/Contribution-source-history-evidence/README.md) complete:32 cases/44 independent readings/4 bridge rows, max error0. PR77 final CI/review next; fixture_bound assurance, no real source capture/DB/live changes.
+
+Current checkpoint (2026-12-02): PR76 merged/main CI passed; author approved [offline source resolver](tasks/Contribution-source-history-implementation.md). Strict fixture-bound JS/Python selection and32 protocol cases prepared; source-pinned smoke/full CI pending. No live/capture/provider changes.
+
 Current checkpoint (2026-12-02): PR75 merged a50b861/main CI passed; accepted local Contribution UI is complete and its sessions closed. [Source-history resolver plan](tasks/Contribution-source-history-plan.md) proposes the next bounded offline increment. Roadmap/component checkpoints reconciled; no source capture/DB/provider/live implementation authorized.
 
 Current checkpoint (2026-12-02): [Contribution UI local acceptance](tasks/Contribution-ui-evidence/README.md) passed8 automatic cases and accepted author manual review; independent human stored score/winner/task error0, owned processes stopped/ports closed. Final PR75 CI/review next; no live cutover.

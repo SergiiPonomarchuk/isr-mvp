@@ -1,0 +1,1 @@
+{"complete": true, "case_count": 32, "action_readings": 44, "bridge_member_rows": 4, "max_absolute_error": 0, "assurance": "fixture_bound"}

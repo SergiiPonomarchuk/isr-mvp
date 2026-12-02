@@ -1,3 +1,13 @@
+## 2026-12-02 - Offline Contribution source-history acceptance
+
+- One source-pinned32-case smoke passed:17 complete selections/15 expected refusals,44 independent action readings/4 bridge rows, max error0 in1.5s. Raw/hash-verified evidence retained within limits; no rerun.
+- Preserve fixture_bound assurance and old arithmetic/history data. Actual capture/auth/source writer/population/live integration remain separate; no DB/provider/deploy changes.
+
+## 2026-12-02 - Approved offline Contribution source resolver
+
+- Add strict synthetic source schema/IEEE754 hash binding, explicit closure/availability/ordinal/context/membership selection and immutable history bridge; preserve existing calculators and vote policies.
+- Independent Python validates full selected fields, refusals and numeric results;32 declared cases and focused hash/Join checks pass. Precommitted finite smoke/full CI precede acceptance; no SDK/source capture/provider/live changes.
+
 ## 2026-12-02 - Next Contribution source-history plan and roadmap reconciliation
 
 - Record verified PR75 merge/completed local arithmetic-voting-UI stage and distinguish it from the live C=1 path. Preserve historical roadmap baselines and independent C3/X/data/access gates.

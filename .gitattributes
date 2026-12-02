@@ -32,3 +32,17 @@ specs/tasks/Contribution-ui-evidence/**/*.json -text
 specs/tasks/Contribution-ui-evidence/**/*.jsonl -text
 scripts/run_contribution_ui_review.py -text
 specs/tasks/Contribution-ui-review-admission.json -text
+
+# Preserve exact source-history protocol/admission/evidence bytes.
+functions/contribution-source.js -text
+functions/experiments/contribution-source/*.js -text
+functions/test/contribution-source.test.js -text
+scripts/contribution_source.py -text
+scripts/check_contribution_source_smoke.py -text
+scripts/run_contribution_source.py -text
+tests/test_contribution_source.py -text
+specs/tasks/Contribution-source-history-admission.json -text
+specs/tasks/Contribution-source-history-fixtures/*.json -text
+specs/tasks/Contribution-source-history-evidence/**/*.json -text
+specs/tasks/Contribution-source-history-evidence/*.json -text
+specs/tasks/Contribution-source-history-evidence/** -text
