@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-12-02): PR81 merged5b2a8c9/main Node+Python CI passed; offline four-card assessment proof accepted/spent. [Next emulator/UI plan](tasks/Contribution-assessed-history-ui-plan.md) proposes complete native publication/current-head coverage, evidence/report UI and new Check/Join/frozen voting. Documentation only; explicit plan merge and sections3-8 approval required before implementation/runtime.
+
 Current checkpoint (2026-12-02): [Offline captured-assessment proof](tasks/Contribution-assessment-evidence/run-60bbf0f/README.md) passed16cases/all4approved cards with independent full-row error0,1.954s. One allowance complete/spent, no retry/model/SDK/live work. Final PR81CI/readiness next; later assessed-history emulator/UI remains separately gated.
 
 Current checkpoint (2026-12-02): PR80 merged60faf0e/main CI passed; approved offline assessments implemented through intake/bridge/tests. [Four DRAFT cards](tasks/Contribution-assessment-fixtures/REVIEW.md) await author review before the one positive120s pilot. Focused6Node/4Python pass; full CI/PR next. No provider/SDK/live work.

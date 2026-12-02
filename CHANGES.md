@@ -1,3 +1,7 @@
+## 2026-12-02 - Assessed Contribution history emulator/UI proposal
+
+Plan a new guarded local integration of the four approved captured assessments into future Check/Join/frozen voting, with native publication/current-head completeness, per-action explanations and append-only pending evidence reports. Specify exact new disposable paths, finite budgets/eight cases/human review and immutable prior histories. Reconcile roadmap/component/handoff with merged PR81 and accepted source/capture/assessment work. Documentation only; no code, docs/, database/provider/session/deploy or old allowance rerun.
+
 ## 2026-12-02 - Automatic closure with continuing feedback; capture plan
 
 ## 2026-12-02 - Approved captured assessments verified offline

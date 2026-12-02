@@ -1,5 +1,7 @@
 # 05 Contribution
 
+**PR81 merged / next local integration plan,2026-12-02:** Main5b2a8c9 equals reviewed tree and passed full Node/Python CI. Four reviewed synthetic assessments/source proof accepted. [Assessed-history emulator/UI plan](tasks/Contribution-assessed-history-ui-plan.md) is documentation only: new complete source publication and future evaluation, pending new feedback and immutable previous votes. No new runtime authority or live C change; older dated checkpoints below are historical.
+
 **Offline captured assessments accepted,2026-12-02:** [Evidence](tasks/Contribution-assessment-evidence/run-60bbf0f/README.md): all four author-approved synthetic cards enter the unchanged source/calculator/history bridge;16cases/independent full-row error0,1.954s, original limits held. Actual allowance spent, final PR81CI/review next. Assessment intake/proposals remain immutable; no live C/UI storage change.
 
 **Offline assessment implementation,2026-12-02:** PR80 merged and sections3-6 approved. [Strict intake/bridge](tasks/Contribution-assessment-implementation.md) and [four exact DRAFT cards](tasks/Contribution-assessment-fixtures/REVIEW.md) prepared; focused6Node/4Python pass. Author card review remains pending, no actual pilot or C for proposed cards. Numerical unit controls are expressly constructed, not their approval; live C unchanged.
