@@ -13,5 +13,6 @@
   "independent-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "report.json": "397c46fdb535ac0abeb29616c814754430eb160888dc1b780809aa3fdbb191ae",
   "numeric-summary.json": "ae752e4280750dc010ffd6f67b03cd5bc795fcfbd49b58b3e5c560ff479e72df",
-  "README.md": "65b83f88420c5cce32fd5086f5e9fec4792fcd7d71d51a75317401deba60f01b"
+  "README.md": "a058683df47efcc08b9fc1c3a8dbb65aed039679014b98dfba296cb81cd4f7e4",
+  ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
 }

@@ -18,3 +18,5 @@ The all-null status comment receives only its original-public mark contribution;
 Retained files: exact admission/review/payload/publication/cutoff, intake and worker frames, independent result, fsynced16case progress, stdout/stderr and original resource report. SHA256 manifest binds exact committed bytes; original retained capture blob and author card semantic hashes are separately pinned. Evidence contains only already-approved synthetic text/numeric data and no credentials. Original allowance is complete/spent: never run this session again.
 
 Production/UI assessment storage, authenticated source ownership, corrections, async capture-head coverage and a new Check reading assessed history need a separate reviewed emulator/UI increment. No deployment follows this proof. Final evidence-head CI/review/explicit merge PR81 follow.
+
+Local .gitattributes disables text conversion so native Python stdout newline bytes remain exact, alongside the Node/raw publication artifacts.
