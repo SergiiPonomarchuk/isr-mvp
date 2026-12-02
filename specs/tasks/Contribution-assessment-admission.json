@@ -1,9 +1,40 @@
 {
   "version": "assessment-admission-1",
   "session_id": "assessment_20261202_01",
-  "status": "awaiting_author_review",
-  "review_digest": null,
-  "source_pins": {},
+  "status": "approved_for_pilot",
+  "review_digest": "173c8a7da2677686b3d420438451ef1d4293779dba4b7b5353d2580c716105e5",
+  "source_pins": {
+    "docs/ISR-Values-Taxonomy-v1.md": "a17c0d66d27047ce8bba67f922bcb97f2e7da53c7d3f4421395c05c79f11651a",
+    "functions/contribution-assessment.js": "ca932b5cd38ab1ee01e18dc803361dd63688c8b27fb22691bd3a0f4d73d4c542",
+    "functions/contribution-offline.js": "ba0ce1e53ef1e8c0f70ae2d1428e78a30c31a9323cd90c7f5e3d9b651fdaaf1d",
+    "functions/contribution-source.js": "d35f382b0271598b819f1529b8f3513613644847f12f0fa6b94ddce8c2812ac6",
+    "functions/contribution-voting.js": "a736996b04d8e58661a96a00617afd5ed6610a0c850bbcb7de45f877a93d1dfc",
+    "functions/experiments/contribution-assessment/cases.js": "6fb20a9b37d44cf85c56e385ba950bda8b0b09a00ce9bd46f3bd9dcb7c936b03",
+    "functions/experiments/contribution-assessment/inputs.js": "751b193825a9132394fae2eb21043dc8c0fed2bb2a5b2ed9b0845144812f44f8",
+    "functions/experiments/contribution-assessment/network.js": "338a9f24bd71159e18b3baf8199c3abed5540d96e74d7adc465d1be409a7f17f",
+    "functions/experiments/contribution-assessment/worker.js": "e3f3db8fa10cc176131b896af8f519d02dc762aaa53465ad3ee0a33a3ca9b8bd",
+    "functions/experiments/contribution-capture/core.js": "c35dc3834bb0dce211da11dd3c87b87282178c16cc07678b476ee25fc6c45833",
+    "functions/experiments/contribution-voting/fixture.js": "c856eab8caf1dc501f2dacac8bf235bb37684c0809613c39665b2486810416ec",
+    "functions/experiments/publication/artifact.js": "adeb78700486c1541710fe91e109023de8a30ea538564f08f3cd854252886b30",
+    "functions/isr.js": "0f0db88cee6683a28d58cb87bd88cfee305ecfc1d54390419b41d61d831f4f16",
+    "functions/lifecycle.js": "2dec0fa7b10efdedb71f08caa717837301fc6e7ab824bc486a290cd4cf9fb79b",
+    "scripts/audit_capacity_phase_a.py": "00384e9335bfcdd4b47d76649cf03069168d4574e7d68f6a02340a1c5524e713",
+    "scripts/check_contribution_capture.py": "8643930460fd1c5dc47f2f84ec6fb4923d41ce688c68ad3f488229383101ecc9",
+    "scripts/check_contribution_voting_emulator.py": "65faf70672ab49e28d71195e8ef4f21101dd090a54daddf1fead82cd58e911fd",
+    "scripts/contribution_assessment.py": "bf726bb749e4fc38f9f2c01f4a9d03338d8011949749df9a13d1d7fbf5f086de",
+    "scripts/contribution_offline.py": "7899e339c7f9aa64ab72cff0f7c59a80b2a524d68664a9963fecf053b2e7ad59",
+    "scripts/contribution_source.py": "58f6ce70eaca166e73e52ee53c01528272d6ca0751a8e73af086d10db03cf9bd",
+    "scripts/contribution_voting.py": "f009f574f3bf9a7e94e465dfbf38e525bdd269eef82c5586ef409c704eca54a6",
+    "scripts/isr_core.py": "d51fdb7ec6e97991d2370244ca3409f66098a639f6e0296c9caa3c1dae249cc1",
+    "scripts/run_contribution_assessment.py": "aed2e7ee8753cfc9f2025e938e7663327785068f6e7b9a6e911134ee048752f7",
+    "specs/tasks/Contribution-assessment-fixtures/REVIEW.md": "1ef924dbd1afa8a8ba25c6651482ac3ba5e3500ff543f1159f709eda998820d6",
+    "specs/tasks/Contribution-assessment-fixtures/bindings.json": "1c1789fd56d296a56d6a84c240c46b76328f2da19486bd5990d0a9538d1bc2f9",
+    "specs/tasks/Contribution-assessment-fixtures/cards.json": "410c3af98ba31dd32a8c3ab2d33f39a26c29f5aad6c6561e3228bd46c6e89647",
+    "specs/tasks/Contribution-assessment-fixtures/review.json": "23f8d9e06e79972452f7872b589e8d9994f08f90294e2eb959d4569d5630e7be",
+    "specs/tasks/Contribution-assessment-fixtures/rubric.json": "34659f9fd22486fa7104c10b5ad3632858a9526c8407c93e18e626b0936cfbe1",
+    "specs/tasks/Contribution-capture-evidence/final-739675b/capture-7-human-readback.json": "18e31e17e06e88f98302e30c5e00204f0b20c979781d1b47b15ebeb13cccd370",
+    "specs/tasks/Contribution-evidence-20261130-corrected/pilot.json": "ed39b1300eecc4fb48222ec3c7b7b5e41173db61499b934d76d37d05f5c0c19c"
+  },
   "card_hashes": {
     "card_contact": "9ef9da016244a70ac35335f5ae0340a563d65505f14c29020d5a852cacfdd452",
     "card_first_comment": "060eeb2e8da76c463708d67dccf3bf66103fef381a6f41448ecf5c6dd23754ce",
@@ -18,5 +49,5 @@
     "report_bytes": 2097152,
     "test_bytes": 4194304
   },
-  "note": "Author-review gate closed. Exact draft card hashes listed for review only, not approval. Review record/digest and complete code/source pin set must be committed after explicit card acceptance before the one actual120s pilot."
+  "note": "Author accepted all four exact cards and the synthetic rubric. One original120s offline pilot only, after exact committed-source CI and host prerequisites. No provider/SDK/network/live scope or old allowance renewal."
 }

@@ -45,3 +45,7 @@ Focused6Node/4Python checks passed. Draft intake compares independently with zer
 Full fresh CI/reviewer PR follow. Author sees every supplementary synthetic assertion, operand/unit, domain metadata/item and exact hash in [four review cards](Contribution-assessment-fixtures/REVIEW.md). Acceptance of implementation or plan alone is not acceptance of those cards. Once the author explicitly accepts their exact hashes, create and commit a separate review/admission, verify full CI, then use the original approved120s limits. No provider/SDK/emulator/browser/live operation is included.
 
 Before review, strengthened the parent/worker failure ledger: each protocol case is fsynced as passed/failed, unrun numbers retained, replay refused, and child completion after the original deadline cannot be accepted. This is preparation only; no actual positive pilot or accepted real card exists.
+
+## Author card acceptance/admission prepared - 2026-12-02
+
+Author explicitly wrote "Approve all four cards and the synthetic rubric". All four semantic card hashes and the approved rubric remain unchanged. Separate assessment-review-1 record binds them; the original bindings.approved=false proposal flag is not an authority and remains historical. Actual admission is now approved_for_pilot with canonical review digest, exact required30-source raw pins and original limits; commit/full CI/host gates precede ONE original120s run. No actual run yet at this checkpoint. No new evidence, numerical tuning, provider/SDK/browser/live work or old allowance renewal.

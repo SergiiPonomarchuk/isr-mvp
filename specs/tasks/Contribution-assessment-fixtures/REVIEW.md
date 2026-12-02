@@ -1,5 +1,7 @@
 # Four DRAFT assessment cards for author review
 
+Author acceptance recorded2026-12-02: "Approve all four cards and the synthetic rubric". The original proposal text/JSON/hashes are preserved below; [separate review record](review.json) binds the exact four unchanged payloads and rubric. Acceptance is for the synthetic fixture, not a claim of measured physical outcomes. The actual120s pilot is still pending admission/CI.
+
 No card is accepted, no Contribution score is calculated for these proposals and the120s pilot has not started. The captured actions are real events from the synthetic UI rehearsal; the supplementary task outcomes, practice backgrounds and durations below are expressly authored synthetic proposals, not observed repair facts. Please review those assertions and the numeric reading together. [Exact JSON](cards.json), [rubric](rubric.json), [bindings](bindings.json).
 
 Common experience unit: relevant prior practice hours in this narrow activity (illustrative, not validated). All three Experience operands share that unit. Time is action effort in hours. Result0=no intended outcome/1=stated limited target achieved; physical repair is never inferred from a status acknowledgment. Type is fixed by the captured kind. Derived Complexity/Force below are draft magnitude checks only; A/M/C/ISR are not calculated for these cards before approval. Current target Values/ISR/marks were not used to choose effects or Result.
