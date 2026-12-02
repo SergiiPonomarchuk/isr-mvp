@@ -34,3 +34,7 @@ Offline installed-SDK preflight inventories both completion orders and both clos
 - Exact source/admission is committed before any actual SDK writes. Full fresh CI and memory/port/disk gates precede the single six-case schedule. Human review begins only after objective cases pass; final author acceptance, stored audit, owned shutdown/closed ports and final CI remain required. Old source/E1/UI allowances stay spent;16 Values profiles deferred.
 
 Pre-admission timestamp correction: [Firestore ServerValue](https://docs.cloud.google.com/firestore/docs/reference/rest/v1/Write#ServerValue) documents millisecond REQUEST_TIME precision. Native updateTime and request_time are therefore retained separately; projections use the former. Offline model explicitly simulates their unequal precision. No actual SDK/emulator admission had started.
+
+## Automatic emulator checkpoint - 2026-12-02
+
+Exact source739675b passed full fresh Node/Python CI,42 pins verified/readiness passed, then the single admitted session passed all six cases. [Raw automatic evidence](Contribution-capture-evidence/run-739675b/README.md).945reads/93writes/114148bytes/28commits/74paths,50APIcalls/22mutations, largest request7664B. All independent stored audits passed, no rerun. Browser and native UI tool kernels both failed before connection, so approved manual author fallback applies. Human_main remains fresh; one60min review expires23:11:53 Kyiv/21:11:53UTC. Human acceptance/final stored audit/shutdown/closed ports/final CI remain pending. No automatic source/score/provider/live change.

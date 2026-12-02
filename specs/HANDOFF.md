@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: PR78 merged; approved capture implementation, 2026-12-02
+## Current checkpoint: Capture automatic cases passed; human review open, 2026-12-02
+
+- Draft PR79, admitted source739675b/full Node+Python CI passed;42 source pins checked and host gates passed. One approved capture session running; six120s cases passed once, independent audits agree. [Evidence](tasks/Contribution-capture-evidence/run-739675b/README.md).
+- Automatic totals945reads/93writes/114148bytes/28commits/74paths,50APIcalls/22mutation attempts. Work closes automatically; member feedback remains open, prior epochs/vote preserved; captured assessments pending/source_incomplete.
+- Fresh human_main at http://127.0.0.1:5820/main.html?emulator=1&capture_fixture=1 . Original expiry23:11:53 Kyiv/21:11:53UTC on2026-12-02. Author assignees10/100 and feedback101/102 review next; no actual human acceptance yet. Browser/native automation both unavailable before initialization, manual fallback per approved plan. No console work needed; Compat guard verified in code before every mutation.
+- Keep owned supervisor19648 running only within original allowance; runtime report under wt-contribution-capture/scratch/contribution-capture/contribution_capture_20261202_01. Do not restart/rerun/extend automatically. After author acceptance write review-finished.json, then supervisor performs final independent audit/stops exact-owned processes; retain closed-port proof/final CI before ready/merge. Record human status separately from the helper report's legacy active_case/unrun labels, which name automatic cases. No production/provider/docs/rules/deploy; old pools stay spent.
+
+## Previous checkpoint: PR78 merged; approved capture implementation, 2026-12-02
 
 - PR78 merged1ba9996/main CI passed, reviewed tree equal. Author approved emulator-only Contribution capture including sections3-7 and exact disposable namespace exception.
 - [Implementation](tasks/Contribution-capture-implementation.md): native commit-bound automatic final completion/closure, continuing comments/reactions, Completed access and immutable epochs; assessment-pending source refusal, no invented vectors/live C change. Eight focused checks pass, full fresh CI/admission/readiness pending.
