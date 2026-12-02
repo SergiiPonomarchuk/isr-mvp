@@ -4,7 +4,13 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: PR79 merged; assessment plan prepared, 2026-12-02
+## Current checkpoint: PR80 merged; offline assessment cards await review, 2026-12-02
+
+- PR80 merged60faf0e1aedc66a779a048511827ff8ad8feab2e, reviewed tree equal/main Node+Python CI passed. Author approved offline captured-action assessment implementation sections3-6.
+- [Concrete intake/bridge](tasks/Contribution-assessment-implementation.md), independent Python and finite no-network runner prepared. Focused5Node/4Python pass, including independent draft parity and16cases on separately constructed unit controls. Old source/math/capture/voting unchanged. [Four DRAFT cards](tasks/Contribution-assessment-fixtures/REVIEW.md) have explicitly proposed synthetic outcomes/practice/time and signed effects; no real-world outcome claim.
+- Next full fresh CI/implementation PR and author review of all exact card hashes. Actual admission remains awaiting_author_review/review_digest=null; no accepted review record, actual120s pilot or C for the proposed cards. After acceptance, commit exact review/source admission, then one original120s offline run; no auto retry/new deadline. No provider/SDK/emulator/browser/live/deploy;16Values cases/other gates and spent old allowances unchanged. Keep standalone handoff current.
+
+## Previous checkpoint: PR79 merged; assessment plan prepared, 2026-12-02
 
 - Main5f0e0f7e49188c22b186def5cd0286c6f44a9739 equals reviewed PR79 tree and passed Node/Python CI. Capture/manual acceptance/final100-row audit complete; owned processes stopped/all6portsclosed; all old admissions spent.
 - [Assessment proposal](tasks/Contribution-assessment-plan.md), documentation only: four captured human actions need explicit effects/time/experience/outcome evidence; no checkbox-to-success inference or copied old vectors. Proposed reviewed cards + separate strict offline assessment projection into the unchanged source/calculator/frozen-history bridge, no paid calls.

@@ -1,0 +1,21 @@
+"use strict";
+const assert=require('node:assert/strict'),A=require('../../contribution-assessment'),S=require('../../contribution-source'),C=require('../../contribution-offline'),B=require('../../contribution-voting'),Inputs=require('./inputs');
+function variant(data,edit){const cards=structuredClone(data.cards);edit(cards);const pins={rubric_hash:data.pins.rubric_hash,card_hashes:Object.fromEntries(cards.map(c=>[c.card_id,A.hash(c)]))};return {cards,pins};}
+async function run(data,authority,receipt,cutoff){const cases=[],pass=(id,fn)=>{fn();cases.push({case_id:id,status:'passed'});},project=()=>A.project(data.snapshot,data.intake,authority,receipt,cutoff),pending=edit=>{const v=variant(data,edit);return A.intake(data.snapshot,v.cards,data.rubric,v.pins);};
+pass('01-complete-four',()=>{assert.equal(project().resolved.actions.length,4);assert.deepEqual(project().resolved.actions.map(a=>a.action_id),data.cards.map(c=>c.binding.action_id));});
+pass('02-missing-evidence',()=>{assert.equal(pending(cs=>cs[0].operands.time_hours.value=null).status,'needs_evidence');});
+pass('03-units-products',()=>{assert.throws(()=>pending(cs=>cs[0].operands.experience_person.unit='ISR'),/unit/);assert.throws(()=>pending(cs=>cs[0].force=5),/fields/);});
+pass('04-null-shape',()=>{assert.throws(()=>pending(cs=>cs[1].domains[0].score=0),/null/);});
+pass('05-metadata-only',()=>{const v=pending(cs=>{cs[0].domains[2].confidence=0;cs[0].domains[2].grounding=0;});assert.equal(v.status,'draft');assert.deepEqual(v.products,data.intake.products);});
+pass('06-source-binding',()=>{assert.throws(()=>pending(cs=>cs[0].binding.content_hash='0'.repeat(64)),/source_binding/);});
+pass('07-review-selection',()=>{assert.throws(()=>A.payload(data.intake,{}),/review_required/);const v=pending(cs=>cs[0].operands.time_hours.value=2);assert.throws(()=>A.payload(v,authority),/review_changed/);});
+pass('08-force-boundaries',()=>{assert.equal(C.force({kind:'vote',time_hours:1,experience_normal:1,experience_person:1,experience_min:1,result:2}).value,0);assert.throws(()=>C.force({kind:'task',time_hours:1e308,experience_normal:1e308,experience_person:0,experience_min:1e-300,result:2}),/overflow/);});
+pass('09-availability',()=>{const old=structuredClone(project().input);old.manifest.cutoff=data.snapshot.projection.input.manifest.cutoff;const r=S.resolve(old);assert.equal(r.actions.length,0);assert.ok(r.excluded.every(e=>e.reason==='assessment_after_cutoff'));assert.throws(()=>A.project(data.snapshot,data.intake,authority,receipt,old.manifest.cutoff),/publication_time/);});
+pass('10-late-comment',()=>{const p=project();assert.equal(p.resolved.actions.at(-1).kind,'task_msg');assert.ok(p.resolved.actions.at(-1).occurred_at>p.input.issues[0].lifecycle[1].effective_at);});
+pass('11-mark-denominator',()=>{const p=project();assert.ok(p.resolved.actions.every(a=>a.marks.member_ids.length===4));const e=p.resolved.actions.find(a=>a.action_id==='human_main_action_2');assert.equal(C.marks(e.marks),.25);});
+pass('12-universe-coverage',()=>{assert.throws(()=>A.intake(data.snapshot,data.cards.slice(0,3),data.rubric,data.pins),/universe/);assert.equal(pending(cs=>cs[3].domains[0].state='insufficient_evidence').status,'needs_evidence');});
+pass('13-issued-token',()=>{const p=project();assert.throws(()=>A.calculate(structuredClone(p),Inputs.target()),/projection_token/);assert.throws(()=>S.toHistory(structuredClone(p.resolved)),/forged_token/);});
+pass('14-independent-ready-shape',()=>{const result=A.calculate(project(),Inputs.target());assert.equal(result.calculation.actions.length,4);assert.equal(result.calculation.members.length,4);});
+pass('15-freeze-join',()=>{const p=project(),h=S.toHistory(p.resolved),target=Inputs.target(),g=B.build(h,{...target,members:target.members.slice(0,3)}),joined=B.join(g,h,target.members[3]),round=B.startVoting(joined),before=A.hash(round);assert.throws(()=>B.join(round,h,target.members[3]),/frozen/);assert.equal(A.hash(round),before);});
+pass('16-clock-bound',()=>{assert.throws(()=>A.project(data.snapshot,data.intake,authority,{...receipt,verified_at:'2000-01-01T00:00:00.000Z'},cutoff),/publication_time/);assert.throws(()=>A.intake(data.snapshot,data.cards.map(c=>({...c,accepted:true})),data.rubric,data.pins),/fields/);});return cases;}
+module.exports={variant,run};

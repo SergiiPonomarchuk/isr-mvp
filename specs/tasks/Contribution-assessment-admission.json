@@ -1,0 +1,22 @@
+{
+  "version": "assessment-admission-1",
+  "session_id": "assessment_20261202_01",
+  "status": "awaiting_author_review",
+  "review_digest": null,
+  "source_pins": {},
+  "card_hashes": {
+    "card_contact": "9ef9da016244a70ac35335f5ae0340a563d65505f14c29020d5a852cacfdd452",
+    "card_first_comment": "060eeb2e8da76c463708d67dccf3bf66103fef381a6f41448ecf5c6dd23754ce",
+    "card_verify": "049b090243168fc044c3191724a96a90604e5023ab99f69c9ec779675d0eef4a",
+    "card_post_comment": "8899ca94cab1b133123e02d9c1a0a91e5cf0199e925ffc3d89861a94af41ddac"
+  },
+  "limits": {
+    "seconds": 120,
+    "actions": 4,
+    "cases": 16,
+    "artifact_bytes": 16777216,
+    "report_bytes": 2097152,
+    "test_bytes": 4194304
+  },
+  "note": "Author-review gate closed. Exact draft card hashes listed for review only, not approval. Review record/digest and complete code/source pin set must be committed after explicit card acceptance before the one actual120s pilot."
+}
