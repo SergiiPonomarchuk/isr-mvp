@@ -4,7 +4,13 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: PR73 merged; Contribution app/UI plan prepared, 2026-12-01
+## Current checkpoint: Contribution UI integration approved, 2026-12-02
+
+- PR74 merged9b03ee0, main CI passed. Author explicitly approved local integration including sections5-8. Work proceeds on codex/contribution-ui-integration; see [implementation](tasks/Contribution-ui-implementation.md).
+- Default-off demo-contribution-ui mode uses actual prototype renderers and frozen four-actor source, bound Check/Create, Join, distinct signed ISR/positive power and pinned rounds. Offline matrix passes both race orders, including one full human flow and100 idle refreshes.
+- Full suites/source-pinned admission and finite actual8-case run/human acceptance pending. Do not claim runtime success; do not reuse old spent allowances or reset existing pools. No live/docs/provider/key/rules/deploy action. Keep standalone AI-agent handoff current.
+
+## Previous checkpoint: PR73 merged; Contribution app/UI plan prepared, 2026-12-01
 
 - Author merged PR73 as81f9c37396479635ae27c728aae1c5ec666885cc; reviewed tree matched, main Node/Python CI passed. Tiny SDK six-case allowance complete/spent; application C/UI/live unchanged.
 - [Application/UI local integration spec](tasks/Contribution-application-ui-integration.md) prepared on codex/contribution-ui-plan, documentation only. Reuse actual renderers/controller seams; explicit signed ISR vs voting power, frozen source/rounds, Check/Create/Join, strict mode/cache/version routing and legacy compatibility. Primary is a fixed synthetic scenario; signed control is read-only, not new observed history or arbitrary Analyzer support.

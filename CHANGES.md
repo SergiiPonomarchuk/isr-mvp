@@ -1,3 +1,8 @@
+## 2026-12-02 - Approved Contribution local UI integration
+
+- Add isolated guarded API, bound drafts/atomic Create, actual-page fixture adapter, signed ISR versus voting power and frozen-round read models. Reuse accepted immutable Contribution source and command service.
+- Both-order installed-codec preflight includes a complete human flow and idle refresh reserve; no actual session until source-pinned admission/full CI/readiness. No live/provider/docs/rules/deploy changes.
+
 ## 2026-12-01 - Contribution application/UI local integration plan
 
 - Record the next actual-page fixed-scenario integration, explicit signed ISR/voting power, frozen round, actor/cache/version/legacy boundaries and source limitations.
