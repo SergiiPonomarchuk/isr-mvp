@@ -1,0 +1,11 @@
+# Contribution local review extension
+
+2026-12-02. Author requested: extend the time for local review. Original preview expired17:53:09 Kyiv, exact owned processes stopped/all6 ports closed. Final journals show no human-phase SDK work, total SDK1031 reads/143 writes/207396 bytes/75 commits/95 paths and API66 calls/26 mutations. No human state is lost because none was created.
+
+Plan: one explicitly recorded60-minute human-only continuation (65-minute outer startup/teardown ceiling) on the same loopback ports/demo project and frozen source. New fixed review namespace/session/nonce prevents reuse of stale browser operations. Retain exact original journals and all cumulative API/SDK/path charges; append an explicit time-extension record without resetting counters. Seed only the original four-action source into the fresh emulator; no rerun of the8-case matrix, no new automated public/race, no import/export. Only human_main commands are admitted. All original request/document/case/global/memory/disk/process/file caps remain. Fresh focused tests/source pins/CI precede startup. The extension is authorized by the author's explicit request; it is not automatic renewal of the spent matrix.
+
+Keep the old admission/evidence/journals immutable. Save final closure evidence from the first preview. Browser tooling remains unavailable; author manual review is the outstanding acceptance gate. Update CHANGES/HANDOFF/standalone handoff and PR75. No paid/provider/key/live/rules/deploy/docs/source-generation change.
+
+Prepared explicit review-extension budget/transport/supervisor. Focused regression verifies prior SDK counters and distinct old/new paths survive restart, no second renewal, no late calls or old namespace writes. The first preview final closure/journals are retained in Contribution-ui-evidence/first-preview-closure. No continuation runtime started yet; source-pinned CI/readiness still precedes it.
+
+Focused extension regression passed. Full Python271/four optional skips passed. Local full Node had400 passes/seven optional skips/one unrelated retained C3 regression_file_limit refusal; old pool preserved, not reset. Fresh full CI must pass before startup. Existing installed-codec human-flow reserve plus source reseed remains under the unchanged human-case caps (including100 idle refreshes and fixed error headroom).

@@ -1,3 +1,8 @@
+## 2026-12-02 - Author-requested human review extension
+
+- Prepare one60-minute review-only continuation after the first preview expired cleanly without human actions. Carry all prior SDK/API/path charges forward; fresh namespace/nonce, no automated matrix rerun.
+- Preserve first-preview final closed-port/journal evidence; original caps and source remain, browser/manual acceptance still pending. No live/provider/deploy changes.
+
 ## 2026-12-02 - Contribution UI eight-case emulator matrix passed
 
 - Preserve one actual source-pinned run: all8 SDK/API cases and independent numeric/stored outcome checks passed, max error0, within finite limits.

@@ -30,3 +30,5 @@ specs/tasks/Contribution-ui-admission.json -text
 specs/tasks/Contribution-ui-evidence/*.json -text
 specs/tasks/Contribution-ui-evidence/**/*.json -text
 specs/tasks/Contribution-ui-evidence/**/*.jsonl -text
+scripts/run_contribution_ui_review.py -text
+specs/tasks/Contribution-ui-review-admission.json -text
