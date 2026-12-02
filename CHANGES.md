@@ -1,5 +1,9 @@
 ## 2026-12-02 - Automatic closure with continuing feedback; capture plan
 
+## 2026-12-02 - Captured-action assessment proposal
+
+Plan four evidence/assessment cards and a separate strict offline bridge from accepted captured events to Contribution calculations. Preserve effect signs, explicit duration/experience/Result provenance, new assessment availability/cutoff and immutable feedback/vote snapshots. Proposed120s four-action pilot follows author card review, with no model cost. Documentation only; PR79 merged/main CI passed, capture allowance spent. No code/data/docs/provider/SDK/live/deploy change.
+
 ## 2026-12-02 - Contribution capture accepted
 
 Six guarded emulator cases and author manual UI review passed. Final independent100-row audit confirms automatic final-task closure with ongoing comments/reactions and immutable source epochs; captured assessments stay pending. Original supervisor stopped all owned processes/all6portsclosed.1337reads/133writes/162728bytes/38commits, all original caps held; no rerun/extension. Final evidence and explicit raw-report bookkeeping annotation retained; final PR79 CI/review next. No production/provider/docs/rules/deploy change.

@@ -1,5 +1,7 @@
 # 05 Contribution
 
+**PR79 merged / assessment plan,2026-12-02:** Capture is accepted and merged5f0e0f7/main CI passed. [Assessment plan](tasks/Contribution-assessment-plan.md) proposes four reviewed evidence/annotation cards, a strict offline assessment-to-source bridge and a bounded120s proof through the unchanged calculator. Real assessments/implementation are not authorized yet; capture/old allowances stay spent, live C unchanged.
+
 **Capture accepted,2026-12-02:** [Final evidence](tasks/Contribution-capture-evidence/final-739675b/README.md): six emulator cases plus accepted author manual review, independent100-row audit, work closure with continuing feedback, immutable epochs, all owned ports closed. Allowance spent; final PR79 CI/review next. Captured actions remain assessment-pending; live C unchanged.
 
 **Capture implementation,2026-12-02:** PR78 merged and emulator-only sections3-7 approved. [Separate capture implementation](tasks/Contribution-capture-implementation.md) records automatic closure/continuing feedback through the actual task renderer, native commit metadata and immutable epochs. Eight focused checks passed; actual emulator acceptance/full CI pending. No new action assessments or live scoring change.
