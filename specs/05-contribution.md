@@ -1,5 +1,7 @@
 # 05 Contribution
 
+**Capture accepted,2026-12-02:** [Final evidence](tasks/Contribution-capture-evidence/final-739675b/README.md): six emulator cases plus accepted author manual review, independent100-row audit, work closure with continuing feedback, immutable epochs, all owned ports closed. Allowance spent; final PR79 CI/review next. Captured actions remain assessment-pending; live C unchanged.
+
 **Capture implementation,2026-12-02:** PR78 merged and emulator-only sections3-7 approved. [Separate capture implementation](tasks/Contribution-capture-implementation.md) records automatic closure/continuing feedback through the actual task renderer, native commit metadata and immutable epochs. Eight focused checks passed; actual emulator acceptance/full CI pending. No new action assessments or live scoring change.
 
 **Source-capture decision,2026-12-02:** [PD-10](decisions/PD-10-automatic-closure-feedback.md) requires automatic work closure after all tasks complete while members retain comments/reaction marks afterward. [Capture plan](tasks/Contribution-capture-plan.md) proposes append-only feedback epochs and a guarded emulator writer; no runtime implementation, actual assessments or live scoring change yet. Prior snapshots/frozen voting remain unchanged.

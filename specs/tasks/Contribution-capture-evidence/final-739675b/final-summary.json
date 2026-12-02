@@ -1,0 +1,99 @@
+{
+  "status": "accepted",
+  "source_commit": "739675b97e1cd2d46db4af38bf34d646e84b5217",
+  "automatic_cases": 6,
+  "human_case": "capture-7-human",
+  "author_acceptance": {
+    "accepted": true,
+    "author_response": "it is ok",
+    "confirmed_at": "2026-12-02T20:24:59.728523+00:00"
+  },
+  "independent": {
+    "complete": true,
+    "instances": [
+      {
+        "instance": "automated_main",
+        "revision": 11,
+        "epochs": 12,
+        "events": 6,
+        "closure_count": true,
+        "work_status": "closed",
+        "feedback_status": "open"
+      },
+      {
+        "instance": "automated_race",
+        "revision": 2,
+        "epochs": 3,
+        "events": 2,
+        "closure_count": true,
+        "work_status": "closed",
+        "feedback_status": "open"
+      },
+      {
+        "instance": "human_main",
+        "revision": 9,
+        "epochs": 10,
+        "events": 4,
+        "closure_count": true,
+        "work_status": "closed",
+        "feedback_status": "open"
+      }
+    ],
+    "records": 100,
+    "assessment_refusal": "source_incomplete",
+    "source_projections_independent": true,
+    "immutable_prefix_checked": true
+  },
+  "total": {
+    "reads": 1337,
+    "writes": 133,
+    "bytes": 162728,
+    "commits": 38
+  },
+  "human_case_charges": {
+    "deadline": 1796245913216,
+    "reads": 392,
+    "writes": 40,
+    "bytes": 48580,
+    "commits": 10,
+    "status": "passed"
+  },
+  "paths": 103,
+  "api_calls": 91,
+  "mutating_attempts": 31,
+  "max_request_bytes": 7664,
+  "max_document_bytes": 2608,
+  "api_peak_rss": 110260224,
+  "client_peak_rss": 46673920,
+  "elapsed_seconds": 915.2573890686035,
+  "ports": [
+    {
+      "port": 8080,
+      "closed": true
+    },
+    {
+      "port": 5820,
+      "closed": true
+    },
+    {
+      "port": 5822,
+      "closed": true
+    },
+    {
+      "port": 44902,
+      "closed": true
+    },
+    {
+      "port": 45902,
+      "closed": true
+    },
+    {
+      "port": 9162,
+      "closed": true
+    }
+  ],
+  "provider_calls": 0,
+  "live_writes": 0,
+  "unrun_cases": [],
+  "raw_report_label_note": "Original report active_case/unrun fields use automatic-only bookkeeping; stored_audit=passed capture-7-human and review_finished establish completed human review. No actual case was unrun or rerun."
+}

@@ -4,7 +4,13 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: Capture automatic cases passed; human review open, 2026-12-02
+## Current checkpoint: Capture accepted and stopped; final PR79, 2026-12-02
+
+- Author manual review accepted ("it is ok"). Six automatic cases passed once. Original supervisor's final independent100-row audit passed; human2completed tasks/2comments/10epochs/oneclosure, continued feedback/mark revisions, previous epochs/vote preserved. [Final evidence](tasks/Contribution-capture-evidence/final-739675b/README.md).
+- Final1337reads/133attemptedwrites/162728bytes/38commits/103paths, API91calls/31mutations; all original caps held. Owned processes stopped/all6portsclosed independently, no extension/restart/rerun. Session allowance complete/spent. Raw report automatic-only labels are annotated; actual human audit passed/review_finished establishes completion.
+- PR79 final evidence/full fresh CI/readiness/explicit merge next. Captured actions assessment-pending/source_incomplete; actual assessment production/resolver bridge, corrections/reopen/cancel/auth/population/X remain separate. No live C/data/provider/docs/rules/deploy change.16 Values profiles deferred, old pools/evidence unchanged. Keep standalone handoff current. Never restart spent capture session.
+
+## Previous checkpoint: Capture automatic cases passed; human review open, 2026-12-02
 
 - Draft PR79, admitted source739675b/full Node+Python CI passed;42 source pins checked and host gates passed. One approved capture session running; six120s cases passed once, independent audits agree. [Evidence](tasks/Contribution-capture-evidence/run-739675b/README.md).
 - Automatic totals945reads/93writes/114148bytes/28commits/74paths,50APIcalls/22mutation attempts. Work closes automatically; member feedback remains open, prior epochs/vote preserved; captured assessments pending/source_incomplete.

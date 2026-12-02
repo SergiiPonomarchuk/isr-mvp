@@ -97,3 +97,5 @@ Review and explicitly merge this planning PR, then approve **emulator-only Contr
 ## Approved implementation checkpoint - 2026-12-02
 
 Author explicitly merged PR78 and approved emulator-only capture including sections3-7. PR78 merged1ba9996/main CI passed. [Implementation](Contribution-capture-implementation.md) defines the native wrapper, conservative millisecond conversion, compact diagnostic hashes and concrete controller. Eight focused checks passed. No actual SDK/emulator session yet; exact admission/full CI/readiness precede the single approved session. No production/provider/assessment generation or deployment follows.
+
+Final acceptance2026-12-02: six admitted emulator cases passed once and author manual UI review accepted. Final independent100-row audit passed; all owned processes stopped/all6portsclosed, no extension/restart/rerun. [Final evidence](Contribution-capture-evidence/final-739675b/README.md). Original allowance spent; final CI/explicit PR79 merge next.
