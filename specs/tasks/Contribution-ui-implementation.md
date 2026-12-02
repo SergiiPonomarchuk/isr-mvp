@@ -13,3 +13,9 @@ New exact guard/SDK target, source-bound drafts/Create, strict durable API accou
 Installed-codec conservative maximum:2482 reads/314 writes/585237 reserved bytes/184 commits/135 union paths, including human Check/Create/Join/voting/ToDo and100 idle refreshes plus fixed error/retry reserves. Eight focused Node tests pass; standard suites in progress. No actual admission, SDK write, browser or provider call yet. Source pins and CI precede execution.
 
 Full local suites passed: Node400 with7 optional skips; Python271 with4 optional skips. New fixed admission pins all executing source, fixture/codec/independent audit and8-case schedule before writes. Full pushed-head CI and host readiness still precede the actual session.
+
+## Checkpoint - CI passed; startup prerequisite pending
+
+Draft PR75: https://github.com/SergiiPonomarchuk/isr-mvp/pull/75. Executable source/admission head22b672e5ca63f9f29e589ff542ae8d671da19496 passed all4 fresh GitHub Node/Python checks. Host check showed A242.14GiB/C9.39GiB free and all6 target ports closed, but only1.12GiB free RAM. The approved2GiB startup gate is not met. Author was asked to close an unneeded application and reply ready. No session directory, emulator/API/browser startup, SDK write or allowance consumption occurred.
+
+Next: after author readiness, recheck RAM/disk/ports and fresh head CI, then run scripts/run_contribution_ui.py once from this worktree. The script verifies tracked unchanged source pins before creating the one exclusive session directory. Stop on technical failure without automatic rerun/new deadlines. Keep draft PR/handoff honest until actual eight-case and human acceptance evidence exists.
