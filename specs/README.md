@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-12-02): PR79 merged5f0e0f7/main CI passed, capture acceptance complete/stopped. [Captured-action assessment plan](tasks/Contribution-assessment-plan.md), documentation only: four author-reviewed synthetic evidence cards, strict source/calculator bridge and proposed new finite offline pilot. No implementation/provider/DB authority; capture/older admissions spent.
+
 Current checkpoint (2026-12-02): [Contribution capture accepted](tasks/Contribution-capture-evidence/final-739675b/README.md), six automatic cases and author manual review passed; independent100-row audit/owned shutdown/all6portsclosed complete. Original allowance spent, final PR79 CI/review next; no assessments/live cutover.
 
 Current checkpoint (2026-12-02): PR78 merged/main CI passed; author approved emulator-only capture sections3-7. [Capture implementation](tasks/Contribution-capture-implementation.md) and eight focused checks prepared; exact admission/full CI/readiness precede actual execution. No real assessments or live cutover.

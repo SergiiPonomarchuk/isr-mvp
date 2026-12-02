@@ -108,3 +108,7 @@ No existing calculator/source dataset/dispatcher/UI/docs changes or DB/provider/
 ## Subsequent closure/feedback decision - 2026-12-02
 
 After PR77 merged, author chose automatic closure once all tasks complete and retained member comments/reaction marks afterward. [PD-10](../decisions/PD-10-automatic-closure-feedback.md) supersedes the earlier suggested closure-support vote/permanent feedback seal. [Capture plan](Contribution-capture-plan.md) proposes a new writer and explicit later epochs; existing strict source resolver/fixture_bound schema/calculation remain unchanged. No cancellation/reopening/correction policy or runtime allowance is inferred.
+
+## Capture merged; assessment proposal - 2026-12-02
+
+PR79 merged5f0e0f7/main CI passed after capture's six-case/manual/final stored audit acceptance. Existing source schema/selection/calculation remain unchanged. [Next assessment proposal](Contribution-assessment-plan.md) would populate only reviewed strict assessment rows in a newly available source snapshot, preserving original event/marks/context and frozen histories. No implementation/provider/emulator allowance yet; old source/capture admissions remain spent.

@@ -4,7 +4,13 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: Capture accepted and stopped; final PR79, 2026-12-02
+## Current checkpoint: PR79 merged; assessment plan prepared, 2026-12-02
+
+- Main5f0e0f7e49188c22b186def5cd0286c6f44a9739 equals reviewed PR79 tree and passed Node/Python CI. Capture/manual acceptance/final100-row audit complete; owned processes stopped/all6portsclosed; all old admissions spent.
+- [Assessment proposal](tasks/Contribution-assessment-plan.md), documentation only: four captured human actions need explicit effects/time/experience/outcome evidence; no checkbox-to-success inference or copied old vectors. Proposed reviewed cards + separate strict offline assessment projection into the unchanged source/calculator/frozen-history bridge, no paid calls.
+- Next planning PR review/explicit merge, then approve offline implementation sections3-6. Author reviews exact four cards before positive admitted120s pilot. No new code/evidence/vector/SDK/provider/runtime/storage path approval yet. Later emulator/AI automation needs its own concrete scope; corrections/auth/population/X and16 Values profiles remain separate. Keep standalone handoff current.
+
+## Previous checkpoint: Capture accepted and stopped; final PR79, 2026-12-02
 
 - Author manual review accepted ("it is ok"). Six automatic cases passed once. Original supervisor's final independent100-row audit passed; human2completed tasks/2comments/10epochs/oneclosure, continued feedback/mark revisions, previous epochs/vote preserved. [Final evidence](tasks/Contribution-capture-evidence/final-739675b/README.md).
 - Final1337reads/133attemptedwrites/162728bytes/38commits/103paths, API91calls/31mutations; all original caps held. Owned processes stopped/all6portsclosed independently, no extension/restart/rerun. Session allowance complete/spent. Raw report automatic-only labels are annotated; actual human audit passed/review_finished establishes completion.
