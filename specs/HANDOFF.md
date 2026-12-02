@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: Offline source-history accepted; PR77 evidence, 2026-12-02
+## Current checkpoint: PR77 merged; automatic closure/feedback plan, 2026-12-02
+
+- Main ac7aec9d18f6c0aa8c5bc24399660303fce3cf8a equals reviewed PR77 tree and passed Node/Python CI. Offline source resolver accepted; source smoke and previous UI/E1 allowances spent, all old processes closed.
+- Author decided automatic closure when all tasks are complete, with comments/reaction marks still available afterward: [PD-10](decisions/PD-10-automatic-closure-feedback.md). No closure confirmation vote or automatic feedback lock.
+- [Capture proposal](tasks/Contribution-capture-plan.md), documentation only: server-side atomic final completion/closure, continued completed-issue feedback, immutable event/mark revisions and explicit epochs. Newly captured actions stay assessment-pending; no invented vectors or live C replacement.
+- Next review/explicit merge of planning PR, then approve emulator-only capture including sections3-7 (new exact paths/resources/finite cases/human preview). No implementation/runtime/path allowance yet. Reopening/cancellation/correction/auth and population/X/data remain separate;16 Values profiles deferred. Keep standalone handoff current.
+
+## Previous checkpoint: Offline source-history accepted; PR77 evidence, 2026-12-02
 
 - PR76 merged a300c36/main CI passed; approved resolver implemented in isolated JS/Python. Unchanged retained4-action calculator replay and source/ordinal/context/mark/coverage/immutability/Join/freeze tests pass.
 - One admitted32-case smoke at7da0160 passed17 selections/15 exact refusals,44 independent action readings/4 bridge rows max error0, whole1.5s within original resource caps. [Evidence](tasks/Contribution-source-history-evidence/README.md). Allowance spent, no rerun.

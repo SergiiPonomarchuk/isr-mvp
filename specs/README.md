@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-12-02): PR77 merged/main CI passed. [PD-10](decisions/PD-10-automatic-closure-feedback.md) records automatic all-task completion closure with continuing feedback. [Emulator capture plan](tasks/Contribution-capture-plan.md) proposes the next writer/UI/epoch increment; no implementation or new runtime allowance yet.
+
 Current checkpoint (2026-12-02): [Offline Contribution source-history acceptance](tasks/Contribution-source-history-evidence/README.md) complete:32 cases/44 independent readings/4 bridge rows, max error0. PR77 final CI/review next; fixture_bound assurance, no real source capture/DB/live changes.
 
 Current checkpoint (2026-12-02): PR76 merged/main CI passed; author approved [offline source resolver](tasks/Contribution-source-history-implementation.md). Strict fixture-bound JS/Python selection and32 protocol cases prepared; source-pinned smoke/full CI pending. No live/capture/provider changes.
