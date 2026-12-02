@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: Contribution UI human review accepted; final PR75, 2026-12-02
+## Current checkpoint: PR75 merged; next source-history plan, 2026-12-02
+
+- Main a50b86173ba579d2c76f56092e7dfb259c4ff666 matches reviewed PR75 tree; main Node/Python CI passed. Local Contribution arithmetic/frozen voting/UI accepted; all preview processes closed/allowances spent. Ordinary live C remains1.
+- [Next source-history proposal](tasks/Contribution-source-history-plan.md), documentation only on codex/contribution-source-plan. Proposes a strict pure offline event/closure/context/membership resolver from explicit synthetic source timelines to existing frozen-history interfaces. No automatic capture, authentication, source generation, DB or provider operation.
+- Reconciled current roadmap/development/component checkpoints while preserving historical baselines. PR68/E2, new-X/data, C3 population readers/restore and D2 access remain independent gated tracks;16 Values profiles remain deferred.
+- Next: planning PR review/explicit merge, then explicit offline prototype approval including sections3-6. No new implementation/emulator/live/deploy authority from this planning work. Keep standalone handoff synchronized.
+
+## Previous checkpoint: Contribution UI human review accepted; final PR75, 2026-12-02
 
 - Author confirmed manual review passed. Original8 automatic cases passed; final independent human4-member/stored winner/task audit max error0. Exact-owned processes stopped/all6 ports closed. [Final evidence](tasks/Contribution-ui-evidence/README.md).
 - Original counters retained through one explicit author-requested review extension: final1418 reads/210 writes/311837 bytes/109 commits/141 paths; API100 calls/34 mutations, all caps held. No matrix rerun. Browser automation unavailable; manual acceptance recorded without claiming separate machine visual/keyboard/viewport measurements.

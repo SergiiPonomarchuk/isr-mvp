@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-12-02): PR75 merged a50b861/main CI passed; accepted local Contribution UI is complete and its sessions closed. [Source-history resolver plan](tasks/Contribution-source-history-plan.md) proposes the next bounded offline increment. Roadmap/component checkpoints reconciled; no source capture/DB/provider/live implementation authorized.
+
 Current checkpoint (2026-12-02): [Contribution UI local acceptance](tasks/Contribution-ui-evidence/README.md) passed8 automatic cases and accepted author manual review; independent human stored score/winner/task error0, owned processes stopped/ports closed. Final PR75 CI/review next; no live cutover.
 
 Current checkpoint (2026-12-02): [Contribution UI integration](tasks/Contribution-ui-implementation.md) approved including exact local paths/resources and finite automated/human acceptance. Offline implementation/preflight ready; actual admission waits for full CI/readiness. No live or provider work.

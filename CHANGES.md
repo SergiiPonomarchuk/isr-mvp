@@ -1,3 +1,8 @@
+## 2026-12-02 - Next Contribution source-history plan and roadmap reconciliation
+
+- Record verified PR75 merge/completed local arithmetic-voting-UI stage and distinguish it from the live C=1 path. Preserve historical roadmap baselines and independent C3/X/data/access gates.
+- Propose a versioned offline source-history resolver for explicit event/closure/context/membership evidence, unchanged math and frozen cutoffs. Planning only; no source acquisition, automatic capture, DB/provider/runtime/deploy work.
+
 ## 2026-12-02 - Contribution UI human review accepted and preview closed
 
 - Author accepted manual local review; final independent4-member stored score/winner/task audit max error0. All8 automatic cases remain passed, one requested review extension, no rerun.
