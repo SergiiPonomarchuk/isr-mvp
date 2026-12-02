@@ -1,5 +1,7 @@
 # 05 Contribution
 
+**Current checkpoint,2026-12-02:** PR75 is merged as a50b861 with main CI passed. The arithmetic, frozen history/voting boundary and default-off actual-page synthetic UI are implemented and accepted; [evidence](tasks/Contribution-ui-evidence/README.md). Ordinary live scoring still uses its existing C=1 path. Supplied fixture history is not authentic event/closure capture. The [next source-history proposal](tasks/Contribution-source-history-plan.md) defines a separately approved offline selection prototype; no implementation/source-access authority yet. This dated checkpoint supersedes general SDK/UI-pending statements below, not the preserved arithmetic or source limitations.
+
 **2026-12-01 approved policy:** retain signed ISR with distinct voting_weight=max(0,ISR); freeze history at Check, recompute discussion Join under that cutoff and freeze a complete generation at Start Voting. [Pure boundary](tasks/Contribution-voting-boundary.md) is implemented for review; SDK/application wiring is pending. Existing issues/calculator remain unchanged.
 
 Status: offline implementation, application integration pending. Verified against this Contribution branch based on main1651d91, 2026-11-30. Governing input: the author's CR/CS amendment and explicit current-only CS confirmation. [Task and limits](tasks/Contribution-offline-pilot.md).

@@ -1,5 +1,24 @@
 # ISR MVP: overall and detailed development plan
 
+## Current execution map - 2026-12-02
+
+Verified main a50b861 (PR75 merged, reviewed tree equal and main Node/Python CI passed). Dated gap tables and developer-day estimates below are historical baselines, not current instructions or remaining-time estimates. Current task specs/decisions and HANDOFF govern.
+
+| Track | Delivered now | Remaining gate |
+|---|---|---|
+| Foundation and D1 | Repaired profiles/current embeddings/maps; author accepted the live guided issue cycle | Preserve live/backup provenance; no need to regenerate completed work |
+| Analyzer/MR1 | Reviewed staged Analyzer and multi-reference core, tiny publication/UI acceptance | New-X flags/MVP candidate policy, source coverage and population consumers are not fully integrated |
+| Values |224 author-verified metadata recoveries |16 profiles deliberately deferred; no automatic repair or wider vectorization |
+| Contribution | Current-only CS/current CR/historical CR arithmetic, retained120-action pilot, SDK/frozen voting and actual-page synthetic UI accepted through PR75 | Ordinary live C remains1; authentic event/closure/context capture and wider source/application integration are not delivered |
+| Population | C1/C2 tiny publication and C3a compatibility engineering evidence | PR68 offline E2 plan unmerged/unapproved; C3b/C3c capacity/source/readers/restore remain gated |
+| D2/live release | Existing author-guided prototype | Authentication, write authorization, source ownership, backup/restore and author-controlled migration/deploy |
+
+**Next proposed Contribution increment:** [offline source-history resolver](tasks/Contribution-source-history-plan.md), before automatic source capture. Bind genuine event identity/closure/context/marks structurally on explicitly synthetic fixtures, preserve existing math and history/vote cutoff rules, and do not claim authentication from a hash. This planning PR needs explicit merge and prototype approval; no new runtime/source access allowance is implied.
+
+Parallel backlog tracks are independent decisions, not authorization for agent delegation or execution: PR68 performance/E2; new-X schema/data/direct-recovery policy; C3 population readers/SDK/restore; D2 access. Later Contribution source writer needs an explicit close/reopen/cancel mapping and correction policy. New plans must not infer completed actions or issue closure from the current To Do/task checkbox.
+
+All Contribution SDK/UI/review sessions are closed and spent. Preserve raw evidence and all prior charges/pools; do not restart an old admission. No automatic deploy/live scoring cutover or historical rescore follows a merge. Model: Sol Medium sufficient for the proposed source-history design/prototype, provider cost0; application Gemini settings unchanged.
+
 **2026-11-16 checkpoint:** D1 acceptance #35 is merged. [PD-9](decisions/PD-9-multi-reference-derivation.md) and [M3](tasks/M3-analyzer-guardrails.md) now specify multi-reference derivation and affected-person X; runtime remains pending. The next deliverable is calibration/coverage plus an explicit implementation plan for scoring integration, candidate safety and provenance, not the superseded fixed-five/type-table proposal. The approved context-review amendment makes >3 an internal review trigger, with evidence-based user questions/splitting only when needed; raw chain and reviewed set J remain separate. No migration/deploy/provider allowance is implied.
 
 Prepared: **2026-11-12**, Europe/Kyiv. Current baseline: main `47e835a`, all P1/P2/A4/U6/U8/A5 implementation PRs merged; the emulator preview now runs this release. Tag: `isr-mvp-rc-2026-11-12`.
