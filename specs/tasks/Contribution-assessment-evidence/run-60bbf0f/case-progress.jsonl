@@ -1,0 +1,16 @@
+{"case_id":"01-complete-four","status":"passed"}
+{"case_id":"02-missing-evidence","status":"passed"}
+{"case_id":"03-units-products","status":"passed"}
+{"case_id":"04-null-shape","status":"passed"}
+{"case_id":"05-metadata-only","status":"passed"}
+{"case_id":"06-source-binding","status":"passed"}
+{"case_id":"07-review-selection","status":"passed"}
+{"case_id":"08-force-boundaries","status":"passed"}
+{"case_id":"09-availability","status":"passed"}
+{"case_id":"10-late-comment","status":"passed"}
+{"case_id":"11-mark-denominator","status":"passed"}
+{"case_id":"12-universe-coverage","status":"passed"}
+{"case_id":"13-issued-token","status":"passed"}
+{"case_id":"14-independent-ready-shape","status":"passed"}
+{"case_id":"15-freeze-join","status":"passed"}
+{"case_id":"16-clock-bound","status":"passed"}

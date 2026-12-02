@@ -4,7 +4,13 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: PR80 merged; offline assessment cards await review, 2026-12-02
+## Current checkpoint: Approved assessment pilot passed; final PR81, 2026-12-02
+
+- Author accepted all4exact cards and synthetic rubric. At admitted60bbf0f after full Node+Python CI/30sourcepins/host gates, ONE120s offline pilot passed16cases and all4assessments, independent complete source/numeric/member/board maxerror0. [Evidence](tasks/Contribution-assessment-evidence/run-60bbf0f/README.md).1.954s, Node48.21MB/Python20.33MB, original limits held/no retry/extension/unrun cases.
+- Actual allowance complete/spent; never rerun. Intake.statusdraft is immutable proposal validity, with separate pinned author review and complete projected source coverage establishing acceptance. RawC10=.12334860020831746,100=1,101=.0003125,102=0 in the declared synthetic target control; no empirical source authentication or live C claim.
+- Final PR81evidence-head CI/readiness/explicit merge next. No original math/source/capture/voting change or provider/SDK/emulator/browser/live/deploy. Later assessed-history emulator/UI/new Check/storage/async head and AI producers need separate reviewed scope/paths/budget. All old pools remain spent,16Values cases deferred. Standalone handoff must stay synchronized.
+
+## Previous checkpoint: PR80 merged; offline assessment cards await review, 2026-12-02
 
 - PR80 merged60faf0e1aedc66a779a048511827ff8ad8feab2e, reviewed tree equal/main Node+Python CI passed. Author approved offline captured-action assessment implementation sections3-6.
 - [Concrete intake/bridge](tasks/Contribution-assessment-implementation.md), independent Python and finite no-network runner prepared. Focused6Node/4Python pass, including independent draft parity and16cases on separately constructed unit controls. Old source/math/capture/voting unchanged. [Four DRAFT cards](tasks/Contribution-assessment-fixtures/REVIEW.md) have explicitly proposed synthetic outcomes/practice/time and signed effects; no real-world outcome claim.

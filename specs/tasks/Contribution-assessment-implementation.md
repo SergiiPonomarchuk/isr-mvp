@@ -49,3 +49,9 @@ Before review, strengthened the parent/worker failure ledger: each protocol case
 ## Author card acceptance/admission prepared - 2026-12-02
 
 Author explicitly wrote "Approve all four cards and the synthetic rubric". All four semantic card hashes and the approved rubric remain unchanged. Separate assessment-review-1 record binds them; the original bindings.approved=false proposal flag is not an authority and remains historical. Actual admission is now approved_for_pilot with canonical review digest, exact required30-source raw pins and original limits; commit/full CI/host gates precede ONE original120s run. No actual run yet at this checkpoint. No new evidence, numerical tuning, provider/SDK/browser/live work or old allowance renewal.
+
+## Accepted offline pilot - 2026-12-02
+
+At admitted60bbf0f after exact-source full CI/30pins/host gates, the ONE original120s offline pilot passed all16cases. Four approved real-captured synthetic assessments selected; independent full intake/source/action/member/board comparison max error0, whole1.954s, Node48,209,920B/Python20,328,448B peakRSS. [Raw evidence](Contribution-assessment-evidence/run-60bbf0f/README.md). All original limits held, no retries/extensions/unrun cases, provider/database requests0. Actual allowance complete/spent, do not rerun.
+
+The intake statusdraft remains immutable proposal validity; separate pinned author review and complete source projection establish acceptance. Four rawC values: actor10=.12334860020831746,100=1,101=.0003125,102=0. All-null status gets only original-public marks; reviewed no-mark minimal feedback is assessed0, not missing data. No original card/rubric/context/marks/source/math/voting change, no deployment. Final evidence-head full CI/readiness/explicit merge PR81 next. Later emulator/UI/new Check assessment path requires separate reviewed scope/paths/limits.
