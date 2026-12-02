@@ -1,0 +1,375 @@
+{
+  "session_id": "contribution_capture_20261202_01",
+  "source_commit": "739675b97e1cd2d46db4af38bf34d646e84b5217",
+  "started_at": 1796242192.309241,
+  "outer_deadline": 1796246992.309241,
+  "api_peak_rss": 110260224,
+  "client_peak_rss": 46673920,
+  "artifact_bytes": 1104214,
+  "provider_calls": 0,
+  "live_writes": 0,
+  "status": "automatic_cases_passed_human_pending",
+  "cases": [
+    {
+      "case_id": "capture-1-boot",
+      "status": "passed",
+      "independent": {
+        "complete": true,
+        "instances": [
+          {
+            "instance": "automated_main",
+            "revision": 0,
+            "epochs": 1,
+            "events": 0,
+            "closure_count": false,
+            "work_status": "open",
+            "feedback_status": "open"
+          },
+          {
+            "instance": "automated_race",
+            "revision": 0,
+            "epochs": 1,
+            "events": 0,
+            "closure_count": false,
+            "work_status": "open",
+            "feedback_status": "open"
+          },
+          {
+            "instance": "human_main",
+            "revision": 0,
+            "epochs": 1,
+            "events": 0,
+            "closure_count": false,
+            "work_status": "open",
+            "feedback_status": "open"
+          }
+        ],
+        "records": 24,
+        "assessment_refusal": "source_incomplete",
+        "source_projections_independent": true,
+        "immutable_prefix_checked": false
+      },
+      "case": {
+        "deadline": 1796242389288,
+        "reads": 74,
+        "writes": 24,
+        "bytes": 27146,
+        "commits": 6,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 74,
+        "writes": 24,
+        "bytes": 27146,
+        "commits": 6
+      },
+      "paths": 26,
+      "api_calls": 6,
+      "mutations": 2,
+      "max_request": 7664,
+      "max_document": 2608,
+      "rss": 97656832
+    },
+    {
+      "case_id": "capture-2-before",
+      "status": "passed",
+      "independent": {
+        "complete": true,
+        "instances": [
+          {
+            "instance": "automated_main",
+            "revision": 5,
+            "epochs": 6,
+            "events": 3,
+            "closure_count": false,
+            "work_status": "open",
+            "feedback_status": "open"
+          },
+          {
+            "instance": "automated_race",
+            "revision": 0,
+            "epochs": 1,
+            "events": 0,
+            "closure_count": false,
+            "work_status": "open",
+            "feedback_status": "open"
+          },
+          {
+            "instance": "human_main",
+            "revision": 0,
+            "epochs": 1,
+            "events": 0,
+            "closure_count": false,
+            "work_status": "open",
+            "feedback_status": "open"
+          }
+        ],
+        "records": 41,
+        "assessment_refusal": "source_incomplete",
+        "source_projections_independent": true,
+        "immutable_prefix_checked": true
+      },
+      "case": {
+        "deadline": 1796242399444,
+        "reads": 187,
+        "writes": 23,
+        "bytes": 27557,
+        "commits": 7,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 261,
+        "writes": 47,
+        "bytes": 54703,
+        "commits": 13
+      },
+      "paths": 43,
+      "api_calls": 19,
+      "mutations": 8,
+      "max_request": 7664,
+      "max_document": 2608,
+      "rss": 105029632
+    },
+    {
+      "case_id": "capture-3-close",
+      "status": "passed",
+      "independent": {
+        "complete": true,
+        "instances": [
+          {
+            "instance": "automated_main",
+            "revision": 6,
+            "epochs": 7,
+            "events": 4,
+            "closure_count": true,
+            "work_status": "closed",
+            "feedback_status": "open"
+          },
+          {
+            "instance": "automated_race",
+            "revision": 2,
+            "epochs": 3,
+            "events": 2,
+            "closure_count": true,
+            "work_status": "closed",
+            "feedback_status": "open"
+          },
+          {
+            "instance": "human_main",
+            "revision": 0,
+            "epochs": 1,
+            "events": 0,
+            "closure_count": false,
+            "work_status": "open",
+            "feedback_status": "open"
+          }
+        ],
+        "records": 54,
+        "assessment_refusal": "source_incomplete",
+        "source_projections_independent": true,
+        "immutable_prefix_checked": true
+      },
+      "case": {
+        "deadline": 1796242406778,
+        "reads": 171,
+        "writes": 24,
+        "bytes": 27451,
+        "commits": 7,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 432,
+        "writes": 71,
+        "bytes": 82154,
+        "commits": 20
+      },
+      "paths": 57,
+      "api_calls": 30,
+      "mutations": 14,
+      "max_request": 7664,
+      "max_document": 2608,
+      "rss": 107745280
+    },
+    {
+      "case_id": "capture-4-feedback",
+      "status": "passed",
+      "independent": {
+        "complete": true,
+        "instances": [
+          {
+            "instance": "automated_main",
+            "revision": 10,
+            "epochs": 11,
+            "events": 5,
+            "closure_count": true,
+            "work_status": "closed",
+            "feedback_status": "open"
+          },
+          {
+            "instance": "automated_race",
+            "revision": 2,
+            "epochs": 3,
+            "events": 2,
+            "closure_count": true,
+            "work_status": "closed",
+            "feedback_status": "open"
+          },
+          {
+            "instance": "human_main",
+            "revision": 0,
+            "epochs": 1,
+            "events": 0,
+            "closure_count": false,
+            "work_status": "open",
+            "feedback_status": "open"
+          }
+        ],
+        "records": 67,
+        "assessment_refusal": "source_incomplete",
+        "source_projections_independent": true,
+        "immutable_prefix_checked": true
+      },
+      "case": {
+        "deadline": 1796242415991,
+        "reads": 243,
+        "writes": 17,
+        "bytes": 23582,
+        "commits": 5,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 675,
+        "writes": 88,
+        "bytes": 105736,
+        "commits": 25
+      },
+      "paths": 70,
+      "api_calls": 41,
+      "mutations": 18,
+      "max_request": 7664,
+      "max_document": 2608,
+      "rss": 108081152
+    },
+    {
+      "case_id": "capture-5-recovery",
+      "status": "passed",
+      "independent": {
+        "complete": true,
+        "instances": [
+          {
+            "instance": "automated_main",
+            "revision": 11,
+            "epochs": 12,
+            "events": 6,
+            "closure_count": true,
+            "work_status": "closed",
+            "feedback_status": "open"
+          },
+          {
+            "instance": "automated_race",
+            "revision": 2,
+            "epochs": 3,
+            "events": 2,
+            "closure_count": true,
+            "work_status": "closed",
+            "feedback_status": "open"
+          },
+          {
+            "instance": "human_main",
+            "revision": 0,
+            "epochs": 1,
+            "events": 0,
+            "closure_count": false,
+            "work_status": "open",
+            "feedback_status": "open"
+          }
+        ],
+        "records": 71,
+        "assessment_refusal": "source_incomplete",
+        "source_projections_independent": true,
+        "immutable_prefix_checked": true
+      },
+      "case": {
+        "deadline": 1796242424001,
+        "reads": 156,
+        "writes": 5,
+        "bytes": 8412,
+        "commits": 3,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 831,
+        "writes": 93,
+        "bytes": 114148,
+        "commits": 28
+      },
+      "paths": 74,
+      "api_calls": 48,
+      "mutations": 21,
+      "max_request": 7664,
+      "max_document": 2608,
+      "rss": 109027328
+    },
+    {
+      "case_id": "capture-6-audit",
+      "status": "passed",
+      "independent": {
+        "complete": true,
+        "instances": [
+          {
+            "instance": "automated_main",
+            "revision": 11,
+            "epochs": 12,
+            "events": 6,
+            "closure_count": true,
+            "work_status": "closed",
+            "feedback_status": "open"
+          },
+          {
+            "instance": "automated_race",
+            "revision": 2,
+            "epochs": 3,
+            "events": 2,
+            "closure_count": true,
+            "work_status": "closed",
+            "feedback_status": "open"
+          },
+          {
+            "instance": "human_main",
+            "revision": 0,
+            "epochs": 1,
+            "events": 0,
+            "closure_count": false,
+            "work_status": "open",
+            "feedback_status": "open"
+          }
+        ],
+        "records": 71,
+        "assessment_refusal": "source_incomplete",
+        "source_projections_independent": true,
+        "immutable_prefix_checked": true
+      },
+      "case": {
+        "deadline": 1796242429501,
+        "reads": 114,
+        "writes": 0,
+        "bytes": 0,
+        "commits": 0,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 945,
+        "writes": 93,
+        "bytes": 114148,
+        "commits": 28
+      },
+      "paths": 74,
+      "api_calls": 50,
+      "mutations": 22,
+      "max_request": 7664,
+      "max_document": 2608,
+      "rss": 109498368
+    }
+  ],
+  "human_deadline": 1796245913.216125
+}

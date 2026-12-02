@@ -4,7 +4,26 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: PR77 merged; automatic closure/feedback plan, 2026-12-02
+## Current checkpoint: Capture accepted and stopped; final PR79, 2026-12-02
+
+- Author manual review accepted ("it is ok"). Six automatic cases passed once. Original supervisor's final independent100-row audit passed; human2completed tasks/2comments/10epochs/oneclosure, continued feedback/mark revisions, previous epochs/vote preserved. [Final evidence](tasks/Contribution-capture-evidence/final-739675b/README.md).
+- Final1337reads/133attemptedwrites/162728bytes/38commits/103paths, API91calls/31mutations; all original caps held. Owned processes stopped/all6portsclosed independently, no extension/restart/rerun. Session allowance complete/spent. Raw report automatic-only labels are annotated; actual human audit passed/review_finished establishes completion.
+- PR79 final evidence/full fresh CI/readiness/explicit merge next. Captured actions assessment-pending/source_incomplete; actual assessment production/resolver bridge, corrections/reopen/cancel/auth/population/X remain separate. No live C/data/provider/docs/rules/deploy change.16 Values profiles deferred, old pools/evidence unchanged. Keep standalone handoff current. Never restart spent capture session.
+
+## Previous checkpoint: Capture automatic cases passed; human review open, 2026-12-02
+
+- Draft PR79, admitted source739675b/full Node+Python CI passed;42 source pins checked and host gates passed. One approved capture session running; six120s cases passed once, independent audits agree. [Evidence](tasks/Contribution-capture-evidence/run-739675b/README.md).
+- Automatic totals945reads/93writes/114148bytes/28commits/74paths,50APIcalls/22mutation attempts. Work closes automatically; member feedback remains open, prior epochs/vote preserved; captured assessments pending/source_incomplete.
+- Fresh human_main at http://127.0.0.1:5820/main.html?emulator=1&capture_fixture=1 . Original expiry23:11:53 Kyiv/21:11:53UTC on2026-12-02. Author assignees10/100 and feedback101/102 review next; no actual human acceptance yet. Browser/native automation both unavailable before initialization, manual fallback per approved plan. No console work needed; Compat guard verified in code before every mutation.
+- Keep owned supervisor19648 running only within original allowance; runtime report under wt-contribution-capture/scratch/contribution-capture/contribution_capture_20261202_01. Do not restart/rerun/extend automatically. After author acceptance write review-finished.json, then supervisor performs final independent audit/stops exact-owned processes; retain closed-port proof/final CI before ready/merge. Record human status separately from the helper report's legacy active_case/unrun labels, which name automatic cases. No production/provider/docs/rules/deploy; old pools stay spent.
+
+## Previous checkpoint: PR78 merged; approved capture implementation, 2026-12-02
+
+- PR78 merged1ba9996/main CI passed, reviewed tree equal. Author approved emulator-only Contribution capture including sections3-7 and exact disposable namespace exception.
+- [Implementation](tasks/Contribution-capture-implementation.md): native commit-bound automatic final completion/closure, continuing comments/reactions, Completed access and immutable epochs; assessment-pending source refusal, no invented vectors/live C change. Eight focused checks pass, full fresh CI/admission/readiness pending.
+- No actual SDK/emulator session yet. Six120s cases plus one60min human preview under80min total remain the single approved allowance. Commit exact sources/limits, verify CI and RAM/disk/ports first; preserve old spent pools/evidence and standalone handoff. Reopening/cancel/correction/real auth/assessments/population/X remain separate,16 Values profiles deferred.
+
+## Previous checkpoint: PR77 merged; automatic closure/feedback plan, 2026-12-02
 
 - Main ac7aec9d18f6c0aa8c5bc24399660303fce3cf8a equals reviewed PR77 tree and passed Node/Python CI. Offline source resolver accepted; source smoke and previous UI/E1 allowances spent, all old processes closed.
 - Author decided automatic closure when all tasks are complete, with comments/reaction marks still available afterward: [PD-10](decisions/PD-10-automatic-closure-feedback.md). No closure confirmation vote or automatic feedback lock.

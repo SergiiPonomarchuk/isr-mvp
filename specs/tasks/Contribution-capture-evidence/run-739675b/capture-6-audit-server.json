@@ -1,0 +1,60 @@
+{
+  "case_id": "capture-6-audit",
+  "status": "passed",
+  "independent": {
+    "complete": true,
+    "instances": [
+      {
+        "instance": "automated_main",
+        "revision": 11,
+        "epochs": 12,
+        "events": 6,
+        "closure_count": true,
+        "work_status": "closed",
+        "feedback_status": "open"
+      },
+      {
+        "instance": "automated_race",
+        "revision": 2,
+        "epochs": 3,
+        "events": 2,
+        "closure_count": true,
+        "work_status": "closed",
+        "feedback_status": "open"
+      },
+      {
+        "instance": "human_main",
+        "revision": 0,
+        "epochs": 1,
+        "events": 0,
+        "closure_count": false,
+        "work_status": "open",
+        "feedback_status": "open"
+      }
+    ],
+    "records": 71,
+    "assessment_refusal": "source_incomplete",
+    "source_projections_independent": true,
+    "immutable_prefix_checked": true
+  },
+  "case": {
+    "deadline": 1796242429501,
+    "reads": 114,
+    "writes": 0,
+    "bytes": 0,
+    "commits": 0,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 945,
+    "writes": 93,
+    "bytes": 114148,
+    "commits": 28
+  },
+  "paths": 74,
+  "api_calls": 50,
+  "mutations": 22,
+  "max_request": 7664,
+  "max_document": 2608,
+  "rss": 109498368
+}

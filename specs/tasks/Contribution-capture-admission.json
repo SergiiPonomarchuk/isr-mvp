@@ -1,0 +1,193 @@
+{
+  "version": "contribution-capture-1",
+  "ui_version": "contribution-capture-1",
+  "session_id": "contribution_capture_20261202_01",
+  "project": "demo-contribution-capture",
+  "host": "127.0.0.1:8080",
+  "ports": [
+    8080,
+    5820,
+    5822,
+    44902,
+    45902,
+    9162
+  ],
+  "cases": [
+    "capture-1-boot",
+    "capture-2-before",
+    "capture-3-close",
+    "capture-4-feedback",
+    "capture-5-recovery",
+    "capture-6-audit",
+    "capture-7-human"
+  ],
+  "instances": [
+    "automated_main",
+    "automated_race",
+    "human_main"
+  ],
+  "actors": [
+    "10",
+    "100",
+    "101",
+    "102"
+  ],
+  "limits": {
+    "case_seconds": 120,
+    "human_seconds": 3600,
+    "outer_seconds": 4800,
+    "reads": 8192,
+    "writes": 2048,
+    "commit_bytes": 8388608,
+    "commits": 512,
+    "paths": 1024,
+    "api_calls": 1024,
+    "mutation_attempts": 96
+  },
+  "source_pins": {
+    "functions/contribution-offline.js": "ba0ce1e53ef1e8c0f70ae2d1428e78a30c31a9323cd90c7f5e3d9b651fdaaf1d",
+    "functions/contribution-source.js": "d35f382b0271598b819f1529b8f3513613644847f12f0fa6b94ddce8c2812ac6",
+    "functions/contribution-voting.js": "a736996b04d8e58661a96a00617afd5ed6610a0c850bbcb7de45f877a93d1dfc",
+    "functions/experiments/contribution-capture/audit.js": "a50585d4ea74c7a74f3a48a71d080af1608a01695bc7c3e79ef5a6f2d632f762",
+    "functions/experiments/contribution-capture/cases.js": "54970ea8e63ab2394d25b62137ff0e8f3477557ebf8492b385ea54a01b58ebc7",
+    "functions/experiments/contribution-capture/client.js": "8ff10e96b4fc8d6a66448210f7388517464c43acff0d7230e78d2ddaa877ac07",
+    "functions/experiments/contribution-capture/core.js": "0450333172860d4148df1b38481055054b9a1411b06dc2c8ed65eee7cd40fff7",
+    "functions/experiments/contribution-capture/guard.js": "e2b1b2864573907fb02a28f278963179a710dd701b4d8f3c06c5f33b4d05cc72",
+    "functions/experiments/contribution-capture/http.js": "becf192d3b91d84ec40fa9758319778532cf9be692b297a394149d16766e9246",
+    "functions/experiments/contribution-capture/memory.js": "cad1ae6cf64e3cbc3c8f0d2d6719d262f77ff2e8e395dd7e1d950cf74af395ac",
+    "functions/experiments/contribution-capture/preflight.js": "91dbc5334289cd20de813d96972d98960041a4d4c0bfacb6b0c6ffb81c7ec424",
+    "functions/experiments/contribution-capture/router.js": "2947959230a46717a50c24cdc3a695c0dec4b1e9e6bb4b2826d4c43fc07ffe08",
+    "functions/experiments/contribution-capture/sdk.js": "a4cb6edc2053919b45d66819db69ed0128ca5e98476bb3c4d8177cefa039fdde",
+    "functions/experiments/contribution-capture/server.js": "9dd8ae5cce7a02c33eeb1fd1813081cde3b26a150913079defd027230f4091d9",
+    "functions/experiments/contribution-capture/startup-network.js": "be65fcee07e1a2394db24572ee5f7e74fa73b0de857d4388b364c3c2b161a672",
+    "functions/experiments/contribution-voting/loopback-lookup.js": "24453a9a980191ae321806b2d5d354ab6b57e1432243c9e8e77299694e06acca",
+    "functions/experiments/publication/artifact.js": "adeb78700486c1541710fe91e109023de8a30ea538564f08f3cd854252886b30",
+    "functions/isr.js": "0f0db88cee6683a28d58cb87bd88cfee305ecfc1d54390419b41d61d831f4f16",
+    "functions/lifecycle.js": "2dec0fa7b10efdedb71f08caa717837301fc6e7ab824bc486a290cd4cf9fb79b",
+    "functions/package-lock.json": "a39381f845aba6e28ec4139e609dbea992340ff3093aa6ae354f381fe8743eec",
+    "functions/package.json": "b769ab03951c56934c20e5fcc733666d792350f002905928fab920550375c0cf",
+    "functions/test/contribution-capture.test.js": "656a319bf5655fa92d1d449c56fd405c3cd8d85f9cf776d9a028ba004088c281",
+    "prototype/index.html": "e2f847af2c8e732d92885c9045557fa4a2575105d99ae01243f00c77f77ca864",
+    "prototype/isr-logo.png": "a3253b03b9dbae3975947e947a8e2db6a6b889067a41b7b5ec9bfd1f2493dafb",
+    "prototype/js/capture-fixture.js": "62d890d68815ece45f9eccc0aed27ce629e9c03cbaaf069184e57e90774f3f2c",
+    "prototype/js/contribution-fixture.js": "6b6a984d7bd63e4786b976fe6d526bbb85c94182653a004352a00d32d897b428",
+    "prototype/js/esc-order.js": "80448a8690ca9c1339fc4016f78b08e82b8ac0fab0b4cc25d042a27afeef6f5b",
+    "prototype/js/isr.js": "0f0db88cee6683a28d58cb87bd88cfee305ecfc1d54390419b41d61d831f4f16",
+    "prototype/js/lifecycle.js": "2dec0fa7b10efdedb71f08caa717837301fc6e7ab824bc486a290cd4cf9fb79b",
+    "prototype/js/main.js": "d404b2e6008e45c4b49cb4c864e5f546fa75e68f088130663e1e42f0195e0eaa",
+    "prototype/js/modals.js": "4585e3e3aeda577e7a2bb1671f0f58544d8508367c3ad81c69c054213cc3add4",
+    "prototype/js/options.js": "8bac2218c1f9a41d2a23d619865bd5ccc70cd254922a26b4cd08ce76d9b04643",
+    "prototype/js/publication-fixture.js": "92daefe34c1406c750318d5bb3bc4a49c5e9833857b40bcd75ec8dd0928768a5",
+    "prototype/js/relevance.js": "4bddb224a53d4f4c949a9b726effbb172fc82c754d4a6fa1753c266ffd4c508f",
+    "prototype/js/values.js": "e82490ffdc0eae5608ef66e2bea7769a0fd9ac5ff4c71356d8d1fc6ad77dbc7c",
+    "prototype/styles.css": "12836c64ac720c53a6605a6a679a77b74efbababb3875a1ccab0327baf2de465",
+    "scripts/audit_capacity_phase_a.py": "00384e9335bfcdd4b47d76649cf03069168d4574e7d68f6a02340a1c5524e713",
+    "scripts/check_contribution_capture.py": "0da826b24932d0fc8d784e0e88d1b7e603fc543905fd3b6fc7677222b3870d25",
+    "scripts/contribution_offline.py": "7899e339c7f9aa64ab72cff0f7c59a80b2a524d68664a9963fecf053b2e7ad59",
+    "scripts/contribution_source.py": "58f6ce70eaca166e73e52ee53c01528272d6ca0751a8e73af086d10db03cf9bd",
+    "scripts/run_contribution_capture.py": "bee4625e7f9187b1b6e74d8509a37255ec67f88bf6165d5b5aed3b8de3812c90",
+    "specs/tasks/Contribution-capture-preflight.json": "fbb04eef7495df5071b9de2b922ad6e81171098fe530097b8cd0e10f511d9daa"
+  },
+  "preflight": {
+    "cases": [
+      {
+        "case_id": "capture-1-boot",
+        "reads": 102,
+        "writes": 24,
+        "bytes": 27146,
+        "commits": 6,
+        "reserved_reads": 230,
+        "reserved_writes": 48,
+        "reserved_bytes": 76298,
+        "reserved_commits": 18
+      },
+      {
+        "case_id": "capture-2-before",
+        "reads": 243,
+        "writes": 23,
+        "bytes": 27557,
+        "commits": 7,
+        "reserved_reads": 371,
+        "reserved_writes": 47,
+        "reserved_bytes": 76709,
+        "reserved_commits": 19
+      },
+      {
+        "case_id": "capture-3-close",
+        "reads": 247,
+        "writes": 19,
+        "bytes": 21940,
+        "commits": 5,
+        "reserved_reads": 375,
+        "reserved_writes": 43,
+        "reserved_bytes": 71092,
+        "reserved_commits": 17
+      },
+      {
+        "case_id": "capture-4-feedback",
+        "reads": 382,
+        "writes": 17,
+        "bytes": 23582,
+        "commits": 5,
+        "reserved_reads": 510,
+        "reserved_writes": 41,
+        "reserved_bytes": 72734,
+        "reserved_commits": 17
+      },
+      {
+        "case_id": "capture-5-recovery",
+        "reads": 312,
+        "writes": 5,
+        "bytes": 8225,
+        "commits": 2,
+        "reserved_reads": 440,
+        "reserved_writes": 29,
+        "reserved_bytes": 57377,
+        "reserved_commits": 14
+      },
+      {
+        "case_id": "capture-6-audit",
+        "reads": 270,
+        "writes": 0,
+        "bytes": 0,
+        "commits": 0,
+        "reserved_reads": 398,
+        "reserved_writes": 24,
+        "reserved_bytes": 49152,
+        "reserved_commits": 12
+      },
+      {
+        "case_id": "capture-7-human",
+        "reads": 628,
+        "writes": 32,
+        "bytes": 37711,
+        "commits": 8,
+        "reserved_reads": 756,
+        "reserved_writes": 56,
+        "reserved_bytes": 86863,
+        "reserved_commits": 20
+      }
+    ],
+    "totals": {
+      "reads": 3080,
+      "writes": 288,
+      "bytes": 490225,
+      "commits": 117
+    },
+    "calls_reserved": 452,
+    "mutations_reserved": 60,
+    "max_in": 341,
+    "max_out": 2887,
+    "paths": 97,
+    "max_request": 7664,
+    "max_document": 2608,
+    "network_calls": 0,
+    "runtime_versions": {
+      "node": "22.14.0",
+      "firestore": "7.11.6",
+      "protobuf_sha256": "d41daabad1fe56444361bb8bb5963a0184161851452c3a9b17b92429ce6f1b10"
+    },
+    "native_commit_transform": "REQUEST_TIME",
+    "projection": "ceil_millisecond_with_logical_revision"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "case_id": "capture-7-human",
+  "status": "passed",
+  "independent": {
+    "complete": true,
+    "instances": [
+      {
+        "instance": "automated_main",
+        "revision": 11,
+        "epochs": 12,
+        "events": 6,
+        "closure_count": true,
+        "work_status": "closed",
+        "feedback_status": "open"
+      },
+      {
+        "instance": "automated_race",
+        "revision": 2,
+        "epochs": 3,
+        "events": 2,
+        "closure_count": true,
+        "work_status": "closed",
+        "feedback_status": "open"
+      },
+      {
+        "instance": "human_main",
+        "revision": 9,
+        "epochs": 10,
+        "events": 4,
+        "closure_count": true,
+        "work_status": "closed",
+        "feedback_status": "open"
+      }
+    ],
+    "records": 100,
+    "assessment_refusal": "source_incomplete",
+    "source_projections_independent": true,
+    "immutable_prefix_checked": true
+  },
+  "case": {
+    "deadline": 1796245913216,
+    "reads": 392,
+    "writes": 40,
+    "bytes": 48580,
+    "commits": 10,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 1337,
+    "writes": 133,
+    "bytes": 162728,
+    "commits": 38
+  },
+  "paths": 103,
+  "api_calls": 91,
+  "mutations": 31,
+  "max_request": 7664,
+  "max_document": 2608,
+  "rss": 85065728
+}

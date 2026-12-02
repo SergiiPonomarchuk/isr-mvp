@@ -1,5 +1,9 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-12-02): [Contribution capture accepted](tasks/Contribution-capture-evidence/final-739675b/README.md), six automatic cases and author manual review passed; independent100-row audit/owned shutdown/all6portsclosed complete. Original allowance spent, final PR79 CI/review next; no assessments/live cutover.
+
+Current checkpoint (2026-12-02): PR78 merged/main CI passed; author approved emulator-only capture sections3-7. [Capture implementation](tasks/Contribution-capture-implementation.md) and eight focused checks prepared; exact admission/full CI/readiness precede actual execution. No real assessments or live cutover.
+
 Current checkpoint (2026-12-02): PR77 merged/main CI passed. [PD-10](decisions/PD-10-automatic-closure-feedback.md) records automatic all-task completion closure with continuing feedback. [Emulator capture plan](tasks/Contribution-capture-plan.md) proposes the next writer/UI/epoch increment; no implementation or new runtime allowance yet.
 
 Current checkpoint (2026-12-02): [Offline Contribution source-history acceptance](tasks/Contribution-source-history-evidence/README.md) complete:32 cases/44 independent readings/4 bridge rows, max error0. PR77 final CI/review next; fixture_bound assurance, no real source capture/DB/live changes.

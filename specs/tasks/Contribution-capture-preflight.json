@@ -1,0 +1,134 @@
+{
+  "inventory": {
+    "cases": [
+      {
+        "case_id": "capture-1-boot",
+        "reads": 102,
+        "writes": 24,
+        "bytes": 27146,
+        "commits": 6,
+        "reserved_reads": 230,
+        "reserved_writes": 48,
+        "reserved_bytes": 76298,
+        "reserved_commits": 18
+      },
+      {
+        "case_id": "capture-2-before",
+        "reads": 243,
+        "writes": 23,
+        "bytes": 27557,
+        "commits": 7,
+        "reserved_reads": 371,
+        "reserved_writes": 47,
+        "reserved_bytes": 76709,
+        "reserved_commits": 19
+      },
+      {
+        "case_id": "capture-3-close",
+        "reads": 247,
+        "writes": 19,
+        "bytes": 21940,
+        "commits": 5,
+        "reserved_reads": 375,
+        "reserved_writes": 43,
+        "reserved_bytes": 71092,
+        "reserved_commits": 17
+      },
+      {
+        "case_id": "capture-4-feedback",
+        "reads": 382,
+        "writes": 17,
+        "bytes": 23582,
+        "commits": 5,
+        "reserved_reads": 510,
+        "reserved_writes": 41,
+        "reserved_bytes": 72734,
+        "reserved_commits": 17
+      },
+      {
+        "case_id": "capture-5-recovery",
+        "reads": 312,
+        "writes": 5,
+        "bytes": 8225,
+        "commits": 2,
+        "reserved_reads": 440,
+        "reserved_writes": 29,
+        "reserved_bytes": 57377,
+        "reserved_commits": 14
+      },
+      {
+        "case_id": "capture-6-audit",
+        "reads": 270,
+        "writes": 0,
+        "bytes": 0,
+        "commits": 0,
+        "reserved_reads": 398,
+        "reserved_writes": 24,
+        "reserved_bytes": 49152,
+        "reserved_commits": 12
+      },
+      {
+        "case_id": "capture-7-human",
+        "reads": 628,
+        "writes": 32,
+        "bytes": 37711,
+        "commits": 8,
+        "reserved_reads": 756,
+        "reserved_writes": 56,
+        "reserved_bytes": 86863,
+        "reserved_commits": 20
+      }
+    ],
+    "totals": {
+      "reads": 3080,
+      "writes": 288,
+      "bytes": 490225,
+      "commits": 117
+    },
+    "calls_reserved": 452,
+    "mutations_reserved": 60,
+    "max_in": 341,
+    "max_out": 2887,
+    "paths": 97,
+    "max_request": 7664,
+    "max_document": 2608,
+    "network_calls": 0,
+    "runtime_versions": {
+      "node": "22.14.0",
+      "firestore": "7.11.6",
+      "protobuf_sha256": "d41daabad1fe56444361bb8bb5963a0184161851452c3a9b17b92429ce6f1b10"
+    },
+    "native_commit_transform": "REQUEST_TIME",
+    "projection": "ceil_millisecond_with_logical_revision"
+  },
+  "race_orders": [
+    {
+      "completion_order": [
+        0,
+        1
+      ],
+      "closed": true
+    },
+    {
+      "completion_order": [
+        1,
+        0
+      ],
+      "closed": true
+    },
+    {
+      "feedback_order": [
+        "mark",
+        "close"
+      ],
+      "closed": true
+    },
+    {
+      "feedback_order": [
+        "close",
+        "mark"
+      ],
+      "closed": true
+    }
+  ]
+}
