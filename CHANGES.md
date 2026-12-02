@@ -1,3 +1,8 @@
+## 2026-12-02 - Automatic closure with continuing feedback; capture plan
+
+- Record author decision: all-task completion closes work automatically; members can still comment/react afterward. Keep completion and feedback availability separate, with immutable later source epochs.
+- Prepare exact guarded emulator writer/UI/resource/acceptance proposal and preserve assessment-pending truthfulness. Documentation only; no runtime/data/provider/DB/live/deploy/docs changes.
+
 ## 2026-12-02 - Offline Contribution source-history acceptance
 
 - One source-pinned32-case smoke passed:17 complete selections/15 expected refusals,44 independent action readings/4 bridge rows, max error0 in1.5s. Raw/hash-verified evidence retained within limits; no rerun.
