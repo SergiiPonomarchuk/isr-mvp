@@ -1,3 +1,8 @@
+## 2026-12-02 - Approved offline Contribution source resolver
+
+- Add strict synthetic source schema/IEEE754 hash binding, explicit closure/availability/ordinal/context/membership selection and immutable history bridge; preserve existing calculators and vote policies.
+- Independent Python validates full selected fields, refusals and numeric results;32 declared cases and focused hash/Join checks pass. Precommitted finite smoke/full CI precede acceptance; no SDK/source capture/provider/live changes.
+
 ## 2026-12-02 - Next Contribution source-history plan and roadmap reconciliation
 
 - Record verified PR75 merge/completed local arithmetic-voting-UI stage and distinguish it from the live C=1 path. Preserve historical roadmap baselines and independent C3/X/data/access gates.

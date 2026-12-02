@@ -4,7 +4,14 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: PR75 merged; next source-history plan, 2026-12-02
+## Current checkpoint: PR76 merged; approved offline source resolver, 2026-12-02
+
+- PR76 merged a300c36d30decd510b9ecb5af3d781f765a6691a; tree equals reviewed head/main CI passed. Author approved offline source-history prototype sections3-6.
+- [Concrete implementation/schema](tasks/Contribution-source-history-implementation.md), isolated JS/Python resolver,32 tiny protocol cases and immutable source/Join/voting bridge prepared. Focused Node5/Python4 pass; existing calculators/data/dispatchers unchanged.
+- Exact source/admission pins/full fresh CI precede one120s sequential offline smoke within approved16MiB artifacts/2MiB reports. No actual smoke at this checkpoint. Old C3/E1/UI pools and allowances remain unchanged/spent; no new SDK/provider/source access/live operation.
+- Next finish finite offline acceptance/evidence and final PR CI. Actual capture/writer/closure-policy/authentication/DB/population gates remain separate; no production scoring change or deploy. Keep standalone handoff current.
+
+## Previous checkpoint: PR75 merged; next source-history plan, 2026-12-02
 
 - Main a50b86173ba579d2c76f56092e7dfb259c4ff666 matches reviewed PR75 tree; main Node/Python CI passed. Local Contribution arithmetic/frozen voting/UI accepted; all preview processes closed/allowances spent. Ordinary live C remains1.
 - [Next source-history proposal](tasks/Contribution-source-history-plan.md), documentation only on codex/contribution-source-plan. Proposes a strict pure offline event/closure/context/membership resolver from explicit synthetic source timelines to existing frozen-history interfaces. No automatic capture, authentication, source generation, DB or provider operation.
