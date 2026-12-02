@@ -1,5 +1,9 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-12-02): [Contribution UI local acceptance](tasks/Contribution-ui-evidence/README.md) passed8 automatic cases and accepted author manual review; independent human stored score/winner/task error0, owned processes stopped/ports closed. Final PR75 CI/review next; no live cutover.
+
+Current checkpoint (2026-12-02): [Contribution UI integration](tasks/Contribution-ui-implementation.md) approved including exact local paths/resources and finite automated/human acceptance. Offline implementation/preflight ready; actual admission waits for full CI/readiness. No live or provider work.
+
 Current checkpoint (2026-12-01): PR73 merged81f9c37. [Contribution app/UI local plan](tasks/Contribution-application-ui-integration.md) prepared for review; no code or new runtime approval.
 
 Current checkpoint (2026-12-01): [Contribution voting tiny SDK acceptance](tasks/Contribution-voting-emulator-evidence/README.md) complete; six-case approval spent, final evidence PR73 under review. Application C/UI/live behavior unchanged.

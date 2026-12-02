@@ -1,0 +1,48 @@
+{
+  "session_id": "contribution_ui_review_20261202_01",
+  "previous_session": "contribution_ui_20261202_01",
+  "status": "review_finished",
+  "started_at": 1796228168.3628392,
+  "outer_deadline": 1796232068.3628392,
+  "automated_reruns": 0,
+  "provider_calls": 0,
+  "live_writes": 0,
+  "peak_server_rss": 94298112,
+  "human_deadline": 1796231782.580589,
+  "stored_audit": {
+    "case_id": "ui-09-human",
+    "status": "passed",
+    "independent": [
+      {
+        "instance": "human_main",
+        "complete": true,
+        "action_readings": 4,
+        "member_rows": 4,
+        "max_absolute_error": 0,
+        "stored_outcome_checked": true
+      }
+    ],
+    "case": {
+      "deadline": 1796231782580,
+      "reads": 387,
+      "writes": 67,
+      "bytes": 104441,
+      "commits": 34,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 1418,
+      "writes": 210,
+      "bytes": 311837,
+      "commits": 109
+    },
+    "paths": 141,
+    "api_calls": 100,
+    "mutations": 34,
+    "max_request": 16144,
+    "max_document": 11013,
+    "rss": 93437952
+  },
+  "ports_closed": true,
+  "elapsed_seconds": 468.85379433631897
+}

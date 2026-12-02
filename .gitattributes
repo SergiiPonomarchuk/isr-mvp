@@ -19,3 +19,16 @@ specs/tasks/Contribution-voting-emulator-admission.json -text
 specs/tasks/Contribution-voting-emulator-evidence/**/*.json -text
 specs/tasks/Contribution-voting-emulator-evidence/**/*.jsonl -text
 specs/tasks/Contribution-voting-emulator-evidence/*.json -text
+
+# Preserve exact Contribution UI admission, source and retained evidence.
+functions/experiments/contribution-ui/*.js -text
+functions/test/contribution-ui-*.test.js -text
+prototype/js/contribution-fixture.js -text
+scripts/run_contribution_ui.py -text
+scripts/check_contribution_ui.py -text
+specs/tasks/Contribution-ui-admission.json -text
+specs/tasks/Contribution-ui-evidence/*.json -text
+specs/tasks/Contribution-ui-evidence/**/*.json -text
+specs/tasks/Contribution-ui-evidence/**/*.jsonl -text
+scripts/run_contribution_ui_review.py -text
+specs/tasks/Contribution-ui-review-admission.json -text

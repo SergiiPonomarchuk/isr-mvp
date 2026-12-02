@@ -1,3 +1,23 @@
+## 2026-12-02 - Contribution UI human review accepted and preview closed
+
+- Author accepted manual local review; final independent4-member stored score/winner/task audit max error0. All8 automatic cases remain passed, one requested review extension, no rerun.
+- Final cumulative usage retained within caps; exact owned processes stopped/all6 ports closed. Raw/hash-verified evidence saved. Browser automation unavailable; no automated visual/keyboard/viewport claim. No live/provider/deploy changes.
+
+## 2026-12-02 - Author-requested human review extension
+
+- Prepare one60-minute review-only continuation after the first preview expired cleanly without human actions. Carry all prior SDK/API/path charges forward; fresh namespace/nonce, no automated matrix rerun.
+- Preserve first-preview final closed-port/journal evidence; original caps and source remain, browser/manual acceptance still pending. No live/provider/deploy changes.
+
+## 2026-12-02 - Contribution UI eight-case emulator matrix passed
+
+- Preserve one actual source-pinned run: all8 SDK/API cases and independent numeric/stored outcome checks passed, max error0, within finite limits.
+- Browser-control tools failed before connection. Manual human browser acceptance and scheduled process/port closure remain pending; PR75 stays draft. No live/provider/deploy changes.
+
+## 2026-12-02 - Approved Contribution local UI integration
+
+- Add isolated guarded API, bound drafts/atomic Create, actual-page fixture adapter, signed ISR versus voting power and frozen-round read models. Reuse accepted immutable Contribution source and command service.
+- Both-order installed-codec preflight includes a complete human flow and idle refresh reserve; no actual session until source-pinned admission/full CI/readiness. No live/provider/docs/rules/deploy changes.
+
 ## 2026-12-01 - Contribution application/UI local integration plan
 
 - Record the next actual-page fixed-scenario integration, explicit signed ISR/voting power, frozen round, actor/cache/version/legacy boundaries and source limitations.

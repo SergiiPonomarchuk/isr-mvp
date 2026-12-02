@@ -1,0 +1,308 @@
+{
+  "session_id": "contribution_ui_20261202_01",
+  "source_commit": "d26660984551bee70762b9a670156972383cda5c",
+  "cases": [
+    {
+      "case_id": "ui-01-boot",
+      "status": "passed",
+      "independent": [],
+      "case": {
+        "deadline": 1796225081396,
+        "reads": 37,
+        "writes": 11,
+        "bytes": 26708,
+        "commits": 3,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 37,
+        "writes": 11,
+        "bytes": 26708,
+        "commits": 3
+      },
+      "paths": 11,
+      "api_calls": 4,
+      "mutations": 0,
+      "max_request": 16095,
+      "max_document": 3218,
+      "rss": 90980352
+    },
+    {
+      "case_id": "ui-02-check-create",
+      "status": "passed",
+      "independent": [
+        {
+          "instance": "automated_main",
+          "complete": true,
+          "action_readings": 3,
+          "member_rows": 3,
+          "max_absolute_error": 0
+        }
+      ],
+      "case": {
+        "deadline": 1796225087317,
+        "reads": 103,
+        "writes": 17,
+        "bytes": 27174,
+        "commits": 7,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 140,
+        "writes": 28,
+        "bytes": 53882,
+        "commits": 10
+      },
+      "paths": 23,
+      "api_calls": 10,
+      "mutations": 3,
+      "max_request": 16095,
+      "max_document": 10984,
+      "rss": 106815488
+    },
+    {
+      "case_id": "ui-03-join",
+      "status": "passed",
+      "independent": [
+        {
+          "instance": "automated_main",
+          "complete": true,
+          "action_readings": 4,
+          "member_rows": 4,
+          "max_absolute_error": 0
+        }
+      ],
+      "case": {
+        "deadline": 1796225089807,
+        "reads": 102,
+        "writes": 18,
+        "bytes": 28467,
+        "commits": 8,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 242,
+        "writes": 46,
+        "bytes": 82349,
+        "commits": 18
+      },
+      "paths": 35,
+      "api_calls": 16,
+      "mutations": 6,
+      "max_request": 16095,
+      "max_document": 10984,
+      "rss": 109400064
+    },
+    {
+      "case_id": "ui-04-signed-view",
+      "status": "passed",
+      "independent": [
+        {
+          "instance": "automated_main",
+          "complete": true,
+          "action_readings": 4,
+          "member_rows": 4,
+          "max_absolute_error": 0
+        }
+      ],
+      "case": {
+        "deadline": 1796225092072,
+        "reads": 26,
+        "writes": 0,
+        "bytes": 0,
+        "commits": 0,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 268,
+        "writes": 46,
+        "bytes": 82349,
+        "commits": 18
+      },
+      "paths": 35,
+      "api_calls": 17,
+      "mutations": 6,
+      "max_request": 16095,
+      "max_document": 10984,
+      "rss": 109862912
+    },
+    {
+      "case_id": "ui-05-management-race",
+      "status": "passed",
+      "independent": [
+        {
+          "instance": "automated_main",
+          "complete": true,
+          "action_readings": 4,
+          "member_rows": 4,
+          "max_absolute_error": 0
+        },
+        {
+          "instance": "automated_race",
+          "complete": true,
+          "action_readings": 3,
+          "member_rows": 3,
+          "max_absolute_error": 0
+        }
+      ],
+      "case": {
+        "deadline": 1796225093442,
+        "reads": 317,
+        "writes": 52,
+        "bytes": 71634,
+        "commits": 28,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 585,
+        "writes": 98,
+        "bytes": 153983,
+        "commits": 46
+      },
+      "paths": 69,
+      "api_calls": 39,
+      "mutations": 16,
+      "max_request": 16095,
+      "max_document": 10984,
+      "rss": 114008064
+    },
+    {
+      "case_id": "ui-06-vote-todo",
+      "status": "passed",
+      "independent": [
+        {
+          "instance": "automated_main",
+          "complete": true,
+          "action_readings": 4,
+          "member_rows": 4,
+          "max_absolute_error": 0,
+          "stored_outcome_checked": true
+        },
+        {
+          "instance": "automated_race",
+          "complete": true,
+          "action_readings": 3,
+          "member_rows": 3,
+          "max_absolute_error": 0
+        }
+      ],
+      "case": {
+        "deadline": 1796225100699,
+        "reads": 258,
+        "writes": 25,
+        "bytes": 23540,
+        "commits": 19,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 843,
+        "writes": 123,
+        "bytes": 177523,
+        "commits": 65
+      },
+      "paths": 82,
+      "api_calls": 56,
+      "mutations": 23,
+      "max_request": 16095,
+      "max_document": 10984,
+      "rss": 116936704
+    },
+    {
+      "case_id": "ui-07-replay-cache",
+      "status": "passed",
+      "independent": [
+        {
+          "instance": "automated_main",
+          "complete": true,
+          "action_readings": 4,
+          "member_rows": 4,
+          "max_absolute_error": 0,
+          "stored_outcome_checked": true
+        },
+        {
+          "instance": "automated_race",
+          "complete": true,
+          "action_readings": 3,
+          "member_rows": 3,
+          "max_absolute_error": 0
+        }
+      ],
+      "case": {
+        "deadline": 1796225105035,
+        "reads": 83,
+        "writes": 4,
+        "bytes": 3116,
+        "commits": 3,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 926,
+        "writes": 127,
+        "bytes": 180639,
+        "commits": 68
+      },
+      "paths": 84,
+      "api_calls": 62,
+      "mutations": 26,
+      "max_request": 16095,
+      "max_document": 10984,
+      "rss": 117493760
+    },
+    {
+      "case_id": "ui-08-bounds",
+      "status": "passed",
+      "independent": [
+        {
+          "instance": "automated_main",
+          "complete": true,
+          "action_readings": 4,
+          "member_rows": 4,
+          "max_absolute_error": 0,
+          "stored_outcome_checked": true
+        },
+        {
+          "instance": "automated_race",
+          "complete": true,
+          "action_readings": 3,
+          "member_rows": 3,
+          "max_absolute_error": 0
+        }
+      ],
+      "case": {
+        "deadline": 1796225107212,
+        "reads": 105,
+        "writes": 16,
+        "bytes": 26757,
+        "commits": 7,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 1031,
+        "writes": 143,
+        "bytes": 207396,
+        "commits": 75
+      },
+      "paths": 95,
+      "api_calls": 66,
+      "mutations": 26,
+      "max_request": 16095,
+      "max_document": 10984,
+      "rss": 116641792
+    }
+  ],
+  "status": "preview_expired",
+  "provider_calls": 0,
+  "live_writes": 0,
+  "started_at": 1796224929.3787866,
+  "outer_deadline": 1796228229.3787866,
+  "api_peak_rss": 119140352,
+  "client_peak_rss": 51134464,
+  "artifact_bytes": 9586092,
+  "active_case": "ui-08-bounds",
+  "human_deadline": 1796226789.559646,
+  "unrun": [
+    "ui-09-human"
+  ],
+  "ports_closed": true,
+  "elapsed_seconds": 1863.5420153141022
+}

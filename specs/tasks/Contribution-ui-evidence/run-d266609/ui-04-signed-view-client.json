@@ -1,0 +1,78 @@
+{
+  "case_id": "ui-04-signed-view",
+  "status": "passed",
+  "signed_control": {
+    "kind": "signed",
+    "members": [
+      {
+        "uid": "10",
+        "R": 0.1,
+        "E": 0.1,
+        "C": -12
+      },
+      {
+        "uid": "100",
+        "R": 0.7,
+        "E": 1.45,
+        "C": 0
+      },
+      {
+        "uid": "101",
+        "R": 0.7,
+        "E": 1.45,
+        "C": 0
+      }
+    ],
+    "weights": {
+      "w_relevance": 0.7,
+      "w_expertise": 0.1,
+      "w_contribution": 0.2
+    },
+    "board": {
+      "version": "contribution-voting-1",
+      "calculation_version": "contribution-offline-1",
+      "mapping": "cr-domains-1",
+      "weights": {
+        "w_relevance": 0.7,
+        "w_expertise": 0.1,
+        "w_contribution": 0.2
+      },
+      "members": [
+        {
+          "uid": "10",
+          "R": 0.1,
+          "E": 0.1,
+          "C": -12,
+          "R_norm": 0.2,
+          "E_norm": 0.1,
+          "C_norm": -2.4,
+          "signed_isr": -0.32999999999999996,
+          "voting_weight": 0
+        },
+        {
+          "uid": "100",
+          "R": 0.7,
+          "E": 1.45,
+          "C": 0,
+          "R_norm": 1.4,
+          "E_norm": 1.45,
+          "C_norm": 0,
+          "signed_isr": 1.1249999999999998,
+          "voting_weight": 1.1249999999999998
+        },
+        {
+          "uid": "101",
+          "R": 0.7,
+          "E": 1.45,
+          "C": 0,
+          "R_norm": 1.4,
+          "E_norm": 1.45,
+          "C_norm": 0,
+          "signed_isr": 1.1249999999999998,
+          "voting_weight": 1.1249999999999998
+        }
+      ]
+    }
+  },
+  "peak_client_rss": 50470912
+}

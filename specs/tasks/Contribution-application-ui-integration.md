@@ -108,3 +108,11 @@ Later separate work: authenticated source capture and real ledger/VoV version se
 Specification prepared only; no app/UI code, database, emulator/browser session, provider/key/paid call or deployment operation. Governing PR73 acceptance remains complete/spent. Required standard Node/Python CI will be verified on the documentation head; prior immutable source/evidence unchanged. Keep C:/isr-mvp/scratch/AI-AGENT-HANDOFF-2026-12-01.md synchronized.
 
 Recommended order: review and explicit merge of this plan PR, then approve Contribution application/UI local integration including sections5-8. Approval would authorize the concrete adapter/preflight/finite automated and human rehearsal described here, not live rollout or a larger population. No existing paid or emulator allowance is reused.
+
+## Final acceptance - 2026-12-02
+
+Author confirmed "it is all ok" after the manual review. Trusted supervisor audited the completed human_main stored state:4 member/action readings, stored winning option/one planned task checked, max numeric error0. Review finished early in468.854s; exact owned API/emulator stopped and all6 ports independently confirmed closed. Original8 automatic cases remain passed, no rerun.
+
+Final cumulative SDK1418 reads/210 attempted writes/311837 reserved bytes/109 commits/141 distinct written paths. Human case387 reads/67 writes/104441 bytes/34 commits includes reseed and final audit, all original caps held. API100 calls/34 mutating commands. Largest continuation request16144B/document11013B. Both original journal prefixes/counters retained, exactly one author-requested time extension; no provider/key/live/rules/docs/deploy/source generation.
+
+Final raw evidence and recounted hashes: Contribution-ui-evidence/review-fb24eee. Author manual usability review accepted; browser automation was unavailable before connection, and separate keyboard/viewport measurements were not captured. No automated visual acceptance claim. PR75 final evidence/CI/review follow; merge only on explicit author instruction.

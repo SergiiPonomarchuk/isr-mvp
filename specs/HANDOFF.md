@@ -4,7 +4,31 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: PR73 merged; Contribution app/UI plan prepared, 2026-12-01
+## Current checkpoint: Contribution UI human review accepted; final PR75, 2026-12-02
+
+- Author confirmed manual review passed. Original8 automatic cases passed; final independent human4-member/stored winner/task audit max error0. Exact-owned processes stopped/all6 ports closed. [Final evidence](tasks/Contribution-ui-evidence/README.md).
+- Original counters retained through one explicit author-requested review extension: final1418 reads/210 writes/311837 bytes/109 commits/141 paths; API100 calls/34 mutations, all caps held. No matrix rerun. Browser automation unavailable; manual acceptance recorded without claiming separate machine visual/keyboard/viewport measurements.
+- Next: verify final evidence-head CI, mark PR75 ready and await explicit author merge. No deploy/live scoring cutover is implied; C=1 live remains. Keep standalone handoff synchronized.
+
+## Previous checkpoint: Author-requested human review extension active, 2026-12-02
+
+- Original8-case matrix passed and first preview expired cleanly without human actions; final raw closure/journals retained. Author explicitly requested more local review time.
+- [One60-minute human-only continuation](tasks/Contribution-ui-review-extension.md) is active until19:16:22 Kyiv/17:16:22 UTC today. Fresh CI/pins/resource gates passed; no matrix rerun. Same URL/ports/demo target, fresh fixed namespace/nonce, all original charges retained and reseed charged. Browser/human acceptance pending; PR75 draft.
+- Supervisor owns exact API/emulator; must retain final counters/audit/closed-port proof at completion/expiry. No reset/restart/automatic renewal. No live/provider/key/rules/docs/deploy/source generation. See standalone handoff for exec handle and completion marker.
+
+## Previous checkpoint: Contribution UI eight-case pass; human/browser gate, 2026-12-02
+
+- PR75 draft, source d266609. One approved8-case SDK/API run passed all cases; independent Values/C/scores/stored winner/task max error0. [Evidence](tasks/Contribution-ui-evidence/README.md). Shared finite counters retained; no rerun.
+- CUA/node_repl both fail before browser connection. Rendering/keyboard/viewport acceptance is unproven. Asked author for manual remaining browser check during the same lease, or stop. Human instance fresh. Preview expires17:53:09 Kyiv/15:53:09 UTC today; exact-owned supervisor must stop it and retain final counters/closed-port proof.
+- Do not claim human acceptance or merge/deploy readiness. No live/provider/key/rules/docs/source generation. Keep standalone handoff current and preserve original code/admission/evidence.
+
+## Previous checkpoint: Contribution UI integration approved, 2026-12-02
+
+- PR74 merged9b03ee0, main CI passed. Author explicitly approved local integration including sections5-8. Work proceeds on codex/contribution-ui-integration; see [implementation](tasks/Contribution-ui-implementation.md).
+- Default-off demo-contribution-ui mode uses actual prototype renderers and frozen four-actor source, bound Check/Create, Join, distinct signed ISR/positive power and pinned rounds. Offline matrix passes both race orders, including one full human flow and100 idle refreshes.
+- Full suites/source-pinned admission and finite actual8-case run/human acceptance pending. Do not claim runtime success; do not reuse old spent allowances or reset existing pools. No live/docs/provider/key/rules/deploy action. Keep standalone AI-agent handoff current.
+
+## Previous checkpoint: PR73 merged; Contribution app/UI plan prepared, 2026-12-01
 
 - Author merged PR73 as81f9c37396479635ae27c728aae1c5ec666885cc; reviewed tree matched, main Node/Python CI passed. Tiny SDK six-case allowance complete/spent; application C/UI/live unchanged.
 - [Application/UI local integration spec](tasks/Contribution-application-ui-integration.md) prepared on codex/contribution-ui-plan, documentation only. Reuse actual renderers/controller seams; explicit signed ISR vs voting power, frozen source/rounds, Check/Create/Join, strict mode/cache/version routing and legacy compatibility. Primary is a fixed synthetic scenario; signed control is read-only, not new observed history or arbitrary Analyzer support.

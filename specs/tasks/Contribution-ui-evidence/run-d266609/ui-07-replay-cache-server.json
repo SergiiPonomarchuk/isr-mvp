@@ -1,0 +1,41 @@
+{
+  "case_id": "ui-07-replay-cache",
+  "status": "passed",
+  "independent": [
+    {
+      "instance": "automated_main",
+      "complete": true,
+      "action_readings": 4,
+      "member_rows": 4,
+      "max_absolute_error": 0,
+      "stored_outcome_checked": true
+    },
+    {
+      "instance": "automated_race",
+      "complete": true,
+      "action_readings": 3,
+      "member_rows": 3,
+      "max_absolute_error": 0
+    }
+  ],
+  "case": {
+    "deadline": 1796225105035,
+    "reads": 83,
+    "writes": 4,
+    "bytes": 3116,
+    "commits": 3,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 926,
+    "writes": 127,
+    "bytes": 180639,
+    "commits": 68
+  },
+  "paths": 84,
+  "api_calls": 62,
+  "mutations": 26,
+  "max_request": 16095,
+  "max_document": 10984,
+  "rss": 117493760
+}
