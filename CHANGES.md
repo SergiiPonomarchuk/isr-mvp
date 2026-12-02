@@ -1,5 +1,9 @@
 ## 2026-12-02 - Automatic closure with continuing feedback; capture plan
 
+## 2026-12-02 - Isolated Contribution capture
+
+Automatic final-task closure with continuing member comments/reactions and Completed access. Separate guarded native commit records, atomic receipts/closure, append-only source epochs, compact diagnostic hashes and independent Python audit. Eight focused checks passed; exact admission/full CI precede the single approved emulator session. Newly captured actions remain assessment-pending; no docs/, live scoring/data, provider, rules or deploy change.
+
 - Record author decision: all-task completion closes work automatically; members can still comment/react afterward. Keep completion and feedback availability separate, with immutable later source epochs.
 - Prepare exact guarded emulator writer/UI/resource/acceptance proposal and preserve assessment-pending truthfulness. Documentation only; no runtime/data/provider/DB/live/deploy/docs changes.
 
