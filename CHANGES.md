@@ -2,7 +2,7 @@
 
 ## 2026-12-02 - Offline captured-action assessment intake
 
-Implement strict evidence/unit/effect intake, hash-bound review capability and conservative publication/source bridge with independent Python, a gated finite parent and four complete draft review cards. Focused5Node/4Python checks pass;16case/numeric validation uses separately constructed unit controls. Author review/positive actual120s pilot still pending. No original source/math/capture/voting, docs/, provider/SDK/live/deploy change.
+Implement strict evidence/unit/effect intake, hash-bound review capability and conservative publication/source bridge with independent Python, a gated finite parent and four complete draft review cards. Focused6Node/4Python checks pass;16case/numeric validation uses separately constructed unit controls. Author review/positive actual120s pilot still pending. No original source/math/capture/voting, docs/, provider/SDK/live/deploy change.
 
 ## 2026-12-02 - Captured-action assessment proposal
 

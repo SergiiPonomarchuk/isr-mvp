@@ -1,7 +1,7 @@
 "use strict";
 const assert=require('node:assert/strict'),A=require('../../contribution-assessment'),S=require('../../contribution-source'),C=require('../../contribution-offline'),B=require('../../contribution-voting'),Inputs=require('./inputs');
 function variant(data,edit){const cards=structuredClone(data.cards);edit(cards);const pins={rubric_hash:data.pins.rubric_hash,card_hashes:Object.fromEntries(cards.map(c=>[c.card_id,A.hash(c)]))};return {cards,pins};}
-async function run(data,authority,receipt,cutoff){const cases=[],pass=(id,fn)=>{fn();cases.push({case_id:id,status:'passed'});},project=()=>A.project(data.snapshot,data.intake,authority,receipt,cutoff),pending=edit=>{const v=variant(data,edit);return A.intake(data.snapshot,v.cards,data.rubric,v.pins);};
+async function run(data,authority,receipt,cutoff,progress=()=>{}){const cases=[],pass=(id,fn)=>{try{fn();const row={case_id:id,status:'passed'};cases.push(row);progress(row);}catch(e){progress({case_id:id,status:'failed',code:e.message});throw Error(id+':'+e.message);}},project=()=>A.project(data.snapshot,data.intake,authority,receipt,cutoff),pending=edit=>{const v=variant(data,edit);return A.intake(data.snapshot,v.cards,data.rubric,v.pins);};
 pass('01-complete-four',()=>{assert.equal(project().resolved.actions.length,4);assert.deepEqual(project().resolved.actions.map(a=>a.action_id),data.cards.map(c=>c.binding.action_id));});
 pass('02-missing-evidence',()=>{assert.equal(pending(cs=>cs[0].operands.time_hours.value=null).status,'needs_evidence');});
 pass('03-units-products',()=>{assert.throws(()=>pending(cs=>cs[0].operands.experience_person.unit='ISR'),/unit/);assert.throws(()=>pending(cs=>cs[0].force=5),/fields/);});

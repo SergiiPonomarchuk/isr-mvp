@@ -1,6 +1,6 @@
 # 05 Contribution
 
-**Offline assessment implementation,2026-12-02:** PR80 merged and sections3-6 approved. [Strict intake/bridge](tasks/Contribution-assessment-implementation.md) and [four exact DRAFT cards](tasks/Contribution-assessment-fixtures/REVIEW.md) prepared; focused5Node/4Python pass. Author card review remains pending, no actual pilot or C for proposed cards. Numerical unit controls are expressly constructed, not their approval; live C unchanged.
+**Offline assessment implementation,2026-12-02:** PR80 merged and sections3-6 approved. [Strict intake/bridge](tasks/Contribution-assessment-implementation.md) and [four exact DRAFT cards](tasks/Contribution-assessment-fixtures/REVIEW.md) prepared; focused6Node/4Python pass. Author card review remains pending, no actual pilot or C for proposed cards. Numerical unit controls are expressly constructed, not their approval; live C unchanged.
 
 **PR79 merged / assessment plan,2026-12-02:** Capture is accepted and merged5f0e0f7/main CI passed. [Assessment plan](tasks/Contribution-assessment-plan.md) proposes four reviewed evidence/annotation cards, a strict offline assessment-to-source bridge and a bounded120s proof through the unchanged calculator. Real assessments/implementation are not authorized yet; capture/old allowances stay spent, live C unchanged.
 

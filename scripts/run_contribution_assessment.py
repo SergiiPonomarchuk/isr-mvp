@@ -4,6 +4,7 @@ from pathlib import Path
 from audit_capacity_phase_a import free_memory,child_memory
 import contribution_assessment as A
 ROOT=Path(__file__).resolve().parents[1];BASE=ROOT/'scratch/contribution-assessment';FLAGS=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0
+PILOT_STARTED=False
 ADMISSION=ROOT/'specs/tasks/Contribution-assessment-admission.json'
 REQUIRED_PINS=['functions/contribution-assessment.js', 'functions/contribution-source.js', 'functions/contribution-offline.js', 'functions/contribution-voting.js', 'functions/isr.js', 'functions/lifecycle.js', 'functions/experiments/publication/artifact.js', 'functions/experiments/contribution-capture/core.js', 'functions/experiments/contribution-voting/fixture.js', 'functions/experiments/contribution-assessment/inputs.js', 'functions/experiments/contribution-assessment/network.js', 'functions/experiments/contribution-assessment/worker.js', 'functions/experiments/contribution-assessment/cases.js', 'scripts/contribution_assessment.py', 'scripts/run_contribution_assessment.py', 'scripts/check_contribution_capture.py', 'scripts/contribution_source.py', 'scripts/contribution_offline.py', 'scripts/contribution_voting.py', 'scripts/check_contribution_voting_emulator.py', 'scripts/isr_core.py', 'scripts/audit_capacity_phase_a.py', 'specs/tasks/Contribution-assessment-fixtures/cards.json', 'specs/tasks/Contribution-assessment-fixtures/rubric.json', 'specs/tasks/Contribution-assessment-fixtures/bindings.json', 'specs/tasks/Contribution-assessment-fixtures/REVIEW.md', 'specs/tasks/Contribution-assessment-fixtures/review.json', 'specs/tasks/Contribution-capture-evidence/final-739675b/capture-7-human-readback.json', 'specs/tasks/Contribution-evidence-20261130-corrected/pilot.json', 'docs/ISR-Values-Taxonomy-v1.md']
 LIMITS=dict(seconds=120,actions=4,cases=16,artifact_bytes=16777216,report_bytes=2097152,test_bytes=4194304)
@@ -59,6 +60,7 @@ def run_child(command,input,deadline,rss_limit,directory,tag):
             if p.returncode:raise RuntimeError('assessment_child_failed_'+tag)
         finally:
             if p.poll() is None:p.terminate();p.wait(timeout=5)
+    if time.monotonic()>deadline:raise RuntimeError('assessment_deadline')
     if output.stat().st_size>2*1024**2:raise RuntimeError('assessment_output_limit')
     return json.loads(output.read_text(encoding='utf8')),peak
 def intake():
@@ -67,6 +69,7 @@ def intake():
     frame=json.loads(p.stdout)['frame'];check=A.check(frame)
     return frame,check
 def main():
+    global PILOT_STARTED
     parser=argparse.ArgumentParser();parser.add_argument('command',choices=['intake','pilot']);args=parser.parse_args()
     if args.command=='intake':
         frame,check=intake();print(json.dumps(dict(stage='intake_only',status=check['status'],cards=check['cards'],card_hashes=frame['intake']['card_hashes'],products=frame['intake']['products'],independent=check,contribution_calculated=False,pilot_started=False)));return 0
@@ -75,7 +78,9 @@ def main():
     if total(BASE)+total(ROOT/'specs/tasks/Contribution-assessment-evidence')>16*1024**2 or total(BASE/'validation')>4*1024**2:raise RuntimeError('assessment_file_limit')
     review_path=ROOT/'specs/tasks/Contribution-assessment-fixtures/review.json';review=json.loads(review_path.read_text(encoding='utf8'))
     if review['scope']!='captured_human_four' or review['card_hashes']!=admission['card_hashes']:raise RuntimeError('assessment_review_scope')
-    authority=A.review(review,admission['review_digest']);directory=BASE/admission['session_id'];directory.mkdir(parents=True,exist_ok=False)
+    authority=A.review(review,admission['review_digest']);directory=BASE/admission['session_id']
+    if directory.exists():raise RuntimeError('assessment_session_spent')
+    directory.mkdir(parents=True,exist_ok=False);PILOT_STARTED=True
     started=time.monotonic();deadline=started+120;report=dict(status='started',source_commit=None,provider_requests=0,database_requests=0,cases=[],started_at=stamp(),original_seconds=120)
     try:
         report['source_commit']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True,timeout=min(10,max(.1,deadline-time.monotonic()))).strip()
@@ -90,8 +95,13 @@ def main():
         if not independent.get('complete') or independent.get('scope')!='captured_human_four':raise RuntimeError('assessment_independent_failed')
         report.update(status='passed',independent=independent,node_peak_rss=max(node_peak,node_peak2),python_peak_rss=python_peak)
     except Exception as exc:report.update(status='stopped',code=str(exc))
+    progress=directory/'case-progress.jsonl'
+    if progress.exists():
+        if progress.stat().st_size>32768:report.update(status='stopped',code='assessment_progress_limit')
+        else:report['cases']=[json.loads(line) for line in progress.read_text(encoding='utf8').splitlines()]
+    report['unrun_case_numbers']=[i for i in range(1,17) if not any(int(c['case_id'][:2])==i for c in report['cases'])]
     report.update(elapsed_seconds=time.monotonic()-started,finished_at=stamp(),artifact_bytes=total(BASE)+total(ROOT/'specs/tasks/Contribution-assessment-evidence'))
     write_new(directory/'report.json',report);print(json.dumps(report));return 0 if report['status']=='passed' else 1
 if __name__=='__main__':
     try:raise SystemExit(main())
-    except RuntimeError as exc:print(json.dumps(dict(complete=False,code=str(exc),pilot_started=False)));raise SystemExit(2)
+    except RuntimeError as exc:print(json.dumps(dict(complete=False,code=str(exc),pilot_started=PILOT_STARTED)));raise SystemExit(2)

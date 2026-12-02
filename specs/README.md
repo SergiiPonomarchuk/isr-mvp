@@ -1,6 +1,6 @@
 # ISR MVP specification (index)
 
-Current checkpoint (2026-12-02): PR80 merged60faf0e/main CI passed; approved offline assessments implemented through intake/bridge/tests. [Four DRAFT cards](tasks/Contribution-assessment-fixtures/REVIEW.md) await author review before the one positive120s pilot. Focused5Node/4Python pass; full CI/PR next. No provider/SDK/live work.
+Current checkpoint (2026-12-02): PR80 merged60faf0e/main CI passed; approved offline assessments implemented through intake/bridge/tests. [Four DRAFT cards](tasks/Contribution-assessment-fixtures/REVIEW.md) await author review before the one positive120s pilot. Focused6Node/4Python pass; full CI/PR next. No provider/SDK/live work.
 
 Current checkpoint (2026-12-02): PR79 merged5f0e0f7/main CI passed, capture acceptance complete/stopped. [Captured-action assessment plan](tasks/Contribution-assessment-plan.md), documentation only: four author-reviewed synthetic evidence cards, strict source/calculator bridge and proposed new finite offline pilot. No implementation/provider/DB authority; capture/older admissions spent.
 
