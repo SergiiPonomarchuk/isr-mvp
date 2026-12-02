@@ -1,0 +1,41 @@
+{
+  "case_id": "ui-06-vote-todo",
+  "status": "passed",
+  "independent": [
+    {
+      "instance": "automated_main",
+      "complete": true,
+      "action_readings": 4,
+      "member_rows": 4,
+      "max_absolute_error": 0,
+      "stored_outcome_checked": true
+    },
+    {
+      "instance": "automated_race",
+      "complete": true,
+      "action_readings": 3,
+      "member_rows": 3,
+      "max_absolute_error": 0
+    }
+  ],
+  "case": {
+    "deadline": 1796225100699,
+    "reads": 258,
+    "writes": 25,
+    "bytes": 23540,
+    "commits": 19,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 843,
+    "writes": 123,
+    "bytes": 177523,
+    "commits": 65
+  },
+  "paths": 82,
+  "api_calls": 56,
+  "mutations": 23,
+  "max_request": 16095,
+  "max_document": 10984,
+  "rss": 116936704
+}

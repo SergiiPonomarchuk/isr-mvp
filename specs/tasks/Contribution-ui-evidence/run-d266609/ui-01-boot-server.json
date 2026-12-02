@@ -1,0 +1,25 @@
+{
+  "case_id": "ui-01-boot",
+  "status": "passed",
+  "independent": [],
+  "case": {
+    "deadline": 1796225081396,
+    "reads": 37,
+    "writes": 11,
+    "bytes": 26708,
+    "commits": 3,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 37,
+    "writes": 11,
+    "bytes": 26708,
+    "commits": 3
+  },
+  "paths": 11,
+  "api_calls": 4,
+  "mutations": 0,
+  "max_request": 16095,
+  "max_document": 3218,
+  "rss": 90980352
+}

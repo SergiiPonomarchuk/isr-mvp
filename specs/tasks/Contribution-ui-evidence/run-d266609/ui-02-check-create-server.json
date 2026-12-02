@@ -1,0 +1,33 @@
+{
+  "case_id": "ui-02-check-create",
+  "status": "passed",
+  "independent": [
+    {
+      "instance": "automated_main",
+      "complete": true,
+      "action_readings": 3,
+      "member_rows": 3,
+      "max_absolute_error": 0
+    }
+  ],
+  "case": {
+    "deadline": 1796225087317,
+    "reads": 103,
+    "writes": 17,
+    "bytes": 27174,
+    "commits": 7,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 140,
+    "writes": 28,
+    "bytes": 53882,
+    "commits": 10
+  },
+  "paths": 23,
+  "api_calls": 10,
+  "mutations": 3,
+  "max_request": 16095,
+  "max_document": 10984,
+  "rss": 106815488
+}

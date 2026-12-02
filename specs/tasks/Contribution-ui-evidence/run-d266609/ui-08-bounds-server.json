@@ -1,0 +1,41 @@
+{
+  "case_id": "ui-08-bounds",
+  "status": "passed",
+  "independent": [
+    {
+      "instance": "automated_main",
+      "complete": true,
+      "action_readings": 4,
+      "member_rows": 4,
+      "max_absolute_error": 0,
+      "stored_outcome_checked": true
+    },
+    {
+      "instance": "automated_race",
+      "complete": true,
+      "action_readings": 3,
+      "member_rows": 3,
+      "max_absolute_error": 0
+    }
+  ],
+  "case": {
+    "deadline": 1796225107212,
+    "reads": 105,
+    "writes": 16,
+    "bytes": 26757,
+    "commits": 7,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 1031,
+    "writes": 143,
+    "bytes": 207396,
+    "commits": 75
+  },
+  "paths": 95,
+  "api_calls": 66,
+  "mutations": 26,
+  "max_request": 16095,
+  "max_document": 10984,
+  "rss": 116641792
+}
