@@ -6,7 +6,7 @@ from run_contribution_assessment import gate,stamp_ns
 ROOT=Path(__file__).resolve().parents[1]
 class AssessmentTests(unittest.TestCase):
     def test_real_gate_is_closed_and_unit_cannot_become_author(self):
-        with self.assertRaisesRegex(RuntimeError,'review_required'):gate(json.loads((ROOT/'specs/tasks/Contribution-assessment-admission.json').read_text()))
+        with self.assertRaisesRegex(RuntimeError,'review_required'):gate(dict(json.loads((ROOT/'specs/tasks/Contribution-assessment-admission.json').read_text()),status='awaiting_author_review',review_digest=None))
         record=dict(version='assessment-review-1',review_id='unit',reviewer='author',scope='unit_control',card_hashes={},reviewed_at='2026-12-03T00:00:00.000Z')
         with self.assertRaisesRegex(ValueError,'assessment_review'):A.review(record,A.S.hash_value(record))
     def test_declared_cards_and_exact_taxonomy_are_drafts(self):
