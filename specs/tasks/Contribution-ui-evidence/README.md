@@ -9,3 +9,7 @@ Both race orders had already passed installed-codec offline preflight; the actua
 The human lease ends2026-12-02 17:53:09 Kyiv /15:53:09 UTC. Both CUA and node_repl failed before browser connection with a kernel-assets path error. No browser/keyboard/viewport acceptance is claimed. Author was asked whether to perform the remaining browser check manually during the same unchanged lease or stop. Human instance remains fresh. Final human findings, expiry/owned-process stop and closed-port evidence remain pending. Do not merge the draft as accepted.
 
 A concurrent read of the supervisor report encountered its in-place rewrite while capturing evidence; a bounded read-only retry obtained the complete report. This did not rerun an acceptance case or reset any runtime counter/deadline.
+
+## Author-requested continuation
+
+The first preview expired cleanly with all ports closed and no human-phase SDK/API work. Final lifecycle/journals are retained in first-preview-closure. Author requested more review time; one60-minute human-only continuation at source fb24eee is active until19:16:22 Kyiv/17:16:22 UTC. Original journal counters/paths retained, reseed charged, no automated matrix rerun. See Contribution-ui-review-extension.md; final human acceptance/continuation closure still pending.

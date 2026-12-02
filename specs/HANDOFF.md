@@ -4,7 +4,13 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: Contribution UI eight-case pass; human/browser gate, 2026-12-02
+## Current checkpoint: Author-requested human review extension active, 2026-12-02
+
+- Original8-case matrix passed and first preview expired cleanly without human actions; final raw closure/journals retained. Author explicitly requested more local review time.
+- [One60-minute human-only continuation](tasks/Contribution-ui-review-extension.md) is active until19:16:22 Kyiv/17:16:22 UTC today. Fresh CI/pins/resource gates passed; no matrix rerun. Same URL/ports/demo target, fresh fixed namespace/nonce, all original charges retained and reseed charged. Browser/human acceptance pending; PR75 draft.
+- Supervisor owns exact API/emulator; must retain final counters/audit/closed-port proof at completion/expiry. No reset/restart/automatic renewal. No live/provider/key/rules/docs/deploy/source generation. See standalone handoff for exec handle and completion marker.
+
+## Previous checkpoint: Contribution UI eight-case pass; human/browser gate, 2026-12-02
 
 - PR75 draft, source d266609. One approved8-case SDK/API run passed all cases; independent Values/C/scores/stored winner/task max error0. [Evidence](tasks/Contribution-ui-evidence/README.md). Shared finite counters retained; no rerun.
 - CUA/node_repl both fail before browser connection. Rendering/keyboard/viewport acceptance is unproven. Asked author for manual remaining browser check during the same lease, or stop. Human instance fresh. Preview expires17:53:09 Kyiv/15:53:09 UTC today; exact-owned supervisor must stop it and retain final counters/closed-port proof.

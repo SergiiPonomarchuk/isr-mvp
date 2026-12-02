@@ -9,3 +9,13 @@ Keep the old admission/evidence/journals immutable. Save final closure evidence 
 Prepared explicit review-extension budget/transport/supervisor. Focused regression verifies prior SDK counters and distinct old/new paths survive restart, no second renewal, no late calls or old namespace writes. The first preview final closure/journals are retained in Contribution-ui-evidence/first-preview-closure. No continuation runtime started yet; source-pinned CI/readiness still precedes it.
 
 Focused extension regression passed. Full Python271/four optional skips passed. Local full Node had400 passes/seven optional skips/one unrelated retained C3 regression_file_limit refusal; old pool preserved, not reset. Fresh full CI must pass before startup. Existing installed-codec human-flow reserve plus source reseed remains under the unchanged human-case caps (including100 idle refreshes and fixed error headroom).
+
+## Continuation running
+
+Fresh Node/Python CI passed on fb24eeef2a9fdbb3b84689f52f86829ab03dffe0;45 source pins/old closure byte hashes verified. RAM2.90GiB, A241.97GiB/C9.87GiB free, scratch16.67MiB and all ports closed before launch. Started scripts/run_contribution_ui_review.py exactly once; no automated matrix/race/public rerun. New review namespace/session bound, original SDK/API journal prefixes retained verbatim and one explicit deadline extension event appended.
+
+HTTP page200 and metadata demo-contribution-ui/127.0.0.1:8080/new session verified without human data. After frozen-source reseed, cumulative totals1063 reads/154 writes/234181 reserved bytes/78 commits, including all original1031/143/207396/75 charges. Fresh source writes are counted in human/global caps. Only human_main is callable. Original8 passed endings remain, no new automated case started.
+
+Actual review expiry2026-12-02 19:16:22 Kyiv /17:16:22 UTC. URL http://127.0.0.1:5810/main.html?emulator=1&contribution_fixture=1 . Reload page and start as synthetic member10; initial human instance has not been acted upon by the agent. Browser/human acceptance remains pending; PR75 stays draft.
+
+Owned supervisor exec session32620 will stop exact API/emulator at expiry and record closed ports. If author reports review finished earlier, create only scratch/contribution-ui/contribution_ui_review_20261202_01/review-finished.json with a small JSON object; the trusted supervisor then audits stored human state under the same counters/deadline, stops owned processes and records closure. This marker is an agent step after author completion, not a browser endpoint. No automatic restart or further renewal.
