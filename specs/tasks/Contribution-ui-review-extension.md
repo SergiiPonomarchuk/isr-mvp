@@ -19,3 +19,11 @@ HTTP page200 and metadata demo-contribution-ui/127.0.0.1:8080/new session verifi
 Actual review expiry2026-12-02 19:16:22 Kyiv /17:16:22 UTC. URL http://127.0.0.1:5810/main.html?emulator=1&contribution_fixture=1 . Reload page and start as synthetic member10; initial human instance has not been acted upon by the agent. Browser/human acceptance remains pending; PR75 stays draft.
 
 Owned supervisor exec session32620 will stop exact API/emulator at expiry and record closed ports. If author reports review finished earlier, create only scratch/contribution-ui/contribution_ui_review_20261202_01/review-finished.json with a small JSON object; the trusted supervisor then audits stored human state under the same counters/deadline, stops owned processes and records closure. This marker is an agent step after author completion, not a browser endpoint. No automatic restart or further renewal.
+
+## Final acceptance - 2026-12-02
+
+Author confirmed "it is all ok" after the manual review. Trusted supervisor audited the completed human_main stored state:4 member/action readings, stored winning option/one planned task checked, max numeric error0. Review finished early in468.854s; exact owned API/emulator stopped and all6 ports independently confirmed closed. Original8 automatic cases remain passed, no rerun.
+
+Final cumulative SDK1418 reads/210 attempted writes/311837 reserved bytes/109 commits/141 distinct written paths. Human case387 reads/67 writes/104441 bytes/34 commits includes reseed and final audit, all original caps held. API100 calls/34 mutating commands. Largest continuation request16144B/document11013B. Both original journal prefixes/counters retained, exactly one author-requested time extension; no provider/key/live/rules/docs/deploy/source generation.
+
+Final raw evidence and recounted hashes: Contribution-ui-evidence/review-fb24eee. Author manual usability review accepted; browser automation was unavailable before connection, and separate keyboard/viewport measurements were not captured. No automated visual acceptance claim. PR75 final evidence/CI/review follow; merge only on explicit author instruction.

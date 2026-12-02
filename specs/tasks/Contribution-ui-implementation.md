@@ -29,3 +29,11 @@ Automated totals1031 reads/143 writes/207396 reserved bytes/75 commits/95 writte
 Human preview uses the same session/budget until2026-12-02 17:53:09 Kyiv /15:53:09 UTC. CUA and node_repl both failed before connecting with a kernel-assets path error; no installed Playwright/Puppeteer fallback. Browser/keyboard/viewport checks are unproven. Asked author whether to perform the remaining browser check manually within the same lease or stop. Human instance untouched. The supervisor remains responsible for exact-owned-process expiry/port closure; final findings/counters/closure evidence are pending. PR75 remains draft, not accepted/merge-ready.
 
 Evidence-byte review found Git text normalization of admission.json and automated-summary.json; scoped -text attributes and re-adding original bytes preserve the raw manifest. Runtime source/counters/deadlines remain unchanged. No acceptance rerun.
+
+## Final acceptance - 2026-12-02
+
+Author confirmed "it is all ok" after the manual review. Trusted supervisor audited the completed human_main stored state:4 member/action readings, stored winning option/one planned task checked, max numeric error0. Review finished early in468.854s; exact owned API/emulator stopped and all6 ports independently confirmed closed. Original8 automatic cases remain passed, no rerun.
+
+Final cumulative SDK1418 reads/210 attempted writes/311837 reserved bytes/109 commits/141 distinct written paths. Human case387 reads/67 writes/104441 bytes/34 commits includes reseed and final audit, all original caps held. API100 calls/34 mutating commands. Largest continuation request16144B/document11013B. Both original journal prefixes/counters retained, exactly one author-requested time extension; no provider/key/live/rules/docs/deploy/source generation.
+
+Final raw evidence and recounted hashes: Contribution-ui-evidence/review-fb24eee. Author manual usability review accepted; browser automation was unavailable before connection, and separate keyboard/viewport measurements were not captured. No automated visual acceptance claim. PR75 final evidence/CI/review follow; merge only on explicit author instruction.

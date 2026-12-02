@@ -4,7 +4,13 @@ Claude Code wrote this file when development moved to Codex for about a month. T
 
 **Update this file** when a step is done or the plan changes.
 
-## Current checkpoint: Author-requested human review extension active, 2026-12-02
+## Current checkpoint: Contribution UI human review accepted; final PR75, 2026-12-02
+
+- Author confirmed manual review passed. Original8 automatic cases passed; final independent human4-member/stored winner/task audit max error0. Exact-owned processes stopped/all6 ports closed. [Final evidence](tasks/Contribution-ui-evidence/README.md).
+- Original counters retained through one explicit author-requested review extension: final1418 reads/210 writes/311837 bytes/109 commits/141 paths; API100 calls/34 mutations, all caps held. No matrix rerun. Browser automation unavailable; manual acceptance recorded without claiming separate machine visual/keyboard/viewport measurements.
+- Next: verify final evidence-head CI, mark PR75 ready and await explicit author merge. No deploy/live scoring cutover is implied; C=1 live remains. Keep standalone handoff synchronized.
+
+## Previous checkpoint: Author-requested human review extension active, 2026-12-02
 
 - Original8-case matrix passed and first preview expired cleanly without human actions; final raw closure/journals retained. Author explicitly requested more local review time.
 - [One60-minute human-only continuation](tasks/Contribution-ui-review-extension.md) is active until19:16:22 Kyiv/17:16:22 UTC today. Fresh CI/pins/resource gates passed; no matrix rerun. Same URL/ports/demo target, fresh fixed namespace/nonce, all original charges retained and reseed charged. Browser/human acceptance pending; PR75 draft.

@@ -1,0 +1,34 @@
+{
+  "case_id": "ui-09-human",
+  "status": "passed",
+  "independent": [
+    {
+      "instance": "human_main",
+      "complete": true,
+      "action_readings": 4,
+      "member_rows": 4,
+      "max_absolute_error": 0,
+      "stored_outcome_checked": true
+    }
+  ],
+  "case": {
+    "deadline": 1796231782580,
+    "reads": 387,
+    "writes": 67,
+    "bytes": 104441,
+    "commits": 34,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 1418,
+    "writes": 210,
+    "bytes": 311837,
+    "commits": 109
+  },
+  "paths": 141,
+  "api_calls": 100,
+  "mutations": 34,
+  "max_request": 16144,
+  "max_document": 11013,
+  "rss": 93437952
+}
