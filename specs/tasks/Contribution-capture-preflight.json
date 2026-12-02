@@ -89,7 +89,7 @@
     "mutations_reserved": 60,
     "max_in": 341,
     "max_out": 2887,
-    "paths": 94,
+    "paths": 97,
     "max_request": 7664,
     "max_document": 2608,
     "network_calls": 0,

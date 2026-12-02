@@ -48,16 +48,16 @@
     "functions/contribution-offline.js": "ba0ce1e53ef1e8c0f70ae2d1428e78a30c31a9323cd90c7f5e3d9b651fdaaf1d",
     "functions/contribution-source.js": "d35f382b0271598b819f1529b8f3513613644847f12f0fa6b94ddce8c2812ac6",
     "functions/contribution-voting.js": "a736996b04d8e58661a96a00617afd5ed6610a0c850bbcb7de45f877a93d1dfc",
-    "functions/experiments/contribution-capture/audit.js": "9455a621267dc694fba34bd22b67851c5487a728a00e737afbe15906ba78dc51",
+    "functions/experiments/contribution-capture/audit.js": "a50585d4ea74c7a74f3a48a71d080af1608a01695bc7c3e79ef5a6f2d632f762",
     "functions/experiments/contribution-capture/cases.js": "54970ea8e63ab2394d25b62137ff0e8f3477557ebf8492b385ea54a01b58ebc7",
     "functions/experiments/contribution-capture/client.js": "8ff10e96b4fc8d6a66448210f7388517464c43acff0d7230e78d2ddaa877ac07",
     "functions/experiments/contribution-capture/core.js": "0450333172860d4148df1b38481055054b9a1411b06dc2c8ed65eee7cd40fff7",
     "functions/experiments/contribution-capture/guard.js": "e2b1b2864573907fb02a28f278963179a710dd701b4d8f3c06c5f33b4d05cc72",
     "functions/experiments/contribution-capture/http.js": "becf192d3b91d84ec40fa9758319778532cf9be692b297a394149d16766e9246",
-    "functions/experiments/contribution-capture/memory.js": "71cec7d4fd5dcb294d6238e0a306089b4be4d56634f30c02a89bbcdc555b171e",
-    "functions/experiments/contribution-capture/preflight.js": "46d3261c8691253880c206ce3259020c337277299b31b514dde3556f557e3ca4",
+    "functions/experiments/contribution-capture/memory.js": "cad1ae6cf64e3cbc3c8f0d2d6719d262f77ff2e8e395dd7e1d950cf74af395ac",
+    "functions/experiments/contribution-capture/preflight.js": "91dbc5334289cd20de813d96972d98960041a4d4c0bfacb6b0c6ffb81c7ec424",
     "functions/experiments/contribution-capture/router.js": "2947959230a46717a50c24cdc3a695c0dec4b1e9e6bb4b2826d4c43fc07ffe08",
-    "functions/experiments/contribution-capture/sdk.js": "88e2f044d830a2c5c1f15adfaed01f847c68b7b263879313477c36472cc6f3ba",
+    "functions/experiments/contribution-capture/sdk.js": "a4cb6edc2053919b45d66819db69ed0128ca5e98476bb3c4d8177cefa039fdde",
     "functions/experiments/contribution-capture/server.js": "9dd8ae5cce7a02c33eeb1fd1813081cde3b26a150913079defd027230f4091d9",
     "functions/experiments/contribution-capture/startup-network.js": "be65fcee07e1a2394db24572ee5f7e74fa73b0de857d4388b364c3c2b161a672",
     "functions/experiments/contribution-voting/loopback-lookup.js": "24453a9a980191ae321806b2d5d354ab6b57e1432243c9e8e77299694e06acca",
@@ -86,7 +86,7 @@
     "scripts/contribution_offline.py": "7899e339c7f9aa64ab72cff0f7c59a80b2a524d68664a9963fecf053b2e7ad59",
     "scripts/contribution_source.py": "58f6ce70eaca166e73e52ee53c01528272d6ca0751a8e73af086d10db03cf9bd",
     "scripts/run_contribution_capture.py": "bee4625e7f9187b1b6e74d8509a37255ec67f88bf6165d5b5aed3b8de3812c90",
-    "specs/tasks/Contribution-capture-preflight.json": "0e5d14ee2c882d7945141cea4c58306f167baf4949c18a8fbb6c9d86c2971caf"
+    "specs/tasks/Contribution-capture-preflight.json": "fbb04eef7495df5071b9de2b922ad6e81171098fe530097b8cd0e10f511d9daa"
   },
   "preflight": {
     "cases": [
@@ -178,7 +178,7 @@
     "mutations_reserved": 60,
     "max_in": 341,
     "max_out": 2887,
-    "paths": 94,
+    "paths": 97,
     "max_request": 7664,
     "max_document": 2608,
     "network_calls": 0,
