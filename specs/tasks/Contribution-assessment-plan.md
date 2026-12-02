@@ -107,3 +107,11 @@ Automated AI assessment is a producer behind the same strict intake/review contr
 Documentation plan only. Read accepted capture/source/calculation protocols and merged skill, inspected literal capture data/known missing operands, and preserved current formulas/versions and docs/. No new assessment evidence/vector/operand dataset, code, provider/key/DB/emulator/browser operation or live change produced. Branch codex/contribution-assessment-plan based on main5f0e0f7; keep C:/isr-mvp/scratch/AI-AGENT-HANDOFF-2026-12-01.md synchronized. Standard full CI verifies this documentation head; no extra tests needed for reversible prose edits.
 
 Review and explicitly merge this planning PR, then approve **offline captured-action assessment implementation, including sections3-6**. That would authorize the concrete schema/intake/bridge/tests/cards and one proposed120s pilot after the separately explicit four-card review gate; it does not approve made-up facts as observations, paid model calls, emulator/UI/storage paths, production integration or any old allowance rerun. No implementation/execution follows this planning turn automatically.
+
+## Approved implementation, review gate pending - 2026-12-02
+
+Author explicitly merged PR80 and approved sections3-6. PR80 merged60faf0e/main CI passed. [Concrete implementation](Contribution-assessment-implementation.md) and [four draft review cards](Contribution-assessment-fixtures/REVIEW.md) are prepared,6Node/4Python focused checks pass with independent draft parity and separate constructed unit controls. No actual cards approved/positive pilot yet; all other scopes/old allowances remain as specified. Next full fresh CI and author review of exact cards before admission.
+
+## Accepted pilot result - 2026-12-02
+
+Author accepted four exact cards/synthetic rubric. Single admitted120s offline proof passed16cases/all4assessments, independent complete source/calculation/member/board error0,1.954s, original limits held/no rerun. [Evidence](Contribution-assessment-evidence/run-60bbf0f/README.md). Allowance spent; final PR81CI/review next. No provider/database/live change; section7 still requires separate emulator/UI/AI-producer authorization.
