@@ -1,5 +1,7 @@
 # Handoff: state and next steps (2026-11-11)
 
+**2026-12-03 — PR94 merged.** The [draft-assessment trial plan](tasks/Contribution-draft-assessment-trial-plan.md) uses the twelve approved judgments. Section 2 awaits offline implementation approval. No provider use authorized.
+
 **2026-12-03 — Benchmark judgments approved.** The author accepted the twelve fixed synthetic cases on PR93. The [approval record](tasks/Contribution-assessment-benchmark-fixtures/approval.json) pins the inputs, review expectations and rubric. A model trial still needs a plan.
 
 **2026-12-03 — PR92 merged.** The [benchmark review sheet](tasks/Contribution-assessment-benchmark-fixtures/REVIEW.md) and independent report cover the twelve constructed controls. Proposed semantic judgments await author review.
