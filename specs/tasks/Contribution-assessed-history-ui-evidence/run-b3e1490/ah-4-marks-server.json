@@ -1,0 +1,50 @@
+{
+  "case_id": "ah-4-marks",
+  "status": "passed",
+  "publication_race": {
+    "order": "actual_concurrent",
+    "results": [
+      {
+        "status": "rejected",
+        "code": "10"
+      },
+      {
+        "status": "fulfilled",
+        "value": {
+          "source_epoch": "automated_main_source_2",
+          "status": "assessment_pending"
+        }
+      }
+    ],
+    "source_epoch": "automated_main_source_2",
+    "assessment_id": "automated_main_assess_2"
+  },
+  "independent": {
+    "complete": true,
+    "records": 70,
+    "assessment_epochs": 4,
+    "generations": 1,
+    "max_absolute_error": 0,
+    "peak_python_rss": 23658496
+  },
+  "case": {
+    "deadline": 1796251094694,
+    "reads": 131,
+    "writes": 12,
+    "bytes": 10828,
+    "commits": 4,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 458,
+    "writes": 82,
+    "bytes": 208597,
+    "commits": 30
+  },
+  "paths": 73,
+  "api_calls": 14,
+  "mutations": 6,
+  "max_request": 16371,
+  "max_document": 5844,
+  "rss": 114475008
+}

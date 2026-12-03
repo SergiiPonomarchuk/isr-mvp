@@ -1,6 +1,12 @@
 
 // Initialize Firebase
 if (typeof firebase !== 'undefined') {
+  const assessedRequested = new URLSearchParams(window.location.search).has('assessed_history_fixture');
+  if (assessedRequested) {
+    if (!window.ISRAssessedHistoryFixture) throw new Error('Assessed history adapter unavailable');
+    window.ISRAssessedHistoryFixture.assertLocation();
+    if (firebase.apps.length && firebase.app().options.projectId !== 'demo-contribution-assessed-ui') throw new Error('Unexpected Firebase application');
+  }
   const captureRequested = new URLSearchParams(window.location.search).has('capture_fixture');
   if (captureRequested) {
     if (!window.ISRCaptureFixture) throw new Error('Capture adapter unavailable');
@@ -17,7 +23,7 @@ if (typeof firebase !== 'undefined') {
   if (publicationRequested && !window.ISRPublicationFixture) throw new Error('Publication fixture adapter unavailable');
   if (publicationRequested) window.ISRPublicationFixture.assertLocation();
   if (publicationRequested && firebase.apps.length && firebase.app().options.projectId !== 'demo-c2b-integration') throw new Error('Unexpected Firebase application');
-  const config = captureRequested ? { apiKey: 'demo-capture-no-real-key', projectId: 'demo-contribution-capture', authDomain: '127.0.0.1' } : contributionRequested ? { apiKey: 'demo-contribution-no-real-key', projectId: 'demo-contribution-ui', authDomain: '127.0.0.1' } : publicationRequested ? { apiKey: 'demo-c2b-no-real-key', projectId: 'demo-c2b-integration', authDomain: '127.0.0.1' } : (window.firebaseConfig || (typeof firebaseConfig !== 'undefined' ? firebaseConfig : null));
+  const config = assessedRequested ? { apiKey: 'demo-assessed-no-real-key', projectId: 'demo-contribution-assessed-ui', authDomain: '127.0.0.1' } : captureRequested ? { apiKey: 'demo-capture-no-real-key', projectId: 'demo-contribution-capture', authDomain: '127.0.0.1' } : contributionRequested ? { apiKey: 'demo-contribution-no-real-key', projectId: 'demo-contribution-ui', authDomain: '127.0.0.1' } : publicationRequested ? { apiKey: 'demo-c2b-no-real-key', projectId: 'demo-c2b-integration', authDomain: '127.0.0.1' } : (window.firebaseConfig || (typeof firebaseConfig !== 'undefined' ? firebaseConfig : null));
   if (config && !firebase.apps.length) {
     firebase.initializeApp(config);
   }
@@ -37,6 +43,7 @@ if (typeof firebase !== 'undefined') {
   }
   if (publicationRequested) window.ISRPublicationFixture.installDatabaseGuard(firebase.firestore());
   if (contributionRequested) window.ISRContributionFixture.installDatabaseGuard(firebase.firestore());
+  if (assessedRequested) window.ISRAssessedHistoryFixture.installDatabaseGuard(firebase.firestore());
   if (captureRequested) window.ISRCaptureFixture.installDatabaseGuard(firebase.firestore());
 }
 
@@ -2215,8 +2222,8 @@ function initTopicDetailViews() {
   var MESSAGE_SORT_LABELS = { date: 'date', isr: 'ISR', r: 'R', e: 'E' };
   var messageSort = { key: 'date', reversed: false };
   var messageAuthorScores = { topicId: null, mcId: null, byUid: {} };
-  if (window.ISRCaptureFixture?.requested || (window.ISRContributionFixture && window.ISRContributionFixture.requested) || (window.ISRPublicationFixture && window.ISRPublicationFixture.requested)) {
-    const activeFixture = window.ISRCaptureFixture?.requested ? window.ISRCaptureFixture : window.ISRContributionFixture?.requested ? window.ISRContributionFixture : window.ISRPublicationFixture;
+  if (window.ISRAssessedHistoryFixture?.requested || window.ISRCaptureFixture?.requested || (window.ISRContributionFixture && window.ISRContributionFixture.requested) || (window.ISRPublicationFixture && window.ISRPublicationFixture.requested)) {
+    const activeFixture = window.ISRAssessedHistoryFixture?.requested ? window.ISRAssessedHistoryFixture : window.ISRCaptureFixture?.requested ? window.ISRCaptureFixture : window.ISRContributionFixture?.requested ? window.ISRContributionFixture : window.ISRPublicationFixture;
     activeFixture.renderers = { chat: renderChatTopic, voting: renderVotingTopic, tasks: renderTasksTopic, create: renderChatCreate, proposal: bindProposalInteractions,
       authorScores: function(byUid) { messageAuthorScores.byUid = byUid; },
       sortMessages: function(key) { if (messageSort.key === key) messageSort.reversed = !messageSort.reversed; else { messageSort.key = key; messageSort.reversed = false; } } };
@@ -7915,6 +7922,7 @@ function ensureTopicLocation(disc, topicId) {
 }
 
 function initRealTimeDashboardSync(db, storedUid) {
+  if (window.ISRAssessedHistoryFixture?.requested) return window.ISRAssessedHistoryFixture.start(db, storedUid);
   if (window.ISRCaptureFixture?.requested) return window.ISRCaptureFixture.start(db, storedUid);
   if (window.ISRContributionFixture?.requested) return window.ISRContributionFixture.start(db, storedUid);
   if (window.ISRPublicationFixture && window.ISRPublicationFixture.requested) return window.ISRPublicationFixture.start(db, storedUid);
@@ -9036,7 +9044,7 @@ function initRealTimeDashboardSync(db, storedUid) {
 }
 
 function initMainPage() {
-  if (window.ISRCaptureFixture?.requested || window.ISRContributionFixture?.requested || (window.ISRPublicationFixture && window.ISRPublicationFixture.requested)) {
+  if (window.ISRAssessedHistoryFixture?.requested || window.ISRCaptureFixture?.requested || window.ISRContributionFixture?.requested || (window.ISRPublicationFixture && window.ISRPublicationFixture.requested)) {
     initTopicDetailViews();
     initRealTimeDashboardSync(firebase.firestore(), safeGetStorage('userId') || '1');
     return;
@@ -9700,7 +9708,7 @@ window.bindValuesSection = bindValuesSection;
 })();
 
 function initApp() {
-  if (window.ISRCaptureFixture?.requested || window.ISRContributionFixture?.requested || (window.ISRPublicationFixture && window.ISRPublicationFixture.requested)) { initMainPage(); return; }
+  if (window.ISRAssessedHistoryFixture?.requested || window.ISRCaptureFixture?.requested || window.ISRContributionFixture?.requested || (window.ISRPublicationFixture && window.ISRPublicationFixture.requested)) { initMainPage(); return; }
   if (document.getElementById('menu-button') && document.getElementById('menu')) {
     initMainPage();
   }

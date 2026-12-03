@@ -1,3 +1,19 @@
+## 2026-12-03 - Assessed-history UI human review accepted
+
+Author accepted the local UI. Final independent78row source/action/member/board audit matched exactly with original charges carried once; four-member stored winner/task and continuing pending report/feedback verified. Fresh343reads/92writes/217709bytes/37commits; cumulative1995reads/222writes/470251bytes/91commits, API194/37. Owned services stopped/all6portsclosed, new60/75min limits held. Preserve original first-run lifetime limitation; no actual8case rerun/provider/live/deploy. Retain exact raw evidence/hashes and reconcile roadmap/handoff; final PR83CI/explicit merge next.
+
+## 2026-12-03 - Approved human-only assessed-history continuation
+
+Prepare a separate fixed review session with verified original-charge floors, exactly-once carry/reload and nonrenewing deadline shortening. Reuse unchanged source/math/voting/renderers; independent review source/numeric/resource auditor and human-only offline preflight pass five focused Node checks. New105-source admission/full fresh CI/host gates precede one60-minute review within75minutes total. No actual eight-case rerun, original evidence rewrite, live/provider/deploy change.
+
+## 2026-12-03 - Assessed-history automatic evidence and human-review gate
+
+Retain exact eight-case SDK/API pass and independent102row source/calculation error0. Human preview remains unaccepted after a stopped supervisor; original elapsed exceeds its outer lease and compliance is not claimed. Preserve all charges, raw evidence and closed-port proof. Add durable supervisor events/tracebacks and non-renewing wall/monotonic deadlines with four Python regressions. Propose a separately approved human-only continuation; no actual automatic rerun, new runtime window, provider/live/deploy change.
+
+## 2026-12-03 - Assessed Contribution history local integration
+
+Prepare a separate guarded native source/assessment publication bridge and actual-renderer UI for the four reviewed captured assessments. Pending reports/new feedback remain separate; Check/Join/vote history stays frozen. Strict chunks/review/source-head CAS/native commit receipts and independent full-source/action/member/board audit; ten focused checks and finite SDK-envelope inventory pass. Exact admission/full fresh CI/host gates precede the single approved emulator session and human review. No original source/math/card/voting/docs/live/provider/deploy change.
+
 ## 2026-12-02 - Assessed Contribution history emulator/UI proposal
 
 Plan a new guarded local integration of the four approved captured assessments into future Check/Join/frozen voting, with native publication/current-head completeness, per-action explanations and append-only pending evidence reports. Specify exact new disposable paths, finite budgets/eight cases/human review and immutable prior histories. Reconcile roadmap/component/handoff with merged PR81 and accepted source/capture/assessment work. Documentation only; no code, docs/, database/provider/session/deploy or old allowance rerun.

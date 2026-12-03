@@ -1,0 +1,33 @@
+{
+  "case_id": "ah-5-pending",
+  "status": "passed",
+  "publication_race": null,
+  "independent": {
+    "complete": true,
+    "records": 81,
+    "assessment_epochs": 4,
+    "generations": 2,
+    "max_absolute_error": 0,
+    "peak_python_rss": 23490560
+  },
+  "case": {
+    "deadline": 1796251100101,
+    "reads": 155,
+    "writes": 16,
+    "bytes": 14045,
+    "commits": 7,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 613,
+    "writes": 98,
+    "bytes": 222642,
+    "commits": 37
+  },
+  "paths": 86,
+  "api_calls": 23,
+  "mutations": 12,
+  "max_request": 16371,
+  "max_document": 5844,
+  "rss": 115412992
+}

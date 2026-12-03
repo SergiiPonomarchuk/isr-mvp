@@ -1,0 +1,33 @@
+{
+  "case_id": "ah-3-check",
+  "status": "passed",
+  "publication_race": null,
+  "independent": {
+    "complete": true,
+    "records": 64,
+    "assessment_epochs": 3,
+    "generations": 1,
+    "max_absolute_error": 0,
+    "peak_python_rss": 24150016
+  },
+  "case": {
+    "deadline": 1796251091400,
+    "reads": 107,
+    "writes": 10,
+    "bytes": 9426,
+    "commits": 5,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 327,
+    "writes": 70,
+    "bytes": 197769,
+    "commits": 26
+  },
+  "paths": 66,
+  "api_calls": 11,
+  "mutations": 5,
+  "max_request": 16371,
+  "max_document": 5844,
+  "rss": 113467392
+}

@@ -1,5 +1,35 @@
 # Handoff: state and next steps (2026-11-11)
 
+## Current checkpoint: assessed-history human review accepted and stopped, 2026-12-03
+
+- Author confirmed all good; read-only observation verified targetToDo/fourmembers/winner0/oneplannedtask, saved pending report/new pending comment, sourceclosed/feedbackopen and frozen earlier history. [Exact final review evidence](tasks/Contribution-assessed-history-ui-evidence/review-497fc67/README.md). Independent78native rows/1assessment/2generations maxerror0; carry applied once and original/new journal chains verified.
+- Fresh343reads/92writes/217709bytes/37commits; cumulative1995reads/222writes/470251bytes/91commits/187paths; API194calls/37mutations.2084.412s, original resource caps and new60/75min limits held; all6ports independently closed. No actual8case rerun; original run-b3elapsed21376s/unproven process-lifetime observation preserved.
+- PR83 final evidence/documentation full fresh CI/readiness then explicit author merge next. Both actual sessions complete/spent: NEVER restart them. Manual UI acceptance passed; browser tools failed before connection, no automated visual/keyboard/viewport claim. Live C=1/source/math/card/voting/docs unchanged; no provider/deploy. New pending-action assessment/auth/population/newX/live rollout remain separately gated;16Values deferred. Standalone handoff current; SolMedium sufficient.
+
+
+## Current checkpoint: human-only continuation approved/prepared, 2026-12-03
+
+- Author explicitly approved60minhuman/75minouter, retaining old charges/resource caps and forbidding actual8case rerun. [Exact continuation contract](tasks/Contribution-assessed-history-ui-review-continuation.md) governs; original b3eight-case evidence and expired window remain unchanged.
+- Separate fixed review-only SDK/server/launcher, verified original journal carry (1652reads/130writes/252542B/54commits/107paths/150APIcalls/25mutations), nonrenewing deadline and independent carried-resource/source/numeric audit prepared. Five focused Node checks pass; human-only offline preflight full-row error0, no network/actual automatic case.
+- [New admission](tasks/Contribution-assessed-history-ui-review-admission.json) pins105files, same demo project/ports/child paths, new assessed_history_ui_review_20261203_01 only. Conservative fresh429reads/113writes/285480B/77commits; cumulative2081reads/243writes/538022B/131commits/185paths,254APIcalls/60mutations, original caps held. Full fresh CI and host recheck precede ONE hidden file-logged launch.
+- No new runtime yet. After objective technical checks provide TESTED URL/full numbered human steps/actual Kyiv+UTC expiry, then await author judgment. Final independent audit/owned shutdown/closed ports/evidence/fullCI before PR83ready/explicit merge. Old8cases never rerun; live/docs/math/source/voting/card data unchanged, provider0. Standalone handoff current; SolMedium sufficient.
+
+
+## Current checkpoint: assessed-history eight-case pass; human continuation pending, 2026-12-03
+
+- At b3e1490/all4fresh CI/54pins, all8actual SDK/API cases passed once; independent final102rows/4assessmentepochs/5generations maxerror0. [Exact evidence](tasks/Contribution-assessed-history-ui-evidence/run-b3e1490/README.md). Original1652reads/130writes/252542bytes/54commits/107paths;150APIcalls/25mutations. No provider/live change.
+- Human preview started but had ZERO SDK/API usage; supervisor stopped with Errno22, failing line/cause unknown. Reported21376s exceeds85minouter; process-lifetime compliance NOT proven. Old session expired/stopped/all6ports independently closed; do not restart it or claim human acceptance.
+- Offline durable events/tracebacks/nonrenewing wall+monotonic safeguards prepared;4new Python checks pass. [Concrete human-only continuation](tasks/Contribution-assessed-history-ui-review-continuation.md) proposes a NEW60minreview/75minouter with ALL prior resource charges carried forward and NO actual8case rerun. Explicit author approval needed; no new session started.
+- PR83 remains draft. Next full fresh CI/evidence hashes/proposal review and exact author continuation approval. Original admission/cards/source/math/voting/docs unchanged; all old allowances spent,16Values deferred. Standalone handoff current; SolMedium sufficient.
+
+
+## Current checkpoint: PR82 merged; assessed-history integration prepared, 2026-12-03
+
+- PR82 merged61e2298784415374bfd3bec8abbc6fd32d1b0eb6; reviewed tree equal/main Node+Python CI passed. Author approved assessed Contribution history emulator/UI integration sections3-8, including the exact new disposable namespace and finite session.
+- [Concrete implementation](tasks/Contribution-assessed-history-ui-implementation.md): new native wrappers/strict chunks/pinned review/source-head CAS; existing calculator/source/voting unchanged; actual renderer adapter/evidence/report Save/pending feedback and original Check/Join/round freeze. Ten focused checks pass; independent complete source/action/member/board audit error0. Conservative installed-codec preflight includes8cases+human flow/100idle refreshes/failure reserve and fits all caps.
+- Exact [admission](tasks/Contribution-assessed-history-ui-admission.json) prepared; commit/full fresh CI and rechecked RAM/disk/ports precede the ONE new session. No emulator/browser SDK session started yet; no live/provider/docs/rules/deploy action. Old admissions spent,16Values deferred. Standalone handoff current; SolMedium sufficient.
+
+
 ## Current checkpoint: PR81 merged; assessed-history UI plan, 2026-12-02
 
 - PR81 merged `5b2a8c93f45e787ef177e308477d97b3abb7e63d`; reviewed tree equal and main Node/Python CI passed. Four exact author-approved synthetic cards and16-case offline proof are accepted; all earlier allowances remain complete/spent.

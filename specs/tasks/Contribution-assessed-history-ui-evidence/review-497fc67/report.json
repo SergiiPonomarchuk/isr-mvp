@@ -1,0 +1,113 @@
+{
+  "session_id": "assessed_history_ui_review_20261203_01",
+  "source_commit": "497fc677790c162a1b6e594b11f4baff2e3c2743",
+  "cases": [],
+  "review_only": true,
+  "carry": {
+    "version": "assessed-review-carry-1",
+    "source_commit": "b3e1490a0764b20b30a971853f712c12c75c834f",
+    "original_session": "assessed_history_ui_20261203_01",
+    "manifest_sha256": "6a8f0dab943e22c0b9e0013b5ea1d0029810cd703faa47a3e60bbd0b44123ef1",
+    "rpc_final_digest": "e8bb5ae029fbb1d01a61203afd145d5b9906ff3f8245318860d8b87812428461",
+    "api_final_digest": "22e6fda82ae6284bd84ecb62941d1fc29505b37e875d60300ace430e92424a94",
+    "totals": {
+      "reads": 1652,
+      "writes": 130,
+      "bytes": 252542,
+      "commits": 54
+    },
+    "paths": 107,
+    "api_calls": 150,
+    "mutations": 25,
+    "original_elapsed_seconds": 21376.2789914608
+  },
+  "status": "review_finished",
+  "provider_calls": 0,
+  "live_writes": 0,
+  "started_at": 1796277168.298469,
+  "outer_deadline": 1796281668.298469,
+  "api_peak_rss": 108158976,
+  "client_peak_rss": 0,
+  "owned_processes": {
+    "supervisor": 32068,
+    "emulator": 37388,
+    "server": 5864
+  },
+  "artifact_bytes": 8300760,
+  "initial_audit": {
+    "independent": {
+      "complete": true,
+      "records": 53,
+      "assessment_epochs": 1,
+      "generations": 0,
+      "max_absolute_error": 0,
+      "carry_verified": true,
+      "fresh": {
+        "reads": 115,
+        "writes": 54,
+        "bytes": 182909,
+        "commits": 20
+      },
+      "cumulative": {
+        "reads": 1767,
+        "writes": 184,
+        "bytes": 435451,
+        "commits": 74
+      },
+      "cumulative_paths": 163,
+      "peak_python_rss": 21786624
+    }
+  },
+  "active_case": "review-1-human",
+  "human_deadline": 1796280802.393854,
+  "stored_audit": {
+    "case_id": "review-1-human",
+    "status": "passed",
+    "independent": {
+      "complete": true,
+      "records": 78,
+      "assessment_epochs": 1,
+      "generations": 2,
+      "max_absolute_error": 0,
+      "carry_verified": true,
+      "fresh": {
+        "reads": 343,
+        "writes": 92,
+        "bytes": 217709,
+        "commits": 37
+      },
+      "cumulative": {
+        "reads": 1995,
+        "writes": 222,
+        "bytes": 470251,
+        "commits": 91
+      },
+      "cumulative_paths": 187,
+      "peak_python_rss": 22487040
+    },
+    "fresh": {
+      "deadline": 1796280802393,
+      "reads": 343,
+      "writes": 92,
+      "bytes": 217709,
+      "commits": 37,
+      "shortened": true
+    },
+    "total": {
+      "reads": 1995,
+      "writes": 222,
+      "bytes": 470251,
+      "commits": 91
+    },
+    "paths": 187,
+    "api_calls": 194,
+    "mutations": 37,
+    "max_request": 16359,
+    "max_document": 5851,
+    "rss": 86474752
+  },
+  "unrun": [],
+  "ports_closed": true,
+  "human_accepted": true,
+  "elapsed_seconds": 2084.41228723526
+}
