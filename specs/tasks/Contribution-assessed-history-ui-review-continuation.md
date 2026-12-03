@@ -66,3 +66,12 @@ New dedicated launcher uses SessionControl75minouter, one60minauthor deadline in
 ## Offline preparation accepted by objective checks - 2026-12-03
 
 Separate review-only guard/SDK/server/launcher and independent review source/resource auditor implemented; old guard/SDK/admission/evidence untouched. Five focused Node checks pass: exactly-once carry/reload, tamper/path-union/deadline refusal, API floor, automatic schedule refusal and independent human-only preflight. New105-source admission prepared before actual writes. Conservative fresh429reads/113writes/285480B/77commits; cumulative2081reads/243writes/538022B/131commits/185paths and254APIcalls/60mutations. Individual request6070B/response32035B; runtime batching still guarded at16KiB. No actual session or automatic-case rerun. Commit/fullCI/rechecked host gates next; new hidden-file-logged session starts only after those pass.
+
+
+## Final human acceptance and shutdown - 2026-12-03
+
+Author confirmed all good. Agent read-only observation verified four targetmembers/ToDo/winner0/plannedtask, pending savedreport/newcomment, closedsource/openfeedback and frozen earliergeneration/round. Trusted supervisor independently audited78native rows/1assessment/2generations, full source/action/member/board maxerror0 and carried-resource consistency. [Raw final evidence](Contribution-assessed-history-ui-evidence/review-497fc67/README.md).
+
+Fresh343reads/92attemptedwrites/217709reservedbytes/37commits; cumulative1995reads/222writes/470251bytes/91commits/187paths. API194calls/37mutations includes original150/25; carry once verified by both journal chains. Max actualrequest16359B/document5851B. Whole2084.412s, within this60minhuman/75minouter and all original resource caps. Exact-owned processes stopped; all6ports independently closed. No technical restart/actual8case rerun/newpositiveassessment or provider/live/deploy action. Original first session's21376swall overrun/unproven lifetime remains preserved.
+
+Author manual UI acceptance passed; both browser tools failed before connection, so no automated rendering/keyboard/viewport claim. Both original+continuation allowances complete/spent. NEVER restart. Final evidence-head fullCI/PR83readiness/explicit author merge next; pending new feedback stays unassessed. Standalone handoff current.

@@ -43,3 +43,12 @@ At admitted b3e1490/all4fresh CI/54pins, all8actual SDK/API cases passed once. I
 Human preview started but SDK/API usage after automatic audit was0. Supervisor later stopped with Errno22; raw report has no traceback/failing line unknown. Reported elapsed21376s exceeds original85minlease, so process-lifetime compliance is NOT established. All6ports independently closed. Old session ended/spent; human review unproven. A usage-quota auto-review rejection independently blocked a monitoring command; do not assume causal proof for the runtime exception.
 
 Offline parent-folder/durable-event/traceback/nonrenewing wall+monotonic fixes and4Python safeguards tests prepared; old admission/evidence unchanged and no replay. [Concrete new human-only continuation](Contribution-assessed-history-ui-review-continuation.md) requires explicit author approval for60minhuman/75minouter with original SDK/API/artifact charges retained. No eight-case emulator rerun. PR83 remains draft pending actual browser/human acceptance/final audit/closedports/finalCI.
+
+
+## Final human acceptance and shutdown - 2026-12-03
+
+Author confirmed all good. Agent read-only observation verified four targetmembers/ToDo/winner0/plannedtask, pending savedreport/newcomment, closedsource/openfeedback and frozen earliergeneration/round. Trusted supervisor independently audited78native rows/1assessment/2generations, full source/action/member/board maxerror0 and carried-resource consistency. [Raw final evidence](Contribution-assessed-history-ui-evidence/review-497fc67/README.md).
+
+Fresh343reads/92attemptedwrites/217709reservedbytes/37commits; cumulative1995reads/222writes/470251bytes/91commits/187paths. API194calls/37mutations includes original150/25; carry once verified by both journal chains. Max actualrequest16359B/document5851B. Whole2084.412s, within this60minhuman/75minouter and all original resource caps. Exact-owned processes stopped; all6ports independently closed. No technical restart/actual8case rerun/newpositiveassessment or provider/live/deploy action. Original first session's21376swall overrun/unproven lifetime remains preserved.
+
+Author manual UI acceptance passed; both browser tools failed before connection, so no automated rendering/keyboard/viewport claim. Both original+continuation allowances complete/spent. NEVER restart. Final evidence-head fullCI/PR83readiness/explicit author merge next; pending new feedback stays unassessed. Standalone handoff current.

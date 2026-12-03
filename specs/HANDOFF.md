@@ -1,5 +1,12 @@
 # Handoff: state and next steps (2026-11-11)
 
+## Current checkpoint: assessed-history human review accepted and stopped, 2026-12-03
+
+- Author confirmed all good; read-only observation verified targetToDo/fourmembers/winner0/oneplannedtask, saved pending report/new pending comment, sourceclosed/feedbackopen and frozen earlier history. [Exact final review evidence](tasks/Contribution-assessed-history-ui-evidence/review-497fc67/README.md). Independent78native rows/1assessment/2generations maxerror0; carry applied once and original/new journal chains verified.
+- Fresh343reads/92writes/217709bytes/37commits; cumulative1995reads/222writes/470251bytes/91commits/187paths; API194calls/37mutations.2084.412s, original resource caps and new60/75min limits held; all6ports independently closed. No actual8case rerun; original run-b3elapsed21376s/unproven process-lifetime observation preserved.
+- PR83 final evidence/documentation full fresh CI/readiness then explicit author merge next. Both actual sessions complete/spent: NEVER restart them. Manual UI acceptance passed; browser tools failed before connection, no automated visual/keyboard/viewport claim. Live C=1/source/math/card/voting/docs unchanged; no provider/deploy. New pending-action assessment/auth/population/newX/live rollout remain separately gated;16Values deferred. Standalone handoff current; SolMedium sufficient.
+
+
 ## Current checkpoint: human-only continuation approved/prepared, 2026-12-03
 
 - Author explicitly approved60minhuman/75minouter, retaining old charges/resource caps and forbidding actual8case rerun. [Exact continuation contract](tasks/Contribution-assessed-history-ui-review-continuation.md) governs; original b3eight-case evidence and expired window remain unchanged.

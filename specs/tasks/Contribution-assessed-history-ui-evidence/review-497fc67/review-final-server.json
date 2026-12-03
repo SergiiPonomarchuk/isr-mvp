@@ -1,0 +1,46 @@
+{
+  "case_id": "review-1-human",
+  "status": "passed",
+  "independent": {
+    "complete": true,
+    "records": 78,
+    "assessment_epochs": 1,
+    "generations": 2,
+    "max_absolute_error": 0,
+    "carry_verified": true,
+    "fresh": {
+      "reads": 343,
+      "writes": 92,
+      "bytes": 217709,
+      "commits": 37
+    },
+    "cumulative": {
+      "reads": 1995,
+      "writes": 222,
+      "bytes": 470251,
+      "commits": 91
+    },
+    "cumulative_paths": 187,
+    "peak_python_rss": 22487040
+  },
+  "fresh": {
+    "deadline": 1796280802393,
+    "reads": 343,
+    "writes": 92,
+    "bytes": 217709,
+    "commits": 37,
+    "shortened": true
+  },
+  "total": {
+    "reads": 1995,
+    "writes": 222,
+    "bytes": 470251,
+    "commits": 91
+  },
+  "paths": 187,
+  "api_calls": 194,
+  "mutations": 37,
+  "max_request": 16359,
+  "max_document": 5851,
+  "rss": 86474752
+}

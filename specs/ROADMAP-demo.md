@@ -2,18 +2,18 @@
 
 ## Current execution map - 2026-12-02
 
-Verified main5b2a8c9 (PR81 merged, reviewed tree equal and main Node/Python CI passed). Dated gap tables and developer-day estimates below are historical baselines, not current instructions or remaining-time estimates. Current task specs/decisions and HANDOFF govern.
+Verified main61e2298 (PR82 merged, reviewed tree equal and main Node/Python CI passed). Assessed-history integration is accepted on feature PR83, pending merge. Dated gap tables and developer-day estimates below are historical baselines, not current instructions or remaining-time estimates. Current task specs/decisions and HANDOFF govern.
 
 | Track | Delivered now | Remaining gate |
 |---|---|---|
 | Foundation and D1 | Repaired profiles/current embeddings/maps; author accepted the live guided issue cycle | Preserve live/backup provenance; no need to regenerate completed work |
 | Analyzer/MR1 | Reviewed staged Analyzer and multi-reference core, tiny publication/UI acceptance | New-X flags/MVP candidate policy, source coverage and population consumers are not fully integrated |
 | Values |224 author-verified metadata recoveries |16 profiles deliberately deferred; no automatic repair or wider vectorization |
-| Contribution | Arithmetic/frozen voting/UI, offline source resolver, native synthetic capture/automatic closure/continued feedback, four reviewed captured assessments and independent proof accepted through PR81 | Next: assessed-history emulator/UI publication and new Check integration; real authentication/source assessment automation and production release remain gated; live C=1 |
+| Contribution | Arithmetic/source capture/four reviewed assessments and native assessed-history publication/actual-page Check-Join-frozen-vote UI accepted on PR83; pending merge | New comments/reports remain assessment-pending; real authentication, wider assessment intake/automation, population and production release remain gated; live C=1 |
 | Population | C1/C2 tiny publication and C3a compatibility engineering evidence | PR68 offline E2 plan unmerged/unapproved; C3b/C3c capacity/source/readers/restore remain gated |
 | D2/live release | Existing author-guided prototype | Authentication, write authorization, source ownership, backup/restore and author-controlled migration/deploy |
 
-**Next proposed Contribution increment:** [assessed-history emulator/UI integration](tasks/Contribution-assessed-history-ui-plan.md). Publish the exact four approved assessments under a new guarded native source epoch, explain Contribution in the actual page, validate CURRENT-head coverage and preserve Check/Join/vote cutoffs. Planning PR needs explicit merge and sections3-8 implementation/path/resource approval. No runtime or paid allowance is granted by this plan.
+**Next Contribution gate:** final evidence-head CI and explicit author merge of PR83. Then choose a separately scoped plan for reviewing/assessing newly captured pending actions. Original8case and human continuation sessions are complete/spent; do not rerun them. AI producers, source authentication, population/new-X integration and live cutover need their own decisions/approval.
 
 Parallel backlog tracks are independent decisions, not authorization for agent delegation or execution: PR68 performance/E2; new-X schema/data/direct-recovery policy; C3 population readers/SDK/restore; D2 access. PD-10 automatic closure/continuing feedback and the bounded synthetic capture writer are implemented; real authentication and correction/reopen/cancel policies remain separate. Captured completion is a claim, not proof of outcome.
 
