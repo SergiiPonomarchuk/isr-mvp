@@ -73,3 +73,5 @@ Use the existing source resolver and calculator for an explicit future preview. 
 ## Status log
 
 - 2026-12-03 — PR85 merged at `c79f2bc` with passing main Node and Python checks. Author requested this specification. Offline implementation and any new semantic approvals are pending.
+
+- 2026-12-03 — Author merged PR86 and approved sections 3–6. The [contract](Contribution-review-queue-implementation.md), offline implementation and [reproducible example](Contribution-review-queue-example.md) are ready for implementation review. Seven focused Node cases and three independent Python checks passed.

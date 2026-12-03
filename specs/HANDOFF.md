@@ -1,5 +1,7 @@
 # Handoff: state and next steps (2026-11-11)
 
+**2026-12-03 — Offline review queue implemented.** PR86 merged at `3fbe0c8`. The [implementation contract](tasks/Contribution-review-queue-implementation.md) and [worked example](tasks/Contribution-review-queue-example.md) cover independent reviews, evidence gaps, report triage and complete future previews for the same four original members. The next gate is review of this implementation. Earlier acceptance sessions remain closed.
+
 **2026-12-03 — PR85 merged.** Main `c79f2bc` passed Node and Python CI. The [offline review queue plan](tasks/Contribution-review-queue-plan.md) proposes independent action reviews, evidence requests and separate report triage. Sections 3–6 await implementation approval. Earlier checkpoints below are historical. All previous sessions remain closed.
 
 

@@ -9,11 +9,11 @@ PR85 merged on main `c79f2bc`. Node and Python CI passed. Earlier checkpoints ar
 | Foundation and D1 | Repaired profiles/current embeddings/maps; author accepted the live guided issue cycle | Preserve live/backup provenance; no need to regenerate completed work |
 | Analyzer/MR1 | Reviewed staged Analyzer and multi-reference core, tiny publication/UI acceptance | New-X flags/MVP candidate policy, source coverage and population consumers are not fully integrated |
 | Values |224 author-verified metadata recoveries |16 profiles deliberately deferred; no automatic repair or wider vectorization |
-| Contribution | Five assessed actions, report triage, reactions and future preview verified through PR85. Earlier votes remain frozen. | [Offline review queue](tasks/Contribution-review-queue-plan.md) proposed. Corrections, AI calibration, authentication, population and live scoring remain separate. Live C = 1. |
+| Contribution | Five assessed actions, report triage, reactions and future preview verified through PR85. Earlier votes remain frozen. | [Offline review queue](tasks/Contribution-review-queue-implementation.md) implemented for synthetic fixtures. Corrections, AI calibration, authentication, population and live scoring remain separate. Live C = 1. |
 | Population | C1/C2 tiny publication and C3a compatibility engineering evidence | PR68 offline E2 plan unmerged/unapproved; C3b/C3c capacity/source/readers/restore remain gated |
 | D2/live release | Existing author-guided prototype | Authentication, write authorization, source ownership, backup/restore and author-controlled migration/deploy |
 
-**Current Contribution gate** — Review [sections 3–6](tasks/Contribution-review-queue-plan.md#3-inputs-identity-and-boundaries) for an offline prototype. [PR85 evidence](tasks/Contribution-pending-review-evidence/run-adda092/README.md) remains immutable. All prior sessions are closed.
+**Current Contribution gate** — Review the offline [implementation contract](tasks/Contribution-review-queue-implementation.md) and [worked example](tasks/Contribution-review-queue-example.md). Any emulator or UI integration needs its own scope.
 
 Parallel backlog tracks are independent decisions, not authorization for agent delegation or execution: PR68 performance/E2; new-X schema/data/direct-recovery policy; C3 population readers/SDK/restore; D2 access. PD-10 automatic closure/continuing feedback and the bounded synthetic capture writer are implemented; real authentication and correction/reopen/cancel policies remain separate. Captured completion is a claim, not proof of outcome.
 
