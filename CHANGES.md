@@ -1,3 +1,7 @@
+## 2026-12-03 — Contribution draft-assessment trial plan
+
+Proposed a six-case development pass and six frozen evaluations with separate offline and provider approvals. No trial calls or application changes.
+
 ## 2026-12-03 — Approved Contribution benchmark judgments
 
 Recorded author approval of the twelve fixed synthetic benchmark judgments against the exact reviewed inputs, expectations and rubric.
