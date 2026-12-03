@@ -1,3 +1,7 @@
+## 2026-12-03 — Proposed Contribution assessment benchmark
+
+Drafted twelve evidence cases, expected reviewer decisions and independent verification criteria. [Benchmark plan](specs/tasks/Contribution-assessment-benchmark-plan.md).
+
 ## 2026-12-03 — Contribution rehearsal accepted
 
 Six automatic cases and the author’s browser walkthrough passed. Final emulator readback verified the correction and earlier vote. All owned ports closed.
