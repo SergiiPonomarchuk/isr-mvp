@@ -19,8 +19,11 @@ def generate(raw):
     data = parse(raw)
     config = dict(temperature=0, candidateCount=1, maxOutputTokens=OUTPUT,
                   thinkingConfig=dict(thinkingLevel="MINIMAL"),
-                  responseMimeType="application/json", responseJsonSchema=data.pop("schema"))
-    system = dict(parts=[dict(text=data.pop("instructions"))])
+                  responseMimeType="application/json")
+    # countTokens includes system instructions but skips generationConfig schemas.
+    schema = encode(data.pop("schema")).decode()
+    instructions = data.pop("instructions") + "\nReturn one JSON object matching this schema exactly.\n" + schema
+    system = dict(parts=[dict(text=instructions)])
     content = dict(role="user", parts=[dict(text=encode(data).decode())])
     return dict(systemInstruction=system, contents=[content], generationConfig=config)
 

@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import contribution_batch as b
 from contribution_trial import TASKS
+from contribution_trial_request import PROMPT, SCHEMA, encode
 
 
 class BatchTest(unittest.TestCase):
@@ -47,7 +48,17 @@ class BatchTest(unittest.TestCase):
                 self.assertEqual(set(r), {"contents", "systemInstruction", "generationConfig"})
                 self.assertEqual(b.count_body(r)["generateContentRequest"], dict(model=b.RESOURCE, **r))
                 config = r["generationConfig"]
-                self.assertFalse(config["responseJsonSchema"]["additionalProperties"])
+                self.assertEqual(config["responseMimeType"], "application/json")
+                self.assertNotIn("responseJsonSchema", config)
+                self.assertNotIn("responseSchema", config)
+                counted = b.count_body(r)["generateContentRequest"]
+                for field in ("systemInstruction", "contents"):
+                    self.assertEqual(encode(counted[field]), encode(r[field]))
+                instructions = counted["systemInstruction"]["parts"][0]["text"]
+                self.assertTrue(instructions.startswith(PROMPT))
+                schema = encode(SCHEMA).decode()
+                self.assertEqual(instructions.count(schema), 1)
+                self.assertTrue(instructions.endswith(schema))
                 self.assertEqual(config["maxOutputTokens"], 1500)
                 content = json.loads(r["contents"][0]["parts"][0]["text"])
                 self.assertEqual(set(content), {"action", "rubric", "taxonomy"})
@@ -111,6 +122,23 @@ class BatchTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.adapter.poll("D", 30, op)
         self.assertTrue((self.root / "D.first").exists())
+
+    def test_invalid_first_text_blocks_evaluation(self):
+        self.submit()
+        op, rows = self.result()
+        invalid = ["{", "null", "[]", '{"status":"draft","status":"draft"}', "{}"]
+        for row, text in zip(rows, invalid):
+            row["response"]["candidates"][0]["content"]["parts"][0]["text"] = text
+        part = rows[-1]["response"]["candidates"][0]["content"]["parts"][0]
+        part["text"] = json.dumps(dict(json.loads(part["text"]), approved=True))
+        report = self.adapter.poll("D", 30, op)
+        self.assertEqual(report["failures"], 6)
+        self.assertTrue(report["technical"])
+        self.assertEqual(json.loads((self.root / "D.mock-texts").read_bytes())[0]["texts"], ["{"])
+        with self.assertRaises(ValueError):
+            self.adapter.sim.freeze(simulated_review=True)
+        with self.assertRaises(ValueError):
+            self.adapter.poll("D", 60, self.result()[0])
 
     def test_deadline(self):
         self.submit()

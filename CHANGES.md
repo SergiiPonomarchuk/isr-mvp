@@ -1,3 +1,7 @@
+## 2026-12-04 — Include the Contribution worksheet schema in system instructions
+
+Regenerated both offline batch jobs and added regression coverage for malformed first responses and count envelope parity.
+
 ## 2026-12-03 — Offline Gemini Batch adapter
 
 Prepared request and budget manifest, simulated interruption handling and seven offline tests.
