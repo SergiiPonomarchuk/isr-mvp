@@ -1,3 +1,7 @@
+## 2026-12-03 — Offline Contribution draft trial
+
+Added isolated synthetic requests, strict worksheet comparison, mock job reservations and a reproducible review sheet. No provider calls.
+
 ## 2026-12-03 — Contribution draft-assessment trial plan
 
 Proposed a six-case development pass and six frozen evaluations with separate offline and provider approvals. No trial calls or application changes.

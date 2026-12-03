@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Offline draft-assessment simulation](tasks/Contribution-draft-trial-mock.md) — constructed controls only.
+
 **2026-12-03 — PR94 merged.** The [draft-assessment trial plan](tasks/Contribution-draft-assessment-trial-plan.md) uses the twelve approved judgments. Section 2 awaits offline implementation approval. No provider use authorized.
 
 **2026-12-03 — PR92 merged.** The [benchmark review sheet](tasks/Contribution-assessment-benchmark-fixtures/REVIEW.md) and independent report cover the twelve constructed controls. Proposed semantic judgments await author review.
