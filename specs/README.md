@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+**2026-12-03 — PR91 merged.** The accepted browser rehearsal is on main. The [12-case assessment benchmark](tasks/Contribution-assessment-benchmark-plan.md) proposes evidence and scoring checks before a larger pilot. Offline implementation awaits approval.
+
 **2026-12-03 — Rehearsal implementation.** The [contract](tasks/Contribution-review-correction-rehearsal-implementation.md) covers the isolated browser, native journal and independent verification. Offline admission checks precede the single emulator rehearsal.
 
 **2026-12-03 — PR89 merged and passed main CI.** The [Contribution review and correction rehearsal](tasks/Contribution-review-correction-rehearsal-plan.md) proposes a bounded emulator session using the synthetic notice case. The access exception and rehearsal limits await author approval.

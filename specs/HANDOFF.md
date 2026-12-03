@@ -1,5 +1,7 @@
 # Handoff: state and next steps (2026-11-11)
 
+**2026-12-03 — PR91 merged.** The accepted browser rehearsal is on main. The [12-case assessment benchmark](tasks/Contribution-assessment-benchmark-plan.md) proposes evidence and scoring checks before a larger pilot. Offline implementation awaits approval.
+
 2026-12-03 — Session 02 passed six cases and the author accepted the walkthrough. [Retained verification](tasks/Contribution-review-correction-rehearsal-evidence/run-037b634/README.md) confirms the correction and earlier vote. All six ports closed.
 
 **2026-12-03 — Rehearsal implementation.** The [contract](tasks/Contribution-review-correction-rehearsal-implementation.md) covers the isolated browser, native journal and independent verification. Offline admission checks precede the single emulator rehearsal.
