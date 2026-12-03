@@ -48,3 +48,10 @@ Retain sanitized first outputs, exact safe request hashes, stage and attempt IDs
 ## Status log
 
 - 2026-12-03 — Planning only after PR94. Zero trial requests, zero input/output tokens, $0 spent. Section 2 awaits approval. Sections 3–4 require separate execution approval.
+
+
+### Offline implementation, 2026-12-03
+
+The author approved section 2. Run `python scripts/contribution_trial_sim.py` from the repository root. The [mock sheet](Contribution-draft-trial-mock.md) is checked byte-for-byte after newline normalization. The [renderer](../../scripts/contribution_trial_request.py) defines the exact generic prompt and closed schema. The [comparison](../../scripts/contribution_trial.py) checks pinned fixtures and the normalized taxonomy source. It accepts exact N/60 strings for active minutes. The [simulator](../../scripts/contribution_trial_sim.py) reserves 15,750 microdollars per simulated job and seals the first response set before comparison. Reopening the same directory cannot replace a reservation or first result. The demo uses a temporary directory and a simulated review flag. It has no execution authority. The optional second D job exercises sequencing only, with the same mock renderer.
+
+All twelve constructed responses copy approved judgments to exercise comparison. No empirical quality result. Group, window, reasoning, estimate support and question wording require human review. No SDK, provider count, generation, trial token use or spend. A future adapter needs its own review and authorization including provider schema compatibility, actual token counts and durable execution admission.
