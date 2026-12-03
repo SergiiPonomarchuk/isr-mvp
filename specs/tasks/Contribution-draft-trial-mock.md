@@ -1,4 +1,4 @@
-# Offline simulation · constructed answers only
+# Offline simulation В· constructed answers only
 
 No model responses or human decisions. Each mock copies the reference answer. The checks below test plumbing only. Bytes are UTF-8, not provider token counts.
 
