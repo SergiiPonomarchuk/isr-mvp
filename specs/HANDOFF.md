@@ -1,5 +1,13 @@
 # Handoff: state and next steps (2026-11-11)
 
+## Current checkpoint: human-only continuation approved/prepared, 2026-12-03
+
+- Author explicitly approved60minhuman/75minouter, retaining old charges/resource caps and forbidding actual8case rerun. [Exact continuation contract](tasks/Contribution-assessed-history-ui-review-continuation.md) governs; original b3eight-case evidence and expired window remain unchanged.
+- Separate fixed review-only SDK/server/launcher, verified original journal carry (1652reads/130writes/252542B/54commits/107paths/150APIcalls/25mutations), nonrenewing deadline and independent carried-resource/source/numeric audit prepared. Five focused Node checks pass; human-only offline preflight full-row error0, no network/actual automatic case.
+- [New admission](tasks/Contribution-assessed-history-ui-review-admission.json) pins105files, same demo project/ports/child paths, new assessed_history_ui_review_20261203_01 only. Conservative fresh429reads/113writes/285480B/77commits; cumulative2081reads/243writes/538022B/131commits/185paths,254APIcalls/60mutations, original caps held. Full fresh CI and host recheck precede ONE hidden file-logged launch.
+- No new runtime yet. After objective technical checks provide TESTED URL/full numbered human steps/actual Kyiv+UTC expiry, then await author judgment. Final independent audit/owned shutdown/closed ports/evidence/fullCI before PR83ready/explicit merge. Old8cases never rerun; live/docs/math/source/voting/card data unchanged, provider0. Standalone handoff current; SolMedium sufficient.
+
+
 ## Current checkpoint: assessed-history eight-case pass; human continuation pending, 2026-12-03
 
 - At b3e1490/all4fresh CI/54pins, all8actual SDK/API cases passed once; independent final102rows/4assessmentepochs/5generations maxerror0. [Exact evidence](tasks/Contribution-assessed-history-ui-evidence/run-b3e1490/README.md). Original1652reads/130writes/252542bytes/54commits/107paths;150APIcalls/25mutations. No provider/live change.

@@ -1,3 +1,7 @@
+## 2026-12-03 - Approved human-only assessed-history continuation
+
+Prepare a separate fixed review session with verified original-charge floors, exactly-once carry/reload and nonrenewing deadline shortening. Reuse unchanged source/math/voting/renderers; independent review source/numeric/resource auditor and human-only offline preflight pass five focused Node checks. New105-source admission/full fresh CI/host gates precede one60-minute review within75minutes total. No actual eight-case rerun, original evidence rewrite, live/provider/deploy change.
+
 ## 2026-12-03 - Assessed-history automatic evidence and human-review gate
 
 Retain exact eight-case SDK/API pass and independent102row source/calculation error0. Human preview remains unaccepted after a stopped supervisor; original elapsed exceeds its outer lease and compliance is not claimed. Preserve all charges, raw evidence and closed-port proof. Add durable supervisor events/tracebacks and non-renewing wall/monotonic deadlines with four Python regressions. Propose a separately approved human-only continuation; no actual automatic rerun, new runtime window, provider/live/deploy change.

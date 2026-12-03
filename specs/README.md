@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-12-03): author approved the bounded human-only continuation. [Review-only admission](tasks/Contribution-assessed-history-ui-review-admission.json) and strict carry-forward SDK/server/launcher/auditor prepared;5focused checks and independent offline human flow pass.105pins/fullCI/host gates precede one60minhuman/75minouter launch; old8actual cases untouched, no live/provider change.
+
 Current checkpoint (2026-12-03): assessed-history8actual cases passed once/independent102row error0; [evidence](tasks/Contribution-assessed-history-ui-evidence/run-b3e1490/README.md). Human review unproven after stopped/expired supervisor; reported wall elapsed exceeded original lease, all ports now closed. [Human-only continuation proposal](tasks/Contribution-assessed-history-ui-review-continuation.md) requires explicit new clock approval with all resource charges carried; PR83draft/no actual8case rerun.
 
 Current checkpoint (2026-12-03): PR82 merged/main CI passed; author approved sections3-8. [Assessed-history implementation](tasks/Contribution-assessed-history-ui-implementation.md) and exact admission prepared,10focused checks/independent error0 and bounded installed-codec preflight passed. Actual eight-case emulator session/human acceptance pending full fresh CI/host gates; no live/provider change.

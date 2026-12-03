@@ -19,8 +19,9 @@ def shape(v,fields):require(type(v)is dict and set(v)==set(fields),'fields')
 def wrap(row):return {k:row[k] for k in ('value','committed_at','update_time','request_time')}
 def equal(a,b):require(S.hash_value(a)==S.hash_value(b),'binding')
 
-def check(frame,previous=None):
-    require(frame['version']==VERSION and frame['session_id']=='assessed_history_ui_20261203_01','frame')
+def check(frame,previous=None,*,expected_session='assessed_history_ui_20261203_01'):
+    require(expected_session in ('assessed_history_ui_20261203_01','assessed_history_ui_review_20261203_01'),'audit_session')
+    require(frame['version']==VERSION and frame['session_id']==expected_session,'frame')
     rows={};prefix='contribution_assessed_ui_trials/'+frame['session_id']+'/'
     collections={'controls','source_nodes','source_epochs','reports','assessment_nodes','assessment_epochs','inputs','drafts','ledgers','generations','rounds','commands'}
     for row in frame['records']:
