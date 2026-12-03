@@ -68,3 +68,5 @@ After the automatic cases pass, open the prepared human instance. Give the autho
 
 - 2026-12-03 — PR89 merged and passed main CI. The author requested this planning document. This PR is documentation only.
 - The proposed next authorization is to merge this plan and **approve emulator-only Contribution review and correction implementation and one rehearsal, including sections 2–6**. This includes the exact disposable access exception in section 4 and ceilings in section 5. Runtime launch follows verified preflight and pinned source admission. Production roles, AI-generated assessments, real profile data, source retraction, issue reopening and live scoring remain separate.
+
+- 2026-12-03 — Author approved proceeding during planning. [Implementation contract](Contribution-review-correction-rehearsal-implementation.md) and offline schedule completed. The planning PR remains separately reviewable.

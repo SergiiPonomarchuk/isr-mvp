@@ -2229,8 +2229,8 @@ function initTopicDetailViews() {
   var MESSAGE_SORT_LABELS = { date: 'date', isr: 'ISR', r: 'R', e: 'E' };
   var messageSort = { key: 'date', reversed: false };
   var messageAuthorScores = { topicId: null, mcId: null, byUid: {} };
-  if (window.ISRPendingReviewFixture?.requested || window.ISRAssessedHistoryFixture?.requested || window.ISRCaptureFixture?.requested || (window.ISRContributionFixture && window.ISRContributionFixture.requested) || (window.ISRPublicationFixture && window.ISRPublicationFixture.requested)) {
-    const activeFixture = window.ISRPendingReviewFixture?.requested ? window.ISRPendingReviewFixture : window.ISRAssessedHistoryFixture?.requested ? window.ISRAssessedHistoryFixture : window.ISRCaptureFixture?.requested ? window.ISRCaptureFixture : window.ISRContributionFixture?.requested ? window.ISRContributionFixture : window.ISRPublicationFixture;
+  if (window.ISRCorrectionReviewFixture?.requested || window.ISRPendingReviewFixture?.requested || window.ISRAssessedHistoryFixture?.requested || window.ISRCaptureFixture?.requested || (window.ISRContributionFixture && window.ISRContributionFixture.requested) || (window.ISRPublicationFixture && window.ISRPublicationFixture.requested)) {
+    const activeFixture = window.ISRCorrectionReviewFixture?.requested ? window.ISRCorrectionReviewFixture : window.ISRPendingReviewFixture?.requested ? window.ISRPendingReviewFixture : window.ISRAssessedHistoryFixture?.requested ? window.ISRAssessedHistoryFixture : window.ISRCaptureFixture?.requested ? window.ISRCaptureFixture : window.ISRContributionFixture?.requested ? window.ISRContributionFixture : window.ISRPublicationFixture;
     activeFixture.renderers = { chat: renderChatTopic, voting: renderVotingTopic, tasks: renderTasksTopic, create: renderChatCreate, proposal: bindProposalInteractions,
       authorScores: function(byUid) { messageAuthorScores.byUid = byUid; },
       sortMessages: function(key) { if (messageSort.key === key) messageSort.reversed = !messageSort.reversed; else { messageSort.key = key; messageSort.reversed = false; } } };
@@ -9716,6 +9716,11 @@ window.bindValuesSection = bindValuesSection;
 })();
 
 function initApp() {
+  if (window.ISRCorrectionReviewFixture?.requested) {
+    initTopicDetailViews();
+    window.ISRCorrectionReviewFixture.start();
+    return;
+  }
   if (window.ISRPendingReviewFixture?.requested || window.ISRAssessedHistoryFixture?.requested || window.ISRCaptureFixture?.requested || window.ISRContributionFixture?.requested || (window.ISRPublicationFixture && window.ISRPublicationFixture.requested)) { initMainPage(); return; }
   if (document.getElementById('menu-button') && document.getElementById('menu')) {
     initMainPage();
