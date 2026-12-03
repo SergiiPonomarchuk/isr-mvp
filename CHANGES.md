@@ -1,3 +1,7 @@
+## 2026-12-03 - Pending-action review and assessment proposal
+
+Plan one new captured-comment assessment and separate evidence-report triage, with exact author review, versioned five-action/native source coverage, new-comment reactions and future Check while previous votes stay frozen. Specify the legacy mark-channel/import boundary, strict no-default/no-double-credit rules, new disposable paths and finite SDK/UI limits. Reconcile checkpoint/roadmap with merged PR83. Documentation only; no implementation, new annotation acceptance, runtime/provider/live/deploy or spent-session rerun.
+
 ## 2026-12-03 - Assessed-history UI human review accepted
 
 Author accepted the local UI. Final independent78row source/action/member/board audit matched exactly with original charges carried once; four-member stored winner/task and continuing pending report/feedback verified. Fresh343reads/92writes/217709bytes/37commits; cumulative1995reads/222writes/470251bytes/91commits, API194/37. Owned services stopped/all6portsclosed, new60/75min limits held. Preserve original first-run lifetime limitation; no actual8case rerun/provider/live/deploy. Retain exact raw evidence/hashes and reconcile roadmap/handoff; final PR83CI/explicit merge next.
