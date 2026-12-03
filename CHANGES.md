@@ -1,3 +1,7 @@
+## 2026-12-03 — Offline Contribution corrections
+
+Implemented the proposed correction workflow for constructed data. Holds affect Checks that need the disputed action. A verified replacement takes effect at its availability cutoff, while earlier generations retain their results. [Contract](specs/tasks/Contribution-correction-implementation.md).
+
 ## 2026-12-03 — Proposed Contribution correction policy
 
 The [policy](specs/tasks/Contribution-correction-policy.md) covers disputed evidence, reviewer holds and effective dates for revised assessments. Earlier votes retain their recorded results.

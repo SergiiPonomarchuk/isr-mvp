@@ -53,3 +53,5 @@ Compare full-precision rows with the independent Python check. Reverify retained
 ## Status log
 
 - 2026-12-03 — The author requested a correction policy draft after PR87 merged and passed main CI. Proposed for author review. No runtime work has started.
+
+- 2026-12-03 — Author merged PR88 and approved section 4. The [contract and offline controls](Contribution-correction-implementation.md) implement correction review, verified availability and frozen prior vote checks. Implementation review pending.

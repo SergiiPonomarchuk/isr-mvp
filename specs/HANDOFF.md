@@ -1,5 +1,7 @@
 # Handoff: state and next steps (2026-11-11)
 
+**2026-12-03 — PR88 merged.** The [offline correction contract](tasks/Contribution-correction-implementation.md) and notice walkthrough verify scoped holds, release, replacement and frozen earlier results. The implementation is ready for review.
+
 **2026-12-03 — PR87 merged and passed main CI.** The [Contribution correction policy](tasks/Contribution-correction-policy.md) proposes when a dispute blocks future Checks and how a revised approval becomes effective. Policy and offline implementation await author approval.
 
 **2026-12-03 — Offline review queue implemented.** PR86 merged at `3fbe0c8`. The [implementation contract](tasks/Contribution-review-queue-implementation.md) and [worked example](tasks/Contribution-review-queue-example.md) cover independent reviews, evidence gaps, report triage and complete future previews for the same four original members. The next gate is review of this implementation. Earlier acceptance sessions remain closed.
