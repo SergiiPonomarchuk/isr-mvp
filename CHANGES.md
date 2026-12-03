@@ -1,3 +1,7 @@
+## 2026-12-03 — Proposed offline Contribution review queue
+
+[Review queue plan](specs/tasks/Contribution-review-queue-plan.md) covers multiple actions, missing evidence, separate report decisions and complete coverage for future previews. PR85 merged and passed main CI. This proposal changes no runtime behavior.
+
 ## 2026-12-03 - Pending-action review and assessment proposal
 
 

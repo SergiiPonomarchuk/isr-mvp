@@ -1,5 +1,7 @@
 # Handoff: state and next steps (2026-11-11)
 
+**2026-12-03 — PR85 merged.** Main `c79f2bc` passed Node and Python CI. The [offline review queue plan](tasks/Contribution-review-queue-plan.md) proposes independent action reviews, evidence requests and separate report triage. Sections 3–6 await implementation approval. Earlier checkpoints below are historical. All previous sessions remain closed.
+
 
 ## Current checkpoint: pending-action review accepted and stopped, 2026-12-03
 
