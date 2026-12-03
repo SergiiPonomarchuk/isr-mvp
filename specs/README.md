@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-12-03): PR83 merged d705cb8/main CI passed; all accepted sessions closed/spent. [New pending-action review plan](tasks/Contribution-pending-action-review-plan.md) separates the new comment from an evidence report, proposes a reviewed five-action source and finite local UI validation. Documentation only; exact new card/report approval and sections3-8 implementation/path/resource gates remain required.
+
 Current checkpoint (2026-12-03): [Assessed-history manual review accepted](tasks/Contribution-assessed-history-ui-evidence/review-497fc67/README.md); independent78row full source/math audit error0, verified carried totals and frozen vote/report/feedback flow. Owned services stopped/all6portsclosed, both sessions spent/no actual8case rerun. Final PR83evidence CI/readiness/explicit merge next; no live/provider change.
 
 Current checkpoint (2026-12-03): author approved the bounded human-only continuation. [Review-only admission](tasks/Contribution-assessed-history-ui-review-admission.json) and strict carry-forward SDK/server/launcher/auditor prepared;5focused checks and independent offline human flow pass.105pins/fullCI/host gates precede one60minhuman/75minouter launch; old8actual cases untouched, no live/provider change.
@@ -130,7 +132,7 @@ Current checkpoint: [M3 context correction](tasks/M3-context-contract-fix-propos
 | [02-data-model.md](02-data-model.md) | Collections, fields, invariants | PARTIAL | S0 batch 1 |
 | [03-relevance.md](03-relevance.md) | Relevance R = D, G, S, X | PARTIAL | S0 batch 1 |
 | [04-expertise.md](04-expertise.md) | Expertise E, canonical baseline and intended mr1 | PARTIAL; mr1 specified, not implemented | M3 |
-| [05-contribution.md](05-contribution.md) | Contribution C | offline implementation; app integration pending | Contribution |
+| [05-contribution.md](05-contribution.md) | Contribution C | local assessed-history accepted; pending-action review planned | Contribution |
 | [06-aggregation-and-voting.md](06-aggregation-and-voting.md) | Normalisation, member ISR, vote tally, options | PARTIAL | S0 batch 1 |
 | 07-analyzer.md | Issue Analyzer | planned | S0 batch 2 |
 | 08-values-subsystem.md | Values narratives, vectors, public VoV | planned | S0 batch 2 |
@@ -208,7 +210,7 @@ S0 artefacts: [S0-inventory-report](tasks/S0-inventory-report.md), [S0-structure
 
 ## Contradiction map
 
-The ids come from `tasks/S0-inventory-report.md` §3, where each contradiction is described in full.
+The ids come from `tasks/S0-inventory-report.md` В§3, where each contradiction is described in full.
 
 - *open*: no decision yet.
 - *decided*: a decision page settles the intended design. The code may still differ; see the owning file.
@@ -221,16 +223,16 @@ The ids come from `tasks/S0-inventory-report.md` §3, where each contradiction i
 | C-03 | `AGENTS.md` location | 01 | resolved (it is `.agents/AGENTS.md`) |
 | C-04 | Referenced files missing from the repo | 07 | open |
 | C-05 | One companion file vs two; examples not sent | 07 | open (PD-4 makes the library public and versioned) |
-| C-06 | Threshold sign: ≥ vs > | 03 | open |
+| C-06 | Threshold sign: в‰Ґ vs > | 03 | open |
 | C-07 | Threshold editable or not | 03 | open |
 | C-08 | Top-100 cap, creator always added, seeded membership | 03 | partly decided (PD-1: all affected members take part) |
 | C-09 | Joining by special request | 03 | open |
 | C-10 | D tiers vs binary gate vs heuristic | 03 | decided (PD-1: D is soft, never a gate) |
 | C-11 | Unimplemented employment values; `features` excludes everyone | 03 | partly decided (PD-1: no hard exclusion); A3 adds interests and places to D |
 | C-12 | G anchor home vs home-or-work | 03 | decided (docs 2026-11-04: nearest of home, work and property); implemented by A3 for new publics |
-| C-13 | G cutoff at μ + 3σ | 03 | open |
-| C-14 | μ/σ tables differ | 03 | open |
-| C-15 | Meaning of σ ("impact radius") | 03 | open |
+| C-13 | G cutoff at Ој + 3Пѓ | 03 | open |
+| C-14 | Ој/Пѓ tables differ | 03 | open |
+| C-15 | Meaning of Пѓ ("impact radius") | 03 | open |
 | C-16 | Issue vector stored or not; random fallback | 03 / 12 | open |
 | C-17 | Profile-vector input template | 12 | open |
 | C-18 | Default relevance weights | 03 | open |

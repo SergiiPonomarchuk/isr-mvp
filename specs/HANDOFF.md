@@ -1,5 +1,12 @@
 # Handoff: state and next steps (2026-11-11)
 
+## Current checkpoint: PR83 merged; pending-action review plan, 2026-12-03
+
+- PR83 merged d705cb855549d429b546e8b5c34e3d1380c1a34d; reviewed tree equal/main Node+Python CI passed. Original8case and accepted human continuation are complete/spent/portsclosed; evidence and original first-supervisor lifetime limitation remain preserved.
+- [Pending-action review plan](tasks/Contribution-pending-action-review-plan.md) proposes one new comment assessment plus separate saved-report triage, strict five-action source lineage/current-head publication, new-comment reactions and future Check with unchanged earlier vote. Exact new card/report decision require author semantic review; no numerical approval from this planning request.
+- Documentation only. Next planning PR review/explicit merge, then approve sections3-8 including new disposable paths/finite six-case+human allowance. No implementation/DB/provider/runtime authority yet; old four-card APIs/math/cards/docs unchanged,16Values deferred. Standalone handoff current; SolMedium sufficient/provider0.
+
+
 ## Current checkpoint: assessed-history human review accepted and stopped, 2026-12-03
 
 - Author confirmed all good; read-only observation verified targetToDo/fourmembers/winner0/oneplannedtask, saved pending report/new pending comment, sourceclosed/feedbackopen and frozen earlier history. [Exact final review evidence](tasks/Contribution-assessed-history-ui-evidence/review-497fc67/README.md). Independent78native rows/1assessment/2generations maxerror0; carry applied once and original/new journal chains verified.
