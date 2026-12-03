@@ -20,7 +20,7 @@ from contribution_session_control import SessionControl
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPERIMENT = ROOT / "functions/experiments/contribution-rehearsal"
-SESSION = "correction_review_ui_20261203_01"
+SESSION = "correction_review_ui_20261203_02"
 PROJECT = "demo-contribution-correction-review"
 PORTS = (8080, 44914, 45914, 9174, 5860, 5862)
 ENTRY = "http://127.0.0.1:5860/main.html?emulator=1&correction_review_fixture=1"

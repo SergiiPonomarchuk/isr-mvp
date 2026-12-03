@@ -6,7 +6,7 @@ from pathlib import Path
 from contribution_source import check, hash_value
 
 PREFIX = "projects/demo-contribution-correction-review/databases/(default)/documents/"
-ROOT = "contribution_correction_trials/correction_review_ui_20261203_01/"
+ROOT = "contribution_correction_trials/correction_review_ui_20261203_02/"
 INSTANCES = ("automated_main", "automated_race", "human_main")
 FINAL = (20, 15, 20)
 

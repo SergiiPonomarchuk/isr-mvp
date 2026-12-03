@@ -16,3 +16,5 @@ Use the existing shell, modal and historical task renderer in a local-only page.
 
 Startup requires the pinned, committed implementation and successful capacity/CI checks. Keep a one-use supervisor lifecycle with the planned limits and known-address data access. Local smoke evidence and manual visual acceptance are tracked separately.
 2026-12-03 — Rehearsal 01 stopped at the first Firestore read. The [startup evidence](Contribution-review-correction-rehearsal-evidence/startup-6c914f9/README.md) records the refusal and closed ports. The wrapper now validates the streaming request after its direction flag. The runtime correction awaits an authorized fresh session.
+
+2026-12-03 — The author approved one fresh emulator rehearsal with the original limits and the failed attempt retained. The only newly admitted session is `correction_review_ui_20261203_02`. The previous namespace, runtime directory and committed failure evidence remain closed.
