@@ -1,0 +1,303 @@
+{
+  "session_id": "assessed_history_ui_20261203_01",
+  "source_commit": "b3e1490a0764b20b30a971853f712c12c75c834f",
+  "cases": [
+    {
+      "case_id": "ah-1-boot",
+      "status": "passed",
+      "publication_race": null,
+      "independent": {
+        "complete": true,
+        "records": 51,
+        "assessment_epochs": 0,
+        "generations": 0,
+        "max_absolute_error": 0,
+        "peak_python_rss": 21217280
+      },
+      "case": {
+        "deadline": 1796251080396,
+        "reads": 109,
+        "writes": 51,
+        "bytes": 179427,
+        "commits": 18,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 109,
+        "writes": 51,
+        "bytes": 179427,
+        "commits": 18
+      },
+      "paths": 54,
+      "api_calls": 3,
+      "mutations": 1,
+      "max_request": 16371,
+      "max_document": 5844,
+      "rss": 107421696
+    },
+    {
+      "case_id": "ah-2-publish",
+      "status": "passed",
+      "publication_race": null,
+      "independent": {
+        "complete": true,
+        "records": 57,
+        "assessment_epochs": 3,
+        "generations": 0,
+        "max_absolute_error": 0,
+        "peak_python_rss": 22507520
+      },
+      "case": {
+        "deadline": 1796251089054,
+        "reads": 111,
+        "writes": 9,
+        "bytes": 8916,
+        "commits": 3,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 220,
+        "writes": 60,
+        "bytes": 188343,
+        "commits": 21
+      },
+      "paths": 60,
+      "api_calls": 7,
+      "mutations": 2,
+      "max_request": 16371,
+      "max_document": 5844,
+      "rss": 107782144
+    },
+    {
+      "case_id": "ah-3-check",
+      "status": "passed",
+      "publication_race": null,
+      "independent": {
+        "complete": true,
+        "records": 64,
+        "assessment_epochs": 3,
+        "generations": 1,
+        "max_absolute_error": 0,
+        "peak_python_rss": 24150016
+      },
+      "case": {
+        "deadline": 1796251091400,
+        "reads": 107,
+        "writes": 10,
+        "bytes": 9426,
+        "commits": 5,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 327,
+        "writes": 70,
+        "bytes": 197769,
+        "commits": 26
+      },
+      "paths": 66,
+      "api_calls": 11,
+      "mutations": 5,
+      "max_request": 16371,
+      "max_document": 5844,
+      "rss": 113467392
+    },
+    {
+      "case_id": "ah-4-marks",
+      "status": "passed",
+      "publication_race": {
+        "order": "actual_concurrent",
+        "results": [
+          {
+            "status": "rejected",
+            "code": "10"
+          },
+          {
+            "status": "fulfilled",
+            "value": {
+              "source_epoch": "automated_main_source_2",
+              "status": "assessment_pending"
+            }
+          }
+        ],
+        "source_epoch": "automated_main_source_2",
+        "assessment_id": "automated_main_assess_2"
+      },
+      "independent": {
+        "complete": true,
+        "records": 70,
+        "assessment_epochs": 4,
+        "generations": 1,
+        "max_absolute_error": 0,
+        "peak_python_rss": 23658496
+      },
+      "case": {
+        "deadline": 1796251094694,
+        "reads": 131,
+        "writes": 12,
+        "bytes": 10828,
+        "commits": 4,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 458,
+        "writes": 82,
+        "bytes": 208597,
+        "commits": 30
+      },
+      "paths": 73,
+      "api_calls": 14,
+      "mutations": 6,
+      "max_request": 16371,
+      "max_document": 5844,
+      "rss": 114475008
+    },
+    {
+      "case_id": "ah-5-pending",
+      "status": "passed",
+      "publication_race": null,
+      "independent": {
+        "complete": true,
+        "records": 81,
+        "assessment_epochs": 4,
+        "generations": 2,
+        "max_absolute_error": 0,
+        "peak_python_rss": 23490560
+      },
+      "case": {
+        "deadline": 1796251100101,
+        "reads": 155,
+        "writes": 16,
+        "bytes": 14045,
+        "commits": 7,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 613,
+        "writes": 98,
+        "bytes": 222642,
+        "commits": 37
+      },
+      "paths": 86,
+      "api_calls": 23,
+      "mutations": 12,
+      "max_request": 16371,
+      "max_document": 5844,
+      "rss": 115412992
+    },
+    {
+      "case_id": "ah-6-freeze",
+      "status": "passed",
+      "publication_race": null,
+      "independent": {
+        "complete": true,
+        "records": 99,
+        "assessment_epochs": 4,
+        "generations": 5,
+        "max_absolute_error": 0,
+        "peak_python_rss": 23814144
+      },
+      "case": {
+        "deadline": 1796251102930,
+        "reads": 221,
+        "writes": 26,
+        "bytes": 23507,
+        "commits": 14,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 834,
+        "writes": 124,
+        "bytes": 246149,
+        "commits": 51
+      },
+      "paths": 104,
+      "api_calls": 40,
+      "mutations": 20,
+      "max_request": 16371,
+      "max_document": 5844,
+      "rss": 117604352
+    },
+    {
+      "case_id": "ah-7-finish",
+      "status": "passed",
+      "publication_race": null,
+      "independent": {
+        "complete": true,
+        "records": 102,
+        "assessment_epochs": 4,
+        "generations": 5,
+        "max_absolute_error": 0,
+        "peak_python_rss": 24764416
+      },
+      "case": {
+        "deadline": 1796251107097,
+        "reads": 173,
+        "writes": 6,
+        "bytes": 6393,
+        "commits": 3,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 1007,
+        "writes": 130,
+        "bytes": 252542,
+        "commits": 54
+      },
+      "paths": 107,
+      "api_calls": 48,
+      "mutations": 24,
+      "max_request": 16371,
+      "max_document": 5844,
+      "rss": 117870592
+    },
+    {
+      "case_id": "ah-8-audit",
+      "status": "passed",
+      "publication_race": null,
+      "independent": {
+        "complete": true,
+        "records": 102,
+        "assessment_epochs": 4,
+        "generations": 5,
+        "max_absolute_error": 0,
+        "peak_python_rss": 23617536
+      },
+      "case": {
+        "deadline": 1796251109640,
+        "reads": 645,
+        "writes": 0,
+        "bytes": 0,
+        "commits": 0,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 1652,
+        "writes": 130,
+        "bytes": 252542,
+        "commits": 54
+      },
+      "paths": 107,
+      "api_calls": 150,
+      "mutations": 25,
+      "max_request": 16371,
+      "max_document": 5844,
+      "rss": 118681600
+    }
+  ],
+  "status": "stopped",
+  "provider_calls": 0,
+  "live_writes": 0,
+  "started_at": 1796250944.6034994,
+  "outer_deadline": 1796256044.6034994,
+  "api_peak_rss": 118693888,
+  "client_peak_rss": 53026816,
+  "artifact_bytes": 3961912,
+  "active_case": "ah-8-audit",
+  "human_deadline": 1796254599.5576377,
+  "code": "[Errno 22] Invalid argument",
+  "unrun": [
+    "ah-9-human"
+  ],
+  "ports_closed": true,
+  "elapsed_seconds": 21376.2789914608
+}

@@ -1,5 +1,13 @@
 # Handoff: state and next steps (2026-11-11)
 
+## Current checkpoint: assessed-history eight-case pass; human continuation pending, 2026-12-03
+
+- At b3e1490/all4fresh CI/54pins, all8actual SDK/API cases passed once; independent final102rows/4assessmentepochs/5generations maxerror0. [Exact evidence](tasks/Contribution-assessed-history-ui-evidence/run-b3e1490/README.md). Original1652reads/130writes/252542bytes/54commits/107paths;150APIcalls/25mutations. No provider/live change.
+- Human preview started but had ZERO SDK/API usage; supervisor stopped with Errno22, failing line/cause unknown. Reported21376s exceeds85minouter; process-lifetime compliance NOT proven. Old session expired/stopped/all6ports independently closed; do not restart it or claim human acceptance.
+- Offline durable events/tracebacks/nonrenewing wall+monotonic safeguards prepared;4new Python checks pass. [Concrete human-only continuation](tasks/Contribution-assessed-history-ui-review-continuation.md) proposes a NEW60minreview/75minouter with ALL prior resource charges carried forward and NO actual8case rerun. Explicit author approval needed; no new session started.
+- PR83 remains draft. Next full fresh CI/evidence hashes/proposal review and exact author continuation approval. Original admission/cards/source/math/voting/docs unchanged; all old allowances spent,16Values deferred. Standalone handoff current; SolMedium sufficient.
+
+
 ## Current checkpoint: PR82 merged; assessed-history integration prepared, 2026-12-03
 
 - PR82 merged61e2298784415374bfd3bec8abbc6fd32d1b0eb6; reviewed tree equal/main Node+Python CI passed. Author approved assessed Contribution history emulator/UI integration sections3-8, including the exact new disposable namespace and finite session.

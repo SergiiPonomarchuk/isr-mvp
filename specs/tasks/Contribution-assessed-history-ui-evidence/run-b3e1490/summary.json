@@ -1,0 +1,34 @@
+{
+  "status": "automatic_pass_human_review_unproven",
+  "source_commit": "b3e1490a0764b20b30a971853f712c12c75c834f",
+  "automatic_cases_passed": 8,
+  "human_status": "started_but_no_sdk_or_api_activity_then_stopped",
+  "independent": {
+    "complete": true,
+    "records": 102,
+    "assessment_epochs": 4,
+    "generations": 5,
+    "max_absolute_error": 0,
+    "peak_python_rss": 23617536
+  },
+  "original_totals": {
+    "reads": 1652,
+    "writes": 130,
+    "bytes": 252542,
+    "commits": 54
+  },
+  "original_paths": 107,
+  "api_calls": 150,
+  "mutations": 25,
+  "actual_max_request": 16371,
+  "actual_max_document": 5844,
+  "supervisor_error": "[Errno 22] Invalid argument",
+  "reported_elapsed_seconds": 21376.2789914608,
+  "outer_lease_seconds": 5100,
+  "outer_wall_duration_compliance": "not_proven_report_exceeds_original_lease",
+  "latest_native_commit": "2026-12-02T22:36:28.020132Z",
+  "ports_closed_independently": true,
+  "no_automatic_case_rerun": true,
+  "provider_calls": 0,
+  "live_writes": 0
+}

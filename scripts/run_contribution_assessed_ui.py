@@ -1,7 +1,8 @@
 """One approved local capture session. No deploy, provider, import/export or credentials."""
-import hashlib,json,math,os,queue,shutil,socket,subprocess,sys,threading,time
+import hashlib,json,math,os,queue,shutil,socket,subprocess,sys,threading,time,traceback
 from pathlib import Path
 from audit_capacity_phase_a import free_memory,child_memory
+from contribution_session_control import SessionControl
 ROOT=Path(__file__).resolve().parents[1]
 PORTS=(8080,5830,5832,44903,45903,9163)
 FLAGS=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0
@@ -39,14 +40,16 @@ def main():
     cli=Path(os.environ['APPDATA'])/'npm/node_modules/firebase-tools/lib/bin/firebase.js'
     jar=Path.home()/'.cache/firebase/emulators/cloud-firestore-emulator-v1.19.8.jar'
     if not cli.is_file() or not jar.is_file():raise RuntimeError('installed_runtime_missing')
-    base=ROOT/'scratch/contribution-assessed-ui';directory=base/admission['session_id'];directory.mkdir(exist_ok=False)
+    base=ROOT/'scratch/contribution-assessed-ui';base.mkdir(parents=True,exist_ok=True);directory=base/admission['session_id'];directory.mkdir(exist_ok=False)
+    control=SessionControl(directory,85*60)
+    emit=control.emit
     (directory/'admission.json').write_bytes(admission_file.read_bytes());(directory/'tmp').mkdir();(directory/'java-tmp').mkdir()
     env=os.environ.copy()
     for name in ('GEMINI_API_KEY','FIREBASE_TOKEN','GOOGLE_API_KEY'):env.pop(name,None)
     env.update(CONTRIBUTION_ASSESSED_UI_TESTS='1',GCLOUD_PROJECT=admission['project'],FIRESTORE_EMULATOR_HOST=admission['host'],NODE_PATH='C:/isr-mvp/functions/node_modules',JAVA_TOOL_OPTIONS='-Xmx1g -Djava.io.tmpdir='+str(directory/'java-tmp'),FIREBASE_CLI_DISABLE_USAGE_REPORTING='1',NO_UPDATE_NOTIFIER='1',CI='1',PYTHONDONTWRITEBYTECODE='1',GOOGLE_APPLICATION_CREDENTIALS=str(directory/'forbidden-credentials.json'),TMP=str(directory/'tmp'),TEMP=str(directory/'tmp'),TMPDIR=str(directory/'tmp'))
     config={'emulators':{'firestore':{'host':'127.0.0.1','port':8080,'websocketPort':9163},'hub':{'host':'127.0.0.1','port':44903},'logging':{'host':'127.0.0.1','port':45903},'ui':{'enabled':False},'singleProjectMode':True}}
     (directory/'firebase.json').write_text(json.dumps(config),encoding='utf-8')
-    start=time.time();outer=start+85*60;lease={'expires_at':int(outer*1000),'nonce':os.urandom(24).hex()};(directory/'lease.json').write_text(json.dumps(lease),encoding='utf-8')
+    start=control.start_wall;outer=control.outer_wall;lease={'expires_at':int(outer*1000),'nonce':os.urandom(24).hex()};(directory/'lease.json').write_text(json.dumps(lease),encoding='utf-8')
     binding=subprocess.check_output(['node','-e',"console.log(require(process.argv[1]).hash(JSON.parse(require('fs').readFileSync(process.argv[2],'utf8'))))",str(ROOT/'functions/experiments/contribution-assessed-ui/guard.js'),str(directory/'admission.json')],env=env,cwd=ROOT,text=True).strip()
     report={'session_id':admission['session_id'],'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'cases':[],'status':'starting','provider_calls':0,'live_writes':0,'started_at':start,'outer_deadline':outer,'api_peak_rss':0,'client_peak_rss':0}
     def save():
@@ -58,7 +61,7 @@ def main():
     emulator=server=worker=None;out=(directory/'emulator-stdout.txt').open('w',encoding='utf-8');err=(directory/'emulator-stderr.txt').open('w',encoding='utf-8');servererr=(directory/'server-stderr.txt').open('w',encoding='utf-8');lines=queue.Queue()
     def monitor():
         if child_memory(os.getpid())>128*1024**2:raise RuntimeError('supervisor_rss_limit')
-        if time.time()>=outer:raise RuntimeError('session_deadline')
+        control.check()
         if server:
             if server.poll() is not None:raise RuntimeError('server_stopped')
             rss=child_memory(server.pid);report['api_peak_rss']=max(report['api_peak_rss'],rss)
@@ -76,12 +79,13 @@ def main():
     def send(message,deadline):
         server.stdin.write(json.dumps(message)+'\n');server.stdin.flush();return response(deadline)
     def case_meta(case,seconds):
-        deadline=min(outer,time.time()+seconds)
+        deadline=control.begin(case,seconds)
         (directory/('case-'+case+'.json')).write_text(json.dumps({'admission_hash':binding,'case_id':case,'wall_deadline':math.floor(deadline*1000)}),encoding='utf-8');return deadline
     try:
         emulator=subprocess.Popen(['node','-r',str(ROOT/'functions/experiments/contribution-assessed-ui/startup-network.js'),str(cli),'emulators:start','--only','firestore','--project',admission['project'],'--config',str(directory/'firebase.json'),'--non-interactive'],cwd=directory,env=env,stdout=out,stderr=err,creationflags=FLAGS)
         ready=False
         for _ in range(180):
+            monitor()
             if emulator.poll() is not None:raise RuntimeError('emulator_start_failed')
             with socket.socket() as sock:
                 sock.settimeout(.2)
@@ -109,9 +113,9 @@ def main():
                     time.sleep(.05)
             finally:cout.close();cerr.close()
             if worker.returncode:raise RuntimeError('client_technical_stop_'+case)
-            record=send({'command':'end'},deadline);report['cases'].append(record);save();print(json.dumps({'passed':case}),flush=True)
+            record=send({'command':'end'},deadline);report['cases'].append(record);save();emit({'passed':case})
         if free_memory()<1024**3:raise RuntimeError('browser_memory_prerequisite')
-        human=admission['cases'][8];deadline=case_meta(human,60*60);send({'command':'begin','case_id':human},deadline);report.update(status='human_preview',human_deadline=deadline);save();print(json.dumps({'preview_ready':True,'expires_at':deadline,'directory':str(directory)}),flush=True)
+        human=admission['cases'][8];deadline=case_meta(human,60*60);send({'command':'begin','case_id':human},deadline);report.update(status='human_preview',human_deadline=deadline);save();emit({'preview_ready':True,'expires_at':deadline,'directory':str(directory)})
         while time.time()<deadline:
             monitor()
             if (directory/'review-finished.json').exists():
@@ -125,13 +129,13 @@ def main():
             # granting an unapproved post-expiry case. Preview auto-stops below.
             report['status']='preview_expired'
 
-    except Exception as exc:report.update(status='stopped',code=str(exc))
+    except Exception as exc:report.update(status='stopped',code=str(exc),traceback=traceback.format_exc())
     finally:
         stop(worker);stop(server);stop(emulator);out.close();err.close();servererr.close()
         for _ in range(40):
             if closed():break
             time.sleep(.25)
         finished=[r['case_id'] for r in report['cases']];finished+=([report['stored_audit']['case_id']] if 'stored_audit' in report else []);report['unrun']=[case for case in admission['cases'] if case not in finished]
-        report['ports_closed']=closed();report['elapsed_seconds']=time.time()-start;save();print(json.dumps({'status':report['status'],'code':report.get('code'),'ports_closed':report['ports_closed']}),flush=True)
+        report['ports_closed']=closed();report['elapsed_seconds']=time.time()-start;save();emit({'status':report['status'],'code':report.get('code'),'ports_closed':report['ports_closed']})
     return 0 if report['status'] in ('preview_expired','review_finished') and report['ports_closed'] else 1
 if __name__=='__main__':raise SystemExit(main())

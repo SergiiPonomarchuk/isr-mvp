@@ -1,3 +1,7 @@
+## 2026-12-03 - Assessed-history automatic evidence and human-review gate
+
+Retain exact eight-case SDK/API pass and independent102row source/calculation error0. Human preview remains unaccepted after a stopped supervisor; original elapsed exceeds its outer lease and compliance is not claimed. Preserve all charges, raw evidence and closed-port proof. Add durable supervisor events/tracebacks and non-renewing wall/monotonic deadlines with four Python regressions. Propose a separately approved human-only continuation; no actual automatic rerun, new runtime window, provider/live/deploy change.
+
 ## 2026-12-03 - Assessed Contribution history local integration
 
 Prepare a separate guarded native source/assessment publication bridge and actual-renderer UI for the four reviewed captured assessments. Pending reports/new feedback remain separate; Check/Join/vote history stays frozen. Strict chunks/review/source-head CAS/native commit receipts and independent full-source/action/member/board audit; ten focused checks and finite SDK-envelope inventory pass. Exact admission/full fresh CI/host gates precede the single approved emulator session and human review. No original source/math/card/voting/docs/live/provider/deploy change.

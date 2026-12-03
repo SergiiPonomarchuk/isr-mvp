@@ -1,0 +1,33 @@
+{
+  "case_id": "ah-8-audit",
+  "status": "passed",
+  "publication_race": null,
+  "independent": {
+    "complete": true,
+    "records": 102,
+    "assessment_epochs": 4,
+    "generations": 5,
+    "max_absolute_error": 0,
+    "peak_python_rss": 23617536
+  },
+  "case": {
+    "deadline": 1796251109640,
+    "reads": 645,
+    "writes": 0,
+    "bytes": 0,
+    "commits": 0,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 1652,
+    "writes": 130,
+    "bytes": 252542,
+    "commits": 54
+  },
+  "paths": 107,
+  "api_calls": 150,
+  "mutations": 25,
+  "max_request": 16371,
+  "max_document": 5844,
+  "rss": 118681600
+}

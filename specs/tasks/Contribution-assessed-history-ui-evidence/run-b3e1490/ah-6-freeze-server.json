@@ -1,0 +1,33 @@
+{
+  "case_id": "ah-6-freeze",
+  "status": "passed",
+  "publication_race": null,
+  "independent": {
+    "complete": true,
+    "records": 99,
+    "assessment_epochs": 4,
+    "generations": 5,
+    "max_absolute_error": 0,
+    "peak_python_rss": 23814144
+  },
+  "case": {
+    "deadline": 1796251102930,
+    "reads": 221,
+    "writes": 26,
+    "bytes": 23507,
+    "commits": 14,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 834,
+    "writes": 124,
+    "bytes": 246149,
+    "commits": 51
+  },
+  "paths": 104,
+  "api_calls": 40,
+  "mutations": 20,
+  "max_request": 16371,
+  "max_document": 5844,
+  "rss": 117604352
+}

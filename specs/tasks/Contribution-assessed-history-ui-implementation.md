@@ -34,3 +34,12 @@ Approved scope/schema prepared before code on codex/contribution-assessed-ui, ba
 PR82 merged61e2298, reviewed tree equal/main CI passed; author explicitly approved sections3-8. Strict runtime/native publication and pending-feedback/frozen-history/controller/UI implementation prepared.10focused Node checks pass including independent Python complete-source/calculation parity, native submillisecond backdating refusal, cold reload/corruption, failed Check counting, both publication and Join/Start orders, strict UTF-8 and replay caps. No actual session yet.
 
 Installed-codec conservative schedule:2798reads/309writes/584435reserved bytes/172commits/130paths,464APIcalls/67mutating attempts including failure/human headroom; largest request6063B/response32488B. Source-pinned admission prepared before actual writes. Initial host2.53GiB freeRAM/A242.49GiB/C9.59GiB/all6portsclosed; must recheck after full fresh CI. No provider/SDK session/browser/live/deploy or old admission rerun. Next commit/full CI/host gates, then one approved eight-case session and author review. Standalone handoff current.
+
+
+## Actual automatic acceptance; human gate - 2026-12-03
+
+At admitted b3e1490/all4fresh CI/54pins, all8actual SDK/API cases passed once. Independent102row/4assessment/5generation readback maxerror0; original1652reads/130writes/252542bytes/54commits/107paths and150APIcalls/25mutations. Actual coalesced request16371B below16384, document5844B. [Evidence](Contribution-assessed-history-ui-evidence/run-b3e1490/README.md).
+
+Human preview started but SDK/API usage after automatic audit was0. Supervisor later stopped with Errno22; raw report has no traceback/failing line unknown. Reported elapsed21376s exceeds original85minlease, so process-lifetime compliance is NOT established. All6ports independently closed. Old session ended/spent; human review unproven. A usage-quota auto-review rejection independently blocked a monitoring command; do not assume causal proof for the runtime exception.
+
+Offline parent-folder/durable-event/traceback/nonrenewing wall+monotonic fixes and4Python safeguards tests prepared; old admission/evidence unchanged and no replay. [Concrete new human-only continuation](Contribution-assessed-history-ui-review-continuation.md) requires explicit author approval for60minhuman/75minouter with original SDK/API/artifact charges retained. No eight-case emulator rerun. PR83 remains draft pending actual browser/human acceptance/final audit/closedports/finalCI.

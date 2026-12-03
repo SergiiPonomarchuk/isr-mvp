@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+Current checkpoint (2026-12-03): assessed-history8actual cases passed once/independent102row error0; [evidence](tasks/Contribution-assessed-history-ui-evidence/run-b3e1490/README.md). Human review unproven after stopped/expired supervisor; reported wall elapsed exceeded original lease, all ports now closed. [Human-only continuation proposal](tasks/Contribution-assessed-history-ui-review-continuation.md) requires explicit new clock approval with all resource charges carried; PR83draft/no actual8case rerun.
+
 Current checkpoint (2026-12-03): PR82 merged/main CI passed; author approved sections3-8. [Assessed-history implementation](tasks/Contribution-assessed-history-ui-implementation.md) and exact admission prepared,10focused checks/independent error0 and bounded installed-codec preflight passed. Actual eight-case emulator session/human acceptance pending full fresh CI/host gates; no live/provider change.
 
 Current checkpoint (2026-12-02): PR81 merged5b2a8c9/main Node+Python CI passed; offline four-card assessment proof accepted/spent. [Next emulator/UI plan](tasks/Contribution-assessed-history-ui-plan.md) proposes complete native publication/current-head coverage, evidence/report UI and new Check/Join/frozen voting. Documentation only; explicit plan merge and sections3-8 approval required before implementation/runtime.
