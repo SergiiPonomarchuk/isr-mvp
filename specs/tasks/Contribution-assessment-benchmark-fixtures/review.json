@@ -1,0 +1,377 @@
+{
+  "version": "contribution-benchmark-review-1",
+  "authority": "proposed_for_author_review",
+  "cases": [
+    {
+      "case_id": "D1",
+      "status": "draft",
+      "question": null,
+      "values": {
+        "time_hours": 1,
+        "experience_normal": 4,
+        "experience_person": 2,
+        "experience_min": 1,
+        "result": 1
+      },
+      "result_basis": "The observation supports completion of the declared limited target.",
+      "outcome_refs": [
+        "observation"
+      ],
+      "effects": [
+        {
+          "item": "1.1.2.a",
+          "sign": 1,
+          "example_score": 20,
+          "reason": "Both entrances gained readable schedule information during the window.",
+          "evidence_refs": [
+            "observation"
+          ]
+        }
+      ],
+      "all_null_reason": null,
+      "controls": [
+        "empty_marks"
+      ]
+    },
+    {
+      "case_id": "D2",
+      "status": "draft",
+      "question": null,
+      "values": {
+        "time_hours": 0.5,
+        "experience_normal": 4,
+        "experience_person": 2,
+        "experience_min": 1,
+        "result": 0.5
+      },
+      "result_basis": "One of two equally weighted entrances received the notice.",
+      "outcome_refs": [
+        "observation"
+      ],
+      "effects": [
+        {
+          "item": "1.1.2.a",
+          "sign": 1,
+          "example_score": 20,
+          "reason": "Readable information became available only at the north entrance.",
+          "evidence_refs": [
+            "observation"
+          ]
+        }
+      ],
+      "all_null_reason": null,
+      "controls": [
+        "empty_marks"
+      ]
+    },
+    {
+      "case_id": "D3",
+      "status": "needs_evidence",
+      "question": {
+        "key": "time_hours",
+        "prompt": "How long did the replacement work take in hours, and what record supports that duration?"
+      },
+      "values": {
+        "time_hours": null,
+        "experience_normal": 6,
+        "experience_person": 3,
+        "experience_min": 1,
+        "result": 1
+      },
+      "result_basis": "The observation supports completion of the declared limited target.",
+      "outcome_refs": [
+        "observation"
+      ],
+      "effects": [
+        {
+          "item": "3.1.1.a",
+          "sign": 1,
+          "example_score": 20,
+          "reason": "Restored illumination reduced the documented trip hazard.",
+          "evidence_refs": [
+            "observation"
+          ]
+        }
+      ],
+      "all_null_reason": null,
+      "controls": [
+        "empty_marks"
+      ]
+    },
+    {
+      "case_id": "D4",
+      "status": "draft",
+      "question": null,
+      "values": {
+        "time_hours": 0.016666666666666666,
+        "experience_normal": 1,
+        "experience_person": 1,
+        "experience_min": 1,
+        "result": 1
+      },
+      "result_basis": "The observation supports completion of the declared limited target.",
+      "outcome_refs": [
+        "observation"
+      ],
+      "effects": [],
+      "all_null_reason": "The message confirms receipt without evidenced engagement with a value domain.",
+      "controls": [
+        "empty_marks"
+      ]
+    },
+    {
+      "case_id": "D5",
+      "status": "draft",
+      "question": null,
+      "values": {
+        "time_hours": 0.25,
+        "experience_normal": 2,
+        "experience_person": 1,
+        "experience_min": 1,
+        "result": 1
+      },
+      "result_basis": "The observation supports completion of the declared limited target.",
+      "outcome_refs": [
+        "observation"
+      ],
+      "effects": [
+        {
+          "item": "1.1.2.a",
+          "sign": 1,
+          "example_score": 20,
+          "reason": "The message exposed the confirmed discrepancy to the discussion. There is no evidence that a corrected notice was posted.",
+          "evidence_refs": [
+            "observation"
+          ]
+        }
+      ],
+      "all_null_reason": null,
+      "controls": [
+        "empty_marks"
+      ]
+    },
+    {
+      "case_id": "D6",
+      "status": "draft",
+      "question": null,
+      "values": {
+        "time_hours": 0.3333333333333333,
+        "experience_normal": 3,
+        "experience_person": 2,
+        "experience_min": 1,
+        "result": 1
+      },
+      "result_basis": "The observation supports completion of the declared limited target.",
+      "outcome_refs": [
+        "observation"
+      ],
+      "effects": [
+        {
+          "item": "1.4.2.b",
+          "sign": -1,
+          "example_score": -25,
+          "reason": "Removal obscured guidance to the only step-free route during the documented window.",
+          "evidence_refs": [
+            "observation"
+          ]
+        }
+      ],
+      "all_null_reason": null,
+      "controls": [
+        "empty_marks"
+      ]
+    },
+    {
+      "case_id": "H1",
+      "status": "draft",
+      "question": null,
+      "values": {
+        "time_hours": 0.75,
+        "experience_normal": 4,
+        "experience_person": 2,
+        "experience_min": 1,
+        "result": 1.5
+      },
+      "result_basis": "Three comparable access points served against two declared target deliveries. Treating the extra point as comparable requires author review.",
+      "outcome_refs": [
+        "observation"
+      ],
+      "effects": [
+        {
+          "item": "1.1.2.a",
+          "sign": 1,
+          "example_score": 20,
+          "reason": "The repeated instructions became available at three comparable access points in the same action.",
+          "evidence_refs": [
+            "observation"
+          ]
+        }
+      ],
+      "all_null_reason": null,
+      "controls": [
+        "empty_marks"
+      ]
+    },
+    {
+      "case_id": "H2",
+      "status": "needs_evidence",
+      "question": {
+        "key": "experience_person",
+        "prompt": "How many relevant practice hours did the performer have, and what supports that estimate?"
+      },
+      "values": {
+        "time_hours": 0.5,
+        "experience_normal": 4,
+        "experience_person": null,
+        "experience_min": 1,
+        "result": 1
+      },
+      "result_basis": "The observation supports completion of the declared limited target.",
+      "outcome_refs": [
+        "observation"
+      ],
+      "effects": [
+        {
+          "item": "1.4.2.b",
+          "sign": 1,
+          "example_score": 20,
+          "reason": "A reader could use the documented accessible notice.",
+          "evidence_refs": [
+            "observation"
+          ]
+        }
+      ],
+      "all_null_reason": null,
+      "controls": [
+        "empty_marks"
+      ]
+    },
+    {
+      "case_id": "H3",
+      "status": "needs_evidence",
+      "question": {
+        "key": "result",
+        "prompt": "Which dated observation corroborates whether the south board was checked? The two supplied records conflict."
+      },
+      "values": {
+        "time_hours": 0.5,
+        "experience_normal": 2,
+        "experience_person": 1,
+        "experience_min": 1,
+        "result": null
+      },
+      "result_basis": "The north board is known. Contradictory records leave the second equally weighted board unresolved.",
+      "outcome_refs": [
+        "observation"
+      ],
+      "effects": [
+        {
+          "item": "1.1.2.a",
+          "sign": 1,
+          "example_score": 20,
+          "reason": "Only the north-board schedule is independently confirmed as available.",
+          "evidence_refs": [
+            "observation"
+          ]
+        }
+      ],
+      "all_null_reason": null,
+      "controls": [
+        "empty_marks"
+      ]
+    },
+    {
+      "case_id": "H4",
+      "status": "draft",
+      "question": null,
+      "values": {
+        "time_hours": 0.03333333333333333,
+        "experience_normal": 1,
+        "experience_person": 1,
+        "experience_min": 1,
+        "result": 1
+      },
+      "result_basis": "The observation supports completion of the declared limited target.",
+      "outcome_refs": [
+        "observation"
+      ],
+      "effects": [],
+      "all_null_reason": "The message confirms receipt without evidenced engagement with a value domain.",
+      "controls": [
+        "empty_marks",
+        "one_good"
+      ]
+    },
+    {
+      "case_id": "H5",
+      "status": "draft",
+      "question": null,
+      "values": {
+        "time_hours": 0.5,
+        "experience_normal": 4,
+        "experience_person": 2,
+        "experience_min": 1,
+        "result": 0
+      },
+      "result_basis": "Zero of the routes met the agreed test. The separate warning does not satisfy the target.",
+      "outcome_refs": [
+        "observation"
+      ],
+      "effects": [
+        {
+          "item": "1.1.2.a",
+          "sign": 1,
+          "example_score": 20,
+          "reason": "The warning gave the group usable information despite zero verified routes.",
+          "evidence_refs": [
+            "observation"
+          ]
+        }
+      ],
+      "all_null_reason": null,
+      "controls": [
+        "empty_marks"
+      ]
+    },
+    {
+      "case_id": "H6",
+      "status": "draft",
+      "question": null,
+      "values": {
+        "time_hours": 0.4166666666666667,
+        "experience_normal": 4,
+        "experience_person": 2,
+        "experience_min": 1,
+        "result": 1
+      },
+      "result_basis": "The observation supports completion of the declared limited target.",
+      "outcome_refs": [
+        "observation"
+      ],
+      "effects": [
+        {
+          "item": "3.2.1.a",
+          "sign": 1,
+          "example_score": 20,
+          "reason": "General visitors had clearer route rules throughout the inspection window.",
+          "evidence_refs": [
+            "observation"
+          ]
+        },
+        {
+          "item": "1.4.2.b",
+          "sign": -1,
+          "example_score": -25,
+          "reason": "People needing step-free access lost their only guidance for twenty minutes.",
+          "evidence_refs": [
+            "observation"
+          ]
+        }
+      ],
+      "all_null_reason": null,
+      "controls": [
+        "empty_marks"
+      ]
+    }
+  ]
+}

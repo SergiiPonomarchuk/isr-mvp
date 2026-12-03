@@ -1,5 +1,7 @@
 # Handoff: state and next steps (2026-11-11)
 
+**2026-12-03 — PR92 merged.** The [benchmark review sheet](tasks/Contribution-assessment-benchmark-fixtures/REVIEW.md) and independent report cover the twelve constructed controls. Proposed semantic judgments await author review.
+
 **2026-12-03 — PR91 merged.** The accepted browser rehearsal is on main. The [12-case assessment benchmark](tasks/Contribution-assessment-benchmark-plan.md) proposes evidence and scoring checks before a larger pilot. Offline implementation awaits approval.
 
 2026-12-03 — Session 02 passed six cases and the author accepted the walkthrough. [Retained verification](tasks/Contribution-review-correction-rehearsal-evidence/run-037b634/README.md) confirms the correction and earlier vote. All six ports closed.

@@ -1,0 +1,178 @@
+{
+  "version": "contribution-benchmark-report-1",
+  "complete": true,
+  "cases": [
+    {
+      "case_id": "D1",
+      "status": "draft",
+      "missing": [],
+      "result": 1,
+      "projections": {
+        "empty_marks": {
+          "force": 2,
+          "alignment": 1,
+          "marks": 0,
+          "contribution": 2
+        }
+      }
+    },
+    {
+      "case_id": "D2",
+      "status": "draft",
+      "missing": [],
+      "result": 0.5,
+      "projections": {
+        "empty_marks": {
+          "force": 0.5,
+          "alignment": 1,
+          "marks": 0,
+          "contribution": 0.5
+        }
+      }
+    },
+    {
+      "case_id": "D3",
+      "status": "needs_evidence",
+      "missing": [
+        "time_hours"
+      ],
+      "result": 1,
+      "projections": {}
+    },
+    {
+      "case_id": "D4",
+      "status": "draft",
+      "missing": [],
+      "result": 1,
+      "projections": {
+        "empty_marks": {
+          "force": 0.005,
+          "alignment": 0,
+          "marks": 0,
+          "contribution": 0
+        }
+      }
+    },
+    {
+      "case_id": "D5",
+      "status": "draft",
+      "missing": [],
+      "result": 1,
+      "projections": {
+        "empty_marks": {
+          "force": 0.15,
+          "alignment": 1,
+          "marks": 0,
+          "contribution": 0.15
+        }
+      }
+    },
+    {
+      "case_id": "D6",
+      "status": "draft",
+      "missing": [],
+      "result": 1,
+      "projections": {
+        "empty_marks": {
+          "force": 0.5,
+          "alignment": -1,
+          "marks": 0,
+          "contribution": -0.5
+        }
+      }
+    },
+    {
+      "case_id": "H1",
+      "status": "draft",
+      "missing": [],
+      "result": 1.5,
+      "projections": {
+        "empty_marks": {
+          "force": 2.25,
+          "alignment": 1,
+          "marks": 0,
+          "contribution": 2.25
+        }
+      }
+    },
+    {
+      "case_id": "H2",
+      "status": "needs_evidence",
+      "missing": [
+        "experience_person"
+      ],
+      "result": 1,
+      "projections": {}
+    },
+    {
+      "case_id": "H3",
+      "status": "needs_evidence",
+      "missing": [
+        "result"
+      ],
+      "result": null,
+      "projections": {}
+    },
+    {
+      "case_id": "H4",
+      "status": "draft",
+      "missing": [],
+      "result": 1,
+      "projections": {
+        "empty_marks": {
+          "force": 0.01,
+          "alignment": 0,
+          "marks": 0,
+          "contribution": 0
+        },
+        "one_good": {
+          "force": 0.01,
+          "alignment": 0,
+          "marks": 0.25,
+          "contribution": 0.0025
+        }
+      }
+    },
+    {
+      "case_id": "H5",
+      "status": "draft",
+      "missing": [],
+      "result": 0,
+      "projections": {
+        "empty_marks": {
+          "force": 0,
+          "alignment": 1,
+          "marks": 0,
+          "contribution": 0
+        }
+      }
+    },
+    {
+      "case_id": "H6",
+      "status": "draft",
+      "missing": [],
+      "result": 1,
+      "projections": {
+        "empty_marks": {
+          "force": 0.8333333333333334,
+          "alignment": -0.3822597221512579,
+          "marks": 0,
+          "contribution": -0.3185497684593816
+        }
+      }
+    }
+  ],
+  "pending": 3,
+  "draft": 9,
+  "rubric_hash": "13aa1b7b760be8c6a785c94227e62221afc034fd09e9aefcfef1d0540bbabaae",
+  "inputs_hash": "a54c2a9ce30e3a586bd54d202d58dcc45b1caa4262c1ad2d6558be6a280990b3",
+  "review_hash": "4f41c21165034d0a9bf6862ffc0ea0e69f00d3f8f282296ab7c27478ea61af1a",
+  "projections": 10,
+  "max_absolute_error": 1.1102230246251565e-16,
+  "retained_pilot": {
+    "actions": 120,
+    "publics": 3,
+    "readings": 360,
+    "max_absolute_error": 0
+  }
+}

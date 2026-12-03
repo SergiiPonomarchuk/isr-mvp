@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+**2026-12-03 — PR92 merged.** The [benchmark review sheet](tasks/Contribution-assessment-benchmark-fixtures/REVIEW.md) and independent report cover the twelve constructed controls. Proposed semantic judgments await author review.
+
 **2026-12-03 — PR91 merged.** The accepted browser rehearsal is on main. The [12-case assessment benchmark](tasks/Contribution-assessment-benchmark-plan.md) proposes evidence and scoring checks before a larger pilot. Offline implementation awaits approval.
 
 **2026-12-03 — Rehearsal implementation.** The [contract](tasks/Contribution-review-correction-rehearsal-implementation.md) covers the isolated browser, native journal and independent verification. Offline admission checks precede the single emulator rehearsal.
