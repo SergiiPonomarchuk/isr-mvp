@@ -2,7 +2,7 @@
 
 ## Current execution map - 2026-12-03
 
-PR85 merged on main `c79f2bc`. Node and Python CI passed. Earlier checkpoints are historical.
+PR87 merged on main `f18cb91`. Node and Python CI passed. Earlier checkpoints are historical.
 
 | Track | Delivered now | Remaining gate |
 |---|---|---|
@@ -13,7 +13,7 @@ PR85 merged on main `c79f2bc`. Node and Python CI passed. Earlier checkpoints ar
 | Population | C1/C2 tiny publication and C3a compatibility engineering evidence | PR68 offline E2 plan unmerged/unapproved; C3b/C3c capacity/source/readers/restore remain gated |
 | D2/live release | Existing author-guided prototype | Authentication, write authorization, source ownership, backup/restore and author-controlled migration/deploy |
 
-**Current Contribution gate** — Review the offline [implementation contract](tasks/Contribution-review-queue-implementation.md) and [worked example](tasks/Contribution-review-queue-example.md). Any emulator or UI integration needs its own scope.
+**Current Contribution gate** — Review the [correction policy](tasks/Contribution-correction-policy.md), covering holds, resolutions and future Check availability. The offline queue is merged. Emulator and UI integration remain a separate scope.
 
 Parallel backlog tracks are independent decisions, not authorization for agent delegation or execution: PR68 performance/E2; new-X schema/data/direct-recovery policy; C3 population readers/SDK/restore; D2 access. PD-10 automatic closure/continuing feedback and the bounded synthetic capture writer are implemented; real authentication and correction/reopen/cancel policies remain separate. Captured completion is a claim, not proof of outcome.
 

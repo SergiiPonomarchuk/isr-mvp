@@ -1,3 +1,7 @@
+## 2026-12-03 — Proposed Contribution correction policy
+
+The [policy](specs/tasks/Contribution-correction-policy.md) covers disputed evidence, reviewer holds and effective dates for revised assessments. Earlier votes retain their recorded results.
+
 ## 2026-12-03 — Offline Contribution review queue
 
 Implemented source-bound assessment of multiple synthetic actions, targeted evidence questions, atomic per-item decisions and independent report triage. Complete current coverage enables a future preview. The example verifies zero Contribution, mark add/remove and compatibility with the retained earlier vote. [Contract](specs/tasks/Contribution-review-queue-implementation.md).
