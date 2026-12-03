@@ -139,7 +139,7 @@ def supervise(plan_file):
                FIRESTORE_EMULATOR_HOST="127.0.0.1:8080", GOOGLE_APPLICATION_CREDENTIALS=str(runtime / "forbidden.json"),
                NODE_PATH="C:/isr-mvp/functions/node_modules", JAVA_TOOL_OPTIONS="-Xmx1g -Djava.io.tmpdir=" + str(runtime / "java-temp"),
                XDG_CONFIG_HOME=str(runtime / "cli-config"), TMP=str(runtime / "temp"), TEMP=str(runtime / "temp"),
-               FIREBASE_CLI_DISABLE_USAGE_REPORTING="1", NO_UPDATE_NOTIFIER="1", CI="1", PYTHONDONTWRITEBYTECODE="1")
+               FIREBASE_CLI_DISABLE_USAGE_REPORTING="1", START_LOGGING_EMULATOR="true", NO_UPDATE_NOTIFIER="1", CI="1", PYTHONDONTWRITEBYTECODE="1")
     report = {"status": "starting", "session_id": SESSION, "commit": plan["commit"], "cases": [],
               "provider_calls": 0, "live_writes": 0, "supervisor_pid": os.getpid(), "outer_deadline": control.outer_wall}
     emulator = server = None
