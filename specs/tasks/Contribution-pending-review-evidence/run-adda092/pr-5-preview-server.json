@@ -1,0 +1,43 @@
+{
+  "case_id": "pr-5-preview",
+  "status": "passed",
+  "race": null,
+  "independent": {
+    "complete": true,
+    "records": 60,
+    "assessments": 4,
+    "generations": 4,
+    "max_absolute_error": 0,
+    "journals_verified": true,
+    "totals": {
+      "reads": 824,
+      "writes": 74,
+      "bytes": 134105,
+      "commits": 48
+    },
+    "paths": 64,
+    "api_calls": 37,
+    "mutations": 16,
+    "peak_python_rss": 25538560
+  },
+  "case": {
+    "deadline": 1796285754764,
+    "reads": 207,
+    "writes": 3,
+    "bytes": 2957,
+    "commits": 2,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 824,
+    "writes": 74,
+    "bytes": 134105,
+    "commits": 48
+  },
+  "paths": 64,
+  "api_calls": 37,
+  "mutations": 16,
+  "max_request": 4811,
+  "max_document": 3743,
+  "rss": 113324032
+}

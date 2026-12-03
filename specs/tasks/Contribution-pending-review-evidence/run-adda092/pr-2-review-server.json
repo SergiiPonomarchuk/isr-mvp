@@ -1,0 +1,43 @@
+{
+  "case_id": "pr-2-review",
+  "status": "passed",
+  "race": null,
+  "independent": {
+    "complete": true,
+    "records": 32,
+    "assessments": 0,
+    "generations": 0,
+    "max_absolute_error": 0,
+    "journals_verified": true,
+    "totals": {
+      "reads": 192,
+      "writes": 32,
+      "bytes": 91211,
+      "commits": 29
+    },
+    "paths": 33,
+    "api_calls": 7,
+    "mutations": 3,
+    "peak_python_rss": 23732224
+  },
+  "case": {
+    "deadline": 1796285742940,
+    "reads": 73,
+    "writes": 0,
+    "bytes": 0,
+    "commits": 0,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 192,
+    "writes": 32,
+    "bytes": 91211,
+    "commits": 29
+  },
+  "paths": 33,
+  "api_calls": 7,
+  "mutations": 3,
+  "max_request": 3965,
+  "max_document": 3743,
+  "rss": 108851200
+}

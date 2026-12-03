@@ -1,0 +1,43 @@
+{
+  "case_id": "pr-7-human",
+  "status": "passed",
+  "race": null,
+  "independent": {
+    "complete": true,
+    "records": 80,
+    "assessments": 7,
+    "generations": 7,
+    "max_absolute_error": 0,
+    "journals_verified": true,
+    "totals": {
+      "reads": 1479,
+      "writes": 102,
+      "bytes": 163208,
+      "commits": 62
+    },
+    "paths": 84,
+    "api_calls": 91,
+    "mutations": 25,
+    "peak_python_rss": 26415104
+  },
+  "case": {
+    "deadline": 1796289241964,
+    "reads": 459,
+    "writes": 28,
+    "bytes": 29103,
+    "commits": 14,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 1479,
+    "writes": 102,
+    "bytes": 163208,
+    "commits": 62
+  },
+  "paths": 84,
+  "api_calls": 91,
+  "mutations": 25,
+  "max_request": 4811,
+  "max_document": 3743,
+  "rss": 95731712
+}

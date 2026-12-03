@@ -1,0 +1,11 @@
+{
+  "version": "pending-action-review-1",
+  "review_id": "pending_comment_author_20261203",
+  "reviewer": "author",
+  "scope": "captured_pending_one",
+  "import_witness_hash": "b95c83b191d0e7ee6a7da1494137e6a6f40cf8b995f97bc2d28233c12323632e",
+  "base_review_hash": "173c8a7da2677686b3d420438451ef1d4293779dba4b7b5353d2580c716105e5",
+  "card_hash": "42e8bf07893710c3da77189558441c2960a351a132c5dbf7bc1fe6b3c6a19fa4",
+  "report_decision_hash": "1ea14fb983c9f76829dc468737ddb1600e1de3fe0fc5478ca8166537c1bf577d",
+  "reviewed_at": "2026-12-03T07:54:18.405Z"
+}

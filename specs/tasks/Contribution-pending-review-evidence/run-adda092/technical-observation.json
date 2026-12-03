@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-03T08:14:58.485229+00:00",
+  "url": "http://127.0.0.1:5840/main.html?emulator=1&pending_review_fixture=1",
+  "free_ram_gib": 3.1444435119628906,
+  "status": "passed_read_only",
+  "served_main_matches": true,
+  "project": "demo-contribution-pending-review",
+  "firestore_host": "127.0.0.1:8080",
+  "source_status": "pending_review",
+  "queue": {
+    "actions": 1,
+    "reports": 1
+  },
+  "earlier_winner": 0,
+  "expires_utc": "2026-12-03T09:14:01.964000+00:00",
+  "expires_kyiv": "2026-12-03T11:14:01.964000+02:00"
+}

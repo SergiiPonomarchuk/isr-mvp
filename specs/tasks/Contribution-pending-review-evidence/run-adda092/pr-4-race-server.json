@@ -1,0 +1,59 @@
+{
+  "case_id": "pr-4-race",
+  "status": "passed",
+  "race": {
+    "order": "actual_concurrent",
+    "results": [
+      {
+        "status": "fulfilled",
+        "value": {
+          "assessment_id": "automated_race_assessment_1",
+          "source_epoch": "automated_race_source_0",
+          "decision_id": "decision_automated_race"
+        }
+      },
+      {
+        "status": "rejected",
+        "code": "10"
+      }
+    ]
+  },
+  "independent": {
+    "complete": true,
+    "records": 58,
+    "assessments": 4,
+    "generations": 3,
+    "max_absolute_error": 0,
+    "journals_verified": true,
+    "totals": {
+      "reads": 617,
+      "writes": 71,
+      "bytes": 131148,
+      "commits": 46
+    },
+    "paths": 61,
+    "api_calls": 28,
+    "mutations": 12,
+    "peak_python_rss": 24309760
+  },
+  "case": {
+    "deadline": 1796285747333,
+    "reads": 292,
+    "writes": 31,
+    "bytes": 31421,
+    "commits": 13,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 617,
+    "writes": 71,
+    "bytes": 131148,
+    "commits": 46
+  },
+  "paths": 61,
+  "api_calls": 28,
+  "mutations": 12,
+  "max_request": 4811,
+  "max_document": 3743,
+  "rss": 112390144
+}

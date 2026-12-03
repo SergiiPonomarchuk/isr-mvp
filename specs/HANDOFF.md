@@ -1,5 +1,25 @@
 # Handoff: state and next steps (2026-11-11)
 
+
+## Current checkpoint: pending-action review accepted and stopped, 2026-12-03
+
+- Author explicitly confirmed all good. Read-only stored observation verified human source2/currentassessment3/4members/5actions, newcomment markremoved/Contribution0, reportreviewed_no_change/rawpending, closedwork/openfeedback and exact earlier vote/generation/winner0. Existing parent performed final independent audit and shutdown. [Evidence](tasks/Contribution-pending-review-evidence/run-adda092/README.md).
+- All6actualcasespassedonce; final80native rows/7assessments/7generations error0, typedRPC/APIjournal chains/counters verified.1479reads102writes163208B62commits84paths91API25mutations; whole756.003s/originalcapsheld/all6ports independentlyclosed. Author manual UI accepted; browsertools failed beforeconnection/no automated render/keyboard/viewport claim. Session complete/spent, NEVERrestart.
+-42rawhash-boundfiles retained and offline verifier added. Next final exact-head fullCI/rawGitblobhashes/PR85ready, then author explicit merge only. No provider/deploy/liveC/math/source/oldfourcardchange;16Values deferred/Cdetachedunchanged. Standalone handoff current. Admission marked complete_spent; original admitted copy/evidence immutable.
+
+
+## Current checkpoint: exact pending card approved; SDK admission preparation, 2026-12-03
+
+- Author approved exact new card/synthetic estimates/report no-change decision. Separate review digest5f875200c29980c8a2eeada869f86f6bc22e46fa24af5c43ac8da3a818609e56; original JSON/hashes unchanged. [Contract](tasks/Contribution-pending-action-review-implementation.md) now has complete six-case/native audit/server/supervisor preparation.
+-13focused Node/5Python pass; full-row error0 and offline schedule2273reads326writes621595bytes146commits/244API56mutations. New source-pinned admission needs exact-head full freshCI and host recheck, thenONE approved session6x120s+60minhuman/90minouter. Initial2.966GiBfreeRAM/allportsclosed; recheck before launch. No actualsession yet/provider0/oldspent/16Valuesdeferred/Ccheckoutunchanged.
+
+
+## Current checkpoint: PR84 merged; pending review semantic gate, 2026-12-03
+
+- Author merged PR84 and approved integration sections3-8. Main7203bbf72021dcacf01b5c35751e913124c42485 equals reviewed tree; main Node/Python CI passed. New branch codex/contribution-pending-review.
+- [Implementation/strict schemas](tasks/Contribution-pending-action-review-implementation.md): pinned native import, delta intake/authority/source projection and separate report triage, new-comment marks/current-head preview/old-vote freeze. Default-off actual-renderer UI/native adapters prepared; ten focused Node/five independent Python pass, real proposal intake error0.
+- [One complete draft packet](tasks/Contribution-pending-review-fixtures/REVIEW.md) needs author semantic acceptance of NEW synthetic magnitude estimates/all-null classification and report no-change decision. SDK admission awaiting_author_review; no real C/publication/SDK/browser/provider/live action. After acceptance finish runtime inventory/native audit/supervisor/pins/fullCI/host gates, then ONE approved six-case+60minhuman/90minouter session. Old admissions remain spent;16Values deferred; standalone handoff current.
+
 ## Current checkpoint: PR83 merged; pending-action review plan, 2026-12-03
 
 - PR83 merged d705cb855549d429b546e8b5c34e3d1380c1a34d; reviewed tree equal/main Node+Python CI passed. Original8case and accepted human continuation are complete/spent/portsclosed; evidence and original first-supervisor lifetime limitation remain preserved.

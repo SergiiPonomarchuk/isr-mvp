@@ -1,0 +1,43 @@
+{
+  "case_id": "pr-1-import",
+  "status": "passed",
+  "race": null,
+  "independent": {
+    "complete": true,
+    "records": 32,
+    "assessments": 0,
+    "generations": 0,
+    "max_absolute_error": 0,
+    "journals_verified": true,
+    "totals": {
+      "reads": 119,
+      "writes": 32,
+      "bytes": 91211,
+      "commits": 29
+    },
+    "paths": 32,
+    "api_calls": 3,
+    "mutations": 0,
+    "peak_python_rss": 24018944
+  },
+  "case": {
+    "deadline": 1796285733646,
+    "reads": 119,
+    "writes": 32,
+    "bytes": 91211,
+    "commits": 29,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 119,
+    "writes": 32,
+    "bytes": 91211,
+    "commits": 29
+  },
+  "paths": 32,
+  "api_calls": 3,
+  "mutations": 0,
+  "max_request": 3965,
+  "max_document": 3743,
+  "rss": 108380160
+}

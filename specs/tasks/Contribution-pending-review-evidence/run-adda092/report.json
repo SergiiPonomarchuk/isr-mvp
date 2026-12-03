@@ -1,0 +1,343 @@
+{
+  "session_id": "pending_review_ui_20261203_01",
+  "source_commit": "adda092b5c2993af7d7d42ed089631a5f3250d33",
+  "cases": [
+    {
+      "case_id": "pr-1-import",
+      "status": "passed",
+      "race": null,
+      "independent": {
+        "complete": true,
+        "records": 32,
+        "assessments": 0,
+        "generations": 0,
+        "max_absolute_error": 0,
+        "journals_verified": true,
+        "totals": {
+          "reads": 119,
+          "writes": 32,
+          "bytes": 91211,
+          "commits": 29
+        },
+        "paths": 32,
+        "api_calls": 3,
+        "mutations": 0,
+        "peak_python_rss": 24018944
+      },
+      "case": {
+        "deadline": 1796285733646,
+        "reads": 119,
+        "writes": 32,
+        "bytes": 91211,
+        "commits": 29,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 119,
+        "writes": 32,
+        "bytes": 91211,
+        "commits": 29
+      },
+      "paths": 32,
+      "api_calls": 3,
+      "mutations": 0,
+      "max_request": 3965,
+      "max_document": 3743,
+      "rss": 108380160
+    },
+    {
+      "case_id": "pr-2-review",
+      "status": "passed",
+      "race": null,
+      "independent": {
+        "complete": true,
+        "records": 32,
+        "assessments": 0,
+        "generations": 0,
+        "max_absolute_error": 0,
+        "journals_verified": true,
+        "totals": {
+          "reads": 192,
+          "writes": 32,
+          "bytes": 91211,
+          "commits": 29
+        },
+        "paths": 33,
+        "api_calls": 7,
+        "mutations": 3,
+        "peak_python_rss": 23732224
+      },
+      "case": {
+        "deadline": 1796285742940,
+        "reads": 73,
+        "writes": 0,
+        "bytes": 0,
+        "commits": 0,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 192,
+        "writes": 32,
+        "bytes": 91211,
+        "commits": 29
+      },
+      "paths": 33,
+      "api_calls": 7,
+      "mutations": 3,
+      "max_request": 3965,
+      "max_document": 3743,
+      "rss": 108851200
+    },
+    {
+      "case_id": "pr-3-publish",
+      "status": "passed",
+      "race": null,
+      "independent": {
+        "complete": true,
+        "records": 38,
+        "assessments": 1,
+        "generations": 1,
+        "max_absolute_error": 0,
+        "journals_verified": true,
+        "totals": {
+          "reads": 325,
+          "writes": 40,
+          "bytes": 99727,
+          "commits": 33
+        },
+        "paths": 39,
+        "api_calls": 13,
+        "mutations": 5,
+        "peak_python_rss": 24313856
+      },
+      "case": {
+        "deadline": 1796285744548,
+        "reads": 133,
+        "writes": 8,
+        "bytes": 8516,
+        "commits": 4,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 325,
+        "writes": 40,
+        "bytes": 99727,
+        "commits": 33
+      },
+      "paths": 39,
+      "api_calls": 13,
+      "mutations": 5,
+      "max_request": 4778,
+      "max_document": 3743,
+      "rss": 110264320
+    },
+    {
+      "case_id": "pr-4-race",
+      "status": "passed",
+      "race": {
+        "order": "actual_concurrent",
+        "results": [
+          {
+            "status": "fulfilled",
+            "value": {
+              "assessment_id": "automated_race_assessment_1",
+              "source_epoch": "automated_race_source_0",
+              "decision_id": "decision_automated_race"
+            }
+          },
+          {
+            "status": "rejected",
+            "code": "10"
+          }
+        ]
+      },
+      "independent": {
+        "complete": true,
+        "records": 58,
+        "assessments": 4,
+        "generations": 3,
+        "max_absolute_error": 0,
+        "journals_verified": true,
+        "totals": {
+          "reads": 617,
+          "writes": 71,
+          "bytes": 131148,
+          "commits": 46
+        },
+        "paths": 61,
+        "api_calls": 28,
+        "mutations": 12,
+        "peak_python_rss": 24309760
+      },
+      "case": {
+        "deadline": 1796285747333,
+        "reads": 292,
+        "writes": 31,
+        "bytes": 31421,
+        "commits": 13,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 617,
+        "writes": 71,
+        "bytes": 131148,
+        "commits": 46
+      },
+      "paths": 61,
+      "api_calls": 28,
+      "mutations": 12,
+      "max_request": 4811,
+      "max_document": 3743,
+      "rss": 112390144
+    },
+    {
+      "case_id": "pr-5-preview",
+      "status": "passed",
+      "race": null,
+      "independent": {
+        "complete": true,
+        "records": 60,
+        "assessments": 4,
+        "generations": 4,
+        "max_absolute_error": 0,
+        "journals_verified": true,
+        "totals": {
+          "reads": 824,
+          "writes": 74,
+          "bytes": 134105,
+          "commits": 48
+        },
+        "paths": 64,
+        "api_calls": 37,
+        "mutations": 16,
+        "peak_python_rss": 25538560
+      },
+      "case": {
+        "deadline": 1796285754764,
+        "reads": 207,
+        "writes": 3,
+        "bytes": 2957,
+        "commits": 2,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 824,
+        "writes": 74,
+        "bytes": 134105,
+        "commits": 48
+      },
+      "paths": 64,
+      "api_calls": 37,
+      "mutations": 16,
+      "max_request": 4811,
+      "max_document": 3743,
+      "rss": 113324032
+    },
+    {
+      "case_id": "pr-6-audit",
+      "status": "passed",
+      "race": null,
+      "independent": {
+        "complete": true,
+        "records": 60,
+        "assessments": 4,
+        "generations": 4,
+        "max_absolute_error": 0,
+        "journals_verified": true,
+        "totals": {
+          "reads": 1020,
+          "writes": 74,
+          "bytes": 134105,
+          "commits": 48
+        },
+        "paths": 64,
+        "api_calls": 42,
+        "mutations": 17,
+        "peak_python_rss": 25169920
+      },
+      "case": {
+        "deadline": 1796285758662,
+        "reads": 196,
+        "writes": 0,
+        "bytes": 0,
+        "commits": 0,
+        "status": "passed"
+      },
+      "total": {
+        "reads": 1020,
+        "writes": 74,
+        "bytes": 134105,
+        "commits": 48
+      },
+      "paths": 64,
+      "api_calls": 42,
+      "mutations": 17,
+      "max_request": 4811,
+      "max_document": 3743,
+      "rss": 112574464
+    }
+  ],
+  "status": "review_finished",
+  "provider_calls": 0,
+  "live_writes": 0,
+  "started_at": 1796285598.3941317,
+  "outer_deadline": 1796290998.3941317,
+  "api_peak_rss": 115445760,
+  "client_peak_rss": 47607808,
+  "owned_processes": {
+    "supervisor": 26184,
+    "emulator": 34952,
+    "server": 25356,
+    "last_client": 12812
+  },
+  "artifact_bytes": 2288532,
+  "active_case": "pr-6-audit",
+  "human_deadline": 1796289241.9644063,
+  "stored_audit": {
+    "case_id": "pr-7-human",
+    "status": "passed",
+    "race": null,
+    "independent": {
+      "complete": true,
+      "records": 80,
+      "assessments": 7,
+      "generations": 7,
+      "max_absolute_error": 0,
+      "journals_verified": true,
+      "totals": {
+        "reads": 1479,
+        "writes": 102,
+        "bytes": 163208,
+        "commits": 62
+      },
+      "paths": 84,
+      "api_calls": 91,
+      "mutations": 25,
+      "peak_python_rss": 26415104
+    },
+    "case": {
+      "deadline": 1796289241964,
+      "reads": 459,
+      "writes": 28,
+      "bytes": 29103,
+      "commits": 14,
+      "status": "passed"
+    },
+    "total": {
+      "reads": 1479,
+      "writes": 102,
+      "bytes": 163208,
+      "commits": 62
+    },
+    "paths": 84,
+    "api_calls": 91,
+    "mutations": 25,
+    "max_request": 4811,
+    "max_document": 3743,
+    "rss": 95731712
+  },
+  "unrun": [],
+  "ports_closed": true,
+  "human_accepted": true,
+  "elapsed_seconds": 756.0030159950256
+}

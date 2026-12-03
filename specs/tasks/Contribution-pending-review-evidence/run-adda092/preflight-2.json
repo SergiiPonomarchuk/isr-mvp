@@ -1,0 +1,101 @@
+{
+  "cases": [
+    {
+      "case_id": "pr-1-import",
+      "reads": 119,
+      "writes": 32,
+      "bytes": 91211,
+      "commits": 29,
+      "reserved_reads": 247,
+      "reserved_writes": 64,
+      "reserved_bytes": 156747,
+      "reserved_commits": 41
+    },
+    {
+      "case_id": "pr-2-review",
+      "reads": 73,
+      "writes": 0,
+      "bytes": 0,
+      "commits": 0,
+      "reserved_reads": 201,
+      "reserved_writes": 32,
+      "reserved_bytes": 65536,
+      "reserved_commits": 12
+    },
+    {
+      "case_id": "pr-3-publish",
+      "reads": 133,
+      "writes": 8,
+      "bytes": 8516,
+      "commits": 4,
+      "reserved_reads": 261,
+      "reserved_writes": 40,
+      "reserved_bytes": 74052,
+      "reserved_commits": 16
+    },
+    {
+      "case_id": "pr-4-race",
+      "reads": 290,
+      "writes": 31,
+      "bytes": 31512,
+      "commits": 13,
+      "reserved_reads": 418,
+      "reserved_writes": 63,
+      "reserved_bytes": 97048,
+      "reserved_commits": 25
+    },
+    {
+      "case_id": "pr-5-preview",
+      "reads": 208,
+      "writes": 3,
+      "bytes": 2957,
+      "commits": 2,
+      "reserved_reads": 336,
+      "reserved_writes": 35,
+      "reserved_bytes": 68493,
+      "reserved_commits": 14
+    },
+    {
+      "case_id": "pr-6-audit",
+      "reads": 197,
+      "writes": 0,
+      "bytes": 0,
+      "commits": 0,
+      "reserved_reads": 325,
+      "reserved_writes": 32,
+      "reserved_bytes": 65536,
+      "reserved_commits": 12
+    },
+    {
+      "case_id": "pr-7-human",
+      "reads": 357,
+      "writes": 28,
+      "bytes": 28647,
+      "commits": 14,
+      "reserved_reads": 485,
+      "reserved_writes": 60,
+      "reserved_bytes": 94183,
+      "reserved_commits": 26
+    }
+  ],
+  "totals": {
+    "reads": 2273,
+    "writes": 326,
+    "bytes": 621595,
+    "commits": 146
+  },
+  "calls_reserved": 244,
+  "mutations_reserved": 56,
+  "max_in": 330,
+  "max_out": 15335,
+  "paths": 85,
+  "max_request": 4811,
+  "max_document": 3743,
+  "runtime_versions": {
+    "node": "22.14.0",
+    "firestore": "7.11.6",
+    "protobuf_sha256": "d41daabad1fe56444361bb8bb5963a0184161851452c3a9b17b92429ce6f1b10"
+  },
+  "network_calls": 0,
+  "independent_full_rows": true
+}

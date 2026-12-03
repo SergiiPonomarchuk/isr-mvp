@@ -1,0 +1,43 @@
+{
+  "case_id": "pr-3-publish",
+  "status": "passed",
+  "race": null,
+  "independent": {
+    "complete": true,
+    "records": 38,
+    "assessments": 1,
+    "generations": 1,
+    "max_absolute_error": 0,
+    "journals_verified": true,
+    "totals": {
+      "reads": 325,
+      "writes": 40,
+      "bytes": 99727,
+      "commits": 33
+    },
+    "paths": 39,
+    "api_calls": 13,
+    "mutations": 5,
+    "peak_python_rss": 24313856
+  },
+  "case": {
+    "deadline": 1796285744548,
+    "reads": 133,
+    "writes": 8,
+    "bytes": 8516,
+    "commits": 4,
+    "status": "passed"
+  },
+  "total": {
+    "reads": 325,
+    "writes": 40,
+    "bytes": 99727,
+    "commits": 33
+  },
+  "paths": 39,
+  "api_calls": 13,
+  "mutations": 5,
+  "max_request": 4778,
+  "max_document": 3743,
+  "rss": 110264320
+}

@@ -46,3 +46,6 @@ specs/tasks/Contribution-source-history-fixtures/*.json -text
 specs/tasks/Contribution-source-history-evidence/**/*.json -text
 specs/tasks/Contribution-source-history-evidence/*.json -text
 specs/tasks/Contribution-source-history-evidence/** -text
+
+# Preserve exact pending-review native admission and retained evidence bytes.
+specs/tasks/Contribution-pending-review-evidence/** -text

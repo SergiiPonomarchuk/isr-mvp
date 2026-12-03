@@ -1,5 +1,14 @@
 # ISR MVP specification (index)
 
+
+Current checkpoint (2026-12-03): [Pending-action local review accepted](tasks/Contribution-pending-review-evidence/run-adda092/README.md):6actualcases + author manual UI,80native rows/7assessments/7generations/error0/journals verified; allportsclosed/sessionSPENT. Final evidence-head CI/readiness/explicit merge PR85 next. No provider/live/deploy change.
+
+
+Current checkpoint (2026-12-03): author accepted the [exact new packet](tasks/Contribution-pending-review-fixtures/REVIEW.md); [runtime/native audit contract](tasks/Contribution-pending-action-review-implementation.md) and one source-pinned admission prepared.13focused Node/5Python/full offline inventory pass; exact-head freshCI/host recheck before ONE approved6case+human session. No actual session/provider/live change yet.
+
+
+Current checkpoint (2026-12-03): PR84 merged/main CI passed; sections3-8 implementation authorized. [Pending-review code/schema](tasks/Contribution-pending-action-review-implementation.md) and [one draft review packet](tasks/Contribution-pending-review-fixtures/REVIEW.md) prepared. Ten focused Node/five independent Python checks pass; separate author semantic acceptance precedes real publication/SDK session. No provider/live change.
+
 Current checkpoint (2026-12-03): PR83 merged d705cb8/main CI passed; all accepted sessions closed/spent. [New pending-action review plan](tasks/Contribution-pending-action-review-plan.md) separates the new comment from an evidence report, proposes a reviewed five-action source and finite local UI validation. Documentation only; exact new card/report approval and sections3-8 implementation/path/resource gates remain required.
 
 Current checkpoint (2026-12-03): [Assessed-history manual review accepted](tasks/Contribution-assessed-history-ui-evidence/review-497fc67/README.md); independent78row full source/math audit error0, verified carried totals and frozen vote/report/feedback flow. Owned services stopped/all6portsclosed, both sessions spent/no actual8case rerun. Final PR83evidence CI/readiness/explicit merge next; no live/provider change.
@@ -132,7 +141,7 @@ Current checkpoint: [M3 context correction](tasks/M3-context-contract-fix-propos
 | [02-data-model.md](02-data-model.md) | Collections, fields, invariants | PARTIAL | S0 batch 1 |
 | [03-relevance.md](03-relevance.md) | Relevance R = D, G, S, X | PARTIAL | S0 batch 1 |
 | [04-expertise.md](04-expertise.md) | Expertise E, canonical baseline and intended mr1 | PARTIAL; mr1 specified, not implemented | M3 |
-| [05-contribution.md](05-contribution.md) | Contribution C | local assessed-history accepted; pending-action review planned | Contribution |
+| [05-contribution.md](05-contribution.md) | Contribution C | local pending-action review accepted; production integration gated | Contribution |
 | [06-aggregation-and-voting.md](06-aggregation-and-voting.md) | Normalisation, member ISR, vote tally, options | PARTIAL | S0 batch 1 |
 | 07-analyzer.md | Issue Analyzer | planned | S0 batch 2 |
 | 08-values-subsystem.md | Values narratives, vectors, public VoV | planned | S0 batch 2 |
