@@ -1,3 +1,7 @@
+## 2026-12-03 — Proposed Contribution review and correction rehearsal
+
+The [emulator plan](specs/tasks/Contribution-review-correction-rehearsal-plan.md) covers evidence requests, reviewer holds, verified corrections, reload and an unchanged earlier vote. It specifies an isolated namespace and a bounded walkthrough.
+
 ## 2026-12-03 — Offline Contribution corrections
 
 Implemented the proposed correction workflow for constructed data. Holds affect Checks that need the disputed action. A verified replacement takes effect at its availability cutoff, while earlier generations retain their results. [Contract](specs/tasks/Contribution-correction-implementation.md).
