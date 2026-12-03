@@ -1,0 +1,15 @@
+{
+  "admission.json": "f6285780089ba4a8d3fb7c20263c29d25b7e898859eb4c8559e9ce9ea14216dc",
+  "api-journal.jsonl": "07755cd741ba85160db10f507f805b5a84afc2f2a22b2025df39564b120ea2ce",
+  "author-acceptance.json": "5be1f943ff8cbdb2ffdfd01ef55e15ea4dd17aab464bfca29164975b2b5d277c",
+  "automatic-readback.json": "71b7591e24861d5e80e598dcf45e43072196d1264eafbfc5cd5101741abd2fab",
+  "automatic-readback.json.verification": "a657d730baaee68232575f76cce2dc1d0ead15d1040e554d0366ca0a96d7da04",
+  "final-readback.json": "07640feeba667a9136250364cfc3d64f77a602c9d687918453e569b4b3e84df1",
+  "final-readback.json.verification": "5c589f8440ad3e5c37fff81f792c9c84136efa72231be3f4bc6b1c3443abdc98",
+  "human-ready.json": "c3eb14655b85871a4a40752be89a21f0bb93c76bf2906ec487091cd386dfaa6f",
+  "independent-close.json": "6a70381fc1cc5f4a4b5345fd240e4bebde490318f075ae54600e4008f1515825",
+  "inventory.json": "55f3314a523002c6936cd1d49e8541c62b3d2e7bd486e35c53071323c3b6be22",
+  "report.json": "d97a527c35b661a4bf878e67e39a2408cefe8bbddba72f728179d4beee2f2941",
+  "rpc-journal.jsonl": "129f999bf21ddca9fc6dfd9fd4e9ffa122adf96d19fe7b39cca361e26cf4f7cc",
+  "supervisor-events.jsonl": "bb31c7d734c794bfc1796062ab2a100e2b75f8e02e10acfa13ae1864d9ded7df"
+}

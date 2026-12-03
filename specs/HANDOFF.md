@@ -1,5 +1,9 @@
 # Handoff: state and next steps (2026-11-11)
 
+2026-12-03 — Session 02 passed six cases and the author accepted the walkthrough. [Retained verification](tasks/Contribution-review-correction-rehearsal-evidence/run-037b634/README.md) confirms the correction and earlier vote. All six ports closed.
+
+**2026-12-03 — Rehearsal implementation.** The [contract](tasks/Contribution-review-correction-rehearsal-implementation.md) covers the isolated browser, native journal and independent verification. Offline admission checks precede the single emulator rehearsal.
+
 **2026-12-03 — PR89 merged and passed main CI.** The [Contribution review and correction rehearsal](tasks/Contribution-review-correction-rehearsal-plan.md) proposes a bounded emulator session using the synthetic notice case. The access exception and rehearsal limits await author approval.
 
 **2026-12-03 — PR88 merged.** The [offline correction contract](tasks/Contribution-correction-implementation.md) and notice walkthrough verify scoped holds, release, replacement and frozen earlier results. The implementation is ready for review.

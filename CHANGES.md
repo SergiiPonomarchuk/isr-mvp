@@ -1,3 +1,11 @@
+## 2026-12-03 — Contribution rehearsal accepted
+
+Six automatic cases and the author’s browser walkthrough passed. Final emulator readback verified the correction and earlier vote. All owned ports closed.
+
+## 2026-12-03 — Contribution review and correction emulator fixture
+
+Added the local-only review and correction walkthrough, persisted journal, actor-bound receipts, cold reconstruction, independent verifier and bounded supervisor. [Contract](specs/tasks/Contribution-review-correction-rehearsal-implementation.md).
+
 ## 2026-12-03 — Proposed Contribution review and correction rehearsal
 
 The [emulator plan](specs/tasks/Contribution-review-correction-rehearsal-plan.md) covers evidence requests, reviewer holds, verified corrections, reload and an unchanged earlier vote. It specifies an isolated namespace and a bounded walkthrough.
