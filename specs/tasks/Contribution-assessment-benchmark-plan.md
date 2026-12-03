@@ -49,3 +49,5 @@ After author approval, turn these draft cases into machine-readable inputs and s
 ## Status log
 
 - 2026-12-03 — Author requested the benchmark plan after PR91. Twelve draft cases and verification criteria are available for review. Implementation and adjudication await approval.
+
+- 2026-12-03 — PR92 merged and the author approved section 4. [Review sheet](Contribution-assessment-benchmark-fixtures/REVIEW.md) and offline verification complete. Proposed judgments await author review.

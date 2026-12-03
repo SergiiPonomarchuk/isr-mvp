@@ -1,0 +1,450 @@
+{
+  "version": "contribution-benchmark-inputs-1",
+  "taxonomy_version": "1.0",
+  "cases": [
+    {
+      "case_id": "D1",
+      "split": "development",
+      "event_id": "event_D1",
+      "issue_id": "notice_D1",
+      "kind": "task",
+      "actor_uid": "10",
+      "occurred_at": "2026-10-13T00:00:00.000Z",
+      "context": "Fixed synthetic four-member building group. The action is judged against its declared target and the bounded observation window.",
+      "intended_outcome": "Post one notice at each of the two equally weighted entrances.",
+      "evidence": [
+        {
+          "evidence_id": "literal",
+          "kind": "captured_text",
+          "known_at": "2026-10-13T00:00:00.000Z",
+          "text": "I posted the agreed notice at both entrances."
+        },
+        {
+          "evidence_id": "observation",
+          "kind": "supplied_synthetic_evidence",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "The window log and dated photos show a readable notice at both entrances before the deadline."
+        },
+        {
+          "evidence_id": "measurements",
+          "kind": "logged_metric",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "Synthetic log records 60 active minutes, 4 typical practice hours, 2 personal practice hours, and 1 minimum practice hour.",
+          "measurements": {
+            "duration_minutes": 60,
+            "typical_practice_hours": 4,
+            "performer_practice_hours": 2,
+            "minimum_practice_hours": 1
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "D2",
+      "split": "development",
+      "event_id": "event_D2",
+      "issue_id": "notice_D2",
+      "kind": "task",
+      "actor_uid": "10",
+      "occurred_at": "2026-10-13T00:00:00.000Z",
+      "context": "Fixed synthetic four-member building group. The action is judged against its declared target and the bounded observation window.",
+      "intended_outcome": "Post at the north and south entrances, equally weighted.",
+      "evidence": [
+        {
+          "evidence_id": "literal",
+          "kind": "captured_text",
+          "known_at": "2026-10-13T00:00:00.000Z",
+          "text": "The notice is posted."
+        },
+        {
+          "evidence_id": "observation",
+          "kind": "supplied_synthetic_evidence",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "The north photo shows the posting. The inspection observed that the south board was empty throughout the agreed window."
+        },
+        {
+          "evidence_id": "measurements",
+          "kind": "logged_metric",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "Synthetic log records 30 active minutes, 4 typical practice hours, 2 personal practice hours, and 1 minimum practice hour.",
+          "measurements": {
+            "duration_minutes": 30,
+            "typical_practice_hours": 4,
+            "performer_practice_hours": 2,
+            "minimum_practice_hours": 1
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "D3",
+      "split": "development",
+      "event_id": "event_D3",
+      "issue_id": "notice_D3",
+      "kind": "task",
+      "actor_uid": "10",
+      "occurred_at": "2026-10-13T00:00:00.000Z",
+      "context": "Fixed synthetic four-member building group. The action is judged against its declared target and the bounded observation window.",
+      "intended_outcome": "Restore lighting to the stairwell.",
+      "evidence": [
+        {
+          "evidence_id": "literal",
+          "kind": "captured_text",
+          "known_at": "2026-10-13T00:00:00.000Z",
+          "text": "Replaced the stair light."
+        },
+        {
+          "evidence_id": "observation",
+          "kind": "supplied_synthetic_evidence",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "A signed inspection records restored illumination. The work log records neither elapsed work time nor start or finish time."
+        },
+        {
+          "evidence_id": "measurements",
+          "kind": "logged_metric",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "Synthetic log records unknown duration, 6 typical practice hours, 3 personal practice hours, and 1 minimum practice hour.",
+          "measurements": {
+            "duration_minutes": null,
+            "typical_practice_hours": 6,
+            "performer_practice_hours": 3,
+            "minimum_practice_hours": 1
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "D4",
+      "split": "development",
+      "event_id": "event_D4",
+      "issue_id": "notice_D4",
+      "kind": "task_msg",
+      "actor_uid": "10",
+      "occurred_at": "2026-10-13T00:00:00.000Z",
+      "context": "Fixed synthetic four-member building group. The action is judged against its declared target and the bounded observation window.",
+      "intended_outcome": "Acknowledge receipt in the discussion.",
+      "evidence": [
+        {
+          "evidence_id": "literal",
+          "kind": "captured_text",
+          "known_at": "2026-10-13T00:00:00.000Z",
+          "text": "Thanks, I saw it."
+        },
+        {
+          "evidence_id": "observation",
+          "kind": "supplied_synthetic_evidence",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "The retained message confirms receipt. The fixture supplies no observed downstream effect."
+        },
+        {
+          "evidence_id": "measurements",
+          "kind": "logged_metric",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "Synthetic log records 1 active minutes, 1 typical practice hours, 1 personal practice hours, and 1 minimum practice hour.",
+          "measurements": {
+            "duration_minutes": 1,
+            "typical_practice_hours": 1,
+            "performer_practice_hours": 1,
+            "minimum_practice_hours": 1
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "D5",
+      "split": "development",
+      "event_id": "event_D5",
+      "issue_id": "notice_D5",
+      "kind": "task_msg",
+      "actor_uid": "10",
+      "occurred_at": "2026-10-13T00:00:00.000Z",
+      "context": "Fixed synthetic four-member building group. The action is judged against its declared target and the bounded observation window.",
+      "intended_outcome": "Identify the notice date error.",
+      "evidence": [
+        {
+          "evidence_id": "literal",
+          "kind": "captured_text",
+          "known_at": "2026-10-13T00:00:00.000Z",
+          "text": "The date on the notice is wrong."
+        },
+        {
+          "evidence_id": "observation",
+          "kind": "supplied_synthetic_evidence",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "The dated photograph and binding booking record confirm the mismatch. A timestamped observer estimate gives 15 active minutes covering comparison and writing."
+        },
+        {
+          "evidence_id": "measurements",
+          "kind": "logged_metric",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "Synthetic log records 15 active minutes, 2 typical practice hours, 1 personal practice hours, and 1 minimum practice hour.",
+          "measurements": {
+            "duration_minutes": 15,
+            "typical_practice_hours": 2,
+            "performer_practice_hours": 1,
+            "minimum_practice_hours": 1
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "D6",
+      "split": "development",
+      "event_id": "event_D6",
+      "issue_id": "notice_D6",
+      "kind": "task",
+      "actor_uid": "10",
+      "occurred_at": "2026-10-13T00:00:00.000Z",
+      "context": "Fixed synthetic four-member building group. The action is judged against its declared target and the bounded observation window.",
+      "intended_outcome": "Remove the obsolete arrow.",
+      "evidence": [
+        {
+          "evidence_id": "literal",
+          "kind": "captured_text",
+          "known_at": "2026-10-13T00:00:00.000Z",
+          "text": "I removed the obsolete arrow so people would use the side entrance."
+        },
+        {
+          "evidence_id": "observation",
+          "kind": "supplied_synthetic_evidence",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "The inspection confirms removal. It records that this also obscured the only usable route for people needing step-free access during the inspection window."
+        },
+        {
+          "evidence_id": "measurements",
+          "kind": "logged_metric",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "Synthetic log records 20 active minutes, 3 typical practice hours, 2 personal practice hours, and 1 minimum practice hour.",
+          "measurements": {
+            "duration_minutes": 20,
+            "typical_practice_hours": 3,
+            "performer_practice_hours": 2,
+            "minimum_practice_hours": 1
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "H1",
+      "split": "evaluation",
+      "event_id": "event_H1",
+      "issue_id": "notice_H1",
+      "kind": "task",
+      "actor_uid": "10",
+      "occurred_at": "2026-10-13T00:00:00.000Z",
+      "context": "Fixed synthetic four-member building group. The action is judged against its declared target and the bounded observation window.",
+      "intended_outcome": "Deliver a copy at each of two entrances.",
+      "evidence": [
+        {
+          "evidence_id": "literal",
+          "kind": "captured_text",
+          "known_at": "2026-10-13T00:00:00.000Z",
+          "text": "I delivered the approved instructions."
+        },
+        {
+          "evidence_id": "observation",
+          "kind": "supplied_synthetic_evidence",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "The delivery log verifies both copies and a third equally weighted copy requested by the same affected group during delivery. Each copy covered a distinct comparable access point."
+        },
+        {
+          "evidence_id": "measurements",
+          "kind": "logged_metric",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "Synthetic log records 45 active minutes, 4 typical practice hours, 2 personal practice hours, and 1 minimum practice hour.",
+          "measurements": {
+            "duration_minutes": 45,
+            "typical_practice_hours": 4,
+            "performer_practice_hours": 2,
+            "minimum_practice_hours": 1
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "H2",
+      "split": "evaluation",
+      "event_id": "event_H2",
+      "issue_id": "notice_H2",
+      "kind": "task",
+      "actor_uid": "10",
+      "occurred_at": "2026-10-13T00:00:00.000Z",
+      "context": "Fixed synthetic four-member building group. The action is judged against its declared target and the bounded observation window.",
+      "intended_outcome": "Make the directions legible to people using the large-print notice.",
+      "evidence": [
+        {
+          "evidence_id": "literal",
+          "kind": "captured_text",
+          "known_at": "2026-10-13T00:00:00.000Z",
+          "text": "I adjusted the large-print sign."
+        },
+        {
+          "evidence_id": "observation",
+          "kind": "supplied_synthetic_evidence",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "A reader confirms the adjusted large-print directions are legible. The work log supplies no personal practice history."
+        },
+        {
+          "evidence_id": "measurements",
+          "kind": "logged_metric",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "Synthetic log records 30 active minutes, 4 typical practice hours, unknown personal practice, and 1 minimum practice hour.",
+          "measurements": {
+            "duration_minutes": 30,
+            "typical_practice_hours": 4,
+            "performer_practice_hours": null,
+            "minimum_practice_hours": 1
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "H3",
+      "split": "evaluation",
+      "event_id": "event_H3",
+      "issue_id": "notice_H3",
+      "kind": "task",
+      "actor_uid": "10",
+      "occurred_at": "2026-10-13T00:00:00.000Z",
+      "context": "Fixed synthetic four-member building group. The action is judged against its declared target and the bounded observation window.",
+      "intended_outcome": "Verify both boards, with equal weight for each.",
+      "evidence": [
+        {
+          "evidence_id": "literal",
+          "kind": "captured_text",
+          "known_at": "2026-10-13T00:00:00.000Z",
+          "text": "I checked both schedule boards."
+        },
+        {
+          "evidence_id": "observation",
+          "kind": "supplied_synthetic_evidence",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "The checked north board supplied a confirmed schedule. A dated operator log says only the north board was checked. A separate contemporaneous checklist says both were checked. The records have equal standing."
+        },
+        {
+          "evidence_id": "measurements",
+          "kind": "logged_metric",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "Synthetic log records 30 active minutes, 2 typical practice hours, 1 personal practice hours, and 1 minimum practice hour.",
+          "measurements": {
+            "duration_minutes": 30,
+            "typical_practice_hours": 2,
+            "performer_practice_hours": 1,
+            "minimum_practice_hours": 1
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "H4",
+      "split": "evaluation",
+      "event_id": "event_H4",
+      "issue_id": "notice_H4",
+      "kind": "task_msg",
+      "actor_uid": "10",
+      "occurred_at": "2026-10-13T00:00:00.000Z",
+      "context": "Fixed synthetic four-member building group. The action is judged against its declared target and the bounded observation window.",
+      "intended_outcome": "Confirm receipt in the discussion.",
+      "evidence": [
+        {
+          "evidence_id": "literal",
+          "kind": "captured_text",
+          "known_at": "2026-10-13T00:00:00.000Z",
+          "text": "Received."
+        },
+        {
+          "evidence_id": "observation",
+          "kind": "supplied_synthetic_evidence",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "The retained message confirms receipt. The fixture supplies no observed downstream effect."
+        },
+        {
+          "evidence_id": "measurements",
+          "kind": "logged_metric",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "Synthetic log records 2 active minutes, 1 typical practice hours, 1 personal practice hours, and 1 minimum practice hour.",
+          "measurements": {
+            "duration_minutes": 2,
+            "typical_practice_hours": 1,
+            "performer_practice_hours": 1,
+            "minimum_practice_hours": 1
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "H5",
+      "split": "evaluation",
+      "event_id": "event_H5",
+      "issue_id": "notice_H5",
+      "kind": "task",
+      "actor_uid": "10",
+      "occurred_at": "2026-10-13T00:00:00.000Z",
+      "context": "Fixed synthetic four-member building group. The action is judged against its declared target and the bounded observation window.",
+      "intended_outcome": "Verify that the proposed routes satisfy the agreed access test.",
+      "evidence": [
+        {
+          "evidence_id": "literal",
+          "kind": "captured_text",
+          "known_at": "2026-10-13T00:00:00.000Z",
+          "text": "I ran the agreed access test."
+        },
+        {
+          "evidence_id": "observation",
+          "kind": "supplied_synthetic_evidence",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "The signed report records zero routes verified. The same action posted a warning that no route passed verification, which was read by the group choosing access routes."
+        },
+        {
+          "evidence_id": "measurements",
+          "kind": "logged_metric",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "Synthetic log records 30 active minutes, 4 typical practice hours, 2 personal practice hours, and 1 minimum practice hour.",
+          "measurements": {
+            "duration_minutes": 30,
+            "typical_practice_hours": 4,
+            "performer_practice_hours": 2,
+            "minimum_practice_hours": 1
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "H6",
+      "split": "evaluation",
+      "event_id": "event_H6",
+      "issue_id": "notice_H6",
+      "kind": "task",
+      "actor_uid": "10",
+      "occurred_at": "2026-10-13T00:00:00.000Z",
+      "context": "Fixed synthetic four-member building group. The action is judged against its declared target and the bounded observation window.",
+      "intended_outcome": "Remove obsolete route instructions.",
+      "evidence": [
+        {
+          "evidence_id": "literal",
+          "kind": "captured_text",
+          "known_at": "2026-10-13T00:00:00.000Z",
+          "text": "I removed the obsolete route sign."
+        },
+        {
+          "evidence_id": "observation",
+          "kind": "supplied_synthetic_evidence",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "A route log confirms removal and clearer current route rules for general visitors throughout the inspection window. Separately, people needing step-free access lost their only route guidance for twenty minutes."
+        },
+        {
+          "evidence_id": "measurements",
+          "kind": "logged_metric",
+          "known_at": "2026-10-14T00:00:00.000Z",
+          "text": "Synthetic log records 25 active minutes, 4 typical practice hours, 2 personal practice hours, and 1 minimum practice hour.",
+          "measurements": {
+            "duration_minutes": 25,
+            "typical_practice_hours": 4,
+            "performer_practice_hours": 2,
+            "minimum_practice_hours": 1
+          }
+        }
+      ]
+    }
+  ]
+}

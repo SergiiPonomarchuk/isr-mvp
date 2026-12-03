@@ -1,3 +1,7 @@
+## 2026-12-03 — Verified offline Contribution assessment benchmark
+
+Constructed twelve cases with separate inputs and review expectations. The independent report verifies three pending cases, ten scoring projections and all 360 readings from the retained pilot. [Review sheet](specs/tasks/Contribution-assessment-benchmark-fixtures/REVIEW.md).
+
 ## 2026-12-03 — Proposed Contribution assessment benchmark
 
 Drafted twelve evidence cases, expected reviewer decisions and independent verification criteria. [Benchmark plan](specs/tasks/Contribution-assessment-benchmark-plan.md).
