@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-12-03T08:27:30.110692+00:00",
+  "status": "all_owned_ports_closed",
+  "ports": [
+    {
+      "port": 8080,
+      "closed": true
+    },
+    {
+      "port": 5840,
+      "closed": true
+    },
+    {
+      "port": 5842,
+      "closed": true
+    },
+    {
+      "port": 44904,
+      "closed": true
+    },
+    {
+      "port": 45904,
+      "closed": true
+    },
+    {
+      "port": 9164,
+      "closed": true
+    }
+  ],
+  "owned_processes": {
+    "supervisor": 26184,
+    "emulator": 34952,
+    "server": 25356,
+    "last_client": 12812
+  },
+  "elapsed_seconds": 756.0030159950256,
+  "session_spent": true
+}

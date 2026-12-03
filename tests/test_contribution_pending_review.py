@@ -32,6 +32,14 @@ class PendingReview(unittest.TestCase):
         with self.assertRaises(ValueError):P.intake(self.source,self.packet['card'],d)
 
     def test_admission_is_pending_with_no_review_file(self):
-        p=json.loads((ROOT/'specs/tasks/Contribution-pending-review-admission.json').read_text(encoding='utf8'));self.assertIn(p['status'],('author_reviewed_runtime_preparation','approved_for_sdk'));self.assertEqual(p['review']['card_hash'],p['packet_card_hash']);self.assertEqual(p['review']['report_decision_hash'],p['packet_report_decision_hash']);self.assertEqual(p['review']['reviewer'],'author')
+        p=json.loads((ROOT/'specs/tasks/Contribution-pending-review-admission.json').read_text(encoding='utf8'));self.assertIn(p['status'],('author_reviewed_runtime_preparation','approved_for_sdk','complete_spent'));self.assertEqual(p['review']['card_hash'],p['packet_card_hash']);self.assertEqual(p['review']['report_decision_hash'],p['packet_report_decision_hash']);self.assertEqual(p['review']['reviewer'],'author')
+
+class PendingReviewRetainedEvidence(unittest.TestCase):
+    def test_complete_native_cases_human_acceptance_and_closed_journals(self):
+        import verify_contribution_pending_evidence as Evidence
+        out=Evidence.verify()
+        self.assertTrue(out['complete']);self.assertEqual(len(out['cases']),7)
+        self.assertEqual(out['max_absolute_error'],0)
+        self.assertTrue(out['session_spent']);self.assertTrue(out['human_accepted']);self.assertTrue(out['ports_closed'])
 
 if __name__=='__main__':unittest.main()

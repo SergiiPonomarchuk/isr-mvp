@@ -1,0 +1,28 @@
+{
+  "author_statement": "all good",
+  "observed_at": "2026-12-03T08:25:47.843194+00:00",
+  "source_epoch": "human_main_source_2",
+  "assessment_id": "human_main_assessment_3",
+  "publication": {
+    "assessment_id": "human_main_assessment_3",
+    "selected": 5,
+    "review_hash": "5f875200c29980c8a2eeada869f86f6bc22e46fa24af5c43ac8da3a818609e56"
+  },
+  "queue": {
+    "actions": 0,
+    "reports": 0
+  },
+  "preview_id": "p_73fdab6a2bad456b5de2d16f44f5abcb31ba39cb8cef552a",
+  "preview_generation_hash": "2a5108df5ec67df69b6b729311bda17888f6256222e5f181330e5f946b6c45cc",
+  "members": 4,
+  "selected_actions": 5,
+  "new_comment_contribution": 0,
+  "new_comment_marks": [],
+  "report_disposition": "reviewed_no_change",
+  "raw_report_status": "pending_review",
+  "work_status": "closed",
+  "feedback_status": "open",
+  "earlier_target_hash": "1eb57d7051ee76fc0439a68e45c3a3af41e12820f9d4c88fa546d2c6787868cd",
+  "earlier_generation_hash": "7f34c2e47ad192e7440e84feea0945dd9a6b4f04ced18f7167a07c608ca87551",
+  "earlier_winner": 0
+}

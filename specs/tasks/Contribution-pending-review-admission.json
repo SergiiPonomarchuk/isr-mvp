@@ -1,7 +1,7 @@
 {
   "version": "pending-review-native-1",
   "ui_version": "pending-review-ui-1",
-  "status": "approved_for_sdk",
+  "status": "complete_spent",
   "session_id": "pending_review_ui_20261203_01",
   "project": "demo-contribution-pending-review",
   "host": "127.0.0.1:8080",
@@ -290,5 +290,13 @@
     44904,
     45904,
     9164
-  ]
+  ],
+  "completed_source_commit": "adda092b5c2993af7d7d42ed089631a5f3250d33",
+  "acceptance_evidence": "specs/tasks/Contribution-pending-review-evidence/run-adda092",
+  "final_totals": {
+    "reads": 1479,
+    "writes": 102,
+    "bytes": 163208,
+    "commits": 62
+  }
 }

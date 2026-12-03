@@ -1,6 +1,9 @@
 # ISR MVP specification (index)
 
 
+Current checkpoint (2026-12-03): [Pending-action local review accepted](tasks/Contribution-pending-review-evidence/run-adda092/README.md):6actualcases + author manual UI,80native rows/7assessments/7generations/error0/journals verified; allportsclosed/sessionSPENT. Final evidence-head CI/readiness/explicit merge PR85 next. No provider/live/deploy change.
+
+
 Current checkpoint (2026-12-03): author accepted the [exact new packet](tasks/Contribution-pending-review-fixtures/REVIEW.md); [runtime/native audit contract](tasks/Contribution-pending-action-review-implementation.md) and one source-pinned admission prepared.13focused Node/5Python/full offline inventory pass; exact-head freshCI/host recheck before ONE approved6case+human session. No actual session/provider/live change yet.
 
 
@@ -138,7 +141,7 @@ Current checkpoint: [M3 context correction](tasks/M3-context-contract-fix-propos
 | [02-data-model.md](02-data-model.md) | Collections, fields, invariants | PARTIAL | S0 batch 1 |
 | [03-relevance.md](03-relevance.md) | Relevance R = D, G, S, X | PARTIAL | S0 batch 1 |
 | [04-expertise.md](04-expertise.md) | Expertise E, canonical baseline and intended mr1 | PARTIAL; mr1 specified, not implemented | M3 |
-| [05-contribution.md](05-contribution.md) | Contribution C | local assessed-history accepted; pending-action review planned | Contribution |
+| [05-contribution.md](05-contribution.md) | Contribution C | local pending-action review accepted; production integration gated | Contribution |
 | [06-aggregation-and-voting.md](06-aggregation-and-voting.md) | Normalisation, member ISR, vote tally, options | PARTIAL | S0 batch 1 |
 | 07-analyzer.md | Issue Analyzer | planned | S0 batch 2 |
 | 08-values-subsystem.md | Values narratives, vectors, public VoV | planned | S0 batch 2 |
