@@ -26,3 +26,12 @@ Run `python -m unittest discover -s tests -p test_contribution_batch.py`. Seven 
 Before actual use, review a separate transport and execution admission with an author-bound project, paid tier and budget confirmation, immutable run directory, trusted timing and review record, bounded counting and no retries. Require confirmation that counting covers the schema, administrative reads are free, and the output ceiling includes thinking. Stop if any limit cannot be established. Simulated identifiers, local flags and the synthetic text recorder are only for offline tests.
 
 - 2026-12-03 — Offline adapter and manifest prepared for review. Seven focused tests passed. Trial usage remains zero.
+
+
+## Approved offline revision, 2026-12-04
+
+The author approved moving the same closed response schema into systemInstruction text. The [counting clarification](https://discuss.ai.google.dev/t/gemini-api-counttokens/188451) says generationConfig schemas are excluded from countTokens. This revision supersedes the PR97 schema placement and byte counts above. Keep application/json, all existing limits, evidence and judgments. Local validation now carries full responsibility for schema enforcement. Malformed first outputs are technical failures. No repair or retry.
+
+Regenerate both job entries and their count and generation hashes. Verify identical instructions and user content in both envelopes, one complete schema in the instructions, and rejection of malformed responses before evaluation. This offline change precedes the first trial and consumes zero development passes.
+
+- 2026-12-04 — Approved offline schema revision implemented. The [manifest](Contribution-batch-manifest.json) records 95,154 bytes for development and 95,391 for evaluation. All twelve count and generation hashes changed. Case keys, PR94 approval and budget match PR97. Eight adapter tests passed. Provider calls, token usage and spend remain zero. Actual counts are pending.
