@@ -18,3 +18,5 @@ Startup requires the pinned, committed implementation and successful capacity/CI
 2026-12-03 — Rehearsal 01 stopped at the first Firestore read. The [startup evidence](Contribution-review-correction-rehearsal-evidence/startup-6c914f9/README.md) records the refusal and closed ports. The wrapper now validates the streaming request after its direction flag. The runtime correction awaits an authorized fresh session.
 
 2026-12-03 — The author approved one fresh emulator rehearsal with the original limits and the failed attempt retained. The only newly admitted session is `correction_review_ui_20261203_02`. The previous namespace, runtime directory and committed failure evidence remain closed.
+
+2026-12-03 — Session 02 passed six cases and the author accepted the walkthrough. [Retained verification](Contribution-review-correction-rehearsal-evidence/run-037b634/README.md) confirms the correction and earlier vote. All six ports closed.

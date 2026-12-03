@@ -1,0 +1,9 @@
+{"kind": "server", "response": {"ready": true, "pid": 37620}}
+{"kind": "server", "response": {"passed": 1}}
+{"kind": "server", "response": {"passed": 2}}
+{"kind": "server", "response": {"passed": 3}}
+{"kind": "server", "response": {"passed": 4}}
+{"kind": "server", "response": {"passed": 5}}
+{"kind": "server", "response": {"readback": "automatic-readback.json", "bytes": 354432}}
+{"kind": "server", "response": {"ready": true, "url": "http://127.0.0.1:5860/main.html?emulator=1&correction_review_fixture=1", "expires_at": 1796313850996}}
+{"kind": "server", "response": {"readback": "final-readback.json", "bytes": 546667}}

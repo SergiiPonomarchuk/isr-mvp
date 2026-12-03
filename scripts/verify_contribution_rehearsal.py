@@ -17,6 +17,9 @@ def require(value, code):
 
 
 def ledger(path, wanted, line_cap=65536):
+    if wanted is None:
+        # The automatic snapshot predates any human API calls.
+        return []
     previous = None
     entries = []
     if path.is_file():
