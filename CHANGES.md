@@ -1,3 +1,7 @@
+## 2026-12-03 — Offline Contribution review queue
+
+Implemented source-bound assessment of multiple synthetic actions, targeted evidence questions, atomic per-item decisions and independent report triage. Complete current coverage enables a future preview. The example verifies zero Contribution, mark add/remove and compatibility with the retained earlier vote. [Contract](specs/tasks/Contribution-review-queue-implementation.md).
+
 ## 2026-12-03 — Proposed offline Contribution review queue
 
 [Review queue plan](specs/tasks/Contribution-review-queue-plan.md) covers multiple actions, missing evidence, separate report decisions and complete coverage for future previews. PR85 merged and passed main CI. This proposal changes no runtime behavior.

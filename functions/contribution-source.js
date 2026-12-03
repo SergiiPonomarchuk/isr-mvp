@@ -20,14 +20,16 @@ function numeric(x,min,max=Infinity){ensure(typeof x==='number'&&Number.isFinite
 function vector(xs,n,min,max){ensure(Array.isArray(xs)&&xs.length===n,'source_numeric');for(const x of xs)if(x!==null)numeric(x,min,max);}
 function digest(x){ensure(typeof x==='string'&&/^[0-9a-f]{64}$/.test(x),'source_hash');}
 function tagged(value){let nodes=0;const active=new Set();function visit(x,depth){ensure(depth<=32&&++nodes<=60000,'source_limit');if(x===null)return ['null'];if(typeof x==='boolean')return ['bool',x];if(typeof x==='number'){ensure(Number.isFinite(x),'source_numeric');const raw=Buffer.alloc(8);raw.writeDoubleBE(x===0?0:x);return ['number',raw.toString('hex')];}if(typeof x==='string'){ensure(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(x),'source_string');return ['string',x];}ensure(x&&typeof x==='object'&&!active.has(x),'source_type');ensure(Array.isArray(x)||Object.getPrototypeOf(x)===Object.prototype,'source_type');ensure(Reflect.ownKeys(x).every(k=>typeof k==='string'&&Object.getOwnPropertyDescriptor(x,k).get===undefined),'source_type');active.add(x);let result;if(Array.isArray(x)){ensure(Object.keys(x).length===x.length,'source_type');result=['array',Array.from(x,v=>visit(v,depth+1))];}else result=['object',Object.keys(x).sort().map(k=>{ensure(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(k),'source_string');return [k,visit(x[k],depth+1)];})];active.delete(x);return result;}return visit(value,0);}
-function hash(x){return crypto.createHash('sha256').update(JSON.stringify(tagged(x)),'utf8').digest('hex');}
+function canonical(x){return JSON.stringify(tagged(x));}
+function canonicalBytes(x){return Buffer.byteLength(canonical(x),'utf8');}
+function hash(x){return crypto.createHash('sha256').update(canonical(x),'utf8').digest('hex');}
 function freeze(x){if(x&&typeof x==='object'){Object.values(x).forEach(freeze);Object.freeze(x);}return x;}
 function recordKey(group,row){return group+'/'+row.issue_id+'/'+row[IDS[group]];}
 function index(rows,key){const map=new Map();for(const row of rows){const k=key(row);ensure(!map.has(k),'source_duplicate');map.set(k,row);}return map;}
 function contextShape(h){shape(h,['version','snapshot_id','issue_id','taxonomy_version','parameters_version','public_vov_version','effective_from','preferences','activation','provenance']);ensure(h.version===C.CONTEXT&&h.taxonomy_version==='1.0','source_version');for(const k of ['snapshot_id','issue_id','parameters_version','public_vov_version'])id(h[k]);stamp(h.effective_from);vector(h.preferences,36,0,100);shape(h.activation,['cr','cs']);vector(h.activation.cr,36,0,1);shape(h.activation.cs,['work','family','private','crisis']);for(const v of Object.values(h.activation.cs))if(v!==null)numeric(v,0,1);ensure(typeof h.provenance==='string'&&h.provenance.length>0&&h.provenance.length<=256,'source_type');}
-function validate(input){
+function validate(input, inspecting=false){
  hash(input);ensure(Buffer.byteLength(JSON.stringify(input),'utf8')<=1048576,'source_limit');shape(input,['manifest',...GROUPS]);const m=input.manifest;shape(m,MANIFEST);
- ensure(m.version===VERSION&&m.selection_version===POLICY&&m.hash_version===HASH&&m.calculation_version===C.VERSION&&m.context_version===C.CONTEXT&&m.mapping_version===C.MAPPING&&m.taxonomy_version==='1.0'&&m.source_kind==='synthetic_fixture','source_version');id(m.source_id);id(m.source_revision);stamp(m.cutoff);uniqueIds(m.actor_ids);shape(m.coverage,COVERAGE);ensure(Object.values(m.coverage).every(v=>v===true),'source_incomplete');shape(m.limits,Object.keys(LIMITS));ensure(Object.entries(LIMITS).every(([k,n])=>m.limits[k]===n),'source_limit');
+ ensure(m.version===VERSION&&m.selection_version===POLICY&&m.hash_version===HASH&&m.calculation_version===C.VERSION&&m.context_version===C.CONTEXT&&m.mapping_version===C.MAPPING&&m.taxonomy_version==='1.0'&&m.source_kind==='synthetic_fixture','source_version');id(m.source_id);id(m.source_revision);stamp(m.cutoff);uniqueIds(m.actor_ids);shape(m.coverage,COVERAGE);ensure(Object.entries(m.coverage).every(([key,value])=>value===(key!=='assessments'||!inspecting)),'source_incomplete');shape(m.limits,Object.keys(LIMITS));ensure(Object.entries(LIMITS).every(([k,n])=>m.limits[k]===n),'source_limit');
  for(const group of GROUPS){const cap=group==='issues'?4:['contexts','publics'].includes(group)?12:['memberships','marks'].includes(group)?8:24;list(input[group],cap);for(const r of input[group]){shape(r,FIELDS[group]);id(r.issue_id);id(r[IDS[group]]);}}
  ensure(input.memberships.length+input.marks.length<=8,'source_limit');
  const expected={};for(const group of GROUPS)for(const row of input[group]){const key=recordKey(group,row);ensure(!Object.hasOwn(expected,key),'source_duplicate');expected[key]=hash(row);}shape(m.record_hashes,Object.keys(expected));for(const [key,h]of Object.entries(expected)){digest(m.record_hashes[key]);ensure(m.record_hashes[key]===h,'source_hash');}
@@ -42,11 +44,53 @@ function validate(input){
  for(const r of input.marks){const e=events.get(r.event_id),member=memberships.get(r.membership_id);id(r.event_id);id(r.membership_id);digest(r.event_hash);digest(r.membership_hash);stamp(r.known_at);ensure(e&&member&&r.issue_id===e.issue_id&&member.issue_id===e.issue_id&&r.event_hash===hash(e)&&r.membership_hash===hash(member)&&r.known_at>=e.occurred_at&&r.known_at>=member.known_at&&member.effective_at<=r.known_at,'source_marks');list(r.entries,40);for(const entry of r.entries){shape(entry,['uid','tag']);id(entry.uid);}try{C.marks({member_ids:member.member_ids,entries:r.entries});}catch{fail('source_marks');}}
  return {m,issues,memberships,contexts,publics,assessments,marks};
 }
-function resolve(input,actorIds){const v=validate(input),{m}=v,actors=actorIds===undefined?[...m.actor_ids]:actorIds;uniqueIds(actors);ensure(actors.every(uid=>m.actor_ids.includes(uid)),'source_binding');const actions=[],selected=[],excluded=[];const ordered=[...input.events].sort((a,b)=>a.occurred_at<b.occurred_at?-1:a.occurred_at>b.occurred_at?1:a.action_id<b.action_id?-1:a.action_id>b.action_id?1:0);
- for(const e of ordered){const issue=v.issues.get(e.issue_id),closed=issue.lifecycle[1],a=v.assessments.get(e.event_id),mark=v.marks.get(e.event_id);let reason=null;if(!actors.includes(e.actor_uid))reason='actor_not_requested';else if(e.kind==='task'&&e.completed_at===null)reason='task_not_completed';else if(e.occurred_at>m.cutoff||e.known_at>m.cutoff)reason='event_after_cutoff';else if(!closed||closed.effective_at>m.cutoff)reason='issue_open_at_cutoff';else if(closed.known_at>m.cutoff)reason='closure_after_cutoff';if(reason){excluded.push({action_id:e.action_id,reason});continue;}ensure(a&&mark,'source_incomplete');if(a.known_at>m.cutoff)reason='assessment_after_cutoff';else if(mark.known_at>m.cutoff)reason='marks_after_cutoff';if(reason){excluded.push({action_id:e.action_id,reason});continue;}
- let chosen;if(e.ordinal===1)chosen=v.contexts.get(e.issue_id+'/'+issue.initial_context_id);else{const candidates=input.contexts.filter(c=>c.issue_id===e.issue_id&&c.value_context.effective_from<=e.occurred_at).sort((a,b)=>a.value_context.effective_from>b.value_context.effective_from?-1:a.value_context.effective_from<b.value_context.effective_from?1:0);ensure(candidates.length>0,'source_missing_context');ensure(candidates.length===1||candidates[0].value_context.effective_from!==candidates[1].value_context.effective_from,'source_context_ambiguous');chosen=candidates[0];}ensure(chosen&&chosen.value_context.effective_from<=e.occurred_at,'source_missing_context');ensure(chosen.known_at<=e.occurred_at,'source_context_unavailable');const members=v.memberships.get(mark.membership_id),action={action_id:e.action_id,actor_uid:e.actor_uid,issue_id:e.issue_id,closed:true,occurred_at:e.occurred_at,kind:e.kind,time_hours:a.time_hours,experience_normal:a.experience_normal,experience_person:a.experience_person,experience_min:a.experience_min,result:a.result,domains:structuredClone(a.domains),marks:{member_ids:[...members.member_ids],entries:structuredClone(mark.entries)},historical_snapshot:structuredClone(chosen.value_context)};actions.push(action);selected.push({action_id:e.action_id,event_id:e.event_id,context_id:chosen.context_id,public_snapshot_id:chosen.public_snapshot_id,event_membership_id:e.membership_id,assessment_id:a.assessment_id,mark_id:mark.mark_id,mark_membership_id:mark.membership_id});
+function eligibility(manifest,event,closed,actors){
+ if(!actors.includes(event.actor_uid))return 'actor_not_requested';
+ if(event.kind==='task'&&event.completed_at===null)return 'task_not_completed';
+ if(event.occurred_at>manifest.cutoff||event.known_at>manifest.cutoff)return 'event_after_cutoff';
+ if(!closed||closed.effective_at>manifest.cutoff)return 'issue_open_at_cutoff';
+ if(closed.known_at>manifest.cutoff)return 'closure_after_cutoff';
+ return null;
+}
+function historicalContext(input,indexes,event,issue){
+ let chosen;
+ if(event.ordinal===1){
+  chosen=indexes.contexts.get(event.issue_id+'/'+issue.initial_context_id);
+ }else{
+  const candidates=input.contexts
+   .filter(context=>context.issue_id===event.issue_id&&context.value_context.effective_from<=event.occurred_at)
+   .sort((a,b)=>a.value_context.effective_from>b.value_context.effective_from?-1:a.value_context.effective_from<b.value_context.effective_from?1:0);
+  ensure(candidates.length>0,'source_missing_context');
+  ensure(candidates.length===1||candidates[0].value_context.effective_from!==candidates[1].value_context.effective_from,'source_context_ambiguous');
+  chosen=candidates[0];
+ }
+ ensure(chosen&&chosen.value_context.effective_from<=event.occurred_at,'source_missing_context');
+ ensure(chosen.known_at<=event.occurred_at,'source_context_unavailable');
+ return chosen;
+}
+function orderedEvents(input){
+ return [...input.events].sort((a,b)=>a.occurred_at<b.occurred_at?-1:a.occurred_at>b.occurred_at?1:a.action_id<b.action_id?-1:a.action_id>b.action_id?1:0);
+}
+function inspectUnassessed(input){
+ const v=validate(input,true),required=[],excluded=[];
+ ensure(input.assessments.length===0,'source_unassessed_only');
+ for(const event of orderedEvents(input)){
+  const issue=v.issues.get(event.issue_id);
+  const reason=eligibility(v.m,event,issue.lifecycle[1],v.m.actor_ids);
+  if(reason){excluded.push({action_id:event.action_id,reason});continue;}
+  const mark=v.marks.get(event.event_id);
+  ensure(mark,'source_incomplete');
+  const context=historicalContext(input,v,event,issue);
+  const publicSnapshot=v.publics.get(event.issue_id+'/'+context.public_snapshot_id);
+  required.push({event,context,publicSnapshot,mark});
+ }
+ return freeze(structuredClone({required,excluded}));
+}
+function resolve(input,actorIds){const v=validate(input),{m}=v,actors=actorIds===undefined?[...m.actor_ids]:actorIds;uniqueIds(actors);ensure(actors.every(uid=>m.actor_ids.includes(uid)),'source_binding');const actions=[],selected=[],excluded=[];const ordered=orderedEvents(input);
+ for(const e of ordered){const issue=v.issues.get(e.issue_id),closed=issue.lifecycle[1],a=v.assessments.get(e.event_id),mark=v.marks.get(e.event_id);let reason=eligibility(m,e,closed,actors);if(reason){excluded.push({action_id:e.action_id,reason});continue;}ensure(a&&mark,'source_incomplete');if(a.known_at>m.cutoff)reason='assessment_after_cutoff';else if(mark.known_at>m.cutoff)reason='marks_after_cutoff';if(reason){excluded.push({action_id:e.action_id,reason});continue;}
+ const chosen=historicalContext(input,v,e,issue);const members=v.memberships.get(mark.membership_id),action={action_id:e.action_id,actor_uid:e.actor_uid,issue_id:e.issue_id,closed:true,occurred_at:e.occurred_at,kind:e.kind,time_hours:a.time_hours,experience_normal:a.experience_normal,experience_person:a.experience_person,experience_min:a.experience_min,result:a.result,domains:structuredClone(a.domains),marks:{member_ids:[...members.member_ids],entries:structuredClone(mark.entries)},historical_snapshot:structuredClone(chosen.value_context)};actions.push(action);selected.push({action_id:e.action_id,event_id:e.event_id,context_id:chosen.context_id,public_snapshot_id:chosen.public_snapshot_id,event_membership_id:e.membership_id,assessment_id:a.assessment_id,mark_id:mark.mark_id,mark_membership_id:mark.membership_id});
  }
  const payload={version:VERSION,selection_version:POLICY,hash_version:HASH,assurance:'fixture_bound',source_id:m.source_id,source_revision:m.source_revision,cutoff:m.cutoff,actor_ids:[...actors],source_digest:hash(input),actions,selected,excluded},out=freeze({...payload,binding:hash(payload)});tokens.add(out);return out;
 }
 function toHistory(result){ensure(tokens.has(result),'source_forged_token');return B.freezeHistory({source_id:result.source_id+':'+result.source_revision+':'+result.binding,cutoff:result.cutoff,actions:result.actions});}
-module.exports={VERSION,POLICY,HASH,LIMITS,hash,recordKey,resolve,toHistory};
+module.exports={VERSION,POLICY,HASH,LIMITS,hash,canonicalBytes,recordKey,inspectUnassessed,resolve,toHistory};
