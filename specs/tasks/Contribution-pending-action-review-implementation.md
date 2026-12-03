@@ -44,3 +44,17 @@ Ten focused Node/five independent Python checks passed using explicit constructe
 [Complete new DRAFT packet](Contribution-pending-review-fixtures/REVIEW.md) proposes one comment and report no-change disposition. Card hash42e8bf07893710c3da77189558441c2960a351a132c5dbf7bc1fe6b3c6a19fa4; decision hash1ea14fb983c9f76829dc468737ddb1600e1de3fe0fc5478ca8166537c1bf577d. All assertions/units/reasons/domain metadata/items listed. Card estimates are NEW labeled synthetic proposals, not copied observations; no C calculated/published for real card. Admission awaiting_author_review/review=null; SDK refuses before directory access/client construction.
 
 Next full standard CI and exact author semantic acceptance. Then prepare the separate committed review, complete six-case runtime inventory/independent native readback/server/supervisor/admission source pins, pass fresh CI and host gates, and run ONE approved bounded SDK/UI session. Harness/admission/runtime acceptance are not complete at this gate; no emulator/browser/provider/live/deploy or old session restart. No fresh budget approval needed inside unchanged authorized sections3-8.
+
+
+## Final receipt and refusal schema refinement before SDK - 2026-12-03
+
+New pending-review-ui-1 operation receipt exact fields are version,operation_id,actor_uid,request_hash,result. Normal mutations bind actor_uid; the fixed supervisor sixth-event receipt uses supervisor. The read-only receipt command returns an existing result only for its exact actor; altered original mutation payload still refuses through request_hash. This finalizes the not-yet-launched new wrapper; no old receipt format changes. Known logical UI refusals clear only the pending transport operation and refresh the cache; uncertain transport/native outcomes retain it for exact replay. This avoids trapping a reviewer after a stale source while preserving drafts and uncertain commits.
+
+
+## Author acceptance and final admission preparation - 2026-12-03
+
+Author explicitly approved the exact card/synthetic estimates/report decision. Separate review digest5f875200c29980c8a2eeada869f86f6bc22e46fa24af5c43ac8da3a818609e56; original packet/card/report hashes unchanged. New six-case clients, native race/sixth-refusal controls, cold audit/server, full independent Python row/receipt/current-head/old-vote/target-profile/numeric checker and independent typed RPC/API journal verifier prepared. Dedicated nonrenewing90min supervisor enforces6x120s+one60minhuman, bounded child memory/files, durable events/owned IDs and final closed ports.
+
+Thirteen focused Node/five Python checks pass; both mark/publication orders and sixth/publication orders validated offline, independent full-row error0, corrupted numeric/evidence/receipt/journal refusals pass. Final offline installed-codec schedule reserves2273reads/326writes/621595bytes/146commits/85paths,244APIcalls/56mutations; request4811B/response15335B/document3743B. Human row reserves485reads/60writes/94183bytes/26commits, within original limits. Exact original source/calendar/card identities remain preserved.
+
+Admission is now source-pinned for ONE pending_review_ui_20261203_01 session, only after exact pushed-head full fresh CI and host recheck. Initial host2.966GiB RAM/A240.45GiB/C9.46GiB/all6portsclosed. No actual session yet. Plan path/resource approvals already cover this; no additional provider or production scope. All old sessions remain spent. Keep standalone handoff synchronized before and throughout the actual run; no automatic retry/extension on technical failure.

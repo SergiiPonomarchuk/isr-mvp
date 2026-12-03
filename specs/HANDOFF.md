@@ -1,6 +1,12 @@
 # Handoff: state and next steps (2026-11-11)
 
 
+## Current checkpoint: exact pending card approved; SDK admission preparation, 2026-12-03
+
+- Author approved exact new card/synthetic estimates/report no-change decision. Separate review digest5f875200c29980c8a2eeada869f86f6bc22e46fa24af5c43ac8da3a818609e56; original JSON/hashes unchanged. [Contract](tasks/Contribution-pending-action-review-implementation.md) now has complete six-case/native audit/server/supervisor preparation.
+-13focused Node/5Python pass; full-row error0 and offline schedule2273reads326writes621595bytes146commits/244API56mutations. New source-pinned admission needs exact-head full freshCI and host recheck, thenONE approved session6x120s+60minhuman/90minouter. Initial2.966GiBfreeRAM/allportsclosed; recheck before launch. No actualsession yet/provider0/oldspent/16Valuesdeferred/Ccheckoutunchanged.
+
+
 ## Current checkpoint: PR84 merged; pending review semantic gate, 2026-12-03
 
 - Author merged PR84 and approved integration sections3-8. Main7203bbf72021dcacf01b5c35751e913124c42485 equals reviewed tree; main Node/Python CI passed. New branch codex/contribution-pending-review.

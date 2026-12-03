@@ -1,5 +1,8 @@
 # New pending-action review packet — DRAFT
 
+
+**Accepted by the author, 2026-12-03:** the following exact original proposal, including its new synthetic magnitude estimates and the report no-change disposition, was explicitly approved. Separate authority is [review.json](review.json), digest5f875200c29980c8a2eeada869f86f6bc22e46fa24af5c43ac8da3a818609e56. The card and packet JSON remain immutable draft intake records; review/publication status is separate. Original proposal wording below records what was presented before acceptance.
+
 No new card or report decision is accepted. Implementation approval does not approve these assertions. The four original approved cards/rubric are unchanged. This synthetic test assesses a saved placeholder, not observed lock-repair work.
 
 Exact card hash: `42e8bf07893710c3da77189558441c2960a351a132c5dbf7bc1fe6b3c6a19fa4`

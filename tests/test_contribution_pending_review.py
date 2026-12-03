@@ -32,6 +32,6 @@ class PendingReview(unittest.TestCase):
         with self.assertRaises(ValueError):P.intake(self.source,self.packet['card'],d)
 
     def test_admission_is_pending_with_no_review_file(self):
-        p=json.loads((ROOT/'specs/tasks/Contribution-pending-review-admission.json').read_text(encoding='utf8'));self.assertEqual(p['status'],'awaiting_author_review');self.assertIsNone(p['review']);self.assertIsNone(p['review_digest']);self.assertFalse((ROOT/'specs/tasks/Contribution-pending-review-fixtures/review.json').exists())
+        p=json.loads((ROOT/'specs/tasks/Contribution-pending-review-admission.json').read_text(encoding='utf8'));self.assertIn(p['status'],('author_reviewed_runtime_preparation','approved_for_sdk'));self.assertEqual(p['review']['card_hash'],p['packet_card_hash']);self.assertEqual(p['review']['report_decision_hash'],p['packet_report_decision_hash']);self.assertEqual(p['review']['reviewer'],'author')
 
 if __name__=='__main__':unittest.main()
