@@ -88,6 +88,19 @@ function budget(file, expires) {
     deadline: () => active.deadline };
 }
 
+function instrument(db, onRequest) {
+  const request = db.request.bind(db);
+  const requestStream = db.requestStream.bind(db);
+  db.request = (method, value, ...args) => {
+    onRequest(method, value);
+    return request(method, value, ...args);
+  };
+  db.requestStream = (method, bidirectional, value, ...args) => {
+    onRequest(method, value);
+    return requestStream(method, bidirectional, value, ...args);
+  };
+}
+
 function open(file, expires) {
   guardEnv();
   network();
@@ -104,14 +117,10 @@ function open(file, expires) {
   const options = db.createCallOptions.bind(db);
   db.createCallOptions = method => ({ ...options(method, []), retry: null,
     timeout: Math.max(1, Math.min(15000, meter.deadline() - Date.now())) });
-  for (const method of ["request", "requestStream"]) {
-    const original = db[method].bind(db);
-    db[method] = (name, request, ...args) => {
-      guardClient();
-      meter.charge(name, charges(name, request, wire));
-      return original(name, request, ...args);
-    };
-  }
+  instrument(db, (name, request) => {
+    guardClient();
+    meter.charge(name, charges(name, request, wire));
+  });
   const ref = key => db.doc(keyPath(key));
   function encode(value) {
     return { payload: JSON.stringify(value), payload_hash: hash(value), committed_at: FieldValue.serverTimestamp() };
@@ -141,4 +150,4 @@ function open(file, expires) {
   return { get, getMany, atomic, meter, close: () => db.terminate() };
 }
 
-module.exports = { PROJECT, HOST, SESSION, DATABASE, ROOT, guardEnv, keyPath, charges, open };
+module.exports = { PROJECT, HOST, SESSION, DATABASE, ROOT, guardEnv, keyPath, charges, instrument, open };

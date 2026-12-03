@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { inventory } = require("../experiments/contribution-rehearsal/preflight");
-const { guardEnv, keyPath } = require("../experiments/contribution-rehearsal/store");
+const { guardEnv, keyPath, charges, instrument, DATABASE } = require("../experiments/contribution-rehearsal/store");
 
 test("rehearsal replays all three bounded journals and refuses stale native-style publication", async () => {
   const result = await inventory();
@@ -21,4 +21,21 @@ test("rehearsal accepts only the named synthetic project and admitted paths", ()
   assert.match(keyPath(["controls", "human_main"]), /\/controls\/human_main$/);
   assert.throws(() => keyPath(["users", "human_main"]), /path_refused/);
   assert.throws(() => keyPath(["steps", "human_main_33"]), /path_refused/);
+});
+test("the Firestore SDK stream wrapper validates the request after its direction flag", () => {
+  const forwarded = [];
+  const metered = [];
+  const db = {
+    request(...args) { forwarded.push(args); return "unary"; },
+    requestStream(...args) { forwarded.push(args); return "stream"; }
+  };
+  instrument(db, (method, request) => metered.push(charges(method, request, null)));
+  const transaction = { database: DATABASE };
+  const read = { database: DATABASE, documents: [DATABASE + "/documents/" + keyPath(["controls", "human_main"])] };
+  assert.equal(db.request("beginTransaction", transaction, "trace"), "unary");
+  assert.equal(db.requestStream("batchGetDocuments", false, read, "trace"), "stream");
+  assert.deepEqual(forwarded, [["beginTransaction", transaction, "trace"], ["batchGetDocuments", false, read, "trace"]]);
+  assert.deepEqual(metered.map(row => row.reads), [0, 1]);
+  assert.throws(() => db.requestStream("batchGetDocuments", false, { database: "another_project" }), /rpc_refused/);
+  assert.equal(forwarded.length, 2);
 });
