@@ -104,3 +104,8 @@ Documentation only on codex/contribution-pending-review-plan from main d705cb8. 
 Review and explicitly merge this planning PR, then approve **pending-action review and assessment integration, including sections3-8**. That authorizes the bounded implementation/preflight plus one new SDK/UI rehearsal AFTER separately reviewing the exact new comment card/report disposition; it does not pre-approve their numerical assertions. Section6 is the explicit new disposable path exception required by the quoted Firestore skill.
 
 Later separate scopes: general multi-item review throughput and unresolved evidence collection, material corrections/disputes/retraction/reopen policy, calibrated AI assessment producer with its own explicit budget/credential-loader approval, real identity/ownership/access, larger action/population pilots, new-X integration,16deferred Values recovery and controlled live release. No live C replacement, model selection change or automatic billing allowance follows from this plan.
+
+
+## Approved implementation checkpoint - 2026-12-03
+
+Author explicitly merged PR84 and approved sections3-8. Merge7203bbf/mainCI passed. [Concrete implementation](Contribution-pending-action-review-implementation.md) and [complete draft semantic packet](Contribution-pending-review-fixtures/REVIEW.md) prepared. Ten focused Node/five independent Python controls pass; original modules/math/four-card APIs intact. No real positive publication or SDK run: separate author semantic approval is still required by section3, then runtime inventory/independent native audit/supervisor/pins/fullCI/host gates. New approved finite allowance unstarted; all old allowances spent.

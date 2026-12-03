@@ -1,5 +1,8 @@
 # ISR MVP specification (index)
 
+
+Current checkpoint (2026-12-03): PR84 merged/main CI passed; sections3-8 implementation authorized. [Pending-review code/schema](tasks/Contribution-pending-action-review-implementation.md) and [one draft review packet](tasks/Contribution-pending-review-fixtures/REVIEW.md) prepared. Ten focused Node/five independent Python checks pass; separate author semantic acceptance precedes real publication/SDK session. No provider/live change.
+
 Current checkpoint (2026-12-03): PR83 merged d705cb8/main CI passed; all accepted sessions closed/spent. [New pending-action review plan](tasks/Contribution-pending-action-review-plan.md) separates the new comment from an evidence report, proposes a reviewed five-action source and finite local UI validation. Documentation only; exact new card/report approval and sections3-8 implementation/path/resource gates remain required.
 
 Current checkpoint (2026-12-03): [Assessed-history manual review accepted](tasks/Contribution-assessed-history-ui-evidence/review-497fc67/README.md); independent78row full source/math audit error0, verified carried totals and frozen vote/report/feedback flow. Owned services stopped/all6portsclosed, both sessions spent/no actual8case rerun. Final PR83evidence CI/readiness/explicit merge next; no live/provider change.

@@ -1,0 +1,47 @@
+{
+  "version": "pending-review-native-1",
+  "ui_version": "pending-review-ui-1",
+  "status": "awaiting_author_review",
+  "session_id": "pending_review_ui_20261203_01",
+  "project": "demo-contribution-pending-review",
+  "host": "127.0.0.1:8080",
+  "review": null,
+  "review_digest": null,
+  "cases": [
+    "pr-1-import",
+    "pr-2-review",
+    "pr-3-publish",
+    "pr-4-race",
+    "pr-5-preview",
+    "pr-6-audit",
+    "pr-7-human"
+  ],
+  "source_pins": {},
+  "preflight": null,
+  "packet_card_hash": "42e8bf07893710c3da77189558441c2960a351a132c5dbf7bc1fe6b3c6a19fa4",
+  "packet_report_decision_hash": "1ea14fb983c9f76829dc468737ddb1600e1de3fe0fc5478ca8166537c1bf577d",
+  "limits": {
+    "automatic_cases": 6,
+    "case_seconds": 120,
+    "human_seconds": 3600,
+    "outer_seconds": 5400,
+    "artifact_bytes": 134217728,
+    "report_bytes": 16777216,
+    "focused_output_bytes": 33554432,
+    "reads": 8192,
+    "writes": 2048,
+    "commit_bytes": 8388608,
+    "commits": 768,
+    "paths": 1536,
+    "api_calls": 1536,
+    "api_mutations": 128
+  },
+  "ports": [
+    8080,
+    5840,
+    5842,
+    44904,
+    45904,
+    9164
+  ]
+}

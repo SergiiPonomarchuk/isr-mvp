@@ -1,5 +1,8 @@
 # 05 Contribution
 
+
+**Pending-review preparation,2026-12-03:** PR84 merged/mainCI passed; integration sections3-8 approved. [New delta/intake/controller](tasks/Contribution-pending-action-review-implementation.md) and [DRAFT one-card/report review](tasks/Contribution-pending-review-fixtures/REVIEW.md) prepared with10Node/5Python focused checks. Real proposal not accepted/scored/published; actual SDK/UI acceptance waits for semantic gate and final runtime inventory. Old math/cards/votes unchanged.
+
 **PR83 merged / pending-action review proposal,2026-12-03:** Main d705cb8 equals reviewed tree and passed Node/Python CI. [Next plan](tasks/Contribution-pending-action-review-plan.md) proposes a versioned one-comment delta assessment, separate report triage, complete five-action history and immutable earlier vote. Existing four cards/calculation/source/voting behavior unchanged; new numerical card and runtime approval pending. Older dated checkpoints below are historical.
 
 **Assessed-history emulator/UI accepted,2026-12-03:** [Human continuation evidence](tasks/Contribution-assessed-history-ui-evidence/review-497fc67/README.md) completes the original8case proof with author manual judgment, native78row/full numeric error0 and verified carry/frozen history/pending reports/feedback. Final cumulative1995reads/222writes/470251bytes/91commits; all ports closed. Both sessions spent, original first-session lifetime limitation retained. PR83finalCI/explicit merge next; no live C cutover or automatic assessment of new feedback.

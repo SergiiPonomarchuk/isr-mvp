@@ -1,0 +1,222 @@
+{
+  "version": "pending-review-packet-1",
+  "status": "draft",
+  "import_witness_hash": "b95c83b191d0e7ee6a7da1494137e6a6f40cf8b995f97bc2d28233c12323632e",
+  "base_review_hash": "173c8a7da2677686b3d420438451ef1d4293779dba4b7b5353d2580c716105e5",
+  "card": {
+    "version": "pending-action-assessment-1",
+    "card_id": "pending_feedback_card_1",
+    "binding": {
+      "event_id": "c_64c0712e-c705-428e-9c42-0d76e5780093",
+      "action_id": "c_64c0712e-c705-428e-9c42-0d76e5780093",
+      "actor_uid": "102",
+      "issue_id": "human_main",
+      "task_id": "human_main_task_1",
+      "kind": "task_msg",
+      "content_hash": "2edfc2befdadc0523f2724dd39977fe98a782e68d45cf746542f97e04817afe8",
+      "captured_row_hash": "16694d5598059a6a3bb7bc64fb10f78147e5d2756db195fdaa081bf3983150db",
+      "context_id": "human_main_context",
+      "context_hash": "206ee107666c4cf90d9ec2eb3c900c234b7102ab6822aba5d8d913be9a064a18",
+      "public_id": "human_main_public",
+      "public_hash": "802606e2ea7fddd17d24c42e7a79a3294a1e8b18cf0caf34c182d681aca38fde",
+      "membership_id": "human_main_members",
+      "membership_hash": "285673fb8d73bbadf517c14b283258cbb85ad1c0c3d845f196c13d1cf4cd2d42"
+    },
+    "rubric_hash": "13aa1b7b760be8c6a785c94227e62221afc034fd09e9aefcfef1d0540bbabaae",
+    "taxonomy_version": "1.0",
+    "evidence": [
+      {
+        "evidence_id": "literal",
+        "kind": "captured_text",
+        "text": "Synthetic post-closure feedback for local review."
+      },
+      {
+        "evidence_id": "saved_message",
+        "kind": "logged_metric",
+        "text": "The retained native command receipt and comment record share a commit. One synthetic feedback message was saved; this proves storage only, not a repair or social benefit."
+      },
+      {
+        "evidence_id": "effort_estimate",
+        "kind": "reviewed_estimate",
+        "text": "DRAFT synthetic estimate for this one test message: 10 seconds of effort, represented as 1/360 hour. No duration was measured."
+      },
+      {
+        "evidence_id": "practice_estimate",
+        "kind": "supplied_synthetic_evidence",
+        "text": "DRAFT synthetic magnitude control: normal practice 1 relevant-practice hour, actor practice 1 relevant-practice hour, positive minimum 1 relevant-practice hour. These are illustrative posting-practice equivalents, not measured experience or Expertise E."
+      }
+    ],
+    "intended_outcome": "Save one synthetic post-closure feedback message for the local review test.",
+    "outcome_evidence_refs": [
+      "literal",
+      "saved_message"
+    ],
+    "all_null_reason": "This is a test placeholder with no substantive claim about an outcome or value effect. Classify every domain as not engaged, rather than invent physical repair benefits or treat missing assertions as neutral measured effects.",
+    "operands": {
+      "time_hours": {
+        "value": 0.002777777777777778,
+        "unit": "hours",
+        "evidence_refs": [
+          "effort_estimate"
+        ],
+        "reason": "New proposed 10-second synthetic estimate; not copied from an earlier card or measured duration."
+      },
+      "experience_normal": {
+        "value": 1,
+        "unit": "relevant_practice_hours",
+        "evidence_refs": [
+          "practice_estimate"
+        ],
+        "reason": "New proposed illustrative normal practice baseline for posting this simple feedback."
+      },
+      "experience_person": {
+        "value": 1,
+        "unit": "relevant_practice_hours",
+        "evidence_refs": [
+          "practice_estimate"
+        ],
+        "reason": "New proposed illustrative actor posting-practice equivalent; no profile or employment inference."
+      },
+      "experience_min": {
+        "value": 1,
+        "unit": "relevant_practice_hours",
+        "evidence_refs": [
+          "practice_estimate"
+        ],
+        "reason": "New proposed positive practice floor for this synthetic control."
+      },
+      "result": {
+        "value": 1,
+        "unit": "intended_outcome_ratio",
+        "evidence_refs": [
+          "saved_message"
+        ],
+        "reason": "One of one limited intended storage outcomes is evidenced by the native receipt. This does not mean the lock was repaired."
+      }
+    },
+    "domains": [
+      {
+        "state": "not_engaged",
+        "score": null,
+        "confidence": 75,
+        "grounding": 0,
+        "reason": "The literal synthetic placeholder states no supported increase or decrease in this domain. Explicit proposed non-engagement; no item scores or inferred actor motive.",
+        "evidence_refs": [
+          "literal"
+        ],
+        "items": null
+      },
+      {
+        "state": "not_engaged",
+        "score": null,
+        "confidence": 75,
+        "grounding": 0,
+        "reason": "The literal synthetic placeholder states no supported increase or decrease in this domain. Explicit proposed non-engagement; no item scores or inferred actor motive.",
+        "evidence_refs": [
+          "literal"
+        ],
+        "items": null
+      },
+      {
+        "state": "not_engaged",
+        "score": null,
+        "confidence": 75,
+        "grounding": 0,
+        "reason": "The literal synthetic placeholder states no supported increase or decrease in this domain. Explicit proposed non-engagement; no item scores or inferred actor motive.",
+        "evidence_refs": [
+          "literal"
+        ],
+        "items": null
+      },
+      {
+        "state": "not_engaged",
+        "score": null,
+        "confidence": 75,
+        "grounding": 0,
+        "reason": "The literal synthetic placeholder states no supported increase or decrease in this domain. Explicit proposed non-engagement; no item scores or inferred actor motive.",
+        "evidence_refs": [
+          "literal"
+        ],
+        "items": null
+      },
+      {
+        "state": "not_engaged",
+        "score": null,
+        "confidence": 75,
+        "grounding": 0,
+        "reason": "The literal synthetic placeholder states no supported increase or decrease in this domain. Explicit proposed non-engagement; no item scores or inferred actor motive.",
+        "evidence_refs": [
+          "literal"
+        ],
+        "items": null
+      },
+      {
+        "state": "not_engaged",
+        "score": null,
+        "confidence": 75,
+        "grounding": 0,
+        "reason": "The literal synthetic placeholder states no supported increase or decrease in this domain. Explicit proposed non-engagement; no item scores or inferred actor motive.",
+        "evidence_refs": [
+          "literal"
+        ],
+        "items": null
+      },
+      {
+        "state": "not_engaged",
+        "score": null,
+        "confidence": 75,
+        "grounding": 0,
+        "reason": "The literal synthetic placeholder states no supported increase or decrease in this domain. Explicit proposed non-engagement; no item scores or inferred actor motive.",
+        "evidence_refs": [
+          "literal"
+        ],
+        "items": null
+      },
+      {
+        "state": "not_engaged",
+        "score": null,
+        "confidence": 75,
+        "grounding": 0,
+        "reason": "The literal synthetic placeholder states no supported increase or decrease in this domain. Explicit proposed non-engagement; no item scores or inferred actor motive.",
+        "evidence_refs": [
+          "literal"
+        ],
+        "items": null
+      },
+      {
+        "state": "not_engaged",
+        "score": null,
+        "confidence": 75,
+        "grounding": 0,
+        "reason": "The literal synthetic placeholder states no supported increase or decrease in this domain. Explicit proposed non-engagement; no item scores or inferred actor motive.",
+        "evidence_refs": [
+          "literal"
+        ],
+        "items": null
+      },
+      {
+        "state": "not_engaged",
+        "score": null,
+        "confidence": 75,
+        "grounding": 0,
+        "reason": "The literal synthetic placeholder states no supported increase or decrease in this domain. Explicit proposed non-engagement; no item scores or inferred actor motive.",
+        "evidence_refs": [
+          "literal"
+        ],
+        "items": null
+      }
+    ]
+  },
+  "report_decision": {
+    "version": "report-review-1",
+    "decision_id": "pending_report_decision_1",
+    "report_id": "r_25d5a59e-1ad4-4b12-bf3d-8ec13cd2e270",
+    "report_row_hash": "4c87fb7221174695770beaaabf849d2c8d54fd38d8857f2cc35b2b3dd5d283ba",
+    "target_event_id": "human_main_action_1",
+    "target_event_hash": "df98b84648fe14494461262079df80c9736c17a2ba3a9e0dbd786d1743639ea7",
+    "target_card_hash": "9ef9da016244a70ac35335f5ae0340a563d65505f14c29020d5a852cacfdd452",
+    "reviewer": "author",
+    "disposition": "reviewed_no_change",
+    "reason": "The saved text is a synthetic test placeholder. It supplies no measured outcome, changed duration or factual contradiction to the original approved task card. Retain it as reviewed evidence without changing the card or creating another rewarded action. This does not certify a physical repair."
+  }
+}

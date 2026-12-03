@@ -1,5 +1,10 @@
 ## 2026-12-03 - Pending-action review and assessment proposal
 
+
+## 2026-12-03 — Pending captured-action review integration preparation
+
+PR84 merged and sections3-8 approved. Added strict retained-source import witness, one-card evidence review/private authority, five-action projection, separate report disposition and new-comment reactions with future preview/unchanged old vote. Default-off real-renderer UI/native guard and independent Python verifier prepared; ten Node/five Python focused checks pass. Real card/report remain DRAFT pending separate semantic acceptance; no actual SDK/browser/provider/live work. See specs/tasks/Contribution-pending-action-review-implementation.md.
+
 Plan one new captured-comment assessment and separate evidence-report triage, with exact author review, versioned five-action/native source coverage, new-comment reactions and future Check while previous votes stay frozen. Specify the legacy mark-channel/import boundary, strict no-default/no-double-credit rules, new disposable paths and finite SDK/UI limits. Reconcile checkpoint/roadmap with merged PR83. Documentation only; no implementation, new annotation acceptance, runtime/provider/live/deploy or spent-session rerun.
 
 ## 2026-12-03 - Assessed-history UI human review accepted

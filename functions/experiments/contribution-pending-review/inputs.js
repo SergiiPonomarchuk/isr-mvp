@@ -1,0 +1,9 @@
+"use strict";
+// Pinned repository evidence only. No credentials, emulator or provider access.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process'),P=require('../../contribution-pending-review');
+const ROOT=path.resolve(__dirname,'../../..'),DIR='specs/tasks/Contribution-assessed-history-ui-evidence/review-497fc67/',FILE=DIR+'review-final-readback.json',FIX='specs/tasks/Contribution-pending-review-fixtures/';
+function blob(name){return execFileSync('git',['show','HEAD:'+name],{cwd:ROOT,maxBuffer:1048577,windowsHide:true});}
+let cache;async function imported(){if(!cache)cache=(async()=>{const manifest=JSON.parse(blob(DIR+'sha256.json'));P.check(Object.keys(manifest).length===18,'retained_manifest');for(const [name,h]of Object.entries(manifest)){P.check(!name.includes('/')&&!name.includes('\\'),'retained_path');P.check(crypto.createHash('sha256').update(blob(DIR+name)).digest('hex')===h,'retained_evidence');}return P.importCapture(blob(FILE));})().catch(e=>{cache=null;throw e;});return cache;}
+function file(name){const b=fs.readFileSync(path.join(ROOT,FIX+name));P.check(b.length<=262144,'pending_limit');return JSON.parse(new TextDecoder('utf8',{fatal:true}).decode(b));}
+async function load(){const source=await imported(),packet=file('packet.json');P.shape(packet,['version','status','import_witness_hash','base_review_hash','card','report_decision']);P.check(packet.version==='pending-review-packet-1'&&packet.status==='draft'&&packet.import_witness_hash===source.witness_hash&&packet.base_review_hash===source.witness.base_review_hash,'pending_packet');const intake=P.intake(source,packet.card,packet.report_decision);return {imported:source,packet,intake};}
+module.exports={ROOT,DIR,FILE,FIX,blob,imported,file,load};

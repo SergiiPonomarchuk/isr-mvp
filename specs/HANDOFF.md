@@ -1,5 +1,12 @@
 # Handoff: state and next steps (2026-11-11)
 
+
+## Current checkpoint: PR84 merged; pending review semantic gate, 2026-12-03
+
+- Author merged PR84 and approved integration sections3-8. Main7203bbf72021dcacf01b5c35751e913124c42485 equals reviewed tree; main Node/Python CI passed. New branch codex/contribution-pending-review.
+- [Implementation/strict schemas](tasks/Contribution-pending-action-review-implementation.md): pinned native import, delta intake/authority/source projection and separate report triage, new-comment marks/current-head preview/old-vote freeze. Default-off actual-renderer UI/native adapters prepared; ten focused Node/five independent Python pass, real proposal intake error0.
+- [One complete draft packet](tasks/Contribution-pending-review-fixtures/REVIEW.md) needs author semantic acceptance of NEW synthetic magnitude estimates/all-null classification and report no-change decision. SDK admission awaiting_author_review; no real C/publication/SDK/browser/provider/live action. After acceptance finish runtime inventory/native audit/supervisor/pins/fullCI/host gates, then ONE approved six-case+60minhuman/90minouter session. Old admissions remain spent;16Values deferred; standalone handoff current.
+
 ## Current checkpoint: PR83 merged; pending-action review plan, 2026-12-03
 
 - PR83 merged d705cb855549d429b546e8b5c34e3d1380c1a34d; reviewed tree equal/main Node+Python CI passed. Original8case and accepted human continuation are complete/spent/portsclosed; evidence and original first-supervisor lifetime limitation remain preserved.
