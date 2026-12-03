@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+**2026-12-03 — PR85 merged.** Main `c79f2bc` passed Node and Python CI. The [offline review queue plan](tasks/Contribution-review-queue-plan.md) proposes independent action reviews, evidence requests and separate report triage. Sections 3–6 await implementation approval. Earlier checkpoints below are historical. All previous sessions remain closed.
+
 
 Current checkpoint (2026-12-03): [Pending-action local review accepted](tasks/Contribution-pending-review-evidence/run-adda092/README.md):6actualcases + author manual UI,80native rows/7assessments/7generations/error0/journals verified; allportsclosed/sessionSPENT. Final evidence-head CI/readiness/explicit merge PR85 next. No provider/live/deploy change.
 

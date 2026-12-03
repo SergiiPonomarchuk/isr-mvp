@@ -1,5 +1,7 @@
 # 05 Contribution
 
+**2026-12-03 — PR85 merged.** Main `c79f2bc` passed Node and Python CI. The [offline review queue plan](tasks/Contribution-review-queue-plan.md) proposes independent action reviews, evidence requests and separate report triage. Sections 3–6 await implementation approval. Earlier checkpoints below are historical. All previous sessions remain closed.
+
 
 **Pending-action review accepted,2026-12-03:** [Raw native evidence](tasks/Contribution-pending-review-evidence/run-adda092/README.md) records6actualcases+author manual acceptance,80rows/7assessments/7generations/error0 and independently verified typed resource journals. Five-action current coverage/newcomment F/4 marks/report no-change/futurepreview/oldvotefreeze pass.1479reads102writes163208B62commits/756.003s/allportsclosed; sessionSPENT. Final PR85CI/explicit merge next; live C/math/source/oldcards unchanged.
 
