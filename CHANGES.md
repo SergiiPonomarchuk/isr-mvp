@@ -1,3 +1,7 @@
+## 2026-12-03 — Approved Contribution benchmark judgments
+
+Recorded author approval of the twelve fixed synthetic benchmark judgments against the exact reviewed inputs, expectations and rubric.
+
 ## 2026-12-03 — Verified offline Contribution assessment benchmark
 
 Constructed twelve cases with separate inputs and review expectations. The independent report verifies three pending cases, ten scoring projections and all 360 readings from the retained pilot. [Review sheet](specs/tasks/Contribution-assessment-benchmark-fixtures/REVIEW.md).

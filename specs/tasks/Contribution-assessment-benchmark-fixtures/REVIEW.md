@@ -167,3 +167,7 @@ node --test functions/test/contribution-benchmark.test.js
 ```
 
 The report covers 9 draft controls, 3 pending cases, and 10 scoring projections. Independent maximum numeric error was below 1.12 × 10⁻¹⁶. The retained 120-action pilot reproduced 360 readings with zero error.
+
+## Author acceptance
+
+On 2026-12-03 the author approved all twelve judgments. The [approval record](approval.json) binds the exact inputs, rubric and review expectations. The wording above remains the original review packet. The approval applies to the fixed synthetic benchmark. A provider trial has its own scope and budget.
