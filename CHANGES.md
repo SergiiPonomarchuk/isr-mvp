@@ -1,3 +1,7 @@
+## 2026-12-03 — Offline Gemini Batch adapter
+
+Prepared request and budget manifest, simulated interruption handling and seven offline tests.
+
 ## 2026-12-03 — Offline Contribution draft trial
 
 Added isolated synthetic requests, strict worksheet comparison, mock job reservations and a reproducible review sheet. No provider calls.
