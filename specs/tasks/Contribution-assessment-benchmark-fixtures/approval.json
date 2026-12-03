@@ -1,0 +1,25 @@
+{
+  "version": "contribution-benchmark-approval-1",
+  "scope": "synthetic_benchmark_judgments",
+  "reviewer": "project_author",
+  "approved_date": "2026-12-03",
+  "reviewed_commit": "15ebd3b5ce3b7514e365d19ec65b3d57016a015d",
+  "inputs_hash": "a54c2a9ce30e3a586bd54d202d58dcc45b1caa4262c1ad2d6558be6a280990b3",
+  "review_hash": "4f41c21165034d0a9bf6862ffc0ea0e69f00d3f8f282296ab7c27478ea61af1a",
+  "rubric_hash": "13aa1b7b760be8c6a785c94227e62221afc034fd09e9aefcfef1d0540bbabaae",
+  "approved_case_ids": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6"
+  ],
+  "author_statement": "Approve the twelve benchmark judgments"
+}
