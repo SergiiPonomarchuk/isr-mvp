@@ -1,3 +1,7 @@
+## 2026-12-04 — Development token counting
+
+Prepared a six-request count-only integration with strict response validation, exclusive reservations and offline tests.
+
 ## 2026-12-04 — Include the Contribution worksheet schema in system instructions
 
 Regenerated both offline batch jobs and added regression coverage for malformed first responses and count envelope parity.

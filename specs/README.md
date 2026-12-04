@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+**2026-12-04 — [Development token counting](tasks/Contribution-count-only.md)** prepared with mock dispatch and verified receipts. Provider execution awaits approval.
+
 **2026-12-04 — [Offline schema revision](tasks/Contribution-batch-offline.md)** moves the response schema into system instructions for counting. Both batch manifests regenerated. Provider verification awaits authorization.
 
 **2026-12-03 — [Offline Gemini Batch adapter](tasks/Contribution-batch-offline.md)** prepared after PR96. Mock verification only. Execution awaits separate authorization.
