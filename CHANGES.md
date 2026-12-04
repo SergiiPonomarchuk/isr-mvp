@@ -1,3 +1,7 @@
+## 2026-12-04 - First development batch proposal
+
+Verified six token receipts and documented the offline runner scope and billing questions.
+
 ## 2026-12-04 - Verified six development token counts
 
 Recorded 22,055 input tokens across the six pinned Gemini count requests. The count allowance is spent.
