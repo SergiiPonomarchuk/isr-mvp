@@ -1,3 +1,7 @@
+## 2026-12-04 - First six Gemini development drafts
+
+Recorded six first responses. All status and operand values matched. Citation and taxonomy checks failed. Evaluation remains closed.
+
 ## 2026-12-04 - Offline development batch runner
 
 Added a single-job runner with disabled paid access, durable reservations and replayable synthetic verification.

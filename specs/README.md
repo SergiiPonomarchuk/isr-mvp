@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[First development results](tasks/Contribution-D-first-results/README.md) - human review pending.
+
 [Development batch runner and mock evidence](tasks/Contribution-first-development-batch.md) - offline verification complete, paid admission disabled.
 
 [First development batch proposal](tasks/Contribution-first-development-batch.md) - offline runner scope and proposed cost reservation.
