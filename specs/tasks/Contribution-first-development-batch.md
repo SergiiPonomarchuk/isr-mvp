@@ -1,6 +1,6 @@
 # First development batch for Contribution drafts
 
-2026-12-04. Proposed after PR101 at `cccc9537f5d4704b0af55a924540fbe067ea7fe9`. The [trial plan](Contribution-draft-assessment-trial-plan.md), [PR98 schema revision](Contribution-batch-offline.md) and [completed counts](Contribution-count-only.md) govern this step. Approval requested now covers section 2, offline implementation. A paid submission needs a separate decision on the reviewed runner and its allowance.
+2026-12-04. Proposed after PR101 at `cccc9537f5d4704b0af55a924540fbe067ea7fe9`. The [trial plan](Contribution-draft-assessment-trial-plan.md), [PR98 schema revision](Contribution-batch-offline.md) and [completed counts](Contribution-count-only.md) govern this step. The author approved section 2 after merging PR102. A paid submission needs a separate decision on the reviewed runner and its allowance.
 
 ## 1. Verified inputs and proposed reservation
 
@@ -14,9 +14,9 @@ Rebuilt the [manifest](Contribution-batch-manifest.json) and compared the six [r
 
 One inline v1beta Batch job on isr-mvp-ai-dev, model gemini-3.1-flash-lite. Six independent first responses, one candidate each, temperature zero, minimal thinking, JSON mode with schema in system instructions. Use the pinned body verbatim. Keep examples, expected answers, case labels and review feedback outside the prompt.
 
-[Google Batch pricing](https://aistudio.google.com/docs/pricing) checked 2026-12-04 gives USD 0.125 per million input and 0.75 per million output tokens. At measured input and the proposed combined output cap, 22,055 × 0.125 / 1,000,000 plus 9,000 × 0.75 / 1,000,000 gives USD 0.009506875. Reserve the original USD 0.01575 for the whole job before dispatch, counting 12,000 input and 1,500 output per case. The broader USD 0.05 proposal grants no spending authority.
+[Google Batch pricing](https://aistudio.google.com/docs/pricing) checked 2026-12-04 gives USD 0.125 per million input and 0.75 per million output tokens. At measured input and the proposed combined output cap, 22,055 Г— 0.125 / 1,000,000 plus 9,000 Г— 0.75 / 1,000,000 gives USD 0.009506875. Reserve the original USD 0.01575 for the whole job before dispatch, counting 12,000 input and 1,500 output per case. The broader USD 0.05 proposal grants no spending authority.
 
-## 2. Next offline implementation for approval
+## 2. Approved offline implementation
 
 1. Build a development-only runner with disabled admission. Recompute all three hashes and six receipt bindings before loading credentials. Refuse altered sources, project, model, count, prompt, configuration, job bytes or scope. Pin the reviewed runner externally. Use the existing file-only loader and fixed HTTPS host. Keep the detached preview, application, profiles and evaluation outside the run.
 2. Test one POST and bounded GETs with a fake connection and clock. Check the serialized body, single endpoint, response size limit, timeout, no redirects, no automatic retry, and no credentials in logs. Use a new fixed directory on A shared by worktrees. Persist the reservation exclusively and flush it before submitting. Bind the returned operation name to that reservation and permit reads only on the matching batch resource.
@@ -34,4 +34,21 @@ Report valid drafts, false-ready and false-pending decisions with denominators, 
 
 ## Status log
 
-- 2026-12-04 — Verified PR101 evidence offline. Planning used zero new provider requests and USD 0. Section 2 awaits approval.
+- 2026-12-04 вЂ” Verified PR101 evidence offline. Planning used zero new provider requests and USD 0. Section 2 awaits approval.
+
+## Offline implementation and reproduction
+
+PR102 merged at ee5b387. The [runner](../../scripts/contribution_first_batch.py) uses the reviewed count and batch builders, the existing file-only loader and the fixed host. Its live entry calls a disabled authorization function first. Future admission must bind the exact reviewed runner externally and verify tracked sources, including the verifier. The proposed single-use directory is A:/BackUp/isr-mvp/contribution-first-D-v1. A later authorization would cover one D POST, up to 48 matching GETs and the USD 0.01575 reservation. Section 3 still applies.
+
+Run these from the repository root with Python 3.11.
+
+```powershell
+python -m unittest discover -s tests -p test_first_batch.py
+python scripts/verify_first_batch.py specs/tasks/Contribution-first-batch-evidence
+```
+
+The four [saved events](Contribution-first-batch-evidence/000.json) cover a reservation, a pending acknowledgement, a read reservation and a reversed [synthetic response](Contribution-first-batch-evidence/003.json). Each file is exclusively created and flushed. Every event binds its predecessor and its own payload. A pending acknowledgement permits a later poll. An outstanding reservation, malformed chain, failed operation or terminal result prevents further dispatch. Retain the entire directory on failure. The chain detects torn entries and internal gaps. It relies on preserving the directory against deletion or rollback.
+
+The [verifier](../../scripts/verify_first_batch.py) reads the ledger offline, matches opaque keys to all six cases, independently checks input counts and usage arithmetic, then reuses the approved worksheet comparison. The [expected report](Contribution-first-batch-mock.json) uses copied benchmark judgments with 500 simulated visible and 100 simulated thinking tokens per case. Its cost field is a test value. The six clean rows demonstrate comparison and accounting only. Reviewers still judge citation support, question quality, population and time scope. The [tests](../../tests/test_first_batch.py) cover concurrent starts, interruption, time limits, partial and malformed outcomes, drift and disabled admission.
+
+- 2026-12-04 — Section 2 implemented and exercised offline. All 13 focused tests passed. Zero new provider requests, output tokens or spend. Paid execution awaits separate review and authorization.
