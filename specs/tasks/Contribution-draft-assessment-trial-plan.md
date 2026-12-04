@@ -59,3 +59,5 @@ All twelve constructed responses copy approved judgments to exercise comparison.
 - 2026-12-04 — Approved [offline schema revision](Contribution-batch-offline.md) implemented. The [manifest](Contribution-batch-manifest.json) records 95,154 bytes for development and 95,391 for evaluation. All twelve count and generation hashes changed. Case keys, PR94 approval and budget match PR97. Eight adapter tests passed. Provider calls, token usage and spend remain zero. Actual counts are pending.
 
 - 2026-12-04 - Author approved one paid D batch and polling assumption. [First results](Contribution-D-first-results/README.md) verified. One submission, one status read, 22,055 input and 3,056 output tokens. Estimated USD 0.005048875. Allowance spent. Zero of six fully matched. Await author review.
+
+- 2026-12-04 - PR104 merged. Author approved the [offline prompt revision](Contribution-prompt-v2.md). Both manifests prepared. Revised counts and generation await separate approval.

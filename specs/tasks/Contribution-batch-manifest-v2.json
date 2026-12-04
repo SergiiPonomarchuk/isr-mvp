@@ -1,0 +1,136 @@
+{
+  "mode": "offline_mock_only",
+  "approval": "cf4986ae0270c0f9cbd24cc4421be67364d4d6914f4f22d64ce6d78a03473563",
+  "project": null,
+  "execution_authorized": false,
+  "model": "gemini-3.1-flash-lite",
+  "api": "v1beta",
+  "sources": {
+    "contribution_batch.py": "9f337b4826a2462137ba567687a9592d40b971c382eb1458c23268d117d510d0",
+    "contribution_trial_request.py": "bb61a63369d40294214c4ac45781b92854c6b8fc35a225d3778be06ebf3498d5",
+    "contribution_trial.py": "c6d1fec4abc8acfaa65257f6a68eebe19e7a75f8ded284afc60461dc87c5230d",
+    "contribution_trial_sim.py": "0e608345d88d53fcda9fe2a909813abb3dedfd4ccd0d1f5cf86ba5f7df555c3f",
+    "contribution_source.py": "208d05089faea7229940457f1f5aead400855cf6de9975ee4f026d040337a2da",
+    "contribution_prompt_v2.py": "f7b8f02721550fda9ce26f74b88fb249f2fdeb4da0c232bc5dbff62e088c031c"
+  },
+  "jobs": {
+    "D": {
+      "bytes": 103464,
+      "sha256": "4ab51911eddee9ec57068e6ba9a5a9190acf83f9c3c880eb6ce2bfd7957d2f68",
+      "cases": [
+        {
+          "case": "D1",
+          "key": "020812bb1c5fa6b99765cfefc8ecfd0329be830ee18d6cf22c858b7788a4b941",
+          "request_sha256": "3dacc774edd7180d769221f298ba677664339508809945d92ebd3f71f87e08d8",
+          "count_sha256": "dcc4641626749d7d5a217019b28a0748b1081f1856c572fb784c57e677d9c20b",
+          "counted_tokens": null
+        },
+        {
+          "case": "D2",
+          "key": "178e9ec390a1f38dd8db23c009c640abf279daed7313f083446062887e519c3f",
+          "request_sha256": "cc33a0131566dd0243d90bac9ba40a111be8b8fc7938978f3453c1819a4409fe",
+          "count_sha256": "dd2cbc8ce957d61f423ad2657d627243375aa9097be5d919687923ba95fd21b7",
+          "counted_tokens": null
+        },
+        {
+          "case": "D3",
+          "key": "2fcf19b5f382e237a66395e86429fbbd76e0935fc31c933b4c8a406d62414800",
+          "request_sha256": "a6396b7d4ce00369b33eab535fb8e8a5cac5b78c416507adf68e7a32248a5a4e",
+          "count_sha256": "4f5d55d9b2f962039e601e29b14bf45cc7436e73ff15d1e3d230162e18037b7e",
+          "counted_tokens": null
+        },
+        {
+          "case": "D4",
+          "key": "8da5d488cbb5c77e9868512841d4a79f0bfd34266a3211b7c28b4a0865fabcab",
+          "request_sha256": "fff9d62dec37176e3c6ddfe4ad9fe1bcd12e92427b438bc3c0ab4afe9ca0df10",
+          "count_sha256": "2531c955cb2405151766e0479b043fcf5d074895ac62eef13a888a7b01f75f96",
+          "counted_tokens": null
+        },
+        {
+          "case": "D5",
+          "key": "00f5110cdf5a9baaa2ad038de09168e5bdd3d6927cc6b2339e8bfa8c3fad7817",
+          "request_sha256": "047b1df171ef054dc9cf6fd6c6c31f443c117a56215a62f53719ba99d4a0687e",
+          "count_sha256": "f7b8bbf7683fe7d4edce2d1879f3bb2ef303cf97c60419a644c5057f1ff0e3ce",
+          "counted_tokens": null
+        },
+        {
+          "case": "D6",
+          "key": "d5186e54032ac9b38ff8f37a1f08c59bef2c9f2ad9f4d5f688443b5be8b9f942",
+          "request_sha256": "1759856be21d7420796e7b848f98c81f039caeab2378385280415450371b98b0",
+          "count_sha256": "d5d24d657de882baaaa3a8be5531c16af16f9ea98f7e2cd03449588c14fa92b7",
+          "counted_tokens": null
+        }
+      ]
+    },
+    "H": {
+      "bytes": 103701,
+      "sha256": "bbe988245f53c30e8e83732fa46f0fc0cd63a68f08ca400fa24f44d9f6607472",
+      "cases": [
+        {
+          "case": "H1",
+          "key": "d26b23aa987156f016c28cbb0b66b893db35c2fc2b7ebf7e317196eabb9a76b2",
+          "request_sha256": "a13729702d60c3929aa4c92978ea95f592d05458e16f9a0b2bb40893e9991bed",
+          "count_sha256": "00a767fd2f2fcc6571fb185cfa87be13acebe93cce6177f663c1fea5deaf775f",
+          "counted_tokens": null
+        },
+        {
+          "case": "H2",
+          "key": "6885203fc86cc58971535e42ee2e136dad7eae1c66eadade40653a90a2d8ab12",
+          "request_sha256": "e3895599391a6e6bff2664341de36017bdd76ab9baf627d343a03c30cdd914c0",
+          "count_sha256": "e6c6944fc6ab7f7b8afe7801e3cc56842804d12aa7315e4657c8187e6d1c0824",
+          "counted_tokens": null
+        },
+        {
+          "case": "H3",
+          "key": "2632653d6d76dedcb9602e103c847b09f13dc5c386af11be2591e1c20f50bc90",
+          "request_sha256": "868f52e683b725648a0794b2dde3e55bbda7fa58b2b14a783ff5e59ca458ee78",
+          "count_sha256": "eb443858efba1eca7a4b45f0323326db625d5455848f0e9296bcb90482331822",
+          "counted_tokens": null
+        },
+        {
+          "case": "H4",
+          "key": "4585ded09815a773d79c4f3bb050985f9ab1b18853cb78537c96eb9d1893c13d",
+          "request_sha256": "500c67f93505ffd12d5b36624a244b0bee417b58587cb2d1cdb5cda4dafa47e3",
+          "count_sha256": "7cf97088a1b0085ab514bdeaee16927b3f6ac98527acac59e09469be2bf7c00e",
+          "counted_tokens": null
+        },
+        {
+          "case": "H5",
+          "key": "f75b9a82a5d1c03e1a06a47cdfb5bc71572bf571911a0cca19eeb457683200bd",
+          "request_sha256": "7c9e086d975e499c82df565800b25fc80b5042b8e3d170f5c1543fd0bb1609ba",
+          "count_sha256": "1e793867deac06532b977c8c044a9c1e69293ccb4a56035961020539a4be132d",
+          "counted_tokens": null
+        },
+        {
+          "case": "H6",
+          "key": "3b53b9eb82cbb7068a4d3eb7d55311ac42dbb7574703615b5b78f73f4220d97f",
+          "request_sha256": "59d71c8b79d8ebafd1c83698c9f71d5c160453a21f9bc16258376b705604154c",
+          "count_sha256": "d184c5b75fac0768062543e3f8e636fd6a5d6130e56c5e253919ceacb313d889",
+          "counted_tokens": null
+        }
+      ]
+    }
+  },
+  "budget": {
+    "input_per_request": 12000,
+    "output_including_thinking": 1500,
+    "input_nanodollars": 125,
+    "output_nanodollars": 750,
+    "job_nanodollars": 15750000,
+    "two_jobs_nanodollars": 31500000,
+    "with_revision_nanodollars": 47250000,
+    "limit_nanodollars": 50000000,
+    "max_counts": 18,
+    "max_submissions": 3,
+    "reads_per_job": 48,
+    "retries": 0
+  },
+  "revision": 2,
+  "baseline_manifest": "6732e6195c3fbbc30285ff3cb00f896d97aafff4a68d85750bfbcc79f2c73547",
+  "instructions_sha256": "bc68b703825aee54ca9e81fb6328f60259d2de78852e12933862e8ec6594eab3",
+  "prior_counts": 6,
+  "prior_submissions": 1,
+  "prior_reservation_nanodollars": 15750000,
+  "remaining_trial_counts": 12,
+  "remaining_trial_jobs": 2
+}

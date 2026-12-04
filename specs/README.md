@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Offline prompt revision](tasks/Contribution-prompt-v2.md) - revised instructions and both batch hashes for review.
+
 [First development results](tasks/Contribution-D-first-results/README.md) - human review pending.
 
 [Development batch runner and mock evidence](tasks/Contribution-first-development-batch.md) - offline verification complete, paid admission disabled.
