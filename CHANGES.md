@@ -1,3 +1,7 @@
+## 2026-12-04 - Verified six development token counts
+
+Recorded 22,055 input tokens across the six pinned Gemini count requests. The count allowance is spent.
+
 ## 2026-12-04 - Prepare the development count connection
 
 Connected the pinned count runner to the existing credential loader and HTTPS client behind a disabled admission. Added offline integration tests and provider receipt verification.

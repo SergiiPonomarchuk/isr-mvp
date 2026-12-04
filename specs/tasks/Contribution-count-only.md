@@ -36,3 +36,11 @@ A future author decision must bind the full reviewed revision, confirmed AI Stud
 The loader uses the fixed C:/isr-mvp checkout for the count path only. Its existing default environment behavior remains available to other scripts. The exclusive run location is A:/BackUp/isr-mvp/contribution-count-D-v1 across worktrees. Preserve this directory even after a timeout or interruption. A failed attempt consumes its reservation. The receipt verifier checks the six bound records, completion hashes and run identity. The live path uses the same fixed POST and validation as the offline rehearsal.
 
 - 2026-12-04 — Connection prepared with admission disabled. Fourteen focused tests passed, using a simulated credential source and HTTPS responses. Provider requests, measured tokens and cost zero. Subsequent provider access requires explicit author approval.
+
+## Development counts completed 2026-12-04
+
+The author approved six countTokens requests on isr-mvp-ai-dev. Local admission 9103f30 bound reviewed PR100 main cd109a7 and the PR98 manifest. All fourteen offline checks passed before use. The six sequential requests succeeded once each. Local verification read every reservation and receipt and independently matched the request hashes and receipt digests. The development-v1 allowance is spent. The results branch starts at PR100 with admission disabled. Preserve the exclusive directory on A. The separate local admission commit stays in the local repository.
+
+[Verified receipts](Contribution-development-counts.json) give D1 3,677, D2 3,676, D3 3,669, D4 3,667, D5 3,682 and D6 3,684 input tokens. Total 22,055. All six fit the 12,000 per-request limit. Hash receipts using the compact UTF-8 encoding in contribution_trial_request.py, preserving key order. Reuse only for matching requests. Six of the proposed eighteen count operations have been used. Zero generation requests and zero output tokens. Count-only cost USD 0 under the [published clarification](https://discuss.ai.google.dev/t/gemini-api-counttokens/188451).
+
+At the planned Batch rates, 22,055 input tokens and up to 9,000 output tokens would cost about USD 0.00951 for D. Keep the original USD 0.01575 reservation for that job. Generation and evaluation require separate decisions.
