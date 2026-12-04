@@ -1,0 +1,51 @@
+{
+  "mode": "mock",
+  "state": "finished",
+  "foreign": 0,
+  "rows": [
+    {
+      "case": "D1",
+      "issues": [],
+      "cost_nanodollars": 909625,
+      "review": "pending"
+    },
+    {
+      "case": "D2",
+      "issues": [],
+      "cost_nanodollars": 909500,
+      "review": "pending"
+    },
+    {
+      "case": "D3",
+      "issues": [],
+      "cost_nanodollars": 908625,
+      "review": "pending"
+    },
+    {
+      "case": "D4",
+      "issues": [],
+      "cost_nanodollars": 908375,
+      "review": "pending"
+    },
+    {
+      "case": "D5",
+      "issues": [],
+      "cost_nanodollars": 910250,
+      "review": "pending"
+    },
+    {
+      "case": "D6",
+      "issues": [],
+      "cost_nanodollars": 910500,
+      "review": "pending"
+    }
+  ],
+  "cost_nanodollars": 5456875,
+  "reserved_nanodollars": 15750000,
+  "clean": 6,
+  "false_ready": 0,
+  "pending_expected": 1,
+  "false_pending": 0,
+  "draft_expected": 5,
+  "technical_failure": false
+}

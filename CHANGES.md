@@ -1,3 +1,7 @@
+## 2026-12-04 - Offline development batch runner
+
+Added a single-job runner with disabled paid access, durable reservations and replayable synthetic verification.
+
 ## 2026-12-04 - First development batch proposal
 
 Verified six token receipts and documented the offline runner scope and billing questions.

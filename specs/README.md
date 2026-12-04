@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Development batch runner and mock evidence](tasks/Contribution-first-development-batch.md) - offline verification complete, paid admission disabled.
+
 [First development batch proposal](tasks/Contribution-first-development-batch.md) - offline runner scope and proposed cost reservation.
 
 **2026-12-04 - [Development count connection](tasks/Contribution-count-only.md)** prepared with disabled admission and mock coverage.
