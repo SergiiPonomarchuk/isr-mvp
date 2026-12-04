@@ -1,3 +1,7 @@
+## 2026-12-04 - Prepare the development count connection
+
+Connected the pinned count runner to the existing credential loader and HTTPS client behind a disabled admission. Added offline integration tests and provider receipt verification.
+
 ## 2026-12-04 — Development token counting
 
 Prepared a six-request count-only integration with strict response validation, exclusive reservations and offline tests.

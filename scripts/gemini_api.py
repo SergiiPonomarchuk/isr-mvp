@@ -25,10 +25,11 @@ class GeminiError(Exception):
         self.status = status
 
 
-def load_key():
-    if os.environ.get("GEMINI_API_KEY"):
+def load_key(*, file_root=None):
+    """An explicit checkout selects its file exclusively. Default callers prefer the environment."""
+    if file_root is None and os.environ.get("GEMINI_API_KEY"):
         return os.environ["GEMINI_API_KEY"]
-    path = os.path.join(ROOT, "functions", ".secret.local")
+    path = os.path.join(ROOT if file_root is None else file_root, "functions", ".secret.local")
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             for line in f:

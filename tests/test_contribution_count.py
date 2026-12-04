@@ -110,3 +110,89 @@ class CountOnly(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 c.live()
             network.assert_not_called()
+
+
+class CredentialSelection(unittest.TestCase):
+    def test_explicit_root_ignores_environment(self):
+        from unittest.mock import mock_open
+        with patch.object(c.gemini_api.os, "environ", {"GEMINI_API_KEY": "environment-fixture"}), \
+                patch.object(c.gemini_api.os.path, "exists", return_value=True), \
+                patch("builtins.open", mock_open(read_data="GEMINI_API_KEY=file-fixture")) as reader:
+            self.assertEqual(c.gemini_api.load_key(), "environment-fixture")
+            reader.assert_not_called()
+            self.assertEqual(c.gemini_api.load_key(file_root="synthetic"), "file-fixture")
+            reader.assert_called_once_with(str(Path("synthetic/functions/.secret.local")), encoding="utf-8")
+
+
+class Connection(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.run = self.root / "counts"
+        self.record = dict(revision="a"*40, project="synthetic-project", manifest=c.PIN,
+                           model=c.MODEL, cases=list(c.CASES), operation="countTokens",
+                           allowance="development-v1")
+        for target, field, value in [(c, "RUN", self.run), (c, "KEY_ROOT", self.root),
+                                     (c.admission, "APPROVAL", self.record)]:
+            self.enterContext(patch.object(target, field, value))
+        self.review = self.enterContext(patch.object(c, "reviewed_source"))
+        self.loader = self.enterContext(patch.object(c.gemini_api, "load_key", return_value="fixture-only"))
+        self.network = self.enterContext(patch.object(c.http.client, "HTTPSConnection"))
+        self.conn = self.network.return_value
+        self.response = self.conn.getresponse.return_value
+        self.response.status = 200
+        self.response.read.return_value = b'{"totalTokens":3400}'
+
+    def test_wiring_and_reuse(self):
+        result = c.live()
+        self.assertEqual(result["provider_requests"], 6)
+        self.assertEqual(result["mode"], "provider")
+        self.loader.assert_called_once_with(file_root=self.root)
+        self.network.assert_called_with(c.HOST, timeout=30)
+        self.assertEqual(self.network.call_count, 6)
+        for call in self.conn.request.call_args_list:
+            self.assertEqual(call.args, ("POST", c.PATH))
+            self.assertEqual(call.kwargs["headers"]["x-goog-api-key"], "fixture-only")
+        self.assertEqual(c.verify_provider(), result)
+        with self.assertRaises(ValueError):
+            c.verify(self.run)
+        with self.assertRaises(ValueError):
+            c.live()
+        self.loader.assert_called_once()
+        self.assertEqual(self.network.call_count, 6)
+        for path in self.run.iterdir():
+            self.assertNotIn(b"fixture-only", path.read_bytes())
+
+    def test_scope_and_source_before_loader(self):
+        for field, value in [("manifest", "other"), ("operation", "generateContent"),
+                             ("cases", ["H1"]), ("project", ""), ("revision", "main")]:
+            with patch.dict(self.record, {field: value}), self.assertRaises(ValueError):
+                c.live()
+        self.review.side_effect = ValueError("source changed")
+        with self.assertRaises(ValueError):
+            c.live()
+        self.loader.assert_not_called()
+        self.network.assert_not_called()
+
+    def test_missing_credential_stops(self):
+        self.loader.side_effect = OSError("fixture-only")
+        with self.assertRaisesRegex(ValueError, "^credential unavailable$"):
+            c.live()
+        self.network.assert_not_called()
+        self.assertFalse(self.run.exists())
+
+    def test_partial_job_cannot_restart(self):
+        self.response.read.side_effect = [b'{"totalTokens":20}', TimeoutError()]
+        with self.assertRaisesRegex(ValueError, "D2"):
+            c.live()
+        with self.assertRaises(ValueError):
+            c.live()
+        self.assertEqual(self.network.call_count, 2)
+        self.assertTrue((self.run / "D2.failed").exists())
+
+    def test_mock_directory_rejected(self):
+        c.run_mock(self.run, self.network)
+        with self.assertRaises(ValueError):
+            c.verify_provider()
+        self.loader.assert_not_called()
