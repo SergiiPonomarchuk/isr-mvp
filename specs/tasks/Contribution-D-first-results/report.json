@@ -1,0 +1,73 @@
+{
+  "mode": "provider",
+  "state": "finished",
+  "foreign": 0,
+  "rows": [
+    {
+      "case": "D1",
+      "issues": [
+        "outcome",
+        "effects"
+      ],
+      "cost_nanodollars": 844375,
+      "review": "pending"
+    },
+    {
+      "case": "D2",
+      "issues": [
+        "outcome",
+        "effects"
+      ],
+      "cost_nanodollars": 851000,
+      "review": "pending"
+    },
+    {
+      "case": "D3",
+      "issues": [
+        "time_hours_refs",
+        "effects"
+      ],
+      "cost_nanodollars": 861375,
+      "review": "pending"
+    },
+    {
+      "case": "D4",
+      "issues": [
+        "outcome",
+        "result_refs"
+      ],
+      "cost_nanodollars": 791375,
+      "review": "pending"
+    },
+    {
+      "case": "D5",
+      "issues": [
+        "outcome",
+        "time_hours_refs",
+        "result_refs",
+        "effect_refs",
+        "effects"
+      ],
+      "cost_nanodollars": 839000,
+      "review": "pending"
+    },
+    {
+      "case": "D6",
+      "issues": [
+        "outcome",
+        "result_refs",
+        "effects"
+      ],
+      "cost_nanodollars": 861750,
+      "review": "pending"
+    }
+  ],
+  "cost_nanodollars": 5048875,
+  "reserved_nanodollars": 15750000,
+  "clean": 0,
+  "false_ready": 0,
+  "pending_expected": 1,
+  "false_pending": 0,
+  "draft_expected": 5,
+  "technical_failure": false
+}
