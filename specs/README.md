@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[First development batch proposal](tasks/Contribution-first-development-batch.md) - offline runner scope and proposed cost reservation.
+
 **2026-12-04 - [Development count connection](tasks/Contribution-count-only.md)** prepared with disabled admission and mock coverage.
 
 **2026-12-04 — [Development token counting](tasks/Contribution-count-only.md)** prepared with mock dispatch and verified receipts. Provider execution awaits approval.
