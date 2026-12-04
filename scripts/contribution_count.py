@@ -1,6 +1,11 @@
 """Count the six pinned development requests. The CLI runs an offline rehearsal."""
 import http.client
 import json
+import re
+import subprocess
+
+import contribution_count_admission as admission
+import gemini_api
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -60,29 +65,34 @@ def checked(total):
 
 def run_mock(directory, connection_factory):
     """Use one exclusive directory per mock trial. An interrupted run stays closed."""
-    requests = prepare()
-    directory = Path(directory)
+    identity = dict(mode="mock", manifest=PIN, cases=CASES)
+    return _run(Path(directory), connection_factory, "offline-placeholder", identity, prepare())
+
+
+def _run(directory, connection_factory, key, identity, requests):
     directory.mkdir(exist_ok=False)
-    write(directory / "identity", dict(mode="mock", manifest=PIN, cases=CASES))
+    write(directory / "identity", identity)
     for binding, body in requests:
         case = binding["case"]
         write(directory / (case + ".reserved"), binding)
         try:
             connection = connection_factory(HOST, timeout=30)
-            total = exchange(connection, body, "offline-placeholder")
+            total = exchange(connection, body, key)
         except Exception:
             write(directory / (case + ".failed"), dict(binding, status="stopped"))
             raise ValueError("count stopped at " + case) from None
         write(directory / (case + ".receipt"), dict(binding, total=total))
     hashes = [digest((directory / (case + ".receipt")).read_bytes()) for case in CASES]
     write(directory / "complete", hashes)
-    return verify(directory)
+    return _verify(directory, identity)
 
 
 def verify(directory):
-    directory = Path(directory)
-    identity = parse((directory / "identity").read_bytes())
-    require(identity == dict(mode="mock", manifest=PIN, cases=CASES), "run identity")
+    return _verify(Path(directory), dict(mode="mock", manifest=PIN, cases=CASES))
+
+
+def _verify(directory, identity):
+    require(parse((directory / "identity").read_bytes()) == identity, "run identity")
     hashes = parse((directory / "complete").read_bytes())
     require(type(hashes) is list and len(hashes) == 6, "incomplete")
     totals = {}
@@ -96,20 +106,69 @@ def verify(directory):
         total = checked(receipt.pop("total"))
         require(receipt == binding, "receipt identity")
         totals[case] = total
-    return dict(mode="mock", model=MODEL, totals=totals, provider_requests=0)
+    return dict(mode=identity["mode"], model=MODEL, totals=totals,
+                provider_requests=6 if identity["mode"] == "provider" else 0)
+
+
+KEY_ROOT = Path("C:/isr-mvp")
+RUN = Path("A:/BackUp/isr-mvp/contribution-count-D-v1")
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def reviewed_source(revision):
+    # Only the separate admission may differ in the executable source directory.
+    paths = ["scripts", "functions/ai-config.js", ":(exclude)scripts/contribution_count_admission.py"]
+    subprocess.run(["git", "diff", "--quiet", revision, "--", *paths], cwd=ROOT, check=True)
+    subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "scripts/contribution_count_admission.py"],
+                   cwd=ROOT, check=True)
+    subprocess.run(["git", "ls-files", "--error-unmatch", "scripts/contribution_count_admission.py"],
+                   cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+
+
+def provider_identity():
+    record = admission.APPROVAL
+    if not isinstance(record, dict):
+        raise PermissionError("provider execution requires separate admission")
+    revision = record.get("revision")
+    project = record.get("project")
+    require(isinstance(revision, str) and re.fullmatch("[0-9a-f]{40}", revision), "revision")
+    require(isinstance(project, str) and re.fullmatch("[a-z][a-z0-9-]{4,28}[a-z0-9]", project), "project")
+    expected = dict(revision=revision, project=project, manifest=PIN, model=MODEL,
+                    cases=CASES, operation="countTokens", allowance="development-v1")
+    require(record == expected, "count scope")
+    reviewed_source(revision)
+    return dict(expected, mode="provider")
 
 
 def live():
-    # A subsequent admission must bind the reviewed runner, project, and one durable
-    # allowance before connecting http.client.HTTPSConnection or loading a key.
-    raise PermissionError("provider execution requires separate admission")
+    identity = provider_identity()
+    require(RUN.is_absolute() and KEY_ROOT.is_absolute(), "Windows checkout required")
+    require(not RUN.exists(), "allowance already reserved")
+    requests = prepare()
+    try:
+        key = gemini_api.load_key(file_root=KEY_ROOT)
+    except Exception:
+        raise ValueError("credential unavailable") from None
+    require(isinstance(key, str) and key and key.isascii() and key.isprintable(), "credential unavailable")
+    return _run(RUN, http.client.HTTPSConnection, key, identity, requests)
+
+
+def verify_provider():
+    return _verify(RUN, provider_identity())
 
 
 if __name__ == "__main__":
     from argparse import ArgumentParser
     from unittest.mock import Mock
 
-    ArgumentParser(description=__doc__).parse_args()
+    parser = ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--count-development", action="store_true")
+    group.add_argument("--verify-development", action="store_true")
+    args = parser.parse_args()
+    if args.count_development or args.verify_development:
+        print(json.dumps(live() if args.count_development else verify_provider(), indent=2))
+        raise SystemExit(0)
     connection = Mock(spec=http.client.HTTPSConnection)
     response = connection.getresponse.return_value
     response.status = 200

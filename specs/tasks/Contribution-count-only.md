@@ -20,3 +20,19 @@ The manifest digest is 6732e6195c3fbbc30285ff3cb00f896d97aafff4a68d85750bfbcc79f
 Before actual use, bind a reviewed commit, approved project, existing credential loader and fixed durable directory to a single authorization. Review the live connection wiring and keep its receipts distinct from simulations. The six proposed checks are part of the trial's 18-count maximum. Evaluation remains behind development review and freeze.
 
 - 2026-12-04 — Eight offline checks passed, including captured HTTP serialization, count limits, partial failure, replay refusal, invalid replies and disabled live access. Zero Gemini requests, measured tokens and spend.
+
+
+## Connection preparation approved 2026-12-04
+
+Implement the provider path behind a disabled, separately reviewed admission module. Require a full reviewed Git revision, confirmed AI Studio project identifier, fixed PR98 manifest, model and D1-D6 scope. Check reviewed source before loading credentials. Use the existing loader with a fixed checkout root and ignore environment overrides for this path. Keep existing callers unchanged. Use a fixed directory on A shared across worktrees, exclusive reservations and a distinct provider identity bound to the review. Validate all six payloads before any credential or network access. Cover blocked admission, receipt separation, repeated execution, interruption and the real connection constructor using mocks only. A later explicit authorization must name the project and reviewed revision. Leave the handoff paused.
+
+
+### Review and operating boundaries
+
+The [admission module](../../scripts/contribution_count_admission.py) ships with APPROVAL set to None. The CLI defaults to simulation. The count-development option checks the admission before loading the key or opening a connection. The verify-development option reads completed provider receipts locally. Mock and provider identities are distinct.
+
+A future author decision must bind the full reviewed revision, confirmed AI Studio project ID, PR98 manifest digest, gemini-3.1-flash-lite, D1 through D6 in order, countTokens and allowance development-v1. The project ID is an author attestation. The API key's project cannot be established by inspecting a count result. Confirm the association before approval. A separate committed admission change is required. The runner compares tracked scripts and functions/ai-config.js to the reviewed revision, except the admission module, which must itself match HEAD.
+
+The loader uses the fixed C:/isr-mvp checkout for the count path only. Its existing default environment behavior remains available to other scripts. The exclusive run location is A:/BackUp/isr-mvp/contribution-count-D-v1 across worktrees. Preserve this directory even after a timeout or interruption. A failed attempt consumes its reservation. The receipt verifier checks the six bound records, completion hashes and run identity. The live path uses the same fixed POST and validation as the offline rehearsal.
+
+- 2026-12-04 — Connection prepared with admission disabled. Fourteen focused tests passed, using a simulated credential source and HTTPS responses. Provider requests, measured tokens and cost zero. Subsequent provider access requires explicit author approval.
