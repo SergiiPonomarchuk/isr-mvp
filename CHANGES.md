@@ -1,3 +1,7 @@
+## 2026-12-04 - Offline Contribution prompt revision
+
+Prepared the single general revision from the six development results and regenerated both request sets. Original evidence remains reproducible.
+
 ## 2026-12-04 - First six Gemini development drafts
 
 Recorded six first responses. All status and operand values matched. Citation and taxonomy checks failed. Evaluation remains closed.
