@@ -36,3 +36,22 @@ The first job consumed six count calls and one submission. Keep its full USD 0.0
 The stricter citation convention may improve exact matches even when the first answer already cited useful corroboration. Judge factual grounding and taxonomy selection separately. The model has yet to run on this revision.
 
 - 2026-12-04 — Both request sets generated offline. Four focused checks passed. Zero new count calls, generations or spend.
+
+
+## Revised development counts, 2026-12-05
+
+PR105 merged at fd3e4b6. The author authorized six fresh development counts. The local runner d031e43 used the PR105 RevisedRequests builder and the development-v2 scope. It passed 14 offline checks before admission 684c3f2. The [six receipts](Contribution-development-counts-v2.json) matched the manifest, count and request hashes, and the original per-case figures plus 282 tokens each. The exclusive run directory on A is contribution-count-D-v2. Preserve it. Both local commits stay outside the published results branch.
+
+| Case | Original | Revised |
+|---|---:|---:|
+| D1 | 3,677 | 3,959 |
+| D2 | 3,676 | 3,958 |
+| D3 | 3,669 | 3,951 |
+| D4 | 3,667 | 3,949 |
+| D5 | 3,682 | 3,964 |
+| D6 | 3,684 | 3,966 |
+| Total | 22,055 | 23,747 |
+
+At the planned Batch rates, 23,747 input and up to 9,000 combined output tokens imply USD 0.009718375. Retain the proposed USD 0.01575 job reservation. Reuse these counts only with the matching revised D batch. The original runner still targets the original receipts. A revised batch runner and separate authorization are required before generation.
+
+- 2026-12-05 — Six successful countTokens calls, zero retries, zero generations, zero output tokens and USD 0 additional cost. Twelve of eighteen planned counts consumed. Reserve the remaining six for evaluation after the development gate. The revised D job remains unspent.

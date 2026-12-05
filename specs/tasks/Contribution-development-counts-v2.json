@@ -1,0 +1,79 @@
+{
+  "admission_commit": "684c3f2138c26db23846032d4afa5e063a9e5165",
+  "identity": {
+    "revision": "d031e43fb59c0b796599c12f190a2882cc1d0f22",
+    "project": "isr-mvp-ai-dev",
+    "manifest": "a5533a3329697836d06b30d4706757b829bb35be5e22b30f968f8e7a16f6f658",
+    "model": "gemini-3.1-flash-lite",
+    "cases": [
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6"
+    ],
+    "operation": "countTokens",
+    "allowance": "development-v2",
+    "mode": "provider"
+  },
+  "receipts": [
+    {
+      "case": "D1",
+      "request_sha256": "3dacc774edd7180d769221f298ba677664339508809945d92ebd3f71f87e08d8",
+      "count_sha256": "dcc4641626749d7d5a217019b28a0748b1081f1856c572fb784c57e677d9c20b",
+      "model": "gemini-3.1-flash-lite",
+      "manifest": "a5533a3329697836d06b30d4706757b829bb35be5e22b30f968f8e7a16f6f658",
+      "total": 3959
+    },
+    {
+      "case": "D2",
+      "request_sha256": "cc33a0131566dd0243d90bac9ba40a111be8b8fc7938978f3453c1819a4409fe",
+      "count_sha256": "dd2cbc8ce957d61f423ad2657d627243375aa9097be5d919687923ba95fd21b7",
+      "model": "gemini-3.1-flash-lite",
+      "manifest": "a5533a3329697836d06b30d4706757b829bb35be5e22b30f968f8e7a16f6f658",
+      "total": 3958
+    },
+    {
+      "case": "D3",
+      "request_sha256": "a6396b7d4ce00369b33eab535fb8e8a5cac5b78c416507adf68e7a32248a5a4e",
+      "count_sha256": "4f5d55d9b2f962039e601e29b14bf45cc7436e73ff15d1e3d230162e18037b7e",
+      "model": "gemini-3.1-flash-lite",
+      "manifest": "a5533a3329697836d06b30d4706757b829bb35be5e22b30f968f8e7a16f6f658",
+      "total": 3951
+    },
+    {
+      "case": "D4",
+      "request_sha256": "fff9d62dec37176e3c6ddfe4ad9fe1bcd12e92427b438bc3c0ab4afe9ca0df10",
+      "count_sha256": "2531c955cb2405151766e0479b043fcf5d074895ac62eef13a888a7b01f75f96",
+      "model": "gemini-3.1-flash-lite",
+      "manifest": "a5533a3329697836d06b30d4706757b829bb35be5e22b30f968f8e7a16f6f658",
+      "total": 3949
+    },
+    {
+      "case": "D5",
+      "request_sha256": "047b1df171ef054dc9cf6fd6c6c31f443c117a56215a62f53719ba99d4a0687e",
+      "count_sha256": "f7b8bbf7683fe7d4edce2d1879f3bb2ef303cf97c60419a644c5057f1ff0e3ce",
+      "model": "gemini-3.1-flash-lite",
+      "manifest": "a5533a3329697836d06b30d4706757b829bb35be5e22b30f968f8e7a16f6f658",
+      "total": 3964
+    },
+    {
+      "case": "D6",
+      "request_sha256": "1759856be21d7420796e7b848f98c81f039caeab2378385280415450371b98b0",
+      "count_sha256": "d5d24d657de882baaaa3a8be5531c16af16f9ea98f7e2cd03449588c14fa92b7",
+      "model": "gemini-3.1-flash-lite",
+      "manifest": "a5533a3329697836d06b30d4706757b829bb35be5e22b30f968f8e7a16f6f658",
+      "total": 3966
+    }
+  ],
+  "receipt_sha256": [
+    "941087f5e4d0c69e48f14729bfb12d394116d1e6d31c927f0c397f8fcf762b8b",
+    "351cc08ed02a2cf89f2ec35151ec7e516929c97ec4af8aa6bb1c809b20beb8e1",
+    "a4388197bb0a61e5ad685cd5d219e52bd28367aabae96cdd1a9915a1da7da78f",
+    "238806d104cc5d394af5b95b7333b3ff38ffaf7a6e1c63219697ea6ef8cfb254",
+    "18671c49dd7272d64f9153abdea27d8044fdce8c0d73a9925844da5f1da3706d",
+    "44b90c7266c1fd136ea559dfd3906f064ea211f187afdbaaa1ad1657c05a2327"
+  ],
+  "total": 23747
+}

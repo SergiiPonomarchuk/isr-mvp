@@ -61,3 +61,5 @@ All twelve constructed responses copy approved judgments to exercise comparison.
 - 2026-12-04 - Author approved one paid D batch and polling assumption. [First results](Contribution-D-first-results/README.md) verified. One submission, one status read, 22,055 input and 3,056 output tokens. Estimated USD 0.005048875. Allowance spent. Zero of six fully matched. Await author review.
 
 - 2026-12-04 - PR104 merged. Author approved the [offline prompt revision](Contribution-prompt-v2.md). Both manifests prepared. Revised counts and generation await separate approval.
+
+- 2026-12-05 - [Revised development counts](Contribution-prompt-v2.md) verified. Six calls, 23,747 input tokens counted, zero output tokens and USD 0 additional spend. Revised generation awaits separate approval.

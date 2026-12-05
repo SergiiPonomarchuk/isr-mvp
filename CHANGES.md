@@ -1,3 +1,7 @@
+## 2026-12-05 - Revised development token counts
+
+Recorded six verified count receipts for the PR105 prompt. Total input increased from 22,055 to 23,747 tokens.
+
 ## 2026-12-04 - Offline Contribution prompt revision
 
 Prepared the single general revision from the six development results and regenerated both request sets. Original evidence remains reproducible.
