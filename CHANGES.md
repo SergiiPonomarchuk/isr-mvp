@@ -1,3 +1,7 @@
+## 2026-12-05 - Rehearse the revised Contribution development batch offline
+
+Bind the revised six-case job to PR106 counts and reuse the original transport and strict review logic. No provider calls or additional spend.
+
 ## 2026-12-05 - Revised development token counts
 
 Recorded six verified count receipts for the PR105 prompt. Total input increased from 22,055 to 23,747 tokens.

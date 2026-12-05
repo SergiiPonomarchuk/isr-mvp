@@ -7,7 +7,11 @@ from contribution_trial import compare, require
 
 
 def verify(root, identity):
-    sim, _, totals = prepare()
+    return verify_prepared(root, identity, prepare())
+
+
+def verify_prepared(root, identity, prepared):
+    sim, _, totals = prepared
     events, _ = history(Path(root), identity)
     require(events, "no reservation")
     last = events[-1]
