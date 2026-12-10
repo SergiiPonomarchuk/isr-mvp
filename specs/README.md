@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Offline analysis of both development trials](tasks/Contribution-trial-failure-analysis.md) - comparison, limitations and recommended stop.
+
 [Revised development batch](tasks/Contribution-revised-batch.md) - offline preparation for six revised assessments.
 
 [Offline prompt revision](tasks/Contribution-prompt-v2.md) - revised instructions and both batch hashes for review.

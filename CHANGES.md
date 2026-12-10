@@ -1,3 +1,7 @@
+## 2026-12-10 - Analyze both Contribution development passes offline
+
+Replayed both reports and separated citation, duration, readiness and taxonomy failures. No scoring changes or provider calls.
+
 ## 2026-12-10 - Record revised Contribution trial results
 
 Preserve six first responses and their verified report. Two invalid worksheets and a false ready close the development gate. No evaluation.
