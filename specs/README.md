@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
+
 [Offline analysis of both development trials](tasks/Contribution-trial-failure-analysis.md) - comparison, limitations and recommended stop.
 
 [Revised development batch](tasks/Contribution-revised-batch.md) - offline preparation for six revised assessments.
