@@ -12,3 +12,5 @@ One Gemini 3.1 Flash-Lite Batch job in isr-mvp-ai-dev. The 23,747 input tokens a
 
 - 2026-12-05 - Offline preparation approved. Paid generation remains disabled.
 - 2026-12-05 - Five offline tests passed. Reversed synthetic replies produced six clean controls and a simulated USD 0.005668375 with 600 output tokens each. Replay matched. Stale pins, old evidence, provider identity and duplicate submission after timeout were refused. Zero provider requests, zero billed tokens and USD 0 spent. The first trial remains at 0/6 strict matches. No revised model results exist yet.
+
+- 2026-12-10 - Author confirmed billing and approved the revised job and polling assumption. [Results](Contribution-D-revised-results/README.md) show 0/6 strict matches, two invalid worksheets and one false ready. One submission and one read, 23,747 input and 3,172 output tokens, estimated USD 0.005347375. Stop before evaluation.

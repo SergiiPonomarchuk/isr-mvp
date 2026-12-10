@@ -1,0 +1,66 @@
+{
+  "mode": "provider",
+  "state": "finished",
+  "foreign": 0,
+  "rows": [
+    {
+      "case": "D1",
+      "issues": [
+        "invalid worksheet"
+      ],
+      "cost_nanodollars": 899875,
+      "review": "pending"
+    },
+    {
+      "case": "D2",
+      "issues": [
+        "invalid worksheet"
+      ],
+      "cost_nanodollars": 862250,
+      "review": "pending"
+    },
+    {
+      "case": "D3",
+      "issues": [
+        "false_ready",
+        "effects"
+      ],
+      "cost_nanodollars": 928875,
+      "review": "pending"
+    },
+    {
+      "case": "D4",
+      "issues": [
+        "result_refs"
+      ],
+      "cost_nanodollars": 855125,
+      "review": "pending"
+    },
+    {
+      "case": "D5",
+      "issues": [
+        "time_hours_refs",
+        "effect_refs",
+        "effects"
+      ],
+      "cost_nanodollars": 910250,
+      "review": "pending"
+    },
+    {
+      "case": "D6",
+      "issues": [
+        "effects"
+      ],
+      "cost_nanodollars": 891000,
+      "review": "pending"
+    }
+  ],
+  "cost_nanodollars": 5347375,
+  "reserved_nanodollars": 15750000,
+  "clean": 0,
+  "false_ready": 1,
+  "pending_expected": 1,
+  "false_pending": 0,
+  "draft_expected": 5,
+  "technical_failure": true
+}
