@@ -1,3 +1,7 @@
+## 2026-12-10 - Inventory new Values sources and propose a bounded import
+
+Document local validation, exclusions and free-quota checks. No database access.
+
 ## 2026-12-10 - Analyze both Contribution development passes offline
 
 Replayed both reports and separated citation, duration, readiness and taxonomy failures. No scoring changes or provider calls.
