@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Revised development batch](tasks/Contribution-revised-batch.md) - offline preparation for six revised assessments.
+
 [Offline prompt revision](tasks/Contribution-prompt-v2.md) - revised instructions and both batch hashes for review.
 
 [First development results](tasks/Contribution-D-first-results/README.md) - human review pending.

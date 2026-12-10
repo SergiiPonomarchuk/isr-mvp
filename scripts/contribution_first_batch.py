@@ -148,7 +148,10 @@ class Runner:
     def __init__(self, root, factory, clock, secret, identity):
         self.root, self.factory, self.clock = Path(root), factory, clock
         self.secret, self.identity = secret, identity
-        self.sim, self.body, self.totals = prepare()
+        self.sim, self.body, self.totals = self._prepare()
+
+    def _prepare(self):
+        return prepare()
 
     def start(self):
         self.root.mkdir(exist_ok=False)
