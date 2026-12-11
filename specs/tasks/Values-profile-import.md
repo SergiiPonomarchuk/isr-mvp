@@ -29,3 +29,28 @@ Among 3,680 provisional pairs, 1,244 overall grounding summaries match, 2,025 di
 ## Status
 
 - 2026-12-10 - Local triage only. Await author approval of offline implementation. No live operation, deployment or spend.
+
+## Updated two-stage audit after PR110
+
+The [validator](../../scripts/audit_values_stages.py) reads local sources only. Use Python from the repository root with the db directory and a fresh private output directory. Repeat with --expected pointing to the first manifest.json to reject file or scope drift. The manifest binds files, not the semantic correctness of positional item arrays. Source data, per-ID lists, grounding sidecars and original files stay outside Git. No corrected scores are applied.
+
+6,336 distinct final IDs include all of the former 280 gaps. The 228-row file equals the earlier pinned artifact byte for byte. The other added file has a trailing comma. Its 158 rows were parsed in memory for diagnosis only. The two files introduce 106 overlaps with conflicting outputs. All 96 non-deferred duplicate IDs are protected prior profiles. Prior membership was recovered from the original artifacts and verified against the approved 224-ID digest. Current live state is unknown.
+
+5,922 first-stage exports agree with their cache entries. Another 414 are cache-only. Exclude all 16 deferred IDs. For the other 6,320 IDs, use the following disjoint routes in triage.csv.
+
+| Route | Count | Treatment |
+|---|---:|---|
+| Protected prior | 224 | Do not replace. Verify separately against current storage. |
+| Source review | 577 | Reconcile source binding, malformed file, version or conflicting records. |
+| Cache only review | 2 | Obtain a verified export. |
+| First stage review | 37 | 33 null-domain shift failures, three domain array errors and one invalid grounding input. Check retained sources first. |
+| Inherited review | 2 | First and final metadata disagree. |
+| Second stage candidates | 2,046 | Item failures with structurally valid, unchanged first-stage inputs. 1,547 have no first-stage prompt flags. Review the other 499 before regeneration. |
+| Prompt review | 1,520 | No structural failure but check grounding thresholds, neutral conflicts, item means, confidence spreads or incomplete items. |
+| Structural pass | 1,912 | No detected flags. Still require taxonomy ordering, semantic sample and read-only database comparison. |
+
+Among the 1,547 prioritized candidates, 1,495 have a domain 10 item error. The current Step 2 prompt gives widths and abbreviated endpoints, not the full ordered labels. This is a risk, not proof of the historical generation cause. Require canonical IDs and exact lengths in an offline test before any paid regeneration. Do not trim or pad. Stage 1 source mismatches can be generated echoes rather than different originals. Keep them on hold.
+
+Grounding is the unrounded average of ten validated grounding inputs. grounding_by_source.csv retains each recomputation separately. grounding.csv consolidates only agreeing input pairs: 3,350 different summaries, 872 missing, 2,092 matching, six unresolved. For the 1,912 unflagged records, 1,013 differ, 139 are missing and 760 match. Use only after review. No live import authority follows from a calculated value.
+
+- 2026-12-10 - Offline implementation approved. Repeated the audit against the input manifest. Seven focused tests passed. No database or provider access. Raw inputs preserved.
