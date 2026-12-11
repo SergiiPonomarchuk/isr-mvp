@@ -1,3 +1,7 @@
+## 2026-12-12 - Prepare resumable Values regeneration
+
+Add manifest-bound Step 1 and Step 2 regeneration with keyed taxonomy responses and request accounting.
+
 ## 2026-12-10 - Calculate Contribution alignment over 145 items
 
 Carry reviewed action items and public item coverage through offline scoring and voting. Preserve the historical replay version.
