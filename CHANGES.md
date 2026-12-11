@@ -1,3 +1,7 @@
+## 2026-12-10 - Calculate Contribution alignment over 145 items
+
+Carry reviewed action items and public item coverage through offline scoring and voting. Preserve the historical replay version.
+
 ## 2026-12-10 - Inventory new Values sources and propose a bounded import
 
 Document local validation, exclusions and free-quota checks. No database access.

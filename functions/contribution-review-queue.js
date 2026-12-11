@@ -411,9 +411,13 @@ function create(trusted, rubric, correctionConfig = null) {
     }
     const marks = [...current.actions.values()].map(row => hash(row.mark));
     const approvals = queue.actions.map(row => row.approval.digest);
+    const Items = require("./contribution-items");
+    const useItems = target.calculation_version === Items.VERSION;
+    if (useItems) source.manifest.calculation_version = Items.VERSION;
     source.assessments = queue.actions.map(({ event, revision, approval }) => ({
       assessment_id: revision.digest, issue_id: event.issue_id, event_id: event.event_id,
       event_hash: hash(event), known_at: selection(event.event_id).knownAt,
+      ...(useItems ? {items: Items.cardItems(revision.command.card)} : {}),
       domains: revision.command.card.domains.map(domain => domain.score), ...revision.draft.values,
       evidence_hash: hash({ revision: revision.digest, review: approval.digest, rubric: rubricHash })
     }));
