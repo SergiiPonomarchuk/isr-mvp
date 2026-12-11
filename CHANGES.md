@@ -1,3 +1,7 @@
+## 2026-12-10 - Calculate Contribution alignment over 145 items
+
+Carry reviewed action items and public item coverage through offline scoring and voting. Preserve the historical replay version.
+
 ## 2026-12-10 - Compare Values stages and derive grounding offline
 
 Add a local validator with private ID lists and an input manifest. Preserve prior and deferred profiles.

@@ -324,7 +324,7 @@ Vectorization follows four stages:
 
 1. **Context Detection** – which contexts apply (work, family, private, crisis)?
 2. **Domain & Conflict Detection** – which value domains and conflicts are engaged?
-3. **Item Evaluation (Conditional)** – if needed (if domain is not null), get item‑level detail.
+3. **Item evaluation** - require item evidence for every engaged domain before alignment.
 4. **Magnitude & Sentiment** – compute Force and sentiment from type, time, complexity, result, and marks.
 
 All stages can be automated using LLM prompts plus deterministic logic.
@@ -376,13 +376,11 @@ Outputs:
 - `action_context.conflict_resolution`
 - `confidence_metadata.domains_confidence`, `domains_grounding`, and reasoning.
 
-### 3.4 Step 2 – Conditional Item Evaluation
+### 3.4 Step 2 - Item evaluation for alignment
 
-- If a domain is null → its items array is null.
-- If `domains_confidence` is high and |domain_score| is large → items can be set to domain_score ± small noise.
-- Otherwise:
-  - Use item‑specific LLM prompts to score items [−100..100].
-  - Ensure item means approximate domain score.
+- Use the 145 taxonomy 1.0 items in canonical order, grouped by domain with widths 18, 17, 8, 18, 6, 6, 21, 18, 6 and 27.
+- An unengaged domain has a null group. A supported domain requires at least one reviewed, evidence-linked item score in [-100,100]. Preserve zero as known and null as unengaged. Insufficient evidence remains pending.
+- Do not manufacture detail by copying a domain score, adding noise or padding a malformed array. Domain-only estimates cannot enter alignment.
 
 Output:
 
@@ -406,10 +404,12 @@ Output:
 
 To compare an action with an ad-hoc public’s Vector of Values:
 
-1. Start from `action_content.domains` and `VoV.core_values.domains`.
-2. Apply conflict resolution (CR) and contextual shifts (CS) as in 1.2.
-3. Restrict to indices where both action and VoV domains are non‑null (mutual‑null‑skip rule).
-4. Normalize both vectors and compute cosine similarity (zero vector or no shared dimension → A = 0):
+1. Pair the 145 positions of `action_content.items` with the same taxonomy IDs in `VoV.core_values.items`. Domain scores remain summaries and inputs to context rules. They are never cosine coordinates. For each public item, average known member scores weighted by positive relevance. Keep null if there is no contributing weight.
+2. For each known public item in domain d, add that domain's activated contextual shift and clamp to [0,100]. Multiply by the current conflict factor for d and clamp again. For historical actions also apply the historical conflict factor and clamp, without repeating the shift. Preserve nulls. Keep signed action items unchanged.
+3. Restrict both vectors to positions where both scores are known. Treat an unengaged null group as all nulls. Preserve known zeros. Record the number of shared positions.
+4. Compute cosine on those positions. Return zero if either restricted norm is zero or no position is shared. With exactly one shared nonzero pair, cosine is +1 or -1 regardless of the public item's positive magnitude. This limit follows from normalization. It does not measure strength of agreement or quality of evidence.
+
+Use calculation version `contribution-items-145-v2` for new alignments. The earlier domain calculation is for replay of archived evidence only. A missing item vector blocks a new calculation.
 
 $$A = \cos(\vec{Action}, \vec{Values}_{mv}) \in [-1, 1].$$
 
@@ -519,7 +519,7 @@ Each document in `user_action_vectors` stores the high-dimensional vector repres
   
   // Vector content (compressed representation)
   "domains": [0, -10, 20, null, null, null, null, null, null, null], // 10 values in [-100..100] or null
-  "items": [], // nested arrays of items or null
+  "items": [[a_1_1,...,a_1_18], [a_2_1,...,a_2_17], [a_3_1,...,a_3_8], null, null, null, null, null, null, null], // schematic
   "conflict_resolution": [], // 36 conflict resolution values in [0..100] or null
   "contextual_shifts": {
     "work": 0,
@@ -673,8 +673,7 @@ The output is stored as `IssueContext` in a dedicated table or cache and passed 
   - Full pipeline for all actions (domains + conflicts + items + magnitude).
 - If 200 < total ≤ 1000:
   - Full pipeline for tasks and vote messages.
-  - Domains + conflicts + magnitude only (skip items) for task messages.
-  - Lightweight domains-only (no items, no conflicts) for chat messages except those with high `reaction_count` or long text.
+  - Queue lower-priority messages for later item assessment. No domain-only record is eligible for alignment.
 - If total > 1000:
   - Same as above, plus:
     - Only vectorize chat messages that exceed a relevance or length threshold (e.g., from a Relevance service or ISR-Relevance-Implementation logic).
@@ -699,7 +698,7 @@ For each ACTION, you must:
 1. Identify engaged value domains and score them in [-100..100].
 2. Identify any active value conflicts (CR pairs) in this action and score CR weights in [0..100].
 3. Identify applicable contextual shifts (CS) strengths for work/family/private/crisis.
-4. Optionally, score item-level values when required by the batch strategy.
+4. Score supported items before alignment. If the batch defers item evaluation, mark the assessment pending.
 5. Estimate Time, Complexity, Result, and compute Force = Type × Time × Complexity × Result.
 
 Score what the action does, not what opinion it contains. Do not treat the content of a stated position as an action
@@ -741,13 +740,13 @@ ACTOR PROFILE SUMMARY (optional, truncated):
 {{actor_profile_summary}}
 
 BATCH STRATEGY FLAGS:
-- require_items: {{true_or_false}}
+- require_items: true for every alignment-ready record
 - require_conflicts: {{true_or_false}}
 
 OUTPUT JSON ONLY in the following format:
 {
   "domains": [d1, d2, ..., d10],          # Int in [-100..100] or null
-  "items": [                              # null per domain if not needed
+  "items": [                              # null group only for an unengaged domain
     [i_1_1_1_a, ..., i_1_4_2_b] or null,
     ...
   ],
@@ -876,7 +875,7 @@ For each historical action `a` and a target ad-hoc public with Vector of Values 
 
 1. From `user_action_vectors`:
 
-   - `domains[a]` and `conflict_resolution[a]`.
+   - `items[a]` (145 ordered scores), `domains[a]` and `conflict_resolution[a]`.
    - `contextual_shifts[a]`.
    - `force[a]`.
    - `sentiment_scalar[a]`.
@@ -890,7 +889,7 @@ For each historical action `a` and a target ad-hoc public with Vector of Values 
 
 3. Compute cosine alignment $A_a$:
 
-   - Use only dimensions where both action and VoV have non-null values (mutual-null-skip rule).
+   - Apply section 4.1 to the same 145 ordered item positions for this public. Use shared non-null positions only.
    - After normalization (zero vector or no shared dimension → A = 0):
 
    $$A_a = cos(\vec{Action_a}, \vec{VoV_{new}}) \in [-1, 1]$$

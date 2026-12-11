@@ -2,6 +2,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[145-item Contribution alignment](tasks/Contribution-item-alignment.md) - reviewed item scores through voting.
+
 [Offline analysis of both development trials](tasks/Contribution-trial-failure-analysis.md) - comparison, limitations and recommended stop.
 
 [Revised development batch](tasks/Contribution-revised-batch.md) - offline preparation for six revised assessments.

@@ -10,6 +10,8 @@ The source amendment is C:/isr-mvp/docs/ISR-CR-CS-document-amendments.md. It is 
 
 ## Accepted calculation contract
 
+> Historical replay only. The [145-item specification](Contribution-item-alignment.md) supersedes the ten-domain cosine below for new alignments.
+
 - Observed action domains are ten signed values in [-100,100] or null. Never reweight, overwrite or infer their signs from the target public's preferences. Item evidence is preserved but domain-level cosine uses ten domains.
 - Public domains are [0,100] or null. Preferences p have 36 entries in [0,100] or null; activations s have 36 entries in [0,1] or null. Zero and null differ; balanced grounded p=50 is not missing data.
 - kL=1+s*(50-p)/50; kR=1+s*(p-50)/50. For each source independently average eligible active coefficients per domain, using 1 when none apply. Both mapped base domains must be non-null. Explicit balanced preferences participate; null, zero activation and unmapped pairs do not.
