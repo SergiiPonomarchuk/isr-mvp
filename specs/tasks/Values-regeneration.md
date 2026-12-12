@@ -1,6 +1,6 @@
-# Offline preparation for Values regeneration
+# Values regeneration
 
-Use a fresh verification of the PR111 source manifest to select the clean Step 2 list and the Step 1 repair list. Produce new candidate files on A and record attempts before sending. Use synchronous generateContent with user-confirmed free-tier project credentials, 3.1 or 3.5 Flash-Lite, an explicit request allowance and delay, and stop on quota, validation or transport failure. Reuse the canonical taxonomy and first-stage fields. Verify with offline fixtures and a dry run. The author runs provider batches. Prior and deferred scope stays protected.
+Use a fresh verification of the PR111 source manifest to select the clean Step 2 list and the Step 1 repair list. Produce new candidate files on A and record attempts before sending. Use synchronous generateContent with user-confirmed free-tier project credentials, 3.1 or 3.5 Flash-Lite, an explicit request allowance and delay, and stop on quota, validation or transport failure. Reuse the canonical taxonomy and first-stage fields. Verify with offline fixtures and a dry run. The author authorized the free-tier regeneration batch. Prior and deferred scope stays protected.
 
 ## Running on Windows PowerShell
 
@@ -16,7 +16,7 @@ Start with one request and inspect its candidate file. Type the replacement key 
 
 ~~~powershell
 python -B scripts/regenerate_values.py --model gemini-3.1-flash-lite --max-requests 1 --execute-free-tier
-python -B scripts/regenerate_values.py --model gemini-3.1-flash-lite --max-requests 500 --delay 4.5 --execute-free-tier
+python -B scripts/regenerate_values.py --model gemini-3.1-flash-lite --max-requests 500 --rolling-cap 500 --delay 4.5 --replace-legacy-step2 --execute-free-tier
 ~~~
 
 Step 2 requests return one score per canonical ID. The runner orders these locally and copies the verified Step 1 fields. For the 37 Step 1 repairs it validates the new domains, conflicts, shifts and grounding before Step 2. Select --stage 1 to prioritize these. Select --stage 2 to continue completed first-stage repairs and clean second-stage jobs. Default all processes the clean second-stage group first.
@@ -36,3 +36,5 @@ The original absolute-score response for UID 315 was discarded when its domain-r
 ## Status
 
 - The old profile audit and new profile audit used the same pinned sources. Removing the two domain-relative warnings moved 646 profiles to structural pass (1,912 to 2,558). Prompt review fell from 1,520 to 874. All other routes and overall grounding counts matched. Rechecked 159 old candidate files against ledger digests and structural rules.
+
+- Independent regeneration resumed on A with the existing rolling allowance. UID 315 and UID 334 validated with the revised method. Completed independent files use the suffix -step2-independent.json. The ledger records subsequent progress.

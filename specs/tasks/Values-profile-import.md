@@ -55,4 +55,6 @@ Grounding is the unrounded average of ten validated grounding inputs. grounding_
 
 - 2026-12-10 - Offline implementation approved. Repeated the audit against the input manifest. Seven focused tests passed. No database or provider access. Raw inputs preserved.
 
-Current independent-item audit: see [Values regeneration](Values-regeneration.md). The historical item-mean and confidence-spread warnings are retired.
+## Current audit for independent item scores
+
+Use the independent audit when selecting profiles. Among 6,320 non-deferred profiles, 2,558 passed structural checks and 874 require prompt review. The 646 profiles that moved between these groups had triggered only the retired arithmetic rules. The 2,046 Step 2 repair candidates still have item defects. Of these, 1,547 have clear first-stage inputs and 499 need first-stage review. Another 37 profiles need Step 1 repair before Step 2. See the [regeneration procedure](Values-regeneration.md) for the active batch.
