@@ -1,3 +1,7 @@
+## Prepare the remaining 28 Values profiles
+
+Select the remaining profiles from the pinned comparison and keep a separate recovery journal for this batch.
+
 ## Prepare author-run Firestore Values pilot
 
 Rehearse 25 pinned single-field updates and conditional rollback against a local copy.

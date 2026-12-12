@@ -53,3 +53,7 @@ Before apply, allow for 50 fresh reads and 25 writes plus other project activity
 If the process exits after submitting, rerun the same apply command. It checks the current fields, reports a completed batch if all match and refuses to submit a second time with an unresolved intent. A stale document requires a fresh reviewed comparison. For a separate verification use verify in place of apply (25 reads). For author-authorized rollback use rollback in place of apply (up to 50 reads and 25 writes). Rollback removes only the added field and requires every acknowledged write timestamp still to match. If the original acknowledgment was lost, the desired state can be verified but ownership for automatic rollback cannot be established.
 
 - Rehearsal with all 25 pinned candidates passed apply, verify, repeated invocation, concurrent edit, lost response and rollback. Live apply is the author's step.
+
+## Remaining 28 profiles
+
+The author verified the first 25 live updates. A fresh read of the other 28 found matching descriptions, unchanged timestamps, and absent taxonomy fields throughout. Select this disjoint group with --batch remaining28 for rehearsal, apply, verification, or rollback. It uses remaining28-journal.sqlite and the same pinned comparison. A successful author-run apply uses 56 document reads and 28 writes.

@@ -27,12 +27,15 @@ def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
 
 
-def load_pilot():
+def load_pilot(batch='pilot25'):
     raw = REPORT.read_bytes()
     require(hashlib.sha256(raw).hexdigest() == PIN, 'comparison changed')
     report = audit.parse(raw.decode())
     uids = report['proposed_pilot']
     require(report['project'] == PROJECT and len(set(uids)) == len(uids) == 25, 'scope')
+    if batch == 'remaining28':
+        uids = sorted(set(report['profiles']).difference(uids), key=int)
+        require(len(uids) == 28, 'remaining scope')
     desired, original, descriptions = {}, {}, {}
     for uid in uids:
         row = report['profiles'][uid]
@@ -94,10 +97,10 @@ def execute(mode, store, journal, data, delete=None):
         updates[uid] = (desired[uid],stamp)
     if mode == 'verify':
         require(present == desired.keys(), 'verification incomplete')
-        return 'Verified 25 profiles'
+        return f'Verified {len(desired)} profiles'
     if mode == 'rollback':
         if not present and 'rollback_intent' in events:
-            return 'Verified rollback of 25 fields'
+            return f'Verified rollback of {len(desired)} fields'
         require('acknowledged' in events and present == desired.keys(), 'rollback requires acknowledged pilot')
         owned = json.loads(events['acknowledged'])
         for uid,(_,stamp) in snapshots.items():
@@ -108,7 +111,7 @@ def execute(mode, store, journal, data, delete=None):
         store.commit(updates)
         after = store.read(desired)
         require(after.keys() == desired.keys() and all(FIELD not in doc for doc,_ in after.values()), 'rollback verification')
-        return 'Rolled back and verified 25 fields'
+        return f'Rolled back and verified {len(desired)} fields'
     if present == desired.keys() and 'intent' in events:
         return 'Verified desired state after prior attempt; zero new writes'
     require(not present and 'intent' not in events, 'existing fields or unresolved prior attempt')
@@ -175,23 +178,24 @@ def rehearse(data):
             pass
         execute('apply',store,db,data)
         require(store.commits==1,'duplicate submission')
-    return '25-profile local rehearsal passed: apply, verify, restart, rollback, race and lost response'
+    return f'{len(data[0])}-profile local rehearsal passed: apply, verify, restart, rollback, race and lost response'
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode',choices=['rehearse','apply','verify','rollback'],nargs='?',default='rehearse')
+    parser.add_argument('--batch', choices=['pilot25', 'remaining28'], default='pilot25')
     parser.add_argument('--project')
     parser.add_argument('--i-know-this-is-live',action='store_true')
     args=parser.parse_args()
-    data=load_pilot()
+    data=load_pilot(args.batch)
     if args.mode=='rehearse':
         print(rehearse(data))
         return
     require(args.project==PROJECT and args.i_know_this_is_live and not os.environ.get('FIRESTORE_EMULATOR_HOST'),
             'explicit live project required')
     from google.cloud import firestore
-    with closing(sqlite3.connect(REPORT.parent/'pilot25-journal.sqlite')) as journal:
+    with closing(sqlite3.connect(REPORT.parent/f'{args.batch}-journal.sqlite')) as journal:
         print(execute(args.mode,Firestore(firestore.Client(project=PROJECT)),journal,data,firestore.DELETE_FIELD))
 
 
