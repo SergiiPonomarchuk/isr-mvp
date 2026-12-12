@@ -135,16 +135,14 @@ INTELLIGENT SKIPPING LOGIC:
 For each of the 10 domains, follow these rules based on the Step 1 data:
 1. If domain score is null (grounding level < 25):
    - Set all items for this domain to null. (e.g. Domain 5 has 6 items, so Domain 5 items is [null, null, null, null, null, null]).
-2. If domain confidence is >= 95 and domain score is not null:
-   - Assign all items for this domain to: domain_score +- 5. Direct mapping, do not analyze in detail.
-3. If domain confidence is < 95 and domain score is not null:
+2. If the domain is not null:
    - Perform a nuanced evaluation of each item in the domain on a 0-100 scale:
      - 80-100: strongly and explicitly true
      - 60-80: clearly true but not central
      - 40-60: somewhat true / mixed
      - 20-40: weakly true or rarely implied
      - 0-20: false or contradicted
-   - Ensure the average of the items in this domain falls within domain_score +- 5.
+   - Evaluate each item independently from its definition and the narrative at every confidence level.
 
 TAXONOMY ITEMS COUNT PER DOMAIN:
 - Domain 1: 18 items [i_1_1_1_a, ..., i_1_4_2_b]

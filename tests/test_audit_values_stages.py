@@ -65,6 +65,7 @@ class Stages(unittest.TestCase):
     def test_prompt_warnings(self):
         self.r['meta']['gl_cs'][0][1] = 95
         self.r['core_values']['items'][0][0] = 80
-        self.assertEqual(self.check_row()[1], {'high_confidence_spread'})
+        self.r['core_values']['items'][0] = [0]*18
+        self.assertEqual(self.check_row()[1], set())
         self.r['core_values']['items'][0][0] = False
         self.assertIn('items_1', self.check_row()[0])

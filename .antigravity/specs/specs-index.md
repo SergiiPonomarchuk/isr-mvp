@@ -58,7 +58,7 @@ This document maintains the canonical index of all MVP specifications, protocols
   * **Contents:** 145-dimensional value taxonomy rooted in Shalom Schwartz’s universal value types, tailored for civic community futures (e.g., Benevolence, Universalism, Security, Self-Direction) with scoring criteria from $0$ to $100$.
 
 * **[docs/ISR_Values_Vectorization_Protocol_v1.md](file:///c:/isr-mvp/docs/ISR_Values_Vectorization_Protocol_v1.md)**
-  * **Role:** Two-step AI vectorization protocol with intelligent skipping.
+  * **Role:** Two-step Values vectorization. Evaluate each item independently from narrative evidence for every non-null domain.
   * **Contents:** Algorithm for transforming free-text values descriptions into a 145-element numeric vector:
     * **Phase 1 (Domain Discovery):** Rapid screening to detect active domains and skip irrelevant dimensions.
     * **Phase 2 (Conditional Item Evaluation):** Detailed scoring of relevant dimensions to minimize token cost and latency.
