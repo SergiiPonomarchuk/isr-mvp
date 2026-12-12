@@ -38,3 +38,18 @@ The original absolute-score response for UID 315 was discarded when its domain-r
 - The old profile audit and new profile audit used the same pinned sources. Removing the two domain-relative warnings moved 646 profiles to structural pass (1,912 to 2,558). Prompt review fell from 1,520 to 874. All other routes and overall grounding counts matched. Rechecked 159 old candidate files against ledger digests and structural rules.
 
 - Independent regeneration resumed on A with the existing rolling allowance. UID 315 and UID 334 validated with the revised method. Completed independent files use the suffix -step2-independent.json. The ledger records subsequent progress.
+
+## Author-run 25-profile pilot
+
+The pinned comparison of 53 existing users found 53 exact description matches with missing values_taxonomy. The pilot selects the first 25 numeric UIDs from that report. Run these commands from the A: feature worktree. The default command rehearses against a constructed local copy using the actual 25 candidate files and source descriptions.
+
+~~~powershell
+python -B scripts/values_pilot25.py rehearse
+python -B scripts/values_pilot25.py apply --project project-a3d59130-5adf-4677-9e2 --i-know-this-is-live
+~~~
+
+Before apply, allow for 50 fresh reads and 25 writes plus other project activity. The script verifies every candidate digest, source description and selected UID. It checks the live values and comparison update timestamps, applies one atomic batch of 25 single-field updates, and verifies all 25 documents. Keep the local comparison, independently scored files and pilot25-journal.sqlite on A:.
+
+If the process exits after submitting, rerun the same apply command. It checks the current fields, reports a completed batch if all match and refuses to submit a second time with an unresolved intent. A stale document requires a fresh reviewed comparison. For a separate verification use verify in place of apply (25 reads). For author-authorized rollback use rollback in place of apply (up to 50 reads and 25 writes). Rollback removes only the added field and requires every acknowledged write timestamp still to match. If the original acknowledgment was lost, the desired state can be verified but ownership for automatic rollback cannot be established.
+
+- Rehearsal with all 25 pinned candidates passed apply, verify, repeated invocation, concurrent edit, lost response and rollback. Live apply is the author's step.

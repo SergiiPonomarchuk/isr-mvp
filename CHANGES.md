@@ -1,3 +1,7 @@
+## Prepare author-run Firestore Values pilot
+
+Rehearse 25 pinned single-field updates and conditional rollback against a local copy.
+
 ## Independent Values item scoring
 
 Remove both domain-relative rules and recheck all eligible source profiles. Keep historical candidates identifiable in the regeneration ledger.
