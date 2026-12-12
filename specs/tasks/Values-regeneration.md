@@ -57,3 +57,7 @@ If the process exits after submitting, rerun the same apply command. It checks t
 ## Remaining 28 profiles
 
 The author verified the first 25 live updates. A fresh read of the other 28 found matching descriptions, unchanged timestamps, and absent taxonomy fields throughout. Select this disjoint group with --batch remaining28 for rehearsal, apply, verification, or rollback. It uses remaining28-journal.sqlite and the same pinned comparison. A successful author-run apply uses 56 document reads and 28 writes.
+
+## Two-profile evidence pilot
+
+Run python -B scripts/values_evidence_pilot.py for a local rehearsal. The free-tier execution switch --execute-free-tier permits one request each for 2991 and 7267. The shared rolling ledger counts both requests and retains each report privately in evidence_pilot_v1. Any unresolved item holds its profile while the other proceeds. The host validates verbatim quotation membership and records a vector only for complete scored reports. Semantic support requires subsequent review. Retain prior pilot candidates. No Firebase access.
