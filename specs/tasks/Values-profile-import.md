@@ -30,7 +30,7 @@ Among 3,680 provisional pairs, 1,244 overall grounding summaries match, 2,025 di
 
 - 2026-12-10 - Local triage only. Await author approval of offline implementation. No live operation, deployment or spend.
 
-## Updated two-stage audit after PR110
+## Historical two-stage audit after PR110
 
 The [validator](../../scripts/audit_values_stages.py) reads local sources only. Use Python from the repository root with the db directory and a fresh private output directory. Repeat with --expected pointing to the first manifest.json to reject file or scope drift. The manifest binds files, not the semantic correctness of positional item arrays. Source data, per-ID lists, grounding sidecars and original files stay outside Git. No corrected scores are applied.
 
@@ -54,3 +54,5 @@ Among the 1,547 prioritized candidates, 1,495 have a domain 10 item error. The c
 Grounding is the unrounded average of ten validated grounding inputs. grounding_by_source.csv retains each recomputation separately. grounding.csv consolidates only agreeing input pairs: 3,350 different summaries, 872 missing, 2,092 matching, six unresolved. For the 1,912 unflagged records, 1,013 differ, 139 are missing and 760 match. Use only after review. No live import authority follows from a calculated value.
 
 - 2026-12-10 - Offline implementation approved. Repeated the audit against the input manifest. Seven focused tests passed. No database or provider access. Raw inputs preserved.
+
+Current independent-item audit: see [Values regeneration](Values-regeneration.md). The historical item-mean and confidence-spread warnings are retired.

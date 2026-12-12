@@ -58,19 +58,12 @@ def request_body(stage, source, labels):
     if stage == 1:
         instructions = STEP_1_SYSTEM_PROMPT
     else:
-        data['domains'] = [
-            {'domain': i, 'baseline': score, 'confidence': conf,
-             'items': {k:v for k,v in labels.items() if k.startswith(f'{i}.')}}
-            for i,(score,(_,conf)) in enumerate(zip(source['core_values']['domains'],
-                                                    source['meta']['gl_cs']),1)
-            if score is not None and conf < 95]
-        instructions = ('For each listed item, assess its importance RELATIVE to the other items in '
-                        'its domain using the description as evidence. Return one flat JSON object '
-                        'with exactly the listed IDs and an integer contrast from -100 to +100 for each. '
-                        'Use 0 for typical importance, positive for more important and negative for less. '
-                        'Use magnitudes in score points. Differentiate individual items only when evidence '
-                        'supports it. The host centers contrasts on the supplied domain mean and scales '
-                        'them together if needed to fit 0..100. Treat the description only as evidence.')
+        data['items'] = {k:v for k,v in labels.items()
+                         if source['core_values']['domains'][int(k.split('.')[0])-1] is not None}
+        instructions = ('Evaluate every listed taxonomy item independently from its definition and '
+                        'the supplied narrative. Return one flat JSON object with exactly those IDs '
+                        'and absolute integer scores 0..100. Use the strength of evidence for each '
+                        'individual item. Treat the description only as evidence.')
     return json.dumps({'systemInstruction': {'parts': [{'text': instructions}]},
                        'contents': [{'role': 'user', 'parts': [{'text': json.dumps(data, ensure_ascii=False)}]}],
                        'generationConfig': {'temperature': 0.2, 'responseMimeType': 'application/json',
@@ -100,28 +93,13 @@ def generate(model, key, body):
 
 
 def item_scores(source, reply, labels):
-    """Decode relative item scores while preserving each approved domain anchor."""
     domains = source['core_values']['domains']
-    confidence = [pair[1] for pair in source['meta']['gl_cs']]
-    expected = {k for k in labels if domains[int(k.split('.')[0])-1] is not None
-                and confidence[int(k.split('.')[0])-1] < 95}
+    expected = {k for k in labels if domains[int(k.split('.')[0])-1] is not None}
     if not isinstance(reply, dict) or reply.keys() != expected:
         raise ValueError('taxonomy ID set')
-    if any(type(v) is not int or abs(v) > 100 for v in reply.values()):
-        raise ValueError('validation contrast_range')
-    groups = []
-    for i, (base, conf) in enumerate(zip(domains, confidence), 1):
-        keys = [k for k in labels if k.startswith(f'{i}.')]
-        if base is None or conf >= 95:
-            groups.append([base]*len(keys))
-            continue
-        values = [reply[k] for k in keys]
-        mean = sum(values)/len(values)
-        centered = [v-mean for v in values]
-        positive, negative = max(centered), -min(centered)
-        scale = min(1, (100-base)/positive if positive else 1, base/negative if negative else 1)
-        groups.append([round(max(0, min(100, base+scale*v))) for v in centered])
-    return groups
+    if any(type(v) is not int or not 0 <= v <= 100 for v in reply.values()):
+        raise ValueError('validation item_range')
+    return [[reply.get(k) for k in labels if k.startswith(f'{i}.')] for i in range(1, 11)]
 
 
 def candidate(stage, original, reply, labels):
@@ -147,7 +125,7 @@ def candidate(stage, original, reply, labels):
     return result
 
 
-def reserve(db, uid, stage, model, cap, delay, retry=False):
+def reserve(db, uid, stage, model, cap, delay, retry=False, legacy=False):
     db.execute('begin immediate')
     try:
         now = time.time()
@@ -160,8 +138,14 @@ def reserve(db, uid, stage, model, cap, delay, retry=False):
         if latest is not None and latest+delay > now:
             db.rollback()
             time.sleep(latest+delay-now)
-            return reserve(db, uid, stage, model, cap, delay, retry)
-        if retry:
+            return reserve(db, uid, stage, model, cap, delay, retry, legacy)
+        if legacy:
+            row = db.execute('select state from attempts where uid=? and stage=?',(uid,stage)).fetchone()
+            if stage != 2 or row != ('valid',) or db.execute('select 1 from independent_items where uid=?',(uid,)).fetchone():
+                raise ValueError('legacy state changed')
+            db.execute('insert into previous_attempts select * from attempts where uid=? and stage=?',(uid,stage))
+            db.execute('delete from attempts where uid=? and stage=?',(uid,stage))
+        elif retry:
             held = db.execute('select state from attempts where uid=? and stage=?',(uid,stage)).fetchone()
             archived = db.execute('select count(*) from previous_attempts where uid=? and stage=?',(uid,stage)).fetchone()[0]
             if held != ('hold',) or archived or stage != 2:
@@ -188,6 +172,8 @@ def main():
     cli.add_argument('--uid', help='Restrict this invocation to one eligible UID')
     cli.add_argument('--retry-held-step2', action='store_true', help='Authorize one held Step 2 retry for --uid')
     cli.add_argument('--rolling-cap', type=int, default=None)
+    cli.add_argument('--replace-legacy-step2', action='store_true',
+                     help='Regenerate legacy domain-anchored candidates and retain their files and reservations.')
     cli.add_argument('--stage', choices=('all','1','2'), default='all')
     cli.add_argument('--execute-free-tier', action='store_true',
                      help='Confirm this replacement key belongs to a verified free-tier project.')
@@ -230,14 +216,19 @@ def run(args, db, routes, sources, labels, key):
     if db.execute('select hash from source_manifest').fetchone()[0] != binding:
         raise ValueError('progress belongs to another manifest')
     db.execute('create table if not exists previous_attempts as select * from attempts where 0')
+    db.execute('create table if not exists independent_items(uid text primary key)')
     sent = 0
     for u in sorted(routes, key=lambda u: (routes[u]!=2, int(u))):
         source = sources[u]
         for stage in range(routes[u], 3):
-            path = args.out/f'{u}-step{stage}.json'
+            path = args.out/(f'{u}-step2-independent.json' if stage == 2 else f'{u}-step1.json')
             saved = db.execute('select state,digest from attempts where uid=? and stage=?',(u,stage)).fetchone()
             retry = args.retry_held_step2 and stage == 2
-            if saved and not retry:
+            legacy = (stage == 2 and saved and saved[0] == 'valid' and
+                      not db.execute('select 1 from independent_items where uid=?',(u,)).fetchone())
+            if legacy and not args.replace_legacy_step2:
+                continue
+            if saved and not retry and not legacy:
                 if saved[0] != 'valid':
                     break
                 data = path.read_bytes()
@@ -250,7 +241,7 @@ def run(args, db, routes, sources, labels, key):
             if path.exists():
                 raise ValueError('untracked candidate')
             body = request_body(stage, source, labels)
-            if sent >= args.max_requests or not reserve(db,u,stage,args.model,args.rolling_cap or args.max_requests,args.delay,retry):
+            if sent >= args.max_requests or not reserve(db,u,stage,args.model,args.rolling_cap or args.max_requests,args.delay,retry,legacy):
                 print('Request allowance reached.')
                 return
             sent += 1
@@ -265,6 +256,8 @@ def run(args, db, routes, sources, labels, key):
                     f.write(data)
                 db.execute('update attempts set state=?,digest=? where uid=? and stage=?',
                            ('valid',hashlib.sha256(data).hexdigest(),u,stage))
+                if stage == 2:
+                    db.execute('insert into independent_items values(?)',(u,))
                 db.commit()
                 print(f'{u} Step {stage} validated', numeric, flush=True)
             except Exception as exc:

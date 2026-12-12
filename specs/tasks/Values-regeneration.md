@@ -25,12 +25,14 @@ Inputs are checked against A:/BackUp/isr-mvp/values-stage-review-110/manifest.js
 
 - 2026-12-12 - Verified offline against the source manifest. 1,547 final-stage requests plus up to 74 requests for 37 two-stage repairs. Four mock tests passed. Zero Gemini calls during preparation.
 
-## Step 2 repair after the first pilot
+## Independent item evaluation
 
-UID 315 originally failed both the item-mean and high-confidence spread checks. The ledger retained token usage, not the rejected response. Four of ten domains had confidence 95. The first prompt delegated every absolute item score and all cross-item arithmetic to the model.
+For every non-null domain, send each item ID, its full taxonomy definition and the profile narrative. The model returns an absolute score per item. The host stores each score directly in canonical order and checks type, range, coverage and null semantics. Domain magnitude and confidence are absent from the regeneration request. Existing domain scores, conflicts, context shifts and grounding retain their Stage 1 provenance.
 
-For confidence 95 and above, assign every item its approved domain score (zero offset within the allowed five points). Preserve null groups. For each other group ask for one integer contrast per canonical ID, measured relative to the other items in that domain. Subtract the group mean contrast, then use one common scale up to 1 to fit the available headroom on both sides of the domain baseline. Add the baseline and round to the nearest integer. This retains ordering up to ties and allows strong evidence-based differences. It constrains the mean more tightly than the five-point acceptance limit. The ordinary audit still applies to the finished vector. A structural pass does not establish semantic accuracy. Inspect a sample before import.
+The interrupted earlier batch produced 159 domain-anchored candidates. Keep their original files and digests as historical outputs. An ordinary run skips these UIDs. Use --replace-legacy-step2 to explicitly generate independent scores for such profiles. Independent files have the suffix -step2-independent.json. Prior reservations still count toward the same rolling cap. Inspect the one interrupted reservation before considering a retry.
 
-For a separately authorized held Step 2 retry, pass --uid, --stage 2, --retry-held-step2, --max-requests 1 and the appropriate --rolling-cap. Reservation atomically archives the original held attempt and counts it toward the cap. A second archived retry is refused. Normal resume continues to skip held rows.
+The original absolute-score response for UID 315 was discarded when its domain-relative checks failed. Its input export separately fails domain 10 width validation. Rechecking the old run cannot reconstruct the lost response.
 
-- Revised UID 315 pilot passed with 145 items, maximum absolute domain-mean error 0.445 or less, and zero high-confidence deviation. The original used 6,171 total tokens and the new pilot used 4,528. Reopened the candidate and matched its ledger digest and the strict offline audit before batch continuation.
+## Status
+
+- The old profile audit and new profile audit used the same pinned sources. Removing the two domain-relative warnings moved 646 profiles to structural pass (1,912 to 2,558). Prompt review fell from 1,520 to 874. All other routes and overall grounding counts matched. Rechecked 159 old candidate files against ledger digests and structural rules.

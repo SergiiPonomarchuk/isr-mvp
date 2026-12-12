@@ -1,3 +1,7 @@
+## Independent Values item scoring
+
+Remove both domain-relative rules and recheck all eligible source profiles. Keep historical candidates identifiable in the regeneration ledger.
+
 ## 2026-12-12 - Validate revised Values Step 2 pilot
 
 Generate relative scores for lower-confidence domains and map high-confidence items directly. UID 315 passed an authorized retry.
