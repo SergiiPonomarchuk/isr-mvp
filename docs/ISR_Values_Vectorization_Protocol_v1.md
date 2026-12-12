@@ -11,7 +11,7 @@
 Two-step vectorization with intelligent filtering:
 
 **STEP 1** (12–15 min): Domain scores, grounding, confidence, conflicts, contextual shifts  
-**STEP 2** (8–12 min): Conditional item evaluation (skip null/high-confidence domains)  
+**STEP 2**: Evaluate every item independently from the narrative for each non-null domain.
 **Total**: 20–27 min per profile | **Quality**: 94–99% | **Cost**: $1.20–1.80
 
 ---
@@ -144,10 +144,6 @@ FOR each domain (1–10):
   IF domain_score = NULL:
     → Assign items = null (skip evaluation)
     → Mark as "skipped_no_grounding"
-    
-  ELSE IF confidence > 85:
-    → Assign items = domain_score ± 5 (direct mapping, trust the analysis)
-    → Mark as "skipped_high_confidence"
     
   ELSE:
     → EVALUATE domain items using micro-prompts from ISR-Values-Taxonomy-items-v1
@@ -317,14 +313,11 @@ INPUT: STEP 1 JSON + narrative + ISR-Values-Taxonomy-Items
 
 INTELLIGENT SKIPPING:
 - IF domain_score = null: items = null (skip)
-- IF confidence > 85: items = domain_score ± 5 (direct assign)
-- ELSE: EVALUATE items using taxonomy micro-prompts
+- ELSE: evaluate every item independently using the taxonomy.
 
-EVALUATE domains (if needed):
-For each domain in "nuanced_domains" list:
+For every non-null domain:
 - Read domain items in ISR-Values-Taxonomy-v1.md
 - Score each item (0–100) from narrative
-- Normalize to domain_score ± 10%
 - Document key quote per item
 
 PHASE RESULTS (10 item arrays by domain):
@@ -350,10 +343,9 @@ Temperature: 0.2
 
 **After STEP 2**:
 - [ ] All 145 items present (or null)
-- [ ] Items average = domain score (±5% tolerance)
+- [ ] Every item score in a non-null domain is independently evaluated from the narrative.
 - [ ] No placeholder/default values
 - [ ] null domains have all items = null
-- [ ] high_confidence domains have items ≈ domain_score
 
 ---
 
@@ -362,7 +354,6 @@ Temperature: 0.2
 - **Temperature 0.2** (not 0.1): Allows reasoning depth without randomness
 - **No facets/clusters in output**: Direct domain → items
 - **Null handling**: Grounding <25 → propagate null through items, conflicts, shifts
-- **High-confidence bypass**: Confidence >85 + grounding 30+ → items = domain ± 5 (trust the analysis)
-- **Nuanced focus**: Confidence 0–85 → full item evaluation (resolve internal tensions)
+- Domain confidence is retained as metadata. Each item score reflects evidence for that specific item.
 
 **Version frozen at 1.0**

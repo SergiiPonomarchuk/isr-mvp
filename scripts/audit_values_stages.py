@@ -107,10 +107,6 @@ def inspect(r, texts, final):
                     known = [x for x in group if x is not None]
                     if len(known) != width:
                         warnings.add('partial_items')
-                    if known and abs(sum(known)/len(known)-d) > 5:
-                        warnings.add('item_mean')
-                    if og is not None and m['gl_cs'][i-1][1] >= 95 and any(abs(x-d) > 5 for x in known):
-                        warnings.add('high_confidence_spread')
     return errors, warnings, og
 
 

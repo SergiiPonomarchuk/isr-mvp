@@ -1,3 +1,15 @@
+## Independent Values item scoring
+
+Remove both domain-relative rules and recheck all eligible source profiles. Keep historical candidates identifiable in the regeneration ledger.
+
+## 2026-12-12 - Validate revised Values Step 2 pilot
+
+Generate relative scores for lower-confidence domains and map high-confidence items directly. UID 315 passed an authorized retry.
+
+## 2026-12-12 - Prepare resumable Values regeneration
+
+Add manifest-bound Step 1 and Step 2 regeneration with keyed taxonomy responses and request accounting.
+
 ## 2026-12-10 - Calculate Contribution alignment over 145 items
 
 Carry reviewed action items and public item coverage through offline scoring and voting. Preserve the historical replay version.
