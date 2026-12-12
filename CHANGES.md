@@ -1,3 +1,7 @@
+## 2026-12-12 - Validate revised Values Step 2 pilot
+
+Generate relative scores for lower-confidence domains and map high-confidence items directly. UID 315 passed an authorized retry.
+
 ## 2026-12-12 - Prepare resumable Values regeneration
 
 Add manifest-bound Step 1 and Step 2 regeneration with keyed taxonomy responses and request accounting.

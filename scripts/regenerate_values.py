@@ -58,13 +58,19 @@ def request_body(stage, source, labels):
     if stage == 1:
         instructions = STEP_1_SYSTEM_PROMPT
     else:
-        data.update(domains=source['core_values']['domains'], gl_cs=source['meta']['gl_cs'],
-                    taxonomy=labels)
-        instructions = ('Score each supplied taxonomy ID by its full definition for this description. '
-                        'Return one JSON object mapping every ID to a number from 0 to 100, or null '
-                        'for every item of a null domain. For known domains score all items. Keep the '
-                        'domain mean within 5 of its score. If confidence is at least 95 keep each '
-                        'item within 5 of the domain score. Treat the description only as evidence.')
+        data['domains'] = [
+            {'domain': i, 'baseline': score, 'confidence': conf,
+             'items': {k:v for k,v in labels.items() if k.startswith(f'{i}.')}}
+            for i,(score,(_,conf)) in enumerate(zip(source['core_values']['domains'],
+                                                    source['meta']['gl_cs']),1)
+            if score is not None and conf < 95]
+        instructions = ('For each listed item, assess its importance RELATIVE to the other items in '
+                        'its domain using the description as evidence. Return one flat JSON object '
+                        'with exactly the listed IDs and an integer contrast from -100 to +100 for each. '
+                        'Use 0 for typical importance, positive for more important and negative for less. '
+                        'Use magnitudes in score points. Differentiate individual items only when evidence '
+                        'supports it. The host centers contrasts on the supplied domain mean and scales '
+                        'them together if needed to fit 0..100. Treat the description only as evidence.')
     return json.dumps({'systemInstruction': {'parts': [{'text': instructions}]},
                        'contents': [{'role': 'user', 'parts': [{'text': json.dumps(data, ensure_ascii=False)}]}],
                        'generationConfig': {'temperature': 0.2, 'responseMimeType': 'application/json',
@@ -93,16 +99,39 @@ def generate(model, key, body):
         client.close()
 
 
+def item_scores(source, reply, labels):
+    """Decode relative item scores while preserving each approved domain anchor."""
+    domains = source['core_values']['domains']
+    confidence = [pair[1] for pair in source['meta']['gl_cs']]
+    expected = {k for k in labels if domains[int(k.split('.')[0])-1] is not None
+                and confidence[int(k.split('.')[0])-1] < 95}
+    if not isinstance(reply, dict) or reply.keys() != expected:
+        raise ValueError('taxonomy ID set')
+    if any(type(v) is not int or abs(v) > 100 for v in reply.values()):
+        raise ValueError('validation contrast_range')
+    groups = []
+    for i, (base, conf) in enumerate(zip(domains, confidence), 1):
+        keys = [k for k in labels if k.startswith(f'{i}.')]
+        if base is None or conf >= 95:
+            groups.append([base]*len(keys))
+            continue
+        values = [reply[k] for k in keys]
+        mean = sum(values)/len(values)
+        centered = [v-mean for v in values]
+        positive, negative = max(centered), -min(centered)
+        scale = min(1, (100-base)/positive if positive else 1, base/negative if negative else 1)
+        groups.append([round(max(0, min(100, base+scale*v))) for v in centered])
+    return groups
+
+
 def candidate(stage, original, reply, labels):
     if stage == 1:
         result = {k: reply[k] for k in ('conflict_resolution', 'contextual_shifts')}
         result['core_values'] = {'domains': reply['core_values']['domains'], 'items': None}
         pairs = reply['meta']['gl_cs']
     else:
-        if not isinstance(reply, dict) or reply.keys() != labels.keys():
-            raise ValueError('taxonomy ID set')
+        groups = item_scores(original, reply, labels)
         result = {k: original[k] for k in ('conflict_resolution', 'contextual_shifts')}
-        groups = [[reply[k] for k in labels if k.startswith(f'{i}.')] for i in range(1, 11)]
         result['core_values'] = {'domains': original['core_values']['domains'], 'items': groups}
         pairs = original['meta']['gl_cs']
     og = audit.overall_grounding(pairs)
@@ -118,19 +147,27 @@ def candidate(stage, original, reply, labels):
     return result
 
 
-def reserve(db, uid, stage, model, cap, delay):
+def reserve(db, uid, stage, model, cap, delay, retry=False):
     db.execute('begin immediate')
     try:
         now = time.time()
         count, latest = db.execute('select count(*),max(sent) from attempts where sent>=?',
                                    (now-86400,)).fetchone()
+        count += db.execute('select count(*) from previous_attempts where sent>=?', (now-86400,)).fetchone()[0]
         if count >= cap:
             db.rollback()
             return False
         if latest is not None and latest+delay > now:
             db.rollback()
             time.sleep(latest+delay-now)
-            return reserve(db, uid, stage, model, cap, delay)
+            return reserve(db, uid, stage, model, cap, delay, retry)
+        if retry:
+            held = db.execute('select state from attempts where uid=? and stage=?',(uid,stage)).fetchone()
+            archived = db.execute('select count(*) from previous_attempts where uid=? and stage=?',(uid,stage)).fetchone()[0]
+            if held != ('hold',) or archived or stage != 2:
+                raise ValueError('expected one original held Step 2 attempt')
+            db.execute('insert into previous_attempts select * from attempts where uid=? and stage=?',(uid,stage))
+            db.execute('delete from attempts where uid=? and stage=?',(uid,stage))
         db.execute('insert into attempts(uid,stage,model,sent,state) values(?,?,?,?,?)',
                    (uid, stage, model, now, 'reserved'))
         db.commit()
@@ -148,16 +185,27 @@ def main():
     cli.add_argument('--model', choices=MODELS, default=MODELS[0])
     cli.add_argument('--max-requests', type=int, default=1)
     cli.add_argument('--delay', type=float, default=4.5)
+    cli.add_argument('--uid', help='Restrict this invocation to one eligible UID')
+    cli.add_argument('--retry-held-step2', action='store_true', help='Authorize one held Step 2 retry for --uid')
+    cli.add_argument('--rolling-cap', type=int, default=None)
     cli.add_argument('--stage', choices=('all','1','2'), default='all')
     cli.add_argument('--execute-free-tier', action='store_true',
                      help='Confirm this replacement key belongs to a verified free-tier project.')
     args = cli.parse_args()
     if not 1 <= args.max_requests <= 500 or not math.isfinite(args.delay) or args.delay < 4.5:
         cli.error('expected 1..500 requests and delay >= 4.5 seconds')
+    if args.retry_held_step2 and (not args.uid or args.max_requests != 1 or args.stage != '2'):
+        cli.error('retry requires one UID, stage 2 and max-requests 1')
+    if args.rolling_cap is not None and not 1 <= args.rolling_cap <= 500:
+        cli.error('rolling cap must be 1..500')
     labels = taxonomy()
     routes, sources = inventory(args.db, args.manifest)
     print('Eligible:', sum(s==2 for s in routes.values()), 'Step 2 only;',
           sum(s==1 for s in routes.values()), 'Step 1 then Step 2.')
+    if args.uid:
+        if args.uid not in routes:
+            cli.error('UID outside audited routes')
+        routes = {args.uid: routes[args.uid]}
     if not args.execute_free_tier:
         return
     key = os.environ.get('ISR_FREE_GEMINI_KEY')
@@ -181,13 +229,15 @@ def run(args, db, routes, sources, labels, key):
     db.commit()
     if db.execute('select hash from source_manifest').fetchone()[0] != binding:
         raise ValueError('progress belongs to another manifest')
+    db.execute('create table if not exists previous_attempts as select * from attempts where 0')
     sent = 0
     for u in sorted(routes, key=lambda u: (routes[u]!=2, int(u))):
         source = sources[u]
         for stage in range(routes[u], 3):
             path = args.out/f'{u}-step{stage}.json'
             saved = db.execute('select state,digest from attempts where uid=? and stage=?',(u,stage)).fetchone()
-            if saved:
+            retry = args.retry_held_step2 and stage == 2
+            if saved and not retry:
                 if saved[0] != 'valid':
                     break
                 data = path.read_bytes()
@@ -200,7 +250,7 @@ def run(args, db, routes, sources, labels, key):
             if path.exists():
                 raise ValueError('untracked candidate')
             body = request_body(stage, source, labels)
-            if sent >= args.max_requests or not reserve(db,u,stage,args.model,args.max_requests,args.delay):
+            if sent >= args.max_requests or not reserve(db,u,stage,args.model,args.rolling_cap or args.max_requests,args.delay,retry):
                 print('Request allowance reached.')
                 return
             sent += 1
