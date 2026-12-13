@@ -1,3 +1,7 @@
+## Revised AI-assisted Contribution assessment plan
+
+Clarify the general and child safety item boundary and plan a bounded offline draft and human review workflow.
+
 ## Blinded test of Contribution taxonomy selection rules
 
 Record independent selections and human review flags across the original actions and eight variants.

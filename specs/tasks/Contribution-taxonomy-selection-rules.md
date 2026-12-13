@@ -19,6 +19,14 @@
 
 Facility proximity, digital delivery and references to a shared resource are clues for finding items. A case turns on the evidenced effect. If a single improvement plausibly spans two levels of description, document the decisive distinction and assign the one best-supported item. The strengthened hall variant increases the magnitude because the affected group is complete and actual use is confirmed. The item remains 4.1.2.a.
 
+## General safety and child safety
+
+Use **3.1.1.a** when the evidenced effect concerns bodily-harm prevention or exposure to bodily harm for users generally. Use **7.1.1.a** when the evidence shows that the action made children's safety a governing criterion and carried that criterion into practice. Look for a child-specific risk assessment, a binding decision criterion or a recorded trade-off, plus implementation records or child-specific observations that link the action to that protection. A school location, the presence of children or a stated intention to help them is insufficient on its own. Child-specific results can corroborate priority. Results that only show children benefited may still support the general bodily-harm item if the decision criterion is absent.
+
+In B1, the same observers recorded 19 crossing conflicts before the restriction and four during it, at similar attendance. Use **3.1.1.a** for the documented change in general crossing conflicts. Limit the claim to observed conflicts during the trial. If a decision record shows that the team rejected a faster traffic plan to meet a child-crossing safety requirement, and an implementation log and pupil-specific observations verify the measure was applied, use **7.1.1.a** for that linked effect. Count the conflict reduction once.
+
+Flag human review if credible sources disagree about whose safety governed the decision or about the role of the action in the outcome, and that distinction changes the item. Request the decision memo, relevant safety audit, observation breakdown or implementation log. Missing proof of child-specific priority alone does not hold a well-supported general safety assessment pending. Keep the [prior blinded pass](Contribution-taxonomy-selection-blind-results.md) and approved historical judgments as comparison records.
+
 ## Flag ambiguity for human review
 
 Flag the affected draft effect when **two or more materially different item IDs remain credible and the evidence does not distinguish them**, or when scope or attribution is unresolved in a way that changes which item applies. Use the same rule for two items in one domain. Full-item alignment compares those slots separately.
