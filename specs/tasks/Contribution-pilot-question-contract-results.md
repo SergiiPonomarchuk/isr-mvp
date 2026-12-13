@@ -26,6 +26,8 @@ The pilot still failed the all-six pass criterion. Only one draft and two correc
 
 For future offline design, effect IDs can be assigned by local code since the question contract no longer uses model-generated effect IDs as question keys. That would remove this format mismatch while retaining taxonomy validation, exact request binding and actor-scoped evidence. The remaining evidence-quality problems should be checked independently. This run does not authorize another request.
 
+The [offline local-ID revision](Contribution-pilot-local-effect-ids.md) tests this change and clarifies the privacy mapping without editing those first responses.
+
 ## Verification and status
 
 - 2026-12-13. Completed the six-request question-contract replay. All first results are sealed. No retries, no paid requests and no publication.

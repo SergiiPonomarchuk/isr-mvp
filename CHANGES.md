@@ -1,3 +1,7 @@
+## Assign Contribution effect IDs locally and clarify digital privacy
+
+Check all six pilot cases with local effect IDs, plain model outputs and the clarified privacy mapping.
+
 ## Record the revised question-contract Contribution pilot
 
 Preserve six first responses, three valid worksheets, three effect identifier rejections, and zero paid calls.
