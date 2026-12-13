@@ -1,3 +1,7 @@
+## Record the local measurement-question live regression
+
+Preserve six valid worksheets with the local P03 evidence request and the model P04 clarification.
+
 ## Generate missing measurement questions locally
 
 Remove model measurement questions and validate all six offline pilot worksheets with inline mapping clarification retained.

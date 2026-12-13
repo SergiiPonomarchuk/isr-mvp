@@ -4,6 +4,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[Local measurement-question pilot results](tasks/Contribution-pilot-local-measurement-questions-results.md) - six valid first replies with separate evidence and mapping questions.
+
 [Local measurement questions](tasks/Contribution-pilot-local-measurement-questions.md) - six-case offline question responsibility and evidence checks.
 
 [Local effect-ID pilot results](tasks/Contribution-pilot-local-effect-ids-results.md) - six valid worksheets and the evidence question still needed.
