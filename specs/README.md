@@ -4,6 +4,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[Contribution calibration endpoints](tasks/Contribution-calibration-endpoints.md) - offline pairs for signed 20 and 100 scores.
+
 [Offline Contribution calibration](tasks/Contribution-offline-calibration.md) - comparison and evidence checks for four draft actions.
 
 [Multi-item Contribution scoring criteria](tasks/Contribution-effect-criteria.md) - proposed thresholds and worked judgments.
