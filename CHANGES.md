@@ -1,3 +1,7 @@
+## Refined Contribution scoring criteria
+
+Specify outcome and scope before scoring and define evidence thresholds across all five levels.
+
 ## Combined offline Contribution calibration
 
 Compare all five levels and document disagreements driven by evidence, outcome scope and attribution.
