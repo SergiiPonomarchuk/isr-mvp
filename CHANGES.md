@@ -1,3 +1,7 @@
+## Full Contribution replay under alternative taxonomy mappings
+
+Compare action and member ranks and effective vote weights under fixed synthetic inputs.
+
 ## Contribution alignment under alternative taxonomy mappings
 
 Replay the same public draws with fixed assessment scores and report changes in alignment and rank.
