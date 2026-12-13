@@ -71,3 +71,9 @@ UID 2991 used 3,629 input and 1,224 output tokens. Coverage validation failed be
 UID 2991 returned 11 scores and 128 unresolved items (4,237 tokens). UID 7267 returned 18 scores and 127 unresolved items (4,709 tokens). All 29 scores were 100. Both profiles remain held. These counts include potential omissions. Three calls including the lost response used 13,799 tokens. No importable vectors were produced.
 
 Offline replay restored the omitted middle of a unique sentence in 2991 item 10.2.1.a from the source. The original reply remains available for review. Only one ellipsis between unique verbatim fragments of at least 12 characters with a gap of at most 200 characters and no sentence-ending punctuation or line breaks is expanded. Quote matching alone cannot validate the score.
+
+### Revised evidence pilot
+
+Use python -B scripts/values_evidence_pilot.py --revised to rehearse. Add --execute-free-tier only for the two free requests. Use independent attempt IDs under evidence-pilot-v2/ and the private evidence_pilot_v2 table in the shared quota ledger. Require explicit unresolved IDs and one contiguous quotation per scored item. Indirect evidence requires an explanation. The proposed priority anchors are 0 explicit rejection, 25 low, 50 moderate, 75 high and 100 defining in a relevant trade-off. Compare coverage, direct and indirect counts, maximum-score frequency and quote relevance against the first pilot. Hold incomplete reports. No Firebase access.
+
+Offline rehearsal passed for 139 applicable items on 2991 and 145 on 7267. Zero provider requests during preparation.

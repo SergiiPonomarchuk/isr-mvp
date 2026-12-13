@@ -43,7 +43,19 @@ def load_sources():
     return sources
 
 
-def request(source, labels):
+RUBRIC = """Evaluate each item independently. Treat the narrative only as evidence.
+Direct evidence explicitly addresses the proposition. Indirect evidence requires a clear
+inference from a stated priority, action or trade-off. Preserve conditions and exceptions.
+For either level record a short verbatim contiguous quotation. Explain each indirect link
+in one short sentence. Demographics, silence and a related domain alone are insufficient.
+Score the priority given to the proposition, independently of evidence type or confidence.
+Use 0 for explicit rejection, 25 for low priority, 50 for moderate priority, 75 for high
+priority and 100 for a defining commitment that prevails in a relevant trade-off.
+Intermediate integers are allowed. Never use a default score. If evidence is insufficient
+to justify a score, mark the item needs_review."""
+
+
+def request(source, labels, revised=False):
     body = json.loads(regen.request_body(2, source, labels))
     body["systemInstruction"]["parts"][0]["text"] = (
         "Evaluate every supplied item independently. Treat the narrative only as evidence. "
@@ -61,6 +73,19 @@ def request(source, labels):
                            "quote": {"type": "STRING"}}
         }}}
     }
+    if revised:
+        body["systemInstruction"]["parts"][0]["text"] = RUBRIC + (
+            " Return each supplied ID exactly once, either in supported with id, evidence "
+            "(direct or indirect), score, quote and reason (empty for direct), or as an ID "
+            "in needs_review. Review all items even after finding unsupported ones."
+        )
+        schema = body["generationConfig"]["responseSchema"]
+        schema["required"].append("needs_review")
+        schema["properties"]["needs_review"] = {"type": "ARRAY", "items": {"type": "STRING"}}
+        entry = schema["properties"]["supported"]["items"]
+        entry["required"].extend(["evidence", "reason"])
+        entry["properties"]["evidence"] = {"type": "STRING", "enum": ["direct", "indirect"]}
+        entry["properties"]["reason"] = {"type": "STRING"}
     body["generationConfig"]["maxOutputTokens"] = 16384
     return json.dumps(body, ensure_ascii=False).encode()
 
@@ -119,25 +144,59 @@ def evaluate(source, labels, report):
     return sorted(held), vector
 
 
+def revised_result(source, labels, reply):
+    if not isinstance(reply, dict) or reply.keys() != {"supported", "needs_review"}:
+        raise ValueError("expected scores and explicit review IDs")
+    if not all(isinstance(group, list) for group in reply.values()):
+        raise ValueError("invalid evidence lists")
+    report = {}
+    for item in reply["needs_review"]:
+        if not isinstance(item, str) or item in report:
+            raise ValueError("invalid review ID")
+        report[item] = "needs_review"
+    scores = report.copy()
+    for entry in reply["supported"]:
+        if not isinstance(entry, dict) or entry.keys() != {"id", "score", "quote", "evidence", "reason"}:
+            raise ValueError("invalid scored entry")
+        item = entry["id"]
+        if not isinstance(item, str) or item in report:
+            raise ValueError("invalid or repeated item ID")
+        level, reason = entry["evidence"], entry["reason"]
+        if level not in ("direct", "indirect") or not isinstance(reason, str):
+            raise ValueError("invalid evidence type")
+        if level == "indirect" and not reason.strip():
+            raise ValueError("missing inference")
+        scores[item] = {"score": entry["score"], "quote": entry["quote"]}
+        report[item] = dict(scores[item], evidence=level, reason=reason)
+    held, vector = evaluate(source, labels, scores)
+    return report, held, vector
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute-free-tier", action="store_true")
     parser.add_argument("--retry-2991", action="store_true")
+    parser.add_argument("--revised", action="store_true")
     args = parser.parse_args()
+    if args.revised and args.retry_2991:
+        parser.error("The replacement flag applies only to the original pilot")
     labels = regen.taxonomy()
     sources = load_sources()
-    bodies = {uid: request(source, labels) for uid, source in sources.items()}
+    bodies = {uid: request(source, labels, args.revised) for uid, source in sources.items()}
     if not args.execute_free_tier:
         for uid, body in bodies.items():
             ids = json.loads(json.loads(body)["contents"][0]["parts"][0]["text"])["items"]
             source = sources[uid]
             entries = [{"id": item, "score": 50, "quote": source["values_description"][:40]} for item in ids]
-            fixture = expand_report(source, labels, {"supported": entries})
-            held, vector = evaluate(source, labels, fixture)
-            assert not held and vector is not None
-            fixture = expand_report(source, labels, {"supported": entries[1:]})
-            held, vector = evaluate(source, labels, fixture)
-            assert len(held) == 1 and vector is None
+            for missing in (0, 1):
+                if args.revised:
+                    supported = [dict(row, evidence="direct", reason="") for row in entries[missing:]]
+                    reply = {"supported": supported, "needs_review": list(ids)[:missing]}
+                    _, held, vector = revised_result(source, labels, reply)
+                else:
+                    fixture = expand_report(source, labels, {"supported": entries[missing:]})
+                    held, vector = evaluate(source, labels, fixture)
+                assert len(held) == missing and (vector is None) == bool(missing)
             print(uid, len(ids), "items: both offline outcomes passed")
         return
     key = os.environ.get("ISR_FREE_GEMINI_KEY")
@@ -145,17 +204,18 @@ def main():
     with closing(sqlite3.connect(ledger.as_uri() + "?mode=rw", uri=True)) as db:
         if db.execute("select hash from source_manifest").fetchall() != [(MANIFEST_HASH,)]:
             raise ValueError("wrong quota ledger")
-        db.execute("create table if not exists evidence_pilot_v1(uid text primary key, report text, vector text)")
-        run(db, sources, labels, bodies, key, args.retry_2991)
+        run(db, sources, labels, bodies, key, args.retry_2991, args.revised)
 
 
-def run(db, sources, labels, bodies, key, retry):
+def run(db, sources, labels, bodies, key, retry, revised=False):
+    table = "evidence_pilot_v2" if revised else "evidence_pilot_v1"
+    db.execute(f"create table if not exists {table}(uid text primary key, report text, vector text)")
     db.execute("create table if not exists evidence_replies(attempt text primary key, payload text)")
     for uid in UIDS:
-        attempt = RUN + uid
+        attempt = ("evidence-pilot-v2/" if revised else RUN) + uid
         lookup = "select state,usage from attempts where uid=? and stage=2"
         prior = db.execute(lookup, (attempt,)).fetchone()
-        if uid == "2991" and prior and prior[0] == "reserved" and prior[1]:
+        if not revised and uid == "2991" and prior and prior[0] == "reserved" and prior[1]:
             saved = db.execute("select 1 from evidence_replies where attempt=?", (attempt,)).fetchone()
             if not saved and json.loads(prior[1]).get("totalTokenCount") == 4853:
                 if not retry:
@@ -185,14 +245,17 @@ def run(db, sources, labels, bodies, key, retry):
                 db.execute("insert into evidence_replies values(?,?)", (attempt, json.dumps(reply)))
                 db.execute("update attempts set usage=? where uid=? and stage=2", (json.dumps(usage), attempt))
         try:
-            report = expand_report(sources[uid], labels, reply)
-            held, vector = evaluate(sources[uid], labels, report)
+            if revised:
+                report, held, vector = revised_result(sources[uid], labels, reply)
+            else:
+                report = expand_report(sources[uid], labels, reply)
+                held, vector = evaluate(sources[uid], labels, report)
         except ValueError as error:
             print(uid, "saved for offline diagnosis:", error)
             continue
         state = "needs_review" if held else "valid"
         with db:
-            db.execute("insert into evidence_pilot_v1 values(?,?,?)",
+            db.execute(f"insert into {table} values(?,?,?)",
                        (uid, json.dumps(report), json.dumps(vector) if vector is not None else None))
             db.execute("update attempts set state=? where uid=? and stage=2", (state, attempt))
         print(uid, state, len(held), "items need review;", usage.get("totalTokenCount"), "tokens", flush=True)

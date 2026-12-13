@@ -66,3 +66,17 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(pilot.source_quote(text, quote), text)
         for invalid in (text + text, text.replace("always", "act. We"), "respect everyone. A community should"):
             self.assertEqual(pilot.source_quote(invalid, quote), quote)
+
+    def test_revised_report_requires_coverage_and_explained_inferences(self):
+        entry = dict(id="1.1.1.a", evidence="indirect", reason="Choice implies autonomy.",
+                     score=75, quote="protect free choice")
+        reply = {"supported": [entry], "needs_review": ["1.1.1.b"]}
+        report, held, vector = pilot.revised_result(self.source, self.labels, reply)
+        self.assertEqual(report[entry["id"]]["evidence"], "indirect")
+        self.assertEqual(held, ["1.1.1.b"])
+        self.assertIsNone(vector)
+        for invalid in (dict(reply, needs_review=[]), dict(reply, needs_review=["1.1.1.a"]),
+                        dict(reply, supported=[dict(entry, reason="")]),
+                        dict(reply, supported=[dict(entry, quote="unrelated")])):
+            with self.assertRaises(ValueError):
+                pilot.revised_result(self.source, self.labels, invalid)

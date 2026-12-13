@@ -1,3 +1,7 @@
+## Revised two-profile evidence pilot
+
+Distinguish direct and inferred evidence, require explicit unresolved IDs and retain both pilot versions separately.
+
 ## Evidence pilot results
 
 The evidence pilot restored one uniquely located sentence from a saved reply and held both profiles for review.
