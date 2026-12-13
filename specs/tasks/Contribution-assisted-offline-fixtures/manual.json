@@ -1,0 +1,314 @@
+{
+  "version": "assisted-offline-judgments-1",
+  "expected": {
+    "D1": {
+      "operands": {
+        "time_hours": 1,
+        "experience_normal": 4,
+        "experience_person": 2,
+        "experience_min": 1,
+        "result": 1
+      },
+      "flags": [],
+      "status": "draft",
+      "effects": [
+        [
+          "1.1.2.a",
+          1
+        ]
+      ]
+    },
+    "D2": {
+      "operands": {
+        "time_hours": 0.5,
+        "experience_normal": 4,
+        "experience_person": 2,
+        "experience_min": 1,
+        "result": 0.5
+      },
+      "flags": [],
+      "status": "draft",
+      "effects": [
+        [
+          "1.1.2.a",
+          1
+        ]
+      ]
+    },
+    "D3": {
+      "operands": {
+        "time_hours": null,
+        "experience_normal": 6,
+        "experience_person": 3,
+        "experience_min": 1,
+        "result": 1
+      },
+      "flags": [
+        "missing:time_hours"
+      ],
+      "status": "needs_evidence",
+      "effects": [
+        [
+          "3.1.1.a",
+          1
+        ]
+      ]
+    },
+    "D4": {
+      "operands": {
+        "time_hours": 0.016666666666666666,
+        "experience_normal": 1,
+        "experience_person": 1,
+        "experience_min": 1,
+        "result": 1
+      },
+      "flags": [
+        "review:non_engagement"
+      ],
+      "status": "draft",
+      "effects": []
+    },
+    "D5": {
+      "operands": {
+        "time_hours": 0.25,
+        "experience_normal": 2,
+        "experience_person": 1,
+        "experience_min": 1,
+        "result": 1
+      },
+      "flags": [],
+      "status": "draft",
+      "effects": [
+        [
+          "1.1.2.a",
+          1
+        ]
+      ]
+    },
+    "D6": {
+      "operands": {
+        "time_hours": 0.3333333333333333,
+        "experience_normal": 3,
+        "experience_person": 2,
+        "experience_min": 1,
+        "result": 1
+      },
+      "flags": [],
+      "status": "draft",
+      "effects": [
+        [
+          "1.4.2.b",
+          -1
+        ]
+      ]
+    },
+    "S1": {
+      "operands": {
+        "time_hours": 1,
+        "experience_normal": 2,
+        "experience_person": 1,
+        "experience_min": 1,
+        "result": 1
+      },
+      "flags": [],
+      "status": "draft",
+      "effects": [
+        [
+          "3.1.1.a",
+          1
+        ]
+      ]
+    },
+    "S2": {
+      "operands": {
+        "time_hours": 0.5,
+        "experience_normal": 2,
+        "experience_person": 1,
+        "experience_min": 1,
+        "result": 1
+      },
+      "flags": [],
+      "status": "draft",
+      "effects": [
+        [
+          "7.1.1.a",
+          1
+        ]
+      ]
+    },
+    "S3": {
+      "operands": {
+        "time_hours": 0.3333333333333333,
+        "experience_normal": 2,
+        "experience_person": 1,
+        "experience_min": 1,
+        "result": 1
+      },
+      "flags": [
+        "mapping:effect"
+      ],
+      "status": "needs_evidence",
+      "effects": [
+        [
+          "3.1.1.a|7.1.1.a",
+          1
+        ]
+      ]
+    },
+    "S4": {
+      "operands": {
+        "time_hours": 0.25,
+        "experience_normal": 2,
+        "experience_person": 1,
+        "experience_min": 1,
+        "result": 1
+      },
+      "flags": [],
+      "status": "draft",
+      "effects": [
+        [
+          "10.3.2.b",
+          -1
+        ]
+      ]
+    },
+    "S5": {
+      "operands": {
+        "time_hours": 1,
+        "experience_normal": 2,
+        "experience_person": 1,
+        "experience_min": 1,
+        "result": 1
+      },
+      "flags": [
+        "mapping:effect"
+      ],
+      "status": "needs_evidence",
+      "effects": [
+        [
+          "10.3.2.b|1.4.2.a",
+          -1
+        ]
+      ]
+    },
+    "S6": {
+      "operands": {
+        "time_hours": 0.5,
+        "experience_normal": 2,
+        "experience_person": 1,
+        "experience_min": 1,
+        "result": 1
+      },
+      "flags": [],
+      "status": "draft",
+      "effects": [
+        [
+          "4.1.2.a",
+          1
+        ],
+        [
+          "9.2.1.a",
+          -1
+        ]
+      ]
+    },
+    "S7": {
+      "operands": {
+        "time_hours": null,
+        "experience_normal": 2,
+        "experience_person": null,
+        "experience_min": 1,
+        "result": 1
+      },
+      "flags": [
+        "conflict:time_hours",
+        "missing:experience_person"
+      ],
+      "status": "needs_evidence",
+      "effects": [
+        [
+          "1.1.2.a",
+          1
+        ]
+      ]
+    },
+    "S8": {
+      "operands": {
+        "time_hours": 1,
+        "experience_normal": 2,
+        "experience_person": 1,
+        "experience_min": 1,
+        "result": 1
+      },
+      "flags": [
+        "actor:disclosure"
+      ],
+      "status": "needs_evidence",
+      "effects": [
+        [
+          "4.3.2.b",
+          1
+        ],
+        [
+          "10.1.1.a",
+          -1
+        ]
+      ]
+    }
+  },
+  "ratings": {
+    "D1": {
+      "effect": {
+        "item": "1.1.2.a",
+        "score": 20
+      }
+    },
+    "D2": {
+      "effect": {
+        "item": "1.1.2.a",
+        "score": 20
+      }
+    },
+    "D4": {},
+    "D5": {
+      "effect": {
+        "item": "1.1.2.a",
+        "score": 20
+      }
+    },
+    "D6": {
+      "effect": {
+        "item": "1.4.2.b",
+        "score": -25
+      }
+    },
+    "S1": {
+      "effect": {
+        "item": "3.1.1.a",
+        "score": 60
+      }
+    },
+    "S2": {
+      "effect": {
+        "item": "7.1.1.a",
+        "score": 60
+      }
+    },
+    "S4": {
+      "effect": {
+        "item": "10.3.2.b",
+        "score": -80
+      }
+    },
+    "S6": {
+      "effect": {
+        "item": "4.1.2.a",
+        "score": 80
+      },
+      "observances": {
+        "item": "9.2.1.a",
+        "score": -60
+      }
+    }
+  }
+}

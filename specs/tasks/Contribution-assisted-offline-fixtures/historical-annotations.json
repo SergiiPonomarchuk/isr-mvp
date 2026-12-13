@@ -1,0 +1,78 @@
+{
+  "D1": {
+    "group": "notice readers",
+    "period": "observation window",
+    "units": [
+      "north",
+      "south"
+    ],
+    "observed": [
+      true,
+      true
+    ],
+    "estimated": false,
+    "non_engagement": false
+  },
+  "D2": {
+    "group": "north entrance readers",
+    "period": "observation window",
+    "units": [
+      "north",
+      "south"
+    ],
+    "observed": [
+      true,
+      false
+    ],
+    "estimated": false,
+    "non_engagement": false
+  },
+  "D3": {
+    "group": "stairwell users",
+    "period": "observation window",
+    "units": [
+      "target"
+    ],
+    "observed": [
+      true
+    ],
+    "estimated": false,
+    "non_engagement": false
+  },
+  "D4": {
+    "group": "discussion members",
+    "period": "observation window",
+    "units": [
+      "target"
+    ],
+    "observed": [
+      true
+    ],
+    "estimated": false,
+    "non_engagement": true
+  },
+  "D5": {
+    "group": "discussion readers",
+    "period": "observation window",
+    "units": [
+      "target"
+    ],
+    "observed": [
+      true
+    ],
+    "estimated": true,
+    "non_engagement": false
+  },
+  "D6": {
+    "group": "step-free route users",
+    "period": "observation window",
+    "units": [
+      "target"
+    ],
+    "observed": [
+      true
+    ],
+    "estimated": false,
+    "non_engagement": false
+  }
+}
