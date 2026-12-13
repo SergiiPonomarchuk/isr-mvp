@@ -4,6 +4,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[Local effect-ID pilot results](tasks/Contribution-pilot-local-effect-ids-results.md) - six valid worksheets and the evidence question still needed.
+
 [Local effect IDs and digital privacy revision](tasks/Contribution-pilot-local-effect-ids.md) - six-case offline preview and privacy classification.
 
 [Question-contract pilot results](tasks/Contribution-pilot-question-contract-results.md) - verified live behavior and remaining identifier and assessment issues.

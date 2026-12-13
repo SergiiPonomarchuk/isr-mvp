@@ -1,3 +1,7 @@
+## Record the local effect-ID Contribution pilot
+
+Preserve six valid first responses, the correct P05 privacy mapping, and the remaining missing model evidence question.
+
 ## Assign Contribution effect IDs locally and clarify digital privacy
 
 Check all six pilot cases with local effect IDs, plain model outputs and the clarified privacy mapping.

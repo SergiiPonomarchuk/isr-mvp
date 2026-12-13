@@ -124,6 +124,40 @@ class FreePilotTransportTests(unittest.TestCase):
             self.assertEqual(statuses, ["draft", "draft", "needs_evidence", "needs_evidence", "draft", "draft"])
             self.assertEqual(db.execute("select manifest from admission").fetchone()[0], R.Contract.PIN)
 
+    def test_local_effect_id_manifest_and_round_trip(self):
+        from test_contribution_local_effect_ids import reply, without_ids
+        from contribution_trial import parse
+        labels, bodies, manifest = R.Contract.prepare_local_ids()
+        _, previous, _ = R.Contract.prepare()
+        allowed = dict(proof(), manifest_pin=R.Contract.LOCAL_IDS_PIN)
+        with sqlite3.connect(":memory:") as db:
+            with self.assertRaisesRegex(ValueError, "^verification_source$"):
+                R.run(db, labels, bodies, manifest, dict(proof(), manifest_pin=R.Contract.PIN),
+                      "fake_test_credential", send=lambda *_: self.fail("prior admission passed"))
+        with sqlite3.connect(":memory:") as db:
+            with self.assertRaisesRegex(ValueError, "^pinned_body$"):
+                R.run(db, labels, previous, manifest, allowed, "fake_test_credential",
+                      send=lambda *_: self.fail("prior body sent"))
+        with sqlite3.connect(":memory:") as db:
+            sent = []
+            def transfer(body, key):
+                case = R.Pilot.CASE_IDS[len(sent)]
+                self.assertEqual(body, bodies[case]["body"])
+                sent.append(case)
+                first = without_ids(reply(case,bodies[case]))
+                envelope = dict(modelVersion=R.Pilot.MODEL,
+                    usageMetadata=dict(promptTokenCount=500,candidatesTokenCount=50,totalTokenCount=550),
+                    candidates=[dict(finishReason="STOP",content=dict(parts=[dict(text=encode(first).decode())]))])
+                return 200, encode(envelope)
+            R.run(db, labels, bodies, manifest, allowed, "fake_test_credential", send=transfer, delay=lambda _:None)
+            self.assertEqual(tuple(sent), R.Pilot.CASE_IDS)
+            results = [parse(row[0]) for row in db.execute("select worksheet from attempts order by case_id")]
+            self.assertEqual([x["status"] for x in results],
+                             ["draft","draft","needs_evidence","needs_evidence","draft","draft"])
+            self.assertEqual(results[4]["effect_ids"], ["effect-1","effect-2"])
+            self.assertEqual(results[4]["response"]["effects"][1]["candidates"], ["10.1.1.a"])
+            self.assertEqual(db.execute("select manifest from admission").fetchone()[0], R.Contract.LOCAL_IDS_PIN)
+
     def test_wrong_model_cannot_continue(self):
         reply = dict(modelVersion="gemini-other")
         with sqlite3.connect(":memory:") as db:
