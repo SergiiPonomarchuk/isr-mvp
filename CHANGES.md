@@ -1,3 +1,7 @@
+## Contribution alignment under alternative taxonomy mappings
+
+Replay the same public draws with fixed assessment scores and report changes in alignment and rank.
+
 ## Blinded Contribution taxonomy review
 
 Compare independent item selection and scores across 25 calibration decisions.

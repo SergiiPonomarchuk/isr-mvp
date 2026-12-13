@@ -4,6 +4,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[Contribution mapping sensitivity](tasks/Contribution-mapping-sensitivity.md) - paired alignment and rank changes on the same synthetic publics.
+
 [Blinded taxonomy selection](tasks/Contribution-blind-taxonomy.md) - full-taxonomy offline review with prior mappings and scores withheld.
 
 [Contribution completion evidence and rerun](tasks/Contribution-completion-evidence.md) - case-specific proof for the four disputed outcomes.
