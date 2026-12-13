@@ -1,3 +1,7 @@
+## Resumable free-project Values regeneration
+
+Prepare one Gemini 3.1 Flash-Lite request per applicable domain, with shared reservations and separate review holds for invalid evidence.
+
 ## Paired Gemini 3.1 comparison
 
 Compare paired domains across the six pinned profiles and reuse the single remaining control without resending it.

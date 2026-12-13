@@ -1,0 +1,202 @@
+"""Free-project bulk Step 2 generation. Default mode checks local inputs only."""
+import argparse
+from collections import Counter
+from contextlib import closing, contextmanager
+import getpass
+import hashlib
+import json
+import sqlite3
+import time
+
+from analyze_values_coverage import recover
+import values_coverage30 as coverage
+from values_coverage30 import pilot
+import regenerate_values as regen
+
+MODEL = "gemini-3.1-flash-lite"
+PREFIX = "bulk31-v1/"
+SCOPE = "f1b074b54bb5e93079acb596346bbb9f225843cadb068ef52269c7de7f4d1519"
+LEDGER = pilot.BASE / "values-regeneration/progress.sqlite"
+
+
+def inventory():
+    excluded = set(coverage.select()) | set("312 1578 2991 4145 5295 7267".split())
+    ids = sorted(set(coverage.POOL.read_text().split()) - excluded, key=int)
+    if hashlib.sha256(" ".join(ids).encode()).hexdigest() != SCOPE:
+        raise ValueError("bulk scope drift")
+    sources = pilot.load_sources(set(ids))
+    return {uid: sources[uid] for uid in ids}
+
+
+def jobs(uid, source, labels):
+    for attempt, items, body in coverage.requests({uid: source}, labels):
+        yield PREFIX + attempt.removeprefix(coverage.PREFIX), items, body
+
+
+def remaining(db, cap):
+    cutoff = time.time() - 86400
+    used = sum(db.execute("select count(*) from " + table + " where sent>=?", (cutoff,)).fetchone()[0]
+               for table in ("attempts", "previous_attempts"))
+    return max(0, cap - used)
+
+
+def check_plan(db, sources, labels, live):
+    if db.execute("select hash from source_manifest").fetchall() != [(pilot.MANIFEST_HASH,)]:
+        raise ValueError("wrong quota ledger")
+    digest = hashlib.sha256(MODEL.encode())
+    count = 0
+    for uid, source in sources.items():
+        for attempt, items, body in jobs(uid, source, labels):
+            digest.update(attempt.encode() + body)
+            count += 1
+    if count != 23907 or len(sources) != 2522:
+        raise ValueError("domain scope drift")
+    if live:
+        with db:
+            db.execute("create table if not exists bulk31_plan(id integer primary key, digest text)")
+            db.execute("insert or ignore into bulk31_plan values(1,?)", (digest.hexdigest(),))
+            db.execute("create table if not exists bulk31_profiles(uid text primary key, state text, vector text, findings text)")
+    if db.execute("select 1 from sqlite_master where name='bulk31_plan'").fetchone():
+        if db.execute("select digest from bulk31_plan where id=1").fetchone() != (digest.hexdigest(),):
+            raise ValueError("bulk request plan changed")
+        print("Profiles:", dict(db.execute("select state,count(*) from bulk31_profiles group by state")))
+    print(len(sources), "profiles,", count, "domains. Attempts:",
+          dict(db.execute("select state,count(*) from attempts where uid like ? group by state", (PREFIX+"%",))))
+
+
+def assemble(source, labels, scores):
+    domains = source["core_values"]["domains"]
+    expected = {k for k in labels if domains[int(k.split(".")[0])-1] is not None}
+    if scores.keys() != expected:
+        raise ValueError("incomplete evidence")
+    groups = [[scores.get(k) for k in labels if k.startswith(f"{i}.")] for i in range(1, 11)]
+    result = {k: source[k] for k in ("conflict_resolution", "contextual_shifts")}
+    result["core_values"] = {"domains": domains, "items": groups}
+    return regen.finalize(2, source, result, source["meta"]["gl_cs"], explicit_nulls=True)
+
+
+def run(db, sources, labels, limit, cap, key):
+    sent = 0
+    totals = Counter()
+    for uid, source in sources.items():
+        if db.execute("select 1 from bulk31_profiles where uid=?", (uid,)).fetchone():
+            continue
+        scores, findings = {}, {}
+        held = False
+        for attempt, items, body in jobs(uid, source, labels):
+            for suffix in ("", "/retry"):
+                # A rejected quota request can resume after a full rolling day.
+                # Keep each rejected reservation in the shared historical count.
+                identity = attempt + suffix
+                prior = db.execute("select state from attempts where uid=? and stage=2", (identity,)).fetchone()
+                if prior == ("quota",):
+                    with db:
+                        db.execute("begin immediate")
+                        stamp = db.execute("select sent from attempts where uid=? and stage=2", (identity,)).fetchone()[0]
+                        if stamp > time.time() - 86400:
+                            raise SystemExit("Provider quota stop. Wait 24 hours from the rejection.")
+                        db.execute("insert into previous_attempts select * from attempts where uid=? and stage=2",
+                                   (identity,))
+                        db.execute("delete from attempts where uid=? and stage=2", (identity,))
+                    prior = None
+                if prior == ("http503",):
+                    continue
+                saved = db.execute("select payload from evidence_replies where attempt=?", (identity,)).fetchone()
+                if saved:
+                    reply = regen.audit.parse(saved[0])
+                elif prior:
+                    findings[identity] = prior[0]
+                    held = True
+                    break
+                else:
+                    if sent >= limit or not regen.reserve(db, identity, 2, MODEL, cap, 4.5):
+                        print("Request allowance reached.", sent, "new reservations", dict(totals))
+                        return
+                    sent += 1
+                    try:
+                        reply, metadata = regen.generate(MODEL, key, body)
+                    except Exception as error:
+                        reason = str(error)
+                        state = "http503" if reason == "provider HTTP 503" else "uncertain"
+                        if reason == "provider HTTP 429":
+                            state = "quota"
+                        with db:
+                            db.execute("update attempts set state=? where uid=? and stage=2", (state, identity))
+                        if state == "http503":
+                            time.sleep(20)
+                            continue
+                        raise SystemExit(f"{identity} stopped: {state}. Reservation retained.") from None
+                    usage = {k: v for k, v in metadata.items() if k.endswith("TokenCount") and type(v) is int}
+                    totals.update(usage)
+                    with db:
+                        db.execute("insert into evidence_replies values(?,?)", (identity, json.dumps(reply)))
+                        db.execute("update attempts set usage=? where uid=? and stage=2", (json.dumps(usage), identity))
+                try:
+                    fixes = recover(source, reply)
+                    scores.update(coverage.validate(source, items, reply))
+                    if fixes:
+                        findings[identity] = fixes
+                    state = "recorded"
+                except (ValueError, TypeError, KeyError, AttributeError):
+                    held = True
+                    findings[identity] = "invalid evidence"
+                    state = "needs_review"
+                with db:
+                    db.execute("update attempts set state=? where uid=? and stage=2", (state, identity))
+                break
+            else:
+                held = True
+                findings[attempt] = "503 retries exhausted"
+        vector = None if held else assemble(source, labels, scores)
+        status = "needs_review" if held else "candidate"
+        with db:
+            db.execute("insert or ignore into bulk31_profiles values(?,?,?,?)",
+                       (uid, status, json.dumps(vector) if vector else None, json.dumps(findings)))
+        print(uid, status, sent, "new reservations", flush=True)
+    print("Finished", sent, "new reservations", dict(totals))
+
+
+@contextmanager
+def execution_lock(live):
+    if not live:
+        yield
+        return
+    import msvcrt
+    with LEDGER.with_suffix(".bulk.lock").open("a+b") as handle:
+        handle.seek(0)
+        try:
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            raise SystemExit("Another bulk runner is active or the drive cannot lock the ledger.") from None
+        try:
+            yield
+        finally:
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--execute-free-tier", action="store_true", help="Confirm the key belongs to a Free project")
+    parser.add_argument("--max-requests", type=int, choices=range(1, 501), metavar="1..500", default=1)
+    parser.add_argument("--rolling-cap", type=int, choices=range(1, 501), metavar="1..500", default=500)
+    args = parser.parse_args()
+    sources, labels = inventory(), regen.taxonomy()
+    mode = "rw" if args.execute_free_tier else "ro"
+    with execution_lock(args.execute_free_tier), closing(sqlite3.connect(LEDGER.as_uri() + "?mode=" + mode, uri=True)) as db:
+        check_plan(db, sources, labels, args.execute_free_tier)
+        available = remaining(db, args.rolling_cap)
+        print("Shared rolling allowance remaining:", available, flush=True)
+        if not args.execute_free_tier or not available:
+            return
+        if db.execute("select count(*) from bulk31_profiles").fetchone()[0] == len(sources):
+            print("All profiles accounted for.")
+            return
+        key = getpass.getpass("Enter a verified Free project key only (hidden): ").strip()
+        if not key:
+            raise SystemExit("Missing credential")
+        run(db, sources, labels, args.max_requests, args.rolling_cap, key)
+
+
+if __name__ == "__main__":
+    main()

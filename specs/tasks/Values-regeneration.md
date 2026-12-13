@@ -144,3 +144,20 @@ Replay with python -B scripts/values_matched_compare.py --paired-31 --report. Th
 | Paired | 29 | 81,224 | 272 | 237 | 4/6 |
 
 On the 825 positions that actually changed request shape, 338 versus 269 scores matched quotes and 311 versus 234 passed whole-response validation. The 247 shared scores differed by seven points on average in absolute terms. Two new replies failed quotation validation and one failed ID validation. The paired configuration passed UID 497 and lost UID 586. Both held 4457. For 2,522 remaining profiles pairing would require 12,422 initial requests versus 23,907. Retain single-domain scoring for coverage pending semantic review. This small comparison measures quotation matching and completeness, not calibrated accuracy.
+
+### Bulk Step 2 generation on a confirmed Free project
+
+The author approved preparation after PR114. The fixed sample excludes the previous 36 pilot profiles from the 2,558 structural passes. A pinned UID digest and the original source hashes bind 2,522 profiles, 23,907 individual domains and the existing taxonomy. The model is gemini-3.1-flash-lite. Use a dedicated key from a project currently marked Free in Google AI Studio. The API cannot certify the billing tier from the key. The operator confirms it with the execution flag and hidden prompt. There is no automatic credential or model fallback.
+
+Run from the feature checkout in Windows PowerShell. The first command opens the existing A drive ledger read-only and checks the full plan. The second command starts or resumes when authorized.
+
+~~~powershell
+python -B scripts/values_bulk_free.py
+python -B scripts/values_bulk_free.py --execute-free-tier --max-requests 500 --rolling-cap 500
+~~~
+
+Set a smaller cap for other activity or lower project limits. The shared 24-hour count includes earlier pilot attempts, reservations and retries. Allow at least 4.5 seconds between requests. The runner exits at either limit. Invoke again after allowance becomes available. HTTP 429 stops execution and defers that domain for 24 hours. HTTP 503 allows one further reserved attempt. A lost or uncertain reply remains held on restart. The Windows lock excludes concurrent bulk writers. Keep the drive connected and preserve progress.sqlite in A:/BackUp/isr-mvp/values-regeneration.
+
+Parsed replies and token counts are committed before validation. The evidence_replies table retains original entries. The bulk31_profiles table stores candidates or held profiles, with findings identifying invalid domains and unique case or same-sentence ellipsis restorations. Source-bound explicit insufficient_evidence entries become null at their canonical positions. Failed profiles have no vector. Review candidates for semantic validity before considering an import. No Firebase operations or scheduled tasks.
+
+Offline checks verified the full request plan, a 4 plus 15 request restart on an in-memory ledger copy, and mock coverage for explicit nulls, zero, source recovery, invalid reports, interruption, quota and service failures. Zero live bulk requests and zero provider tokens during preparation.
