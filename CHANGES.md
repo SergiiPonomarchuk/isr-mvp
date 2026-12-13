@@ -1,3 +1,7 @@
+## Evidence pilot results
+
+The evidence pilot restored one uniquely located sentence from a saved reply and held both profiles for review.
+
 ## Recover the Step 2 evidence pilot
 
 Save parsed replies before validation and flag every omitted item for review. Retain the first reservation when replacing the lost reply.
