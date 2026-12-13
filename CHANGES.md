@@ -1,3 +1,7 @@
+## Offline quote recovery and action sensitivity
+
+Reconstruct ten uniquely supported excerpts in memory and compare ten four-item probes against the approved benchmark on identical simulated publics.
+
 ## Individual item nulls and public coverage
 
 Document explicit insufficient evidence, keep invalid reports on hold and compare alignment across simulated publics of up to 30 profiles.

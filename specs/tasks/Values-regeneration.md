@@ -113,3 +113,9 @@ The ledger recorded 286 attempts, including one HTTP 503 and one HTTP 400 for UI
 | 30 | unavailable | unavailable | 138 | 0% |
 
 The exploratory sample included 1,636 individually validated numeric entries. At size 30 nine benchmark actions shared one item and H6 shared two. H6 ranged from -1 to +1 across exploratory pairs and from -0.286 to -0.055 at size 20. The full sample H6 alignment was -0.158. Six actions use 1.1.2.a, which only two profiles supplied. The ten actions use just four distinct item IDs. The measured missing-overlap rates depend heavily on those fixtures. Single-item alignment remains sign-only for nonzero operands. Preserve the approved formula and measure wider action coverage before relying on those scores.
+
+### Offline recovery and remaining volume
+
+Run python -B scripts/analyze_values_coverage.py --recover to reproduce the source-bound reconstruction without writing to the quota ledger. Six unique case-insensitive matches restore original capitalization and four use the existing bounded same-sentence ellipsis rule. Four profiles newly pass structural checks (4457, 4141, 4664, 1707). The resulting 18 still require semantic review. The other 12 profiles have 15 failed domains. Thirteen domains have invalid quotations. UID 4349 lacks 1.2.1.a and UID 4330 repeats 2.1.1.b. No score or missing ID was inferred.
+
+Excluding all 36 sampled UIDs from the 2,558 structural passes leaves 2,522 profiles with 23,907 non-null domains. At the observed 599,512 tokens per 284 replies, estimate 50.47 million tokens before retries or rework. At the configured 500-request rolling allowance, 48 full or partial allowance windows are needed at minimum. This is a capacity projection for this pool only. No additional model quota was assumed or spent.
