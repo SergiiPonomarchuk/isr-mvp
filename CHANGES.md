@@ -1,3 +1,7 @@
+## Blinded test of Contribution taxonomy selection rules
+
+Record independent selections and human review flags across the original actions and eight variants.
+
 ## Taxonomy selection rules for Contribution assessment
 
 Document the three remaps, their neighboring items and when to flag unresolved evidence for human review.

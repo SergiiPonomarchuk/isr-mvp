@@ -4,6 +4,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[Blinded taxonomy selection rule test](tasks/Contribution-taxonomy-selection-blind-results.md) - original cases, ambiguity variants and reviewer dispositions.
+
 [Contribution taxonomy selection rules](tasks/Contribution-taxonomy-selection-rules.md) - guidance for the three remaps and human review of ambiguity.
 
 [Full Contribution mapping replay](tasks/Contribution-full-mapping-replay.md) - paired action ranks, member ranks and effective vote weights.
