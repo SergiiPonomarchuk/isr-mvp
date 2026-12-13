@@ -121,7 +121,7 @@ def expand_report(source, labels, reply):
     return report
 
 
-def evaluate(source, labels, report):
+def evaluate(source, labels, report, *, domain_only=False):
     domains = source["core_values"]["domains"]
     expected = {k for k in labels if domains[int(k.split(".")[0])-1] is not None}
     if not isinstance(report, dict) or report.keys() != expected:
@@ -140,11 +140,11 @@ def evaluate(source, labels, report):
         if not isinstance(quote, str) or not quote.strip() or quote not in source["values_description"]:
             raise ValueError("quotation absent from source")
         scores[item] = score
-    vector = None if held else regen.candidate(2, source, scores, labels)
+    vector = None if held or domain_only else regen.candidate(2, source, scores, labels)
     return sorted(held), vector
 
 
-def revised_result(source, labels, reply):
+def parse_evidence(reply):
     if not isinstance(reply, dict) or reply.keys() != {"supported", "needs_review"}:
         raise ValueError("expected scores and explicit review IDs")
     if not all(isinstance(group, list) for group in reply.values()):
@@ -168,6 +168,11 @@ def revised_result(source, labels, reply):
             raise ValueError("missing inference")
         scores[item] = {"score": entry["score"], "quote": entry["quote"]}
         report[item] = dict(scores[item], evidence=level, reason=reason)
+    return report, scores
+
+
+def revised_result(source, labels, reply):
+    report, scores = parse_evidence(reply)
     held, vector = evaluate(source, labels, scores)
     return report, held, vector
 

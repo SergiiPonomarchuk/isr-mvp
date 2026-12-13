@@ -80,3 +80,15 @@ class EvidenceTests(unittest.TestCase):
                         dict(reply, supported=[dict(entry, quote="unrelated")])):
             with self.assertRaises(ValueError):
                 pilot.revised_result(self.source, self.labels, invalid)
+
+    def test_domain_cannot_mix_ids_or_create_a_partial_vector(self):
+        import values_domain_pilot as domains
+        items = {"1.1.1.a": "Choice"}
+        entry = dict(id="1.1.1.a", evidence="direct", reason="", score=75, quote="protect free choice")
+        reply = {"supported": [entry], "needs_review": []}
+        report, scores = domains.validate_domain(self.source, items, reply)
+        self.assertEqual(report["1.1.1.a"]["score"], 75)
+        self.assertEqual(pilot.evaluate(self.source, items, scores, domain_only=True), ([], None))
+        for bad in (dict(entry, id="2.1.1.a"), dict(entry, quote="fabricated"), dict(entry, score=101)):
+            with self.assertRaises(ValueError):
+                domains.validate_domain(self.source, items, dict(reply, supported=[bad]))

@@ -77,3 +77,9 @@ Offline replay restored the omitted middle of a unique sentence in 2991 item 10.
 Use python -B scripts/values_evidence_pilot.py --revised to rehearse. Add --execute-free-tier only for the two free requests. Use independent attempt IDs under evidence-pilot-v2/ and the private evidence_pilot_v2 table in the shared quota ledger. Require explicit unresolved IDs and one contiguous quotation per scored item. Indirect evidence requires an explanation. The proposed priority anchors are 0 explicit rejection, 25 low, 50 moderate, 75 high and 100 defining in a relevant trade-off. Compare coverage, direct and indirect counts, maximum-score frequency and quote relevance against the first pilot. Hold incomplete reports. No Firebase access.
 
 Offline rehearsal passed for 139 applicable items on 2991 and 145 on 7267. Zero provider requests during preparation.
+
+### Domain-by-domain comparison
+
+The revised whole-profile pilot returned 27 scores across 284 applicable items. Of these, 24 were 100. The comparison keeps the revised rubric, full narrative, model and item definitions and changes the request scope to one non-null domain. Use python -B scripts/values_domain_pilot.py for offline rehearsal. Add --execute-free-tier for at most 19 requests across restarts, nine for 2991 and ten for 7267. The shared ledger reserves each domain separately and stores parsed replies before validation. Invalid replies stop execution for offline diagnosis. Explicit needs_review entries allow the next domain to proceed. A complete resolved profile is required for a vector. Compare scored coverage, maximum scores and evidence quality against both earlier reports. No Firebase access.
+
+Rehearsed 139 and 145 applicable items on pinned sources. Zero provider requests during preparation.

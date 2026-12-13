@@ -1,3 +1,7 @@
+## Domain-by-domain evidence pilot
+
+Compare the same two profiles using 19 separately reserved requests and validate each domain before assembling a report.
+
 ## Revised two-profile evidence pilot
 
 Distinguish direct and inferred evidence, require explicit unresolved IDs and retain both pilot versions separately.
