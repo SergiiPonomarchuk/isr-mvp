@@ -1,3 +1,7 @@
+## Matched Flash-Lite comparison and action examples
+
+Compare 831 applicable positions across three configurations and draft four evidence-linked synthetic actions for review.
+
 ## Offline quote recovery and action sensitivity
 
 Reconstruct ten uniquely supported excerpts in memory and compare ten four-item probes against the approved benchmark on identical simulated publics.

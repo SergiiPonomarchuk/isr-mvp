@@ -24,3 +24,5 @@ Run python -B scripts/analyze_values_coverage.py --recover --broader against the
 | 10 | 13.8% | 0.1% | 99.74% | 0.346 / 0.120 | 6/10 |
 
 The exploratory 30-person public includes individually verified entries from held profiles. All ten probes share four items there. The scenarios change item choice, polarity and breadth together, so the comparison cannot isolate the effect of item count. Use only supported action effects. Inspect sign changes near zero separately before interpreting their practical importance.
+
+[Four new review examples](Contribution-multi-item-examples.md) link individual effects to synthetic observations and include evidence-removal controls. They are drafts pending author review.

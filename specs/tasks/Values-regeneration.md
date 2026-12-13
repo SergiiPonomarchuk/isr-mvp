@@ -119,3 +119,17 @@ The exploratory sample included 1,636 individually validated numeric entries. At
 Run python -B scripts/analyze_values_coverage.py --recover to reproduce the source-bound reconstruction without writing to the quota ledger. Six unique case-insensitive matches restore original capitalization and four use the existing bounded same-sentence ellipsis rule. Four profiles newly pass structural checks (4457, 4141, 4664, 1707). The resulting 18 still require semantic review. The other 12 profiles have 15 failed domains. Thirteen domains have invalid quotations. UID 4349 lacks 1.2.1.a and UID 4330 repeats 2.1.1.b. No score or missing ID was inferred.
 
 Excluding all 36 sampled UIDs from the 2,558 structural passes leaves 2,522 profiles with 23,907 non-null domains. At the observed 599,512 tokens per 284 replies, estimate 50.47 million tokens before retries or rework. At the configured 500-request rolling allowance, 48 full or partial allowance windows are needed at minimum. This is a capacity projection for this pool only. No additional model quota was assumed or spent.
+
+### Matched Flash-Lite comparison
+
+Run python -B scripts/values_matched_compare.py --report for read-only replay. Selected positions 3 and 8 within each of the original three grounding bands before inspecting results. Each configuration covers the same 831 applicable positions for UIDs 5418, 497, 4457, 586, 4075 and 2545. Reuse the pinned 3.1 raw replies. Alternate configuration order across profiles and keep narrative, schema, rubric and temperature fixed. Group consecutive non-null domains in threes, splitting a final four into two pairs. No quote repairs in this comparison.
+
+| Model and domains per request | Successful replies | Valid replies | Tokens reported | Scores with matching quotes | Scores in valid replies | Profiles passing all checks |
+|---|---:|---:|---:|---:|---:|---:|
+| 3.1 single | 57 | 51 | 124,211 | 341 | 314 | 4/6 |
+| 3.5 single | 57 | 49 | 115,511 | 217 | 178 | 2/6 |
+| 3.5 grouped | 22 | 17 | 64,915 | 169 | 128 | 3/6 |
+
+New dispatch used the confirmed free project with gemini-3.5-flash-lite. 84 attempts included five HTTP 503 errors and 180,426 tokens reported for 79 successful replies. One recovery request followed two confirmed 503 responses. No paid fallback. The 3.1 baseline required zero new calls. Seven single-domain 3.5 replies and five grouped replies failed quote checks. One single-domain reply failed coverage.
+
+Individually validated entries include those from failed replies. Direct / inferred counts were 228 / 113, 173 / 44 and 150 / 19 respectively. The two single-domain runs shared 200 scored positions with mean absolute difference 8.95. The 3.5 modes shared 142 with difference 7.39. The 3.1 single-domain baseline supplied the most matched quotations for every profile. Matching text alone cannot establish semantic validity. Keep this as a six-profile diagnostic before selecting a bulk process.

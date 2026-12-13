@@ -41,16 +41,16 @@ def validate_domain(source, items, reply):
     return report, scores
 
 
-def fetch(db, attempt, body, key):
+def fetch(db, attempt, body, key, model=pilot.MODEL):
     prior = db.execute("select state from attempts where uid=? and stage=2", (attempt,)).fetchone()
     if prior:
         saved = db.execute("select payload from evidence_replies where attempt=?", (attempt,)).fetchone()
         if not saved:
             raise SystemExit(attempt + " unresolved reservation. Inspect before retry.")
         return json.loads(saved[0])
-    if not pilot.regen.reserve(db, attempt, 2, pilot.MODEL, 500, 4.5):
+    if not pilot.regen.reserve(db, attempt, 2, model, 500, 4.5):
         raise SystemExit("Rolling allowance reached.")
-    reply, metadata = pilot.regen.generate(pilot.MODEL, key, body)
+    reply, metadata = pilot.regen.generate(model, key, body)
     usage = {k: v for k, v in metadata.items() if k.endswith("TokenCount") and type(v) is int}
     with db:
         db.execute("insert into evidence_replies values(?,?)", (attempt, json.dumps(reply)))
