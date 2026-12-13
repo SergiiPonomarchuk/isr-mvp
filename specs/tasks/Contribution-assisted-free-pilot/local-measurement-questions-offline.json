@@ -1,0 +1,83 @@
+{
+  "manifest_pin": "254c801d90b5ab410165609af7d620f4562f7c35e864b1567fc9304ce271f26f",
+  "execution_approved": false,
+  "provider_requests": 0,
+  "provider_tokens": 0,
+  "provider_cost_usd": 0,
+  "cases": [
+    {
+      "case": "P01",
+      "mock_status": "draft",
+      "local_questions": [],
+      "inline_questions": [],
+      "counterfactual_status": "draft",
+      "counterfactual_local_questions": [],
+      "counterfactual_inline_questions": [],
+      "review_required": true
+    },
+    {
+      "case": "P02",
+      "mock_status": "draft",
+      "local_questions": [],
+      "inline_questions": [],
+      "counterfactual_status": "draft",
+      "counterfactual_local_questions": [],
+      "counterfactual_inline_questions": [],
+      "review_required": true
+    },
+    {
+      "case": "P03",
+      "mock_status": "needs_evidence",
+      "local_questions": [
+        {
+          "key": "time_hours",
+          "prompt": "What was the active duration in minutes, and which dated work record or documented estimate supports it?"
+        }
+      ],
+      "inline_questions": [],
+      "counterfactual_status": "needs_evidence",
+      "counterfactual_local_questions": [
+        {
+          "key": "time_hours",
+          "prompt": "What was the active duration in minutes, and which dated work record or documented estimate supports it?"
+        }
+      ],
+      "counterfactual_inline_questions": [],
+      "review_required": true
+    },
+    {
+      "case": "P04",
+      "mock_status": "needs_evidence",
+      "local_questions": [],
+      "inline_questions": [
+        "Do route or booking records show a changed standard route or individualized assistance?"
+      ],
+      "counterfactual_status": "needs_evidence",
+      "counterfactual_local_questions": [],
+      "counterfactual_inline_questions": [
+        "Was the withdrawn 'accessible arrival' arrangement an individually arranged accommodation (1.4.2.a) or a standard step-free entrance facility expected for all visitors (1.4.2.b)?"
+      ],
+      "review_required": true
+    },
+    {
+      "case": "P05",
+      "mock_status": "draft",
+      "local_questions": [],
+      "inline_questions": [],
+      "counterfactual_status": "draft",
+      "counterfactual_local_questions": [],
+      "counterfactual_inline_questions": [],
+      "review_required": true
+    },
+    {
+      "case": "P06",
+      "mock_status": "draft",
+      "local_questions": [],
+      "inline_questions": [],
+      "counterfactual_status": "draft",
+      "counterfactual_local_questions": [],
+      "counterfactual_inline_questions": [],
+      "review_required": true
+    }
+  ]
+}

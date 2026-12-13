@@ -1,0 +1,59 @@
+{
+  "version": "assisted-free-pilot-local-measurement-questions-1",
+  "model": "gemini-3.1-flash-lite",
+  "route": "/v1beta/models/gemini-3.1-flash-lite:generateContent",
+  "maximum_total_requests": 6,
+  "maximum_paid_usd": 0,
+  "minimum_seconds_between_starts": 20,
+  "max_body_bytes": 24576,
+  "max_output_tokens_per_request": 1536,
+  "inputs_sha256": "7b11f3f46c012884d702cad6bdb7b328c04ea3a6eb57ed6a9d85c1d89df0c253",
+  "reviewer_reference_sha256": "0785bb6f52f70d4c885f1f30ba1d8eab656bdfcb472b740b26a02f7d1ab5fc82",
+  "renderer_sha256": "b7dbb6f356da1c17eacb185f7b836d6c173f4f51a2e6b0e54d82d91a41ca5dbd",
+  "bodies": [
+    {
+      "case": "P01",
+      "bytes": 17981,
+      "sha256": "4594df19ba3bb9a2d11af3f7ba3191ee22262c4d4589e325bdd9ee5219691671",
+      "request_hash": "283199ef341cc73b0ef55adecd547d969a3de41ddb513a43d0ea94829bc19379",
+      "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9"
+    },
+    {
+      "case": "P02",
+      "bytes": 18410,
+      "sha256": "adad3f0c20e2d13d30ee490910a83f8c56756da54ce6ce3a7898139b54ac46a4",
+      "request_hash": "3dbe56113e199597ce3d25cb0bd460ae39a39334af0e6e941056fb99a25904d5",
+      "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9"
+    },
+    {
+      "case": "P03",
+      "bytes": 17807,
+      "sha256": "13c158d74fbb9adb6bcf3ed45bd746b15b52d100e83500bbfb08206591bbdfe3",
+      "request_hash": "2b6b08083868da5cff0607f05785a2064b538b9a788effdc230711c1e9c4410e",
+      "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9"
+    },
+    {
+      "case": "P04",
+      "bytes": 18023,
+      "sha256": "eebe47536a3efbed92f68741e68c1a9c25c32d59945d793d480a49bcf0462c63",
+      "request_hash": "d2da8c76a2e3ffb26e3ca73919b2a1b18ad9dd79ddfd48a06e9032e7ffa52920",
+      "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9"
+    },
+    {
+      "case": "P05",
+      "bytes": 18386,
+      "sha256": "2928d047aecd845530ea7e3efcf56c2e332ecfa3e271f89e6a3460aff3c8032c",
+      "request_hash": "f0a4f30b9feaa979b2b05ee4e2acb8527262e36d8569b84fd6d0f619fff4af89",
+      "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9"
+    },
+    {
+      "case": "P06",
+      "bytes": 18037,
+      "sha256": "f4158ef932ecec38ac5542bd2b13df1363fb2c11abe6a18f3277b54fa5cd51c5",
+      "request_hash": "bdf2248a044be895874620f6b80d71c9dede869a471f62a64dafae952ef810b4",
+      "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9"
+    }
+  ],
+  "execution_approved": false,
+  "previous_manifest_pin": "c6308979fe7a69852fe198d9fa6825a4eb750125f836046355f7fc5a85a672a7"
+}

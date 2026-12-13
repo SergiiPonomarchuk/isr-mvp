@@ -24,6 +24,8 @@ The revised contract passed structural validation and produced the expected four
 
 Local effect assignment and the P05 privacy mapping worked in this run. The remaining observed workflow problem is that the structured question can carry a statement about a missing fact without making an actionable request. Nothing was approved, scored or published.
 
+The [offline measurement-question revision](Contribution-pilot-local-measurement-questions.md) assigns evidence requests to the local validator while preserving this pilot and its original criteria.
+
 ## Verification and status
 
 - 2026-12-13. Completed the six authorized Free requests with no retries or paid calls. Sealed all first responses and checked binding, effect IDs, worksheet states and exact usage.

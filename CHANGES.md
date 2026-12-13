@@ -1,3 +1,7 @@
+## Generate missing measurement questions locally
+
+Remove model measurement questions and validate all six offline pilot worksheets with inline mapping clarification retained.
+
 ## Record the local effect-ID Contribution pilot
 
 Preserve six valid first responses, the correct P05 privacy mapping, and the remaining missing model evidence question.
