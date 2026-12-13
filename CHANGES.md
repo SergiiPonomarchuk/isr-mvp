@@ -1,3 +1,7 @@
+## Proposed multi-item Contribution scoring criteria
+
+Define five signed magnitude anchors and compare 13 draft effects for author review.
+
 ## Resumable free-project Values regeneration
 
 Prepare one Gemini 3.1 Flash-Lite request per applicable domain, with shared reservations and separate review holds for invalid evidence.
