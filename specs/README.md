@@ -4,6 +4,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[Revised AI-assisted Contribution assessment plan](tasks/Contribution-assisted-assessment-plan.md) - offline scope, evidence and human review gates.
+
 [Blinded taxonomy selection rule test](tasks/Contribution-taxonomy-selection-blind-results.md) - original cases, ambiguity variants and reviewer dispositions.
 
 [Contribution taxonomy selection rules](tasks/Contribution-taxonomy-selection-rules.md) - guidance for the three remaps and human review of ambiguity.
