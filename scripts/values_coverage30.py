@@ -9,6 +9,7 @@ import sqlite3
 import os
 import re
 import statistics
+import time
 
 import values_domain_pilot as domains
 import values_evidence_pilot as pilot
@@ -69,6 +70,31 @@ def validate(source, items, reply):
     return {k: None if v == "needs_review" else v["score"] for k, v in report.items()}
 
 
+def fetch_available(db, attempt, body, key):
+    """Retain each failed 503 reservation and retry once within the total cap."""
+    suffixes = ["", "/retry"]
+    if attempt == PREFIX + "586/5":
+        suffixes.append("/recovery")
+    for suffix in suffixes:
+        identity = attempt + suffix
+        prior = db.execute("select state,usage from attempts where uid=? and stage=2", (identity,)).fetchone()
+        if prior and prior[0] in ("http503", "http400"):
+            continue
+        if not prior and suffix:
+            retries = db.execute("select count(*) from attempts where uid like ?", (PREFIX + "%/%/%",)).fetchone()[0]
+            if retries >= 16:
+                return identity, None
+        try:
+            return identity, domains.fetch(db, identity, body, key)
+        except ValueError as error:
+            if str(error) != "provider HTTP 503":
+                raise
+            with db:
+                db.execute("update attempts set state='http503' where uid=? and stage=2", (identity,))
+            time.sleep(20)
+    return identity, None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute-free-tier", action="store_true")
@@ -96,10 +122,14 @@ def main():
             if db.execute("select digest from coverage30_plan where id=1").fetchone() != (digest,):
                 raise ValueError("plan changed")
         key = os.environ.get("ISR_FREE_GEMINI_KEY") or getpass.getpass("Free-project Gemini key (hidden): ")
-        if not key:
-            raise SystemExit("Missing key")
+        while not re.fullmatch(r"[A-Za-z0-9_-]{30,100}", key.strip()):
+            key = getpass.getpass("Check the entire free-project key and enter it again (hidden): ")
+        key = key.strip()
         for n, (attempt, items, body) in enumerate(jobs, 1):
-            reply = domains.fetch(db, attempt, body, key)
+            attempt, reply = fetch_available(db, attempt, body, key)
+            if reply is None:
+                print(attempt, "held after HTTP 503", flush=True)
+                continue
             state = "recorded"
             try:
                 validate(sources[attempt.split("/")[1]], items, reply)

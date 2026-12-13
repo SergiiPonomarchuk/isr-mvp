@@ -21,6 +21,10 @@ def inspect(db):
         uid = attempt.split("/")[1]
         saved = db.execute("select payload from evidence_replies where attempt=?", (attempt,)).fetchone()
         if not saved:
+            saved = db.execute("select payload from evidence_replies where attempt=?", (attempt + "/retry",)).fetchone()
+        if not saved:
+            saved = db.execute("select payload from evidence_replies where attempt=?", (attempt + "/recovery",)).fetchone()
+        if not saved:
             raise ValueError("incomplete pilot")
         reply = json.loads(saved[0])
         try:

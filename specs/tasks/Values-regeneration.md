@@ -97,3 +97,19 @@ The author approved explicit item nulls for insufficient evidence and a bounded 
 Select 30 additional profiles from the pinned structural-pass pool, excluding the six earlier profiles. Use three grounding bands and ten strata per band ordered by heading markers and narrative length, seed 114. The plan contains 284 domain requests for 4,191 applicable slots. Run python -B scripts/values_coverage30.py for the rehearsal. The --execute-free-tier flag uses the existing shared ledger and saves parsed replies before validation. Uncertain reservations require investigation.
 
 Run python -B scripts/analyze_values_coverage.py after completion. Use equal weights and the existing 145-item aggregation and shared cosine without contextual or historical adjustments. Sample 500 subsets per public size with seed 114, once for the full group. Exclude the two cases without effects. Report structural passes separately from diagnostic samples that retain individual valid entries from held profiles. Only the former can proceed to semantic review. No diagnostic result is an import authorization.
+
+### Coverage results, 2026-12-13
+
+The ledger recorded 286 attempts, including one HTTP 503 and one HTTP 400 for UID 586 domain 5. The successful recovery brought the total to 284 saved replies and 599,512 reported tokens. Failed HTTP requests supplied no usage. The pinned run reserves 284 initial calls and at most 16 extra attempts within the approved 300. A saved reply is replayed locally. An unresolved reservation stops the run.
+
+259 domains passed. Of the other 25, 23 failed quotation matching, one failed domain coverage and one failed ID validation. Fourteen profiles passed every structural check, with 733 scored positions and 128 distinct known items. The other 16 are held for validation failures, independent of the original deferred group. Semantic review is still required. No imports were performed.
+
+| Public size | Mean known items, passing profiles only | No shared item, passing only | Mean known items, exploratory | No shared item, exploratory |
+|---|---:|---:|---:|---:|
+| 2 | 74.6 | 66.8% | 77.6 | 68.5% |
+| 5 | 104.9 | 44.9% | 107.2 | 46.9% |
+| 10 | 122.7 | 18.2% | 124.2 | 28.3% |
+| 20 | unavailable | unavailable | 134.1 | 5.3% |
+| 30 | unavailable | unavailable | 138 | 0% |
+
+The exploratory sample included 1,636 individually validated numeric entries. At size 30 nine benchmark actions shared one item and H6 shared two. H6 ranged from -1 to +1 across exploratory pairs and from -0.286 to -0.055 at size 20. The full sample H6 alignment was -0.158. Six actions use 1.1.2.a, which only two profiles supplied. The ten actions use just four distinct item IDs. The measured missing-overlap rates depend heavily on those fixtures. Single-item alignment remains sign-only for nonzero operands. Preserve the approved formula and measure wider action coverage before relying on those scores.
