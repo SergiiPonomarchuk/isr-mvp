@@ -28,6 +28,8 @@ The correction resolved the observed hash-only failure and made the candidate co
 
 The observed content does not establish a general assessment accuracy estimate. An offline contract revision could spell out the permitted question keys, the link between two candidates and a question, the rule to choose a single supported item when possible, and the exclusion of known third-party effects. Any new live test would require its own exact manifest and authorization.
 
+The follow-up [offline question and attribution contract](Contribution-pilot-question-contract.md) validates all six cases with scripted replies and keeps this run as an immutable comparison.
+
 ## Verification and status
 
 - 2026-12-13. Ran six corrected-schema requests with zero retries and no paid requests. Preserved all first responses. Verified the ledger hashes and compared the replies to the predeclared pilot expectations.
