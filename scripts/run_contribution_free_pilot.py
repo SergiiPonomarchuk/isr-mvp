@@ -40,7 +40,7 @@ def admissible(verification, manifest):
             "project_number")
     require(verification["tier"] == "Free" and verification["billing_enabled"] is False, "free_project")
     pin = Pilot.Replay.hashed(manifest)
-    require(pin in (Pilot.MANIFEST_PIN, Pilot.REVISION_PIN, Contract.PIN, Contract.LOCAL_IDS_PIN) and verification["manifest_pin"] == pin and
+    require(pin in (Pilot.MANIFEST_PIN, Pilot.REVISION_PIN, Contract.PIN, Contract.LOCAL_IDS_PIN, Contract.MEASUREMENT_PIN) and verification["manifest_pin"] == pin and
             verification["source"] in {"ai_studio", "cloud_current_usage"}, "verification_source")
     checked = datetime.fromisoformat(verification["checked_at"])
     require(checked.tzinfo is not None and 0 <= (datetime.now(timezone.utc)-checked).total_seconds() <= 300,
@@ -118,7 +118,8 @@ def run(db, labels, bodies, manifest, verification, key, send=send_once, delay=t
     require([(name, digest(data["body"])) for name, data in bodies.items()] ==
             [(row["case"], row["sha256"]) for row in manifest["bodies"]], "pinned_body")
     pin = verification["manifest_pin"]
-    local_ids = pin == Contract.LOCAL_IDS_PIN
+    local_measurements = pin == Contract.MEASUREMENT_PIN
+    local_ids = local_measurements or pin == Contract.LOCAL_IDS_PIN
     contract = local_ids or pin == Contract.PIN
     initialize(db, verification)
     with db:
@@ -165,7 +166,7 @@ def run(db, labels, bodies, manifest, verification, key, send=send_once, delay=t
         try:
             if contract:
                 sheet = Contract.worksheet(data["case"], labels, data["rubric_hash"], output.encode(),
-                                           local_ids=local_ids)
+                                           local_ids=local_ids, local_measurements=local_measurements)
             else:
                 sheet = A.worksheet(data["case"], labels, RULE_SUMMARY, data["rubric_hash"], output.encode())
         except (ValueError, TypeError) as error:
@@ -190,10 +191,10 @@ def main():
     cli.add_argument("--verification", type=Path, required=True)
     cli.add_argument("--ledger", type=Path, required=True)
     cli.add_argument("--execute-free-pilot", action="store_true", required=True)
-    cli.add_argument("--local-effect-ids", action="store_true", required=True,
-                     help="Use only the local-effect-ID manifest authorized for this pilot")
+    cli.add_argument("--local-measurement-questions", action="store_true", required=True,
+                     help="Use only the local measurement-question manifest authorized for this pilot")
     args = cli.parse_args()
-    labels, bodies, manifest = Contract.prepare_local_ids()
+    labels, bodies, manifest = Contract.prepare_measurements()
     verification = parse(args.verification.read_bytes())
     admissible(verification, manifest)
     require(not args.ledger.exists(), "ledger_already_exists")
