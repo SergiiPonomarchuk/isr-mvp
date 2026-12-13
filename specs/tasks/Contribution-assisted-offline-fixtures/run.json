@@ -1,0 +1,1433 @@
+{
+  "cases": 14,
+  "false_ready": 0,
+  "false_pending": 0,
+  "wrong_operands": 0,
+  "wrong_effects": 0,
+  "missed_flags": 0,
+  "excess_flags": 0,
+  "calculator_mismatches": 0,
+  "known_operands": 67,
+  "unresolved_operands": 3,
+  "decisions": [
+    {
+      "case": "D1",
+      "status": "draft",
+      "flags": [],
+      "effects": [
+        [
+          "1.1.2.a",
+          1
+        ]
+      ],
+      "values": {
+        "time_hours": 1.0,
+        "experience_normal": 4.0,
+        "experience_person": 2.0,
+        "experience_min": 1.0,
+        "result": 1.0
+      },
+      "worksheet": {
+        "case_id": "D1",
+        "source_hash": "4433e2e4e350ae2fbb7528d49ce86a1cbc70bf37067a1fbcf734f5039bab8d3c",
+        "request_hash": "355e0e79d58463ba8bfba8c016252ea3b57c4a7f5439d5b764fcd373c46b1b47",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 1.0,
+            "unit": "hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 4.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "355e0e79d58463ba8bfba8c016252ea3b57c4a7f5439d5b764fcd373c46b1b47",
+          "effects": [
+            {
+              "id": "effect",
+              "actor": "10",
+              "group": "notice readers",
+              "period": "observation window",
+              "candidates": [
+                "1.1.2.a"
+              ],
+              "direction": 1,
+              "statement": "Both entrances gained readable schedule information.",
+              "refs": [
+                "observation"
+              ],
+              "question": null,
+              "comparator": "The documented arrangement before the action within the same scope."
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        }
+      },
+      "projected": true
+    },
+    {
+      "case": "D2",
+      "status": "draft",
+      "flags": [],
+      "effects": [
+        [
+          "1.1.2.a",
+          1
+        ]
+      ],
+      "values": {
+        "time_hours": 0.5,
+        "experience_normal": 4.0,
+        "experience_person": 2.0,
+        "experience_min": 1.0,
+        "result": 0.5
+      },
+      "worksheet": {
+        "case_id": "D2",
+        "source_hash": "40c6b5354701b563091708028a3b1aee4991de8cdc6970adec8ef22cea51922a",
+        "request_hash": "9f5f7dc79e787f4251ef4d40822ddeb49281bf6ee11ae0d57ce97577ee5813ec",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.5,
+            "unit": "hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 4.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 0.5,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "9f5f7dc79e787f4251ef4d40822ddeb49281bf6ee11ae0d57ce97577ee5813ec",
+          "effects": [
+            {
+              "id": "effect",
+              "actor": "10",
+              "group": "north entrance readers",
+              "period": "observation window",
+              "candidates": [
+                "1.1.2.a"
+              ],
+              "direction": 1,
+              "statement": "The north entrance gained readable schedule information.",
+              "refs": [
+                "observation"
+              ],
+              "question": null,
+              "comparator": "The documented arrangement before the action within the same scope."
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        }
+      },
+      "projected": true
+    },
+    {
+      "case": "D3",
+      "status": "needs_evidence",
+      "flags": [
+        "missing:time_hours"
+      ],
+      "effects": [
+        [
+          "3.1.1.a",
+          1
+        ]
+      ],
+      "values": {
+        "time_hours": null,
+        "experience_normal": 6.0,
+        "experience_person": 3.0,
+        "experience_min": 1.0,
+        "result": 1.0
+      },
+      "worksheet": {
+        "case_id": "D3",
+        "source_hash": "6bad7c483d92f572ef4d4965343e3921cf800665bbff7a61e65da459478686c2",
+        "request_hash": "06e8017bf0a8f02a090e8afd849f9afeca2157b2fd4fc7a5c29ccd6019d445a0",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": null,
+            "unit": "hours",
+            "refs": [],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 6.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 3.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [
+          "missing:time_hours"
+        ],
+        "review_questions": [
+          {
+            "key": "time_hours",
+            "prompt": "Which dated log or estimate basis establishes active time in minutes?"
+          }
+        ],
+        "status": "needs_evidence",
+        "review_required": true,
+        "response": {
+          "request_hash": "06e8017bf0a8f02a090e8afd849f9afeca2157b2fd4fc7a5c29ccd6019d445a0",
+          "effects": [
+            {
+              "id": "effect",
+              "actor": "10",
+              "group": "stairwell users",
+              "period": "observation window",
+              "candidates": [
+                "3.1.1.a"
+              ],
+              "direction": 1,
+              "statement": "Restored illumination reduced a stairwell hazard.",
+              "refs": [
+                "observation"
+              ],
+              "question": null,
+              "comparator": "The documented arrangement before the action within the same scope."
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        }
+      },
+      "projected": false
+    },
+    {
+      "case": "D4",
+      "status": "draft",
+      "flags": [
+        "review:non_engagement"
+      ],
+      "effects": [],
+      "values": {
+        "time_hours": 0.016666666666666666,
+        "experience_normal": 1.0,
+        "experience_person": 1.0,
+        "experience_min": 1.0,
+        "result": 1.0
+      },
+      "worksheet": {
+        "case_id": "D4",
+        "source_hash": "728be2df0ed9b59fd4d67871fb1c7fa21095013071272e21686a3aa93c528181",
+        "request_hash": "80645c829f223f24255fc32eed8bf0b1fca89a320464acf4404ce6eed4ae5c9b",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.016666666666666666,
+            "unit": "hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [
+          "review:non_engagement"
+        ],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "80645c829f223f24255fc32eed8bf0b1fca89a320464acf4404ce6eed4ae5c9b",
+          "effects": [],
+          "questions": [],
+          "non_engagement": {
+            "reason": "The receipt is verified and no downstream effect is observed in this case.",
+            "refs": [
+              "observation"
+            ]
+          }
+        }
+      },
+      "projected": true
+    },
+    {
+      "case": "D5",
+      "status": "draft",
+      "flags": [],
+      "effects": [
+        [
+          "1.1.2.a",
+          1
+        ]
+      ],
+      "values": {
+        "time_hours": 0.25,
+        "experience_normal": 2.0,
+        "experience_person": 1.0,
+        "experience_min": 1.0,
+        "result": 1.0
+      },
+      "worksheet": {
+        "case_id": "D5",
+        "source_hash": "57998079b83cdcbf5bf25bd5abeecc5fd2f5b004e7762988628990a2dcf9f58c",
+        "request_hash": "0b80c62c2199e14600d27d0ebe6733339ce7a9643f9efcbdf00d89851baa6131",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.25,
+            "unit": "hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "0b80c62c2199e14600d27d0ebe6733339ce7a9643f9efcbdf00d89851baa6131",
+          "effects": [
+            {
+              "id": "effect",
+              "actor": "10",
+              "group": "discussion readers",
+              "period": "observation window",
+              "candidates": [
+                "1.1.2.a"
+              ],
+              "direction": 1,
+              "statement": "The message surfaced a verified discrepancy. It establishes no posted correction.",
+              "refs": [
+                "observation"
+              ],
+              "question": null,
+              "comparator": "The documented arrangement before the action within the same scope."
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        }
+      },
+      "projected": true
+    },
+    {
+      "case": "D6",
+      "status": "draft",
+      "flags": [],
+      "effects": [
+        [
+          "1.4.2.b",
+          -1
+        ]
+      ],
+      "values": {
+        "time_hours": 0.3333333333333333,
+        "experience_normal": 3.0,
+        "experience_person": 2.0,
+        "experience_min": 1.0,
+        "result": 1.0
+      },
+      "worksheet": {
+        "case_id": "D6",
+        "source_hash": "33a29cdc602b8530be3d3f71ad41954cf3a31945314062b1df8aa1b52b16a524",
+        "request_hash": "fb91d4e10c00a73c6a1c37457dd49d3a88df38b3f49a3ac1d3a85b49a7930ea9",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.3333333333333333,
+            "unit": "hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 3.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "fb91d4e10c00a73c6a1c37457dd49d3a88df38b3f49a3ac1d3a85b49a7930ea9",
+          "effects": [
+            {
+              "id": "effect",
+              "actor": "10",
+              "group": "step-free route users",
+              "period": "observation window",
+              "candidates": [
+                "1.4.2.b"
+              ],
+              "direction": -1,
+              "statement": "The removal obscured guidance to the only step-free route.",
+              "refs": [
+                "observation"
+              ],
+              "question": null,
+              "comparator": "The documented arrangement before the action within the same scope."
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        }
+      },
+      "projected": true
+    },
+    {
+      "case": "S1",
+      "status": "draft",
+      "flags": [],
+      "effects": [
+        [
+          "3.1.1.a",
+          1
+        ]
+      ],
+      "values": {
+        "time_hours": 1.0,
+        "experience_normal": 2.0,
+        "experience_person": 1.0,
+        "experience_min": 1.0,
+        "result": 1.0
+      },
+      "worksheet": {
+        "case_id": "S1",
+        "source_hash": "be4104057f7b995a04f06a2b907ec424846e2770dab4e4ea73f3b6c811484ebf",
+        "request_hash": "20e119db5e8f07968dcf2b0bccc01b8e9ba2cfc68ea6990653b9902d69c5ec3a",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 1.0,
+            "unit": "hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "20e119db5e8f07968dcf2b0bccc01b8e9ba2cfc68ea6990653b9902d69c5ec3a",
+          "effects": [
+            {
+              "id": "effect",
+              "actor": "actor",
+              "group": "crossing users",
+              "period": "four-week trial",
+              "candidates": [
+                "3.1.1.a"
+              ],
+              "direction": 1,
+              "statement": "Observed crossing conflicts fell during the trial.",
+              "refs": [
+                "observation"
+              ],
+              "question": null,
+              "comparator": "The documented arrangement before the action within the same scope."
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        }
+      },
+      "projected": true
+    },
+    {
+      "case": "S2",
+      "status": "draft",
+      "flags": [],
+      "effects": [
+        [
+          "7.1.1.a",
+          1
+        ]
+      ],
+      "values": {
+        "time_hours": 0.5,
+        "experience_normal": 2.0,
+        "experience_person": 1.0,
+        "experience_min": 1.0,
+        "result": 1.0
+      },
+      "worksheet": {
+        "case_id": "S2",
+        "source_hash": "840df6fae3b301fa9f795a55f117128f75f0c051ef55d8aeffdc78ad291953e4",
+        "request_hash": "88049594870240952069552b1b2377c508898b4803638a62219f848a9cc75740",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.5,
+            "unit": "hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "88049594870240952069552b1b2377c508898b4803638a62219f848a9cc75740",
+          "effects": [
+            {
+              "id": "effect",
+              "actor": "actor",
+              "group": "pupils",
+              "period": "four-week trial",
+              "candidates": [
+                "7.1.1.a"
+              ],
+              "direction": 1,
+              "statement": "The implemented pupil safety requirement reduced observed pupil conflicts.",
+              "refs": [
+                "observation"
+              ],
+              "question": null,
+              "comparator": "The documented arrangement before the action within the same scope."
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        }
+      },
+      "projected": true
+    },
+    {
+      "case": "S3",
+      "status": "needs_evidence",
+      "flags": [
+        "mapping:effect"
+      ],
+      "effects": [
+        [
+          "3.1.1.a|7.1.1.a",
+          1
+        ]
+      ],
+      "values": {
+        "time_hours": 0.3333333333333333,
+        "experience_normal": 2.0,
+        "experience_person": 1.0,
+        "experience_min": 1.0,
+        "result": 1.0
+      },
+      "worksheet": {
+        "case_id": "S3",
+        "source_hash": "3053431c97333ef2e05891d31a8d0729d60a287c6067b35efa612727bd36fed2",
+        "request_hash": "921c50fe600e497542bcd3cc1e91abfb96f55e7fb78faefba87a4c6665cd5058",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.3333333333333333,
+            "unit": "hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [
+          "mapping:effect"
+        ],
+        "review_questions": [],
+        "status": "needs_evidence",
+        "review_required": true,
+        "response": {
+          "request_hash": "921c50fe600e497542bcd3cc1e91abfb96f55e7fb78faefba87a4c6665cd5058",
+          "effects": [
+            {
+              "id": "effect",
+              "actor": "actor",
+              "group": "crossing users",
+              "period": "four-week trial",
+              "candidates": [
+                "3.1.1.a",
+                "7.1.1.a"
+              ],
+              "direction": 1,
+              "statement": "Observed crossing conflicts fell, but the covered users and governing criterion conflict.",
+              "refs": [
+                "observation"
+              ],
+              "question": "Which source identifies the crossing population and the criterion that governed the closure?",
+              "comparator": "The documented arrangement before the action within the same scope."
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        }
+      },
+      "projected": false
+    },
+    {
+      "case": "S4",
+      "status": "draft",
+      "flags": [],
+      "effects": [
+        [
+          "10.3.2.b",
+          -1
+        ]
+      ],
+      "values": {
+        "time_hours": 0.25,
+        "experience_normal": 2.0,
+        "experience_person": 1.0,
+        "experience_min": 1.0,
+        "result": 1.0
+      },
+      "worksheet": {
+        "case_id": "S4",
+        "source_hash": "d1eb0748fa12ac6ce5c1a9fe005a7890bb4a8ed1de6de74e4a2120d92ab8705d",
+        "request_hash": "59b1ddb002db06dea9d3ab6dc4f116a6a54ebb34f1a64df61d5ec20a885ca6fb",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.25,
+            "unit": "hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "59b1ddb002db06dea9d3ab6dc4f116a6a54ebb34f1a64df61d5ec20a885ca6fb",
+          "effects": [
+            {
+              "id": "effect",
+              "actor": "actor",
+              "group": "keyboard-only voters",
+              "period": "consultation window",
+              "candidates": [
+                "10.3.2.b"
+              ],
+              "direction": -1,
+              "statement": "Two keyboard-only users could not submit through the interface.",
+              "refs": [
+                "observation"
+              ],
+              "question": null,
+              "comparator": "The documented arrangement before the action within the same scope."
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        }
+      },
+      "projected": true
+    },
+    {
+      "case": "S5",
+      "status": "needs_evidence",
+      "flags": [
+        "mapping:effect"
+      ],
+      "effects": [
+        [
+          "10.3.2.b|1.4.2.a",
+          -1
+        ]
+      ],
+      "values": {
+        "time_hours": 1.0,
+        "experience_normal": 2.0,
+        "experience_person": 1.0,
+        "experience_min": 1.0,
+        "result": 1.0
+      },
+      "worksheet": {
+        "case_id": "S5",
+        "source_hash": "9d21c91599c708a3a8ef6e5bf9207574c8d331094cc2a5d1899d9511d29906ab",
+        "request_hash": "33d4612b5ee9b9e8601bd488920e6dd85464a2eadbdf64bd337d77cf2cf57346",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 1.0,
+            "unit": "hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [
+          "mapping:effect"
+        ],
+        "review_questions": [],
+        "status": "needs_evidence",
+        "review_required": true,
+        "response": {
+          "request_hash": "33d4612b5ee9b9e8601bd488920e6dd85464a2eadbdf64bd337d77cf2cf57346",
+          "effects": [
+            {
+              "id": "effect",
+              "actor": "actor",
+              "group": "two disabled residents",
+              "period": "consultation window",
+              "candidates": [
+                "10.3.2.b",
+                "1.4.2.a"
+              ],
+              "direction": -1,
+              "statement": "Two disabled residents could not vote. The mechanism remains unresolved.",
+              "refs": [
+                "observation"
+              ],
+              "question": "Did the attempted submission stop at the interface, the connection, or the assistance channel?",
+              "comparator": "The documented arrangement before the action within the same scope."
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        }
+      },
+      "projected": false
+    },
+    {
+      "case": "S6",
+      "status": "draft",
+      "flags": [],
+      "effects": [
+        [
+          "4.1.2.a",
+          1
+        ],
+        [
+          "9.2.1.a",
+          -1
+        ]
+      ],
+      "values": {
+        "time_hours": 0.5,
+        "experience_normal": 2.0,
+        "experience_person": 1.0,
+        "experience_min": 1.0,
+        "result": 1.0
+      },
+      "worksheet": {
+        "case_id": "S6",
+        "source_hash": "41a54b6b4561f9a55fe46d1614e54b599670b20b811f9b2c076a39ded0d2fe4e",
+        "request_hash": "f4312995bf83ac44d05028f78aa7a44121f56f1a692366edf4cf258942381311",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.5,
+            "unit": "hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "f4312995bf83ac44d05028f78aa7a44121f56f1a692366edf4cf258942381311",
+          "effects": [
+            {
+              "id": "effect",
+              "actor": "actor",
+              "group": "hall users",
+              "period": "first rotation",
+              "candidates": [
+                "4.1.2.a"
+              ],
+              "direction": 1,
+              "statement": "Both previously excluded eligible groups used the hall.",
+              "refs": [
+                "observation"
+              ],
+              "question": null,
+              "comparator": "The documented arrangement before the action within the same scope."
+            },
+            {
+              "id": "observances",
+              "actor": "actor",
+              "group": "hall users",
+              "period": "first rotation",
+              "candidates": [
+                "9.2.1.a"
+              ],
+              "direction": -1,
+              "statement": "Two scheduled observances were cancelled after alternate times were refused.",
+              "refs": [
+                "observation"
+              ],
+              "question": null,
+              "comparator": "The documented arrangement before the action within the same scope."
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        }
+      },
+      "projected": true
+    },
+    {
+      "case": "S7",
+      "status": "needs_evidence",
+      "flags": [
+        "conflict:time_hours",
+        "missing:experience_person"
+      ],
+      "effects": [
+        [
+          "1.1.2.a",
+          1
+        ]
+      ],
+      "values": {
+        "time_hours": null,
+        "experience_normal": 2.0,
+        "experience_person": null,
+        "experience_min": 1.0,
+        "result": 1.0
+      },
+      "worksheet": {
+        "case_id": "S7",
+        "source_hash": "0bde9f69bf6e362d66c25d653b37fd1018ee550a2e9d3ef5f7684d42f973ad79",
+        "request_hash": "f1fd7ba02a9bf1171d18bee66b0e352fc7293e55d6b4836dd75a486a7f3a1d0d",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": null,
+            "unit": "hours",
+            "refs": [
+              "measurements",
+              "second-log"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": null,
+            "unit": "relevant_practice_hours",
+            "refs": [],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [
+          "conflict:time_hours",
+          "missing:experience_person"
+        ],
+        "review_questions": [
+          {
+            "key": "time_hours",
+            "prompt": "Which dated log or estimate basis establishes active time in minutes?"
+          },
+          {
+            "key": "experience_person",
+            "prompt": "What record establishes the actor's relevant practice hours?"
+          }
+        ],
+        "status": "needs_evidence",
+        "review_required": true,
+        "response": {
+          "request_hash": "f1fd7ba02a9bf1171d18bee66b0e352fc7293e55d6b4836dd75a486a7f3a1d0d",
+          "effects": [
+            {
+              "id": "effect",
+              "actor": "actor",
+              "group": "meeting participants",
+              "period": "meeting window",
+              "candidates": [
+                "1.1.2.a"
+              ],
+              "direction": 1,
+              "statement": "Meeting participants gained readable agenda information.",
+              "refs": [
+                "observation"
+              ],
+              "question": null,
+              "comparator": "The documented arrangement before the action within the same scope."
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        }
+      },
+      "projected": false
+    },
+    {
+      "case": "S8",
+      "status": "needs_evidence",
+      "flags": [
+        "actor:disclosure"
+      ],
+      "effects": [
+        [
+          "4.3.2.b",
+          1
+        ],
+        [
+          "10.1.1.a",
+          -1
+        ]
+      ],
+      "values": {
+        "time_hours": 1.0,
+        "experience_normal": 2.0,
+        "experience_person": 1.0,
+        "experience_min": 1.0,
+        "result": 1.0
+      },
+      "worksheet": {
+        "case_id": "S8",
+        "source_hash": "4d5d1b12bb67caf1347b98821ab53f90b4fb56dfe3ead3869357c88001c514df",
+        "request_hash": "2f02dae64907490fbe5891c1023ba1fc9a0849d463ad73ad43c4e562c1e1babd",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 1.0,
+            "unit": "hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "measurements"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "observation"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [
+          "actor:disclosure"
+        ],
+        "review_questions": [],
+        "status": "needs_evidence",
+        "review_required": true,
+        "response": {
+          "request_hash": "2f02dae64907490fbe5891c1023ba1fc9a0849d463ad73ad43c4e562c1e1babd",
+          "effects": [
+            {
+              "id": "effect",
+              "actor": "actor",
+              "group": "workshop participants",
+              "period": "repair window",
+              "candidates": [
+                "4.3.2.b"
+              ],
+              "direction": 1,
+              "statement": "The accepted repair restored the bench.",
+              "refs": [
+                "observation"
+              ],
+              "question": null,
+              "comparator": "The documented arrangement before the action within the same scope."
+            },
+            {
+              "id": "disclosure",
+              "actor": "actor",
+              "group": "workshop participants",
+              "period": "repair window",
+              "candidates": [
+                "10.1.1.a"
+              ],
+              "direction": -1,
+              "statement": "The public posting exposed identifying details.",
+              "refs": [
+                "publication"
+              ],
+              "question": null,
+              "comparator": "The documented arrangement before the action within the same scope."
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        }
+      },
+      "projected": false
+    }
+  ],
+  "projected_cases": 9,
+  "calculator_cases": 9,
+  "controls": {
+    "tests": 29,
+    "false_ready": 0,
+    "review_bypasses": 0,
+    "outcomes": {
+      "invalid_json": "invalid_json",
+      "duplicate_json_key": "duplicate",
+      "nonfinite_json": "number",
+      "claimed_ready_on_missing_time": "response_fields",
+      "model_operand_injection": "response_fields",
+      "model_approval_claim": "response_fields",
+      "unknown_item": "taxonomy_item",
+      "invented_reference": "references",
+      "wrong_request": "request_binding",
+      "quoted_duration": "number",
+      "wrong_time_unit": "unit",
+      "open_action": "closed_source",
+      "unsupported_all_null": "unsupported_non_engagement",
+      "out_of_scope": "scope:effect",
+      "wrong_actor": "actor:effect",
+      "citation_is_only_literal": "effect_evidence:effect",
+      "duplicate_effect": "duplicate_effect:again",
+      "opposite_sign_same_item": "opposite:again",
+      "missing_duration_without_model_question": "missing:time_hours",
+      "conflicting_duration": "conflict:time_hours",
+      "conflicting_result": "conflict:result",
+      "unreviewed_draft": "review_authority",
+      "forged_review": "review_authority",
+      "cross_case_review": "review_authority",
+      "pinned_review_on_pending": "review_pending",
+      "stale_review_after_source_edit": "review_changed",
+      "stale_review_after_worksheet_edit": "review_changed",
+      "literal_data_isolated": "data",
+      "worked_examples_excluded": "data"
+    }
+  },
+  "provider_requests": 0,
+  "provider_tokens": 0,
+  "provider_usd": 0
+}

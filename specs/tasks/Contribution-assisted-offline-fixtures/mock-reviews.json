@@ -1,0 +1,125 @@
+{
+  "positive": {
+    "D1": {
+      "reviewer": "constructed_offline_reviewer",
+      "case_id": "D1",
+      "worksheet_hash": "252d063e9021bcff1f1dc2ccbe41f1a88b4fe6262473244f8d7cdf00d41c3a18",
+      "ratings": {
+        "effect": {
+          "item": "1.1.2.a",
+          "score": 20
+        }
+      },
+      "non_engagement": false
+    },
+    "D2": {
+      "reviewer": "constructed_offline_reviewer",
+      "case_id": "D2",
+      "worksheet_hash": "df6b4e3a4f2e633d5d25a64438a5bbcad30cf8ebcbdf2498f5788cb47436e942",
+      "ratings": {
+        "effect": {
+          "item": "1.1.2.a",
+          "score": 20
+        }
+      },
+      "non_engagement": false
+    },
+    "D4": {
+      "reviewer": "constructed_offline_reviewer",
+      "case_id": "D4",
+      "worksheet_hash": "6edbc9acaa9712e94523466921f036e291794aec03df3a2fc46e5b315872c875",
+      "ratings": {},
+      "non_engagement": true
+    },
+    "D5": {
+      "reviewer": "constructed_offline_reviewer",
+      "case_id": "D5",
+      "worksheet_hash": "30917e6cc09bbf3f2119bf7db31a2d96f0554663901f348ef55edff397b13d46",
+      "ratings": {
+        "effect": {
+          "item": "1.1.2.a",
+          "score": 20
+        }
+      },
+      "non_engagement": false
+    },
+    "D6": {
+      "reviewer": "constructed_offline_reviewer",
+      "case_id": "D6",
+      "worksheet_hash": "a3b61754b746c04bab71794e3afb38bc7b07cc03d85bcc0b282f3b1fa15c5c9c",
+      "ratings": {
+        "effect": {
+          "item": "1.4.2.b",
+          "score": -25
+        }
+      },
+      "non_engagement": false
+    },
+    "S1": {
+      "reviewer": "constructed_offline_reviewer",
+      "case_id": "S1",
+      "worksheet_hash": "9eb4265cd28fe42e45bb0edf21441587b732f7f14c6cc7b8b1c0dcffc626d2ab",
+      "ratings": {
+        "effect": {
+          "item": "3.1.1.a",
+          "score": 60
+        }
+      },
+      "non_engagement": false
+    },
+    "S2": {
+      "reviewer": "constructed_offline_reviewer",
+      "case_id": "S2",
+      "worksheet_hash": "23a1d92e62ec4ef5a8931aad36b419d8569c4ca7ab4fe469c44d3b1502427095",
+      "ratings": {
+        "effect": {
+          "item": "7.1.1.a",
+          "score": 60
+        }
+      },
+      "non_engagement": false
+    },
+    "S4": {
+      "reviewer": "constructed_offline_reviewer",
+      "case_id": "S4",
+      "worksheet_hash": "cc147ff7253fe7e784dbd14951dfa9b4e176d799b2a37a61752ffcedfd3fe8ba",
+      "ratings": {
+        "effect": {
+          "item": "10.3.2.b",
+          "score": -80
+        }
+      },
+      "non_engagement": false
+    },
+    "S6": {
+      "reviewer": "constructed_offline_reviewer",
+      "case_id": "S6",
+      "worksheet_hash": "052ab040e2800b9b7fb6461099b9874d962bda2dd4be28ffbd9ad8b206470fb4",
+      "ratings": {
+        "effect": {
+          "item": "4.1.2.a",
+          "score": 80
+        },
+        "observances": {
+          "item": "9.2.1.a",
+          "score": -60
+        }
+      },
+      "non_engagement": false
+    }
+  },
+  "negative": {
+    "D3": {
+      "reviewer": "constructed_offline_reviewer",
+      "case_id": "D3",
+      "worksheet_hash": "1862c15cd593627c6962431598a5321028c3539136c901a79c23034d99741044",
+      "ratings": {
+        "effect": {
+          "item": "3.1.1.a",
+          "score": 20
+        }
+      },
+      "non_engagement": false
+    }
+  }
+}

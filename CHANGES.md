@@ -1,3 +1,7 @@
+## Implement offline AI-assisted Contribution worksheet replay
+
+Run 14 cases with strict mocked worksheets, deterministic operands and sealed synthetic review controls.
+
 ## Revised AI-assisted Contribution assessment plan
 
 Clarify the general and child safety item boundary and plan a bounded offline draft and human review workflow.
