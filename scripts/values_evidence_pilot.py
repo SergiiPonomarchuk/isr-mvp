@@ -20,7 +20,7 @@ MODEL = "gemini-3.1-flash-lite"
 RUN = "evidence-pilot-v1/"
 
 
-def load_sources():
+def load_sources(uids=UIDS):
     raw = MANIFEST.read_bytes()
     if hashlib.sha256(raw).hexdigest() != MANIFEST_HASH:
         raise ValueError("source manifest changed")
@@ -34,11 +34,11 @@ def load_sources():
             raise ValueError("Step 1 export changed")
         for row in regen.audit.parse(data.decode("utf-8-sig")):
             uid = str(row["meta"]["uid"])
-            if uid in UIDS:
+            if uid in uids:
                 if uid in sources or regen.audit.sha1(row["values_description"]) != row["meta"]["hash"]:
                     raise ValueError("ambiguous source")
                 sources[uid] = row
-    if set(sources) != set(UIDS):
+    if set(sources) != set(uids):
         raise ValueError("missing source")
     return sources
 

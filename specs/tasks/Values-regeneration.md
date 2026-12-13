@@ -89,3 +89,11 @@ Rehearsed 139 and 145 applicable items on pinned sources. Zero provider requests
 All 19 free requests completed using 40,545 tokens (18,444 for 2991 and 22,101 for 7267). Six replies were reused on restart. The runner now holds a profile after an invalid domain and continues collecting remaining domains. Both profiles are held. No Firebase access.
 
 Across 284 positions, 145 were explicitly unresolved and four more failed quotation matching. Offline item-level inspection found 51 matching quotations for 2991 and 84 for 7267. Of these 135, 71 were tagged direct and 64 indirect, with 46 maximum scores. These counts include individually matching entries from three rejected domains. Semantic review still matters. UID 7267 item 1.4.1.c received zero without explicit rejection. Item 1.4.2.b quoted the taxonomy label. UID 2991 item 2.2.2.a remained unresolved.
+
+### Thirty-profile coverage experiment
+
+The author approved explicit item nulls for insufficient evidence and a bounded offline study with free-tier generation. The protocol and pilot distinguish invalid assessments from explicit insufficiency. Keep previous import gates for legacy files without provenance. No live writes or Contribution formula changes.
+
+Select 30 additional profiles from the pinned structural-pass pool, excluding the six earlier profiles. Use three grounding bands and ten strata per band ordered by heading markers and narrative length, seed 114. The plan contains 284 domain requests for 4,191 applicable slots. Run python -B scripts/values_coverage30.py for the rehearsal. The --execute-free-tier flag uses the existing shared ledger and saves parsed replies before validation. Uncertain reservations require investigation.
+
+Run python -B scripts/analyze_values_coverage.py after completion. Use equal weights and the existing 145-item aggregation and shared cosine without contextual or historical adjustments. Sample 500 subsets per public size with seed 114, once for the full group. Exclude the two cases without effects. Report structural passes separately from diagnostic samples that retain individual valid entries from held profiles. Only the former can proceed to semantic review. No diagnostic result is an import authorization.

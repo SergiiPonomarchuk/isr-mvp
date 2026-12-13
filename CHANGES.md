@@ -1,3 +1,7 @@
+## Individual item nulls and public coverage
+
+Document explicit insufficient evidence, keep invalid reports on hold and compare alignment across simulated publics of up to 30 profiles.
+
 ## Domain pilot recovery and results
 
 Continue collecting domains after a quotation failure and withhold incomplete profiles. Record the 19-request comparison.
