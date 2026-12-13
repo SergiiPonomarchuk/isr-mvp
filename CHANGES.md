@@ -1,3 +1,7 @@
+## Blinded Contribution taxonomy review
+
+Compare independent item selection and scores across 25 calibration decisions.
+
 ## Contribution completion evidence and blind rerun
 
 Adjudicate the four disputed effects and test all original effects plus four strengthened completion cases.
