@@ -26,6 +26,8 @@ The pilot **failed**. All 60 string values outside the request-binding field rep
 
 The frozen request's provider schema used a singleton enum for the request binding while leaving the other string fields unconstrained. The repeated value points to that binding/schema interaction as a hypothesis. This run cannot isolate whether constrained decoding or prompt interpretation caused it. Before proposing another allowance, prepare an offline schema comparison in which the binding is an ordinary string and exact equality is still enforced locally. Keep the first responses, hashes and semantic pass criteria. No body was altered and no response was repaired or sent again.
 
+The [offline schema audit](Contribution-assisted-free-pilot-schema-revision.md) later confirmed that the original builder emitted the hash enum on 13 fields in each actual request. The first responses and original request pins remain preserved.
+
 ## Implementation and verification
 
 [Dispatcher](../../scripts/run_contribution_free_pilot.py) and [mocked transport tests](../../tests/test_contribution_free_pilot_transport.py) cover exact body order, durable reservation, Free and quota gates, minimum pacing and stop on transport, quota, authentication or model failure without retry. The run ledger is local and one-shot. The local Python suite ran 385 tests with four skipped. Local Node reported 466 passed, seven skipped and six recurring E1 checkpoint failures. There were no further Gemini requests after the six attempts.

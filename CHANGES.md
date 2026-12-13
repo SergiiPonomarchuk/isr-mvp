@@ -1,3 +1,7 @@
+## Diagnose and revise the free-pilot worksheet schema offline
+
+Remove the shared request-hash enum, seal six preview bodies and preserve exact local binding checks.
+
 ## Record six-request free-tier Contribution pilot results
 
 Preserve all first responses and the one-shot transport. All six worksheets failed local validation with repeated binding text.

@@ -17,9 +17,10 @@ CONFIG = dict(candidateCount=1, maxOutputTokens=1536, responseMimeType="applicat
               thinkingConfig=dict(thinkingLevel="MINIMAL", includeThoughts=False))
 MAX_BODY_BYTES = 24576
 MANIFEST_PIN = "9e48f54697687b8621736c4e452255261873a3b7b66980a617b1c6f7fbacf285"
+REVISION_PIN = "847f8801cf6b0e2c8d6621e6a6f88b8d1f3869b96e449041b7b57e7d0ac2fef2"
 
 
-def requests():
+def requests(*, legacy_enum=False):
     # The approved loader checks canonical labels. The renderer never reads pilot judgments.
     _, _, rubric, labels = admit()
     sources = {name:Replay.file_digest(TASKS / name) for name in Replay.RULES}
@@ -31,8 +32,14 @@ def requests():
     for case in cases:
         envelope = A.render(case, labels, Replay.RULE_SUMMARY, rubric_hash)
         binding = parse(envelope)["request_hash"]
-        schema = deepcopy(A.SCHEMA)
-        schema["properties"]["request_hash"]["enum"] = [binding]
+        if legacy_enum:
+            # Audit-only reconstruction. deepcopy preserves the historical shared TEXT
+            # references, so this mutation reproduces all original enum placements.
+            schema = deepcopy(A.SCHEMA)
+            schema["properties"]["request_hash"]["enum"] = [binding]
+        else:
+            # Produce independent field definitions even where A.SCHEMA reuses TEXT.
+            schema = parse(encode(A.SCHEMA))
         # Use the provider's documented nullable type syntax, retaining the local parser.
         non_engagement = schema["properties"]["non_engagement"]["anyOf"][0]
         schema["properties"]["non_engagement"] = {**non_engagement, "type":["object","null"]}
@@ -56,18 +63,34 @@ def manifest_for(bodies):
 
 
 def prepare():
-    labels, bodies = requests()
+    """Preserve the original pilot contract for replay and audit."""
+    labels, bodies = requests(legacy_enum=True)
     saved = Replay.load(FIX / "manifest.json")
     require(Replay.hashed(saved) == MANIFEST_PIN, "pilot_manifest_pin")
     require(manifest_for(bodies) == saved, "pilot_request_pin")
     return labels, bodies, saved
 
 
+def revision_manifest_for(bodies):
+    return {**manifest_for(bodies), "version":"assisted-free-pilot-schema-revision-1",
+            "original_manifest_pin":MANIFEST_PIN, "execution_approved":False}
+
+
+def prepare_revision():
+    """Preview only. The deployed one-shot runner still checks the original manifest."""
+    labels, bodies = requests()
+    saved = Replay.load(FIX / "schema-revision-manifest.json")
+    require(Replay.hashed(saved) == REVISION_PIN, "pilot_revision_manifest_pin")
+    require(revision_manifest_for(bodies) == saved, "pilot_revision_request_pin")
+    return labels, bodies, saved
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--body", choices=CASE_IDS, help="Print the pinned JSON body for local inspection")
+    cli.add_argument("--original", action="store_true", help="Inspect the completed pilot bodies instead")
     args = cli.parse_args()
-    _, bodies, manifest = prepare()
+    _, bodies, manifest = prepare() if args.original else prepare_revision()
     if args.body:
         print(bodies[args.body]["body"].decode("utf8"))
     else:
@@ -75,7 +98,7 @@ def main():
         for key, data in bodies.items():
             _, flags = A.derive(data["case"])
             summary.append(dict(case=key, body_bytes=len(data["body"]), deterministic_flags=flags))
-        print(json.dumps(dict(requests_prepared=len(bodies), cases=summary,
+        print(json.dumps(dict(schema=manifest["version"], requests_prepared=len(bodies), cases=summary,
                               maximum_total_requests=manifest["maximum_total_requests"],
                               provider_requests=0, provider_tokens=0, provider_cost_usd=0), indent=2))
 

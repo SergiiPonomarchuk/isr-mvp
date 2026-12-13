@@ -4,6 +4,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[Free-tier pilot schema revision](tasks/Contribution-assisted-free-pilot-schema-revision.md) - root cause, corrected bodies and offline parser checks.
+
 [Free-tier Contribution pilot results](tasks/Contribution-assisted-free-pilot-results.md) - six first responses, usage and binding failure analysis.
 
 [Free-tier Contribution worksheet pilot](tasks/Contribution-assisted-free-pilot.md) - six fresh cases, pinned request limits and human review.
