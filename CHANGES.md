@@ -1,3 +1,7 @@
+## Offline Contribution calibration
+
+Compare the four draft action assessments under the five trial anchors. Record separate attribution for the workshop publication.
+
 ## Proposed multi-item Contribution scoring criteria
 
 Define five signed magnitude anchors and compare 13 draft effects for author review.
