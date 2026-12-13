@@ -89,7 +89,9 @@ def inspect(db, recovery=False):
     return rows, list(labels)
 
 
-def analyze(rows, labels, broader=False):
+def analyze(rows, labels, broader=False, mapping_sensitivity=False):
+    script = (Path(__file__).with_name("compare_contribution_mappings.js")
+              if mapping_sensitivity else Path(__file__).with_suffix(".js"))
     rng = random.Random(114)
     for mode, sample in [("clean", [r for r in rows if not r["held"]]), ("diagnostic", rows)]:
         print(mode, len(sample), "profiles", flush=True)
@@ -98,14 +100,17 @@ def analyze(rows, labels, broader=False):
             if size <= len(sample):
                 groups[size] = [rng.sample(range(len(sample)), size) for _ in range(1 if size == len(sample) else 500)]
         data = json.dumps(dict(rows=sample, ids=labels, groups=groups, broader=broader))
-        subprocess.run(["node", str(Path(__file__).with_suffix(".js"))], input=data, text=True, check=True)
+        subprocess.run(["node", str(script)], input=data, text=True, check=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--recover", action="store_true")
-    parser.add_argument("--broader", action="store_true")
+    analysis = parser.add_mutually_exclusive_group()
+    analysis.add_argument("--broader", action="store_true")
+    analysis.add_argument("--mapping-sensitivity", action="store_true")
     args = parser.parse_args()
     ledger = pilot.BASE / "values-regeneration/progress.sqlite"
     with closing(sqlite3.connect(ledger.as_uri() + "?mode=ro", uri=True)) as db:
-        analyze(*inspect(db, args.recover), broader=args.broader)
+        analyze(*inspect(db, args.recover), broader=args.broader,
+                mapping_sensitivity=args.mapping_sensitivity)
