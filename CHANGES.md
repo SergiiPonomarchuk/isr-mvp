@@ -1,3 +1,7 @@
+## Record the corrected-schema free-tier Contribution pilot
+
+Preserve six first responses, one valid pending worksheet, and remaining question and taxonomy failures.
+
 ## Diagnose and revise the free-pilot worksheet schema offline
 
 Remove the shared request-hash enum, seal six preview bodies and preserve exact local binding checks.

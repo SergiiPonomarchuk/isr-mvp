@@ -38,7 +38,8 @@ def admissible(verification, manifest):
     require(isinstance(verification["project_number"], str) and verification["project_number"].isdigit(),
             "project_number")
     require(verification["tier"] == "Free" and verification["billing_enabled"] is False, "free_project")
-    require(verification["manifest_pin"] == Pilot.MANIFEST_PIN and
+    pin = Pilot.Replay.hashed(manifest)
+    require(pin in (Pilot.MANIFEST_PIN, Pilot.REVISION_PIN) and verification["manifest_pin"] == pin and
             verification["source"] in {"ai_studio", "cloud_current_usage"}, "verification_source")
     checked = datetime.fromisoformat(verification["checked_at"])
     require(checked.tzinfo is not None and 0 <= (datetime.now(timezone.utc)-checked).total_seconds() <= 300,
@@ -107,12 +108,14 @@ def initialize(db, verification):
                    state text not null, started text, ended text, http integer,
                    model text, usage text, finish text, raw_output text, worksheet text, error text)""")
         db.execute("insert into admission values (?,?,?,?)",
-                   (Pilot.MANIFEST_PIN, verification["project"], encode(verification).decode(), digest(Path(__file__).read_bytes())))
+                   (verification["manifest_pin"], verification["project"], encode(verification).decode(), digest(Path(__file__).read_bytes())))
 
 
 def run(db, labels, bodies, manifest, verification, key, send=send_once, delay=time.sleep):
     admissible(verification, manifest)
     require(tuple(bodies) == Pilot.CASE_IDS and len(bodies) == manifest["maximum_total_requests"], "case_order")
+    require([(name, digest(data["body"])) for name, data in bodies.items()] ==
+            [(row["case"], row["sha256"]) for row in manifest["bodies"]], "pinned_body")
     initialize(db, verification)
     with db:
         db.executemany("insert into attempts(case_id,request_sha,state) values (?,?,'unrun')",
@@ -179,8 +182,10 @@ def main():
     cli.add_argument("--verification", type=Path, required=True)
     cli.add_argument("--ledger", type=Path, required=True)
     cli.add_argument("--execute-free-pilot", action="store_true", required=True)
+    cli.add_argument("--schema-revision", action="store_true", required=True,
+                     help="Use the approved plain-string request manifest, never the spent original")
     args = cli.parse_args()
-    labels, bodies, manifest = Pilot.prepare()
+    labels, bodies, manifest = Pilot.prepare_revision()
     verification = parse(args.verification.read_bytes())
     admissible(verification, manifest)
     require(not args.ledger.exists(), "ledger_already_exists")

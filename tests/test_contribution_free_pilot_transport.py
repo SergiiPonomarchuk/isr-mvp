@@ -69,6 +69,33 @@ class FreePilotTransportTests(unittest.TestCase):
                 self.assertEqual(dict(db.execute("select state,count(*) from attempts group by state")),
                                  {"stopped":1, "unrun":5})
 
+    def test_revision_sends_only_revised_pins_with_new_verification(self):
+        labels, revised, manifest = R.Pilot.prepare_revision()
+        allowed = dict(proof(), manifest_pin=R.Pilot.REVISION_PIN)
+        with sqlite3.connect(":memory:") as db:
+            with self.assertRaisesRegex(ValueError, "^verification_source$"):
+                R.run(db, labels, revised, manifest, proof(), "fake_test_credential",
+                      send=lambda *_: self.fail("old approval allowed"))
+        with sqlite3.connect(":memory:") as db:
+            with self.assertRaisesRegex(ValueError, "^pinned_body$"):
+                R.run(db, labels, self.bodies, manifest, allowed, "fake_test_credential",
+                      send=lambda *_: self.fail("old body allowed"))
+        with sqlite3.connect(":memory:") as db:
+            sent = []
+            def transfer(body, key):
+                case = list(revised)[len(sent)]
+                self.assertEqual(body, revised[case]["body"])
+                sent.append(case)
+                reply = dict(modelVersion=R.Pilot.MODEL,
+                             usageMetadata=dict(promptTokenCount=500, candidatesTokenCount=50, totalTokenCount=550),
+                             candidates=[dict(finishReason="STOP", content=dict(parts=[dict(text=encode(
+                                 dict(request_hash=revised[case]["binding"], effects=[], questions=[],
+                                      non_engagement=None)).decode())]))])
+                return 200, encode(reply)
+            R.run(db, labels, revised, manifest, allowed, "fake_test_credential", send=transfer, delay=lambda _:None)
+            self.assertEqual(sent, list(revised))
+            self.assertEqual(db.execute("select manifest from admission").fetchone()[0], R.Pilot.REVISION_PIN)
+
     def test_wrong_model_cannot_continue(self):
         reply = dict(modelVersion="gemini-other")
         with sqlite3.connect(":memory:") as db:
