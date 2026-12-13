@@ -1,3 +1,7 @@
+## Blinded Contribution calibration review
+
+Compare 21 decisions and document four disagreements at the completion threshold.
+
 ## Refined Contribution scoring criteria
 
 Specify outcome and scope before scoring and define evidence thresholds across all five levels.

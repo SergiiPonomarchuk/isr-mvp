@@ -4,6 +4,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[Blinded Contribution calibration](tasks/Contribution-blind-calibration.md) - independent score comparison and remaining disagreements.
+
 [Combined Contribution calibration](tasks/Contribution-calibration-findings.md) - findings and disagreement cases across all five levels.
 
 [Contribution calibration endpoints](tasks/Contribution-calibration-endpoints.md) - offline pairs for signed 20 and 100 scores.
