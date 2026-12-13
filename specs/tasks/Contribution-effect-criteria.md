@@ -2,6 +2,8 @@
 
 **Revised draft for author review, 13 December 2026.** Use these criteria for offline calibration under the existing signed scale. The [combined calibration](Contribution-calibration-findings.md) explains the disagreements that prompted this revision.
 
+Use the [taxonomy selection rules](Contribution-taxonomy-selection-rules.md) to choose the item before applying these magnitude thresholds.
+
 ## Define the outcome and scope before scoring
 
 For each proposed item, write one assessment statement before selecting the sign or magnitude. Record:

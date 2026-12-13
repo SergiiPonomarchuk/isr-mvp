@@ -1,3 +1,7 @@
+## Taxonomy selection rules for Contribution assessment
+
+Document the three remaps, their neighboring items and when to flag unresolved evidence for human review.
+
 ## Full Contribution replay under alternative taxonomy mappings
 
 Compare action and member ranks and effective vote weights under fixed synthetic inputs.
