@@ -1,3 +1,7 @@
+## Propose a fresh Contribution worksheet evaluation
+
+Prepare six unseen synthetic cases, a held reviewer reference and a bounded Free pilot plan.
+
 ## Generate missing measurement questions locally
 
 Remove model measurement questions and validate all six offline pilot worksheets with inline mapping clarification retained.
