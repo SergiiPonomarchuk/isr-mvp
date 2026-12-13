@@ -1,0 +1,335 @@
+{
+  "version": "assisted-offline-mocks-1",
+  "mocks": {
+    "D1": {
+      "effects": [
+        {
+          "id": "effect",
+          "actor": "10",
+          "group": "notice readers",
+          "period": "observation window",
+          "candidates": [
+            "1.1.2.a"
+          ],
+          "direction": 1,
+          "statement": "Both entrances gained readable schedule information.",
+          "refs": [
+            "observation"
+          ],
+          "question": null,
+          "comparator": "The documented arrangement before the action within the same scope."
+        }
+      ],
+      "questions": [],
+      "non_engagement": null
+    },
+    "D2": {
+      "effects": [
+        {
+          "id": "effect",
+          "actor": "10",
+          "group": "north entrance readers",
+          "period": "observation window",
+          "candidates": [
+            "1.1.2.a"
+          ],
+          "direction": 1,
+          "statement": "The north entrance gained readable schedule information.",
+          "refs": [
+            "observation"
+          ],
+          "question": null,
+          "comparator": "The documented arrangement before the action within the same scope."
+        }
+      ],
+      "questions": [],
+      "non_engagement": null
+    },
+    "D3": {
+      "effects": [
+        {
+          "id": "effect",
+          "actor": "10",
+          "group": "stairwell users",
+          "period": "observation window",
+          "candidates": [
+            "3.1.1.a"
+          ],
+          "direction": 1,
+          "statement": "Restored illumination reduced a stairwell hazard.",
+          "refs": [
+            "observation"
+          ],
+          "question": null,
+          "comparator": "The documented arrangement before the action within the same scope."
+        }
+      ],
+      "questions": [],
+      "non_engagement": null
+    },
+    "D4": {
+      "effects": [],
+      "questions": [],
+      "non_engagement": {
+        "reason": "The receipt is verified and no downstream effect is observed in this case.",
+        "refs": [
+          "observation"
+        ]
+      }
+    },
+    "D5": {
+      "effects": [
+        {
+          "id": "effect",
+          "actor": "10",
+          "group": "discussion readers",
+          "period": "observation window",
+          "candidates": [
+            "1.1.2.a"
+          ],
+          "direction": 1,
+          "statement": "The message surfaced a verified discrepancy. It establishes no posted correction.",
+          "refs": [
+            "observation"
+          ],
+          "question": null,
+          "comparator": "The documented arrangement before the action within the same scope."
+        }
+      ],
+      "questions": [],
+      "non_engagement": null
+    },
+    "D6": {
+      "effects": [
+        {
+          "id": "effect",
+          "actor": "10",
+          "group": "step-free route users",
+          "period": "observation window",
+          "candidates": [
+            "1.4.2.b"
+          ],
+          "direction": -1,
+          "statement": "The removal obscured guidance to the only step-free route.",
+          "refs": [
+            "observation"
+          ],
+          "question": null,
+          "comparator": "The documented arrangement before the action within the same scope."
+        }
+      ],
+      "questions": [],
+      "non_engagement": null
+    },
+    "S1": {
+      "effects": [
+        {
+          "id": "effect",
+          "actor": "actor",
+          "group": "crossing users",
+          "period": "four-week trial",
+          "candidates": [
+            "3.1.1.a"
+          ],
+          "direction": 1,
+          "statement": "Observed crossing conflicts fell during the trial.",
+          "refs": [
+            "observation"
+          ],
+          "question": null,
+          "comparator": "The documented arrangement before the action within the same scope."
+        }
+      ],
+      "questions": [],
+      "non_engagement": null
+    },
+    "S2": {
+      "effects": [
+        {
+          "id": "effect",
+          "actor": "actor",
+          "group": "pupils",
+          "period": "four-week trial",
+          "candidates": [
+            "7.1.1.a"
+          ],
+          "direction": 1,
+          "statement": "The implemented pupil safety requirement reduced observed pupil conflicts.",
+          "refs": [
+            "observation"
+          ],
+          "question": null,
+          "comparator": "The documented arrangement before the action within the same scope."
+        }
+      ],
+      "questions": [],
+      "non_engagement": null
+    },
+    "S3": {
+      "effects": [
+        {
+          "id": "effect",
+          "actor": "actor",
+          "group": "crossing users",
+          "period": "four-week trial",
+          "candidates": [
+            "3.1.1.a",
+            "7.1.1.a"
+          ],
+          "direction": 1,
+          "statement": "Observed crossing conflicts fell, but the covered users and governing criterion conflict.",
+          "refs": [
+            "observation"
+          ],
+          "question": "Which source identifies the crossing population and the criterion that governed the closure?",
+          "comparator": "The documented arrangement before the action within the same scope."
+        }
+      ],
+      "questions": [],
+      "non_engagement": null
+    },
+    "S4": {
+      "effects": [
+        {
+          "id": "effect",
+          "actor": "actor",
+          "group": "keyboard-only voters",
+          "period": "consultation window",
+          "candidates": [
+            "10.3.2.b"
+          ],
+          "direction": -1,
+          "statement": "Two keyboard-only users could not submit through the interface.",
+          "refs": [
+            "observation"
+          ],
+          "question": null,
+          "comparator": "The documented arrangement before the action within the same scope."
+        }
+      ],
+      "questions": [],
+      "non_engagement": null
+    },
+    "S5": {
+      "effects": [
+        {
+          "id": "effect",
+          "actor": "actor",
+          "group": "two disabled residents",
+          "period": "consultation window",
+          "candidates": [
+            "10.3.2.b",
+            "1.4.2.a"
+          ],
+          "direction": -1,
+          "statement": "Two disabled residents could not vote. The mechanism remains unresolved.",
+          "refs": [
+            "observation"
+          ],
+          "question": "Did the attempted submission stop at the interface, the connection, or the assistance channel?",
+          "comparator": "The documented arrangement before the action within the same scope."
+        }
+      ],
+      "questions": [],
+      "non_engagement": null
+    },
+    "S6": {
+      "effects": [
+        {
+          "id": "effect",
+          "actor": "actor",
+          "group": "hall users",
+          "period": "first rotation",
+          "candidates": [
+            "4.1.2.a"
+          ],
+          "direction": 1,
+          "statement": "Both previously excluded eligible groups used the hall.",
+          "refs": [
+            "observation"
+          ],
+          "question": null,
+          "comparator": "The documented arrangement before the action within the same scope."
+        },
+        {
+          "id": "observances",
+          "actor": "actor",
+          "group": "hall users",
+          "period": "first rotation",
+          "candidates": [
+            "9.2.1.a"
+          ],
+          "direction": -1,
+          "statement": "Two scheduled observances were cancelled after alternate times were refused.",
+          "refs": [
+            "observation"
+          ],
+          "question": null,
+          "comparator": "The documented arrangement before the action within the same scope."
+        }
+      ],
+      "questions": [],
+      "non_engagement": null
+    },
+    "S7": {
+      "effects": [
+        {
+          "id": "effect",
+          "actor": "actor",
+          "group": "meeting participants",
+          "period": "meeting window",
+          "candidates": [
+            "1.1.2.a"
+          ],
+          "direction": 1,
+          "statement": "Meeting participants gained readable agenda information.",
+          "refs": [
+            "observation"
+          ],
+          "question": null,
+          "comparator": "The documented arrangement before the action within the same scope."
+        }
+      ],
+      "questions": [],
+      "non_engagement": null
+    },
+    "S8": {
+      "effects": [
+        {
+          "id": "effect",
+          "actor": "actor",
+          "group": "workshop participants",
+          "period": "repair window",
+          "candidates": [
+            "4.3.2.b"
+          ],
+          "direction": 1,
+          "statement": "The accepted repair restored the bench.",
+          "refs": [
+            "observation"
+          ],
+          "question": null,
+          "comparator": "The documented arrangement before the action within the same scope."
+        },
+        {
+          "id": "disclosure",
+          "actor": "actor",
+          "group": "workshop participants",
+          "period": "repair window",
+          "candidates": [
+            "10.1.1.a"
+          ],
+          "direction": -1,
+          "statement": "The public posting exposed identifying details.",
+          "refs": [
+            "publication"
+          ],
+          "question": null,
+          "comparator": "The documented arrangement before the action within the same scope."
+        }
+      ],
+      "questions": [],
+      "non_engagement": null
+    }
+  }
+}

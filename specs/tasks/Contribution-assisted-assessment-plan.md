@@ -41,3 +41,4 @@ Deliver the pinned fixture manifest, rendered worksheet and cases, test results,
 ## Status
 
 - 2026-12-13. Prepared the revised offline plan after merging PR127. Implementation, test execution and provider access are outside this planning PR.
+- 2026-12-13. Approved by the author and implemented in the [mocked offline replay](Contribution-assisted-offline-implementation.md). No provider access was approved.

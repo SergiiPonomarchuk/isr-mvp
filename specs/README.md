@@ -4,6 +4,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[Mocked offline Contribution implementation](tasks/Contribution-assisted-offline-implementation.md) - 14 cases, review flags and bypass tests.
+
 [Revised AI-assisted Contribution assessment plan](tasks/Contribution-assisted-assessment-plan.md) - offline scope, evidence and human review gates.
 
 [Blinded taxonomy selection rule test](tasks/Contribution-taxonomy-selection-blind-results.md) - original cases, ambiguity variants and reviewer dispositions.

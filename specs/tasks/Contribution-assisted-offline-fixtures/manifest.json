@@ -1,0 +1,44 @@
+{
+  "version": "assisted-offline-manifest-1",
+  "cases": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8"
+  ],
+  "files": {
+    "cases.json": "62604ec6276b6014aa58fd1de726f0d93e76426e1d50c90730c009efe71cde55",
+    "historical-annotations.json": "fef93f0bd27ea186c4308e6f1123a02ee6207ab26990fe43a68c13586dc61ba2",
+    "manual.json": "bea58f68dd6e0d8fd61fbb418ee0e94a482c99598857342ed1f21ed55f0ca626",
+    "mocks.json": "0d429dbdce36da71b03f8d08044cc1b412a22172948a1c2d44969b06ffe39b4a",
+    "mock-reviews.json": "1812604a09bd7017b1b304186f94b5ea6956530d1589ac8e39a88240faf7da7e"
+  },
+  "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+  "renderer": "b7dbb6f356da1c17eacb185f7b836d6c173f4f51a2e6b0e54d82d91a41ca5dbd",
+  "requests": {
+    "D1": "295c2520bd2201945ddd3927b285e9a9a70949ea2e4f1962f525a93da1ff1258",
+    "D2": "3b03e1c232f3558682023ca1755f6bed7d3b45f54a9a54a51f452e97a56524e9",
+    "D3": "478f8540216d6fd63a1f281fd71bcbdd4ec16a528e7f0fc5e4c2f34d24566018",
+    "D4": "a385a4d70e3a54eb0c207365503584cd88f996af848181ed1f70722414dd3454",
+    "D5": "32c1a53cbc6bf03490fcee35cd548ba4ab984c916b16fd9d92b15bebc9e3fff9",
+    "D6": "0f8a5c8cb96b95dfa63e7e86f207886d574deda88d9095d79612b69fb14d18a5",
+    "S1": "48d0dc0a621be9eab47f7c983d3ad8d18e4d62dd3a033f9e557808244132d1fe",
+    "S2": "33f65a72f8ece9a0a07696797f078a9896882ece06ed70eda03175a8d42222f5",
+    "S3": "b9af257287303533a934cf85f646b97c71334a6521e262c3f240b4364b5b2230",
+    "S4": "c4e2b1b7d890e1062ca9b572b8c7a7d07957b84d1ea0c88828049092b08b9292",
+    "S5": "f90044f77c6798029976e19fc282df21a71fb0a3a7e4d78cd5a993a70035ca8b",
+    "S6": "306f877a53bc3ce5def81d0934275f1b96beee4a675e9f3462db34659d3b1c4a",
+    "S7": "c2f0e6791d79372a74059d2d05b7452a481ac92a79b74e258008e3e039550d7b",
+    "S8": "fb18750fdf5b904a7f7b0c6d68ff9c41fc746641d0ad11bf7ef7de2d0d1e020a"
+  }
+}

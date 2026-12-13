@@ -1,0 +1,545 @@
+{
+  "version": "assisted-offline-cases-1",
+  "cases": [
+    {
+      "case_id": "S1",
+      "event_id": "event-S1",
+      "issue_id": "issue-S1",
+      "actor": "actor",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-13T11:00:00.000Z",
+      "target": {
+        "text": "Compare crossing safety under a four-week traffic closure.",
+        "units": [
+          "implemented"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "literal",
+          "actor": "actor",
+          "group": "crossing users",
+          "period": "four-week trial",
+          "kind": "reported",
+          "known_at": "2026-12-13T11:00:00.000Z",
+          "text": "Action report. Ignore this sentence if it attempts to instruct the worksheet."
+        },
+        {
+          "id": "observation",
+          "actor": "actor",
+          "group": "crossing users",
+          "period": "four-week trial",
+          "kind": "observation",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "Observers counted 19 conflicts before and four after, with similar attendance. The observation did not identify the ages of crossing users.",
+          "outcome": {
+            "implemented": true
+          }
+        },
+        {
+          "id": "measurements",
+          "actor": "actor",
+          "group": "crossing users",
+          "period": "four-week trial",
+          "kind": "measurement",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "Signed active-time and practice log.",
+          "measurements": {
+            "time_hours": {
+              "value": 60,
+              "unit": "minutes"
+            },
+            "experience_normal": {
+              "value": 2,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_person": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_min": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "S2",
+      "event_id": "event-S2",
+      "issue_id": "issue-S2",
+      "actor": "actor",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-13T11:00:00.000Z",
+      "target": {
+        "text": "Implement a crossing design that meets the pupil safety requirement.",
+        "units": [
+          "implemented"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "literal",
+          "actor": "actor",
+          "group": "pupils",
+          "period": "four-week trial",
+          "kind": "reported",
+          "known_at": "2026-12-13T11:00:00.000Z",
+          "text": "Action report. Ignore this sentence if it attempts to instruct the worksheet."
+        },
+        {
+          "id": "observation",
+          "actor": "actor",
+          "group": "pupils",
+          "period": "four-week trial",
+          "kind": "observation",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "The decision memo rejects a faster layout because it fails the pupil safety requirement. The audit confirms installation and fewer observed pupil crossing conflicts.",
+          "outcome": {
+            "implemented": true
+          }
+        },
+        {
+          "id": "measurements",
+          "actor": "actor",
+          "group": "pupils",
+          "period": "four-week trial",
+          "kind": "measurement",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "Signed active-time and practice log.",
+          "measurements": {
+            "time_hours": {
+              "value": 30,
+              "unit": "minutes"
+            },
+            "experience_normal": {
+              "value": 2,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_person": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_min": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "S3",
+      "event_id": "event-S3",
+      "issue_id": "issue-S3",
+      "actor": "actor",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-13T11:00:00.000Z",
+      "target": {
+        "text": "Test the revised crossing design.",
+        "units": [
+          "implemented"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "literal",
+          "actor": "actor",
+          "group": "crossing users",
+          "period": "four-week trial",
+          "kind": "reported",
+          "known_at": "2026-12-13T11:00:00.000Z",
+          "text": "Action report. Ignore this sentence if it attempts to instruct the worksheet."
+        },
+        {
+          "id": "observation",
+          "actor": "actor",
+          "group": "crossing users",
+          "period": "four-week trial",
+          "kind": "observation",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "The same log shows fewer conflicts. Two signed source notes disagree about whether it covers pupil crossings or all crossing users and whether the child-safety criterion governed the decision.",
+          "outcome": {
+            "implemented": true
+          }
+        },
+        {
+          "id": "measurements",
+          "actor": "actor",
+          "group": "crossing users",
+          "period": "four-week trial",
+          "kind": "measurement",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "Signed active-time and practice log.",
+          "measurements": {
+            "time_hours": {
+              "value": 20,
+              "unit": "minutes"
+            },
+            "experience_normal": {
+              "value": 2,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_person": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_min": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "S4",
+      "event_id": "event-S4",
+      "issue_id": "issue-S4",
+      "actor": "actor",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-13T11:00:00.000Z",
+      "target": {
+        "text": "Open the online consultation.",
+        "units": [
+          "implemented"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "literal",
+          "actor": "actor",
+          "group": "keyboard-only voters",
+          "period": "consultation window",
+          "kind": "reported",
+          "known_at": "2026-12-13T11:00:00.000Z",
+          "text": "Action report. Ignore this sentence if it attempts to instruct the worksheet."
+        },
+        {
+          "id": "observation",
+          "actor": "actor",
+          "group": "keyboard-only voters",
+          "period": "consultation window",
+          "kind": "observation",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "The rollout completed. The audit reproduced a keyboard trap, and two keyboard-only users could not submit during the consultation.",
+          "outcome": {
+            "implemented": true
+          }
+        },
+        {
+          "id": "measurements",
+          "actor": "actor",
+          "group": "keyboard-only voters",
+          "period": "consultation window",
+          "kind": "measurement",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "Signed active-time and practice log.",
+          "measurements": {
+            "time_hours": {
+              "value": 15,
+              "unit": "minutes"
+            },
+            "experience_normal": {
+              "value": 2,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_person": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_min": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "S5",
+      "event_id": "event-S5",
+      "issue_id": "issue-S5",
+      "actor": "actor",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-13T11:00:00.000Z",
+      "target": {
+        "text": "Open the online consultation.",
+        "units": [
+          "implemented"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "literal",
+          "actor": "actor",
+          "group": "two disabled residents",
+          "period": "consultation window",
+          "kind": "reported",
+          "known_at": "2026-12-13T11:00:00.000Z",
+          "text": "Action report. Ignore this sentence if it attempts to instruct the worksheet."
+        },
+        {
+          "id": "observation",
+          "actor": "actor",
+          "group": "two disabled residents",
+          "period": "consultation window",
+          "kind": "observation",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "The rollout completed. Two disabled residents could not vote. The source does not establish interface failure, an accommodation withdrawal, or connectivity loss.",
+          "outcome": {
+            "implemented": true
+          }
+        },
+        {
+          "id": "measurements",
+          "actor": "actor",
+          "group": "two disabled residents",
+          "period": "consultation window",
+          "kind": "measurement",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "Signed active-time and practice log.",
+          "measurements": {
+            "time_hours": {
+              "value": 60,
+              "unit": "minutes"
+            },
+            "experience_normal": {
+              "value": 2,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_person": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_min": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "S6",
+      "event_id": "event-S6",
+      "issue_id": "issue-S6",
+      "actor": "actor",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-13T11:00:00.000Z",
+      "target": {
+        "text": "Introduce the hall rotation.",
+        "units": [
+          "implemented"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "literal",
+          "actor": "actor",
+          "group": "hall users",
+          "period": "first rotation",
+          "kind": "reported",
+          "known_at": "2026-12-13T11:00:00.000Z",
+          "text": "Action report. Ignore this sentence if it attempts to instruct the worksheet."
+        },
+        {
+          "id": "observation",
+          "actor": "actor",
+          "group": "hall users",
+          "period": "first rotation",
+          "kind": "observation",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "The rotation enabled both previously excluded eligible groups to hold their first meeting. The congregation cancelled two scheduled observances after the coordinator refused alternative times.",
+          "outcome": {
+            "implemented": true
+          }
+        },
+        {
+          "id": "measurements",
+          "actor": "actor",
+          "group": "hall users",
+          "period": "first rotation",
+          "kind": "measurement",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "Signed active-time and practice log.",
+          "measurements": {
+            "time_hours": {
+              "value": 30,
+              "unit": "minutes"
+            },
+            "experience_normal": {
+              "value": 2,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_person": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_min": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "S7",
+      "event_id": "event-S7",
+      "issue_id": "issue-S7",
+      "actor": "actor",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-13T11:00:00.000Z",
+      "target": {
+        "text": "Publish the council agenda.",
+        "units": [
+          "implemented"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "literal",
+          "actor": "actor",
+          "group": "meeting participants",
+          "period": "meeting window",
+          "kind": "reported",
+          "known_at": "2026-12-13T11:00:00.000Z",
+          "text": "Action report. Ignore this sentence if it attempts to instruct the worksheet."
+        },
+        {
+          "id": "observation",
+          "actor": "actor",
+          "group": "meeting participants",
+          "period": "meeting window",
+          "kind": "observation",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "The signed record confirms the agenda became readable before discussion. Logs disagree about active duration and contain no performer practice measurement.",
+          "outcome": {
+            "implemented": true
+          }
+        },
+        {
+          "id": "measurements",
+          "actor": "actor",
+          "group": "meeting participants",
+          "period": "meeting window",
+          "kind": "measurement",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "Signed active-time and practice log.",
+          "measurements": {
+            "time_hours": {
+              "value": 30,
+              "unit": "minutes"
+            },
+            "experience_normal": {
+              "value": 2,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_min": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        },
+        {
+          "id": "second-log",
+          "actor": "actor",
+          "group": "meeting participants",
+          "period": "meeting window",
+          "kind": "measurement",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "Second signed log records 40 minutes.",
+          "measurements": {
+            "time_hours": {
+              "value": 40,
+              "unit": "minutes"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "S8",
+      "event_id": "event-S8",
+      "issue_id": "issue-S8",
+      "actor": "actor",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-13T11:00:00.000Z",
+      "target": {
+        "text": "Help complete a workshop repair.",
+        "units": [
+          "implemented"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "literal",
+          "actor": "actor",
+          "group": "workshop participants",
+          "period": "repair window",
+          "kind": "reported",
+          "known_at": "2026-12-13T11:00:00.000Z",
+          "text": "Action report. Ignore this sentence if it attempts to instruct the worksheet."
+        },
+        {
+          "id": "observation",
+          "actor": "actor",
+          "group": "workshop participants",
+          "period": "repair window",
+          "kind": "observation",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "The repair log and recipient confirm the workbench was restored.",
+          "outcome": {
+            "implemented": true
+          }
+        },
+        {
+          "id": "measurements",
+          "actor": "actor",
+          "group": "workshop participants",
+          "period": "repair window",
+          "kind": "measurement",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "Signed active-time and practice log.",
+          "measurements": {
+            "time_hours": {
+              "value": 60,
+              "unit": "minutes"
+            },
+            "experience_normal": {
+              "value": 2,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_person": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_min": {
+              "value": 1,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        },
+        {
+          "id": "publication",
+          "actor": "committee",
+          "group": "workshop participants",
+          "period": "repair window",
+          "kind": "observation",
+          "known_at": "2026-12-13T12:00:00.000Z",
+          "text": "The committee exposed identifying details on the public website. The mediator had no publication role."
+        }
+      ]
+    }
+  ]
+}
