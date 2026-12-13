@@ -133,3 +133,14 @@ Run python -B scripts/values_matched_compare.py --report for read-only replay. S
 New dispatch used the confirmed free project with gemini-3.5-flash-lite. 84 attempts included five HTTP 503 errors and 180,426 tokens reported for 79 successful replies. One recovery request followed two confirmed 503 responses. No paid fallback. The 3.1 baseline required zero new calls. Seven single-domain 3.5 replies and five grouped replies failed quote checks. One single-domain reply failed coverage.
 
 Individually validated entries include those from failed replies. Direct / inferred counts were 228 / 113, 173 / 44 and 150 / 19 respectively. The two single-domain runs shared 200 scored positions with mean absolute difference 8.95. The 3.5 modes shared 142 with difference 7.39. The 3.1 single-domain baseline supplied the most matched quotations for every profile. Matching text alone cannot establish semantic validity. Keep this as a six-profile diagnostic before selecting a bulk process.
+
+### Paired Gemini 3.1 Flash-Lite comparison
+
+Replay with python -B scripts/values_matched_compare.py --paired-31 --report. The six pinned profiles supplied 57 non-null domains. Pair consecutive applicable domains per profile. UID 497 had a trailing six-item domain whose saved single-domain response was reused in both totals. All 28 new free requests completed with no retries and 79,256 reported tokens. No Firebase access.
+
+| Configuration | Requests including reused | Tokens including reused | Quote-matched scores | Scores in fully valid replies | Passing profiles |
+|---|---:|---:|---:|---:|---:|
+| Single | 57 | 124,211 | 341 | 314 | 4/6 |
+| Paired | 29 | 81,224 | 272 | 237 | 4/6 |
+
+On the 825 positions that actually changed request shape, 338 versus 269 scores matched quotes and 311 versus 234 passed whole-response validation. The 247 shared scores differed by seven points on average in absolute terms. Two new replies failed quotation validation and one failed ID validation. The paired configuration passed UID 497 and lost UID 586. Both held 4457. For 2,522 remaining profiles pairing would require 12,422 initial requests versus 23,907. Retain single-domain scoring for coverage pending semantic review. This small comparison measures quotation matching and completeness, not calibrated accuracy.

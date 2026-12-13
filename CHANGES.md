@@ -1,3 +1,7 @@
+## Paired Gemini 3.1 comparison
+
+Compare paired domains across the six pinned profiles and reuse the single remaining control without resending it.
+
 ## Matched Flash-Lite comparison and action examples
 
 Compare 831 applicable positions across three configurations and draft four evidence-linked synthetic actions for review.

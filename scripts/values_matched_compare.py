@@ -15,7 +15,7 @@ MODEL = "gemini-3.5-flash-lite"
 PREFIX = "matched35-v1/"
 
 
-def plan(db):
+def plan(db, paired=False):
     pool = coverage.select()
     labels = pilot.regen.taxonomy()
     original = list(coverage.requests(pool, labels))
@@ -34,8 +34,13 @@ def plan(db):
         groups = []
         start = 0
         while start < len(singles):
-            width = 2 if len(singles)-start in (2, 4) else 3
+            width = 2 if paired or len(singles)-start in (2, 4) else 3
             part = singles[start:start+width]
+            if paired and len(part) == 1:
+                # Reuse the exact single-domain control for an odd trailing domain.
+                control = next(job for job in reversed(jobs) if job[0] == "baseline")
+                groups.append(("paired", *control[1:]))
+                break
             if len(part) < 2:
                 raise ValueError("unpaired domain")
             start += width
@@ -43,9 +48,14 @@ def plan(db):
             body = json.loads(part[0][2])
             data = body["contents"][0]["parts"][0]
             data["text"] = json.dumps(dict(description=pool[uid]["values_description"], items=items), ensure_ascii=False)
-            groups.append(("grouped", uid, f"{PREFIX}grouped/{uid}/{start}", items,
+            mode = "paired" if paired else "grouped"
+            prefix = "matched31-v1/" if paired else PREFIX
+            groups.append((mode, uid, f"{prefix}{mode}/{uid}/{start}", items,
                            json.dumps(body, ensure_ascii=False).encode()))
-        jobs.extend(single_jobs + groups if index % 2 else groups + single_jobs)
+        if paired:
+            jobs.extend(groups)
+        else:
+            jobs.extend(single_jobs + groups if index % 2 else groups + single_jobs)
     return pool, jobs
 
 
@@ -72,7 +82,7 @@ def summarize(db, pool, jobs):
             available[name].update((uid, k) for k in items)
     common_scope = set.intersection(*available.values())
     print("Matched item positions", len(common_scope))
-    for mode in ("baseline", "single", "grouped"):
+    for mode in available:
         counts = Counter()
         failed = set()
         scores = {}
@@ -115,7 +125,8 @@ def summarize(db, pool, jobs):
         counts["common_matched"] = len(scores.keys() & common_scope)
         estimates[mode] = scores
         print(mode, dict(counts))
-    for left, right in (("baseline", "single"), ("single", "grouped")):
+    pairs = [("baseline", "paired")] if "paired" in estimates else [("baseline", "single"), ("single", "grouped")]
+    for left, right in pairs:
         a, b = estimates[left], estimates[right]
         common = a.keys() & b.keys()
         if common:
@@ -128,14 +139,15 @@ def main():
     parser.add_argument("--execute-free-tier", action="store_true")
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--recover-503", action="store_true")
+    parser.add_argument("--paired-31", action="store_true")
     args = parser.parse_args()
     ledger = pilot.BASE / "values-regeneration/progress.sqlite"
     live = args.execute_free_tier and not args.report
     with closing(sqlite3.connect(ledger.as_uri() + ("?mode=rw" if live else "?mode=ro"), uri=True)) as db:
-        pool, jobs = plan(db)
+        pool, jobs = plan(db, args.paired_31)
         print(Counter(j[0] for j in jobs), flush=True)
         for mode, uid, attempt, items, body in jobs:
-            if mode == "baseline" and not stored(db, attempt):
+            if attempt.startswith(coverage.PREFIX) and not stored(db, attempt):
                 raise SystemExit("Missing baseline " + attempt)
             data = json.loads(json.loads(body)["contents"][0]["parts"][0]["text"])
             if data != dict(description=pool[uid]["values_description"], items=items):
@@ -149,7 +161,7 @@ def main():
         for mode, uid, attempt, items, body in jobs:
             row = lookup(db, attempt)
             if not row and live:
-                if mode == "baseline":
+                if attempt.startswith(coverage.PREFIX):
                     raise SystemExit("baseline unavailable")
                 suffixes = ("", "/retry")
                 if args.recover_503:
@@ -168,7 +180,7 @@ def main():
                     if prior == ("http503",):
                         continue
                     try:
-                        coverage.domains.fetch(db, identity, body, key, model=MODEL)
+                        coverage.domains.fetch(db, identity, body, key, model=pilot.MODEL if args.paired_31 else MODEL)
                     except ValueError as exc:
                         if str(exc) != "provider HTTP 503":
                             raise
@@ -190,7 +202,7 @@ def main():
                 scored = sum(v is not None for v in values.values())
             except ValueError as exc:
                 state, scored = str(exc), None
-            if live and mode != "baseline":
+            if live and not attempt.startswith(coverage.PREFIX):
                 with db:
                     db.execute("update attempts set state=? where uid in (?,?,?) and state='reserved'",
                                (state, attempt, attempt + "/retry", attempt + "/recovery"))
