@@ -112,12 +112,18 @@ def candidate(stage, original, reply, labels):
         result = {k: original[k] for k in ('conflict_resolution', 'contextual_shifts')}
         result['core_values'] = {'domains': original['core_values']['domains'], 'items': groups}
         pairs = original['meta']['gl_cs']
+    return finalize(stage, original, result, pairs)
+
+
+def finalize(stage, original, result, pairs, *, explicit_nulls=False):
     og = audit.overall_grounding(pairs)
     result['meta'] = {k: original['meta'][k] for k in ('uid', 'hash', 'version', 'vector_id')}
     result['meta'].update(gl_cs=pairs, overall_grounding=og, overall_confidence=round(sum(p[1] for p in pairs)/10, 1),
                           timestamp=datetime.now(timezone.utc).isoformat())
     result['values_description'] = original['values_description']
     errors, warnings, _ = audit.inspect(result, {original['meta']['hash']}, stage == 2)
+    if explicit_nulls:
+        warnings.discard("partial_items")
     if errors or warnings:
         raise ValueError('validation '+','.join(sorted(errors | warnings)))
     if stage == 2:
