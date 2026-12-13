@@ -4,6 +4,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[Question-contract pilot results](tasks/Contribution-pilot-question-contract-results.md) - verified live behavior and remaining identifier and assessment issues.
+
 [Contribution pilot question and attribution contract](tasks/Contribution-pilot-question-contract.md) - six-case offline schema and validation revision.
 
 [Corrected-schema pilot results](tasks/Contribution-assisted-free-pilot-corrected-results.md) - new first responses and remaining interface and assessment issues.
