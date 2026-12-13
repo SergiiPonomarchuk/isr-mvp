@@ -1,3 +1,7 @@
+## Record the revised question-contract Contribution pilot
+
+Preserve six first responses, three valid worksheets, three effect identifier rejections, and zero paid calls.
+
 ## Revise Contribution pilot questions and attribution offline
 
 Pin the supported question keys, require clarification for two candidates, and scope observations to the assessed actor.

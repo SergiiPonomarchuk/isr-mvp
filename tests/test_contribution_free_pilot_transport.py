@@ -96,6 +96,34 @@ class FreePilotTransportTests(unittest.TestCase):
             self.assertEqual(sent, list(revised))
             self.assertEqual(db.execute("select manifest from admission").fetchone()[0], R.Pilot.REVISION_PIN)
 
+    def test_question_contract_dispatch_and_parser(self):
+        from test_contribution_question_contract import reply
+        labels, bodies, manifest = R.Contract.prepare()
+        allowed = dict(proof(), manifest_pin=R.Contract.PIN)
+        with sqlite3.connect(":memory:") as db:
+            with self.assertRaisesRegex(ValueError, "^verification_source$"):
+                R.run(db, labels, bodies, manifest, dict(proof(), manifest_pin=R.Pilot.REVISION_PIN),
+                      "fake_test_credential", send=lambda *_: self.fail("prior admission passed"))
+        with sqlite3.connect(":memory:") as db:
+            sends = []
+            def transport(body, key):
+                case = R.Pilot.CASE_IDS[len(sends)]
+                self.assertEqual(body, bodies[case]["body"])
+                sends.append(case)
+                response = dict(modelVersion=R.Pilot.MODEL,
+                    usageMetadata=dict(promptTokenCount=500,candidatesTokenCount=50,totalTokenCount=550),
+                    candidates=[dict(finishReason="STOP",content=dict(parts=[
+                        dict(text=encode(reply(case,bodies[case])).decode())]))])
+                return 200, encode(response)
+            R.run(db, labels, bodies, manifest, allowed, "fake_test_credential",
+                  send=transport, delay=lambda _:None)
+            self.assertEqual(tuple(sends), R.Pilot.CASE_IDS)
+            from contribution_trial import parse
+            statuses = [parse(row[0])["status"] for row in
+                        db.execute("select worksheet from attempts order by case_id")]
+            self.assertEqual(statuses, ["draft", "draft", "needs_evidence", "needs_evidence", "draft", "draft"])
+            self.assertEqual(db.execute("select manifest from admission").fetchone()[0], R.Contract.PIN)
+
     def test_wrong_model_cannot_continue(self):
         reply = dict(modelVersion="gemini-other")
         with sqlite3.connect(":memory:") as db:

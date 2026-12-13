@@ -12,6 +12,7 @@ import time
 
 import contribution_assisted_offline as A
 import prepare_contribution_free_pilot as Pilot
+import prepare_contribution_question_contract as Contract
 from contribution_trial import digest, parse, require
 from contribution_trial_request import encode
 from run_contribution_assisted_offline import RULE_SUMMARY
@@ -39,7 +40,7 @@ def admissible(verification, manifest):
             "project_number")
     require(verification["tier"] == "Free" and verification["billing_enabled"] is False, "free_project")
     pin = Pilot.Replay.hashed(manifest)
-    require(pin in (Pilot.MANIFEST_PIN, Pilot.REVISION_PIN) and verification["manifest_pin"] == pin and
+    require(pin in (Pilot.MANIFEST_PIN, Pilot.REVISION_PIN, Contract.PIN) and verification["manifest_pin"] == pin and
             verification["source"] in {"ai_studio", "cloud_current_usage"}, "verification_source")
     checked = datetime.fromisoformat(verification["checked_at"])
     require(checked.tzinfo is not None and 0 <= (datetime.now(timezone.utc)-checked).total_seconds() <= 300,
@@ -116,6 +117,7 @@ def run(db, labels, bodies, manifest, verification, key, send=send_once, delay=t
     require(tuple(bodies) == Pilot.CASE_IDS and len(bodies) == manifest["maximum_total_requests"], "case_order")
     require([(name, digest(data["body"])) for name, data in bodies.items()] ==
             [(row["case"], row["sha256"]) for row in manifest["bodies"]], "pinned_body")
+    contract = verification["manifest_pin"] == Contract.PIN
     initialize(db, verification)
     with db:
         db.executemany("insert into attempts(case_id,request_sha,state) values (?,?,'unrun')",
@@ -159,7 +161,10 @@ def run(db, labels, bodies, manifest, verification, key, send=send_once, delay=t
             print(name, "failed", finish, flush=True)
             continue
         try:
-            sheet = A.worksheet(data["case"], labels, RULE_SUMMARY, data["rubric_hash"], output.encode())
+            if contract:
+                sheet = Contract.worksheet(data["case"], labels, data["rubric_hash"], output.encode())
+            else:
+                sheet = A.worksheet(data["case"], labels, RULE_SUMMARY, data["rubric_hash"], output.encode())
         except (ValueError, TypeError) as error:
             reason = str(error)
             is_binding = reason == "request_binding"
@@ -182,10 +187,10 @@ def main():
     cli.add_argument("--verification", type=Path, required=True)
     cli.add_argument("--ledger", type=Path, required=True)
     cli.add_argument("--execute-free-pilot", action="store_true", required=True)
-    cli.add_argument("--schema-revision", action="store_true", required=True,
-                     help="Use the approved plain-string request manifest, never the spent original")
+    cli.add_argument("--question-contract", action="store_true", required=True,
+                     help="Use the authorized question-contract manifest, never a spent prior revision")
     args = cli.parse_args()
-    labels, bodies, manifest = Pilot.prepare_revision()
+    labels, bodies, manifest = Contract.prepare()
     verification = parse(args.verification.read_bytes())
     admissible(verification, manifest)
     require(not args.ledger.exists(), "ledger_already_exists")
