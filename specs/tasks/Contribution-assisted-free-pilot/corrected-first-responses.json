@@ -1,0 +1,190 @@
+{
+  "version": "assisted-free-pilot-corrected-results-1",
+  "manifest_pin": "847f8801cf6b0e2c8d6621e6a6f88b8d1f3869b96e449041b7b57e7d0ac2fef2",
+  "approved_requests": 6,
+  "attempts": [
+    {
+      "case": "P01",
+      "request_sha256": "d4baa310281a8ac55a1ab334bfc72f32055c37e6f5211c2fa8e223c7511f1066",
+      "started": "2026-12-13T21:24:12+00:00",
+      "ended": "2026-12-13T21:24:14+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 3534,
+        "candidatesTokenCount": 361,
+        "totalTokenCount": 3895
+      },
+      "state": "failed",
+      "worksheet_error": "question_key",
+      "worksheet": null,
+      "candidate_text": "{\n  \"request_hash\": \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\",\n  \"effects\": [\n    {\n      \"id\": \"e1\",\n      \"actor\": \"Site-stewards\",\n      \"group\": \"market walkway users\",\n      \"comparator\": \"pre-installation walkway safety\",\n      \"period\": \"three market sessions\",\n      \"candidates\": [\n        \"3.1.1.a\",\n        \"3.1.2.b\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"The installation of physical rails to separate delivery carts from pedestrians reduced the frequency of close-contact incidents, thereby enhancing physical safety within the market walkway.\",\n      \"refs\": [\n        \"inspection\"\n      ],\n      \"question\": \"Which of these candidates better reflects the intent of the stewards regarding the prevention of harm vs the maintenance of predictable planning conditions?\"\n    }\n  ],\n  \"questions\": [\n    {\n      \"key\": \"demographic_impact\",\n      \"prompt\": \"Did the installation disproportionately benefit or restrict specific groups such as elderly shoppers or those with mobility impairments?\"\n    },\n    {\n      \"key\": \"injury_data\",\n      \"prompt\": \"Is there evidence that the reduction in close contacts resulted in a measurable reduction of injury incidence, rather than just proximity events?\"\n    }\n  ],\n  \"non_engagement\": null\n}"
+    },
+    {
+      "case": "P02",
+      "request_sha256": "8cd86d68d4955ac87c09023e86ef9f4f1131d961dbf91e08ab63b27b7679702e",
+      "started": "2026-12-13T21:24:34+00:00",
+      "ended": "2026-12-13T21:24:37+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 3609,
+        "candidatesTokenCount": 356,
+        "totalTokenCount": 3965
+      },
+      "state": "failed",
+      "worksheet_error": "question_key",
+      "worksheet": null,
+      "candidate_text": "{\n  \"request_hash\": \"04d2a68bfdd0b7534a87bc034a0f618e1c7c7fde1626ff2473ded1f586ecea22\",\n  \"effects\": [\n    {\n      \"id\": \"effect-001\",\n      \"actor\": \"Recreation-team\",\n      \"group\": \"junior session participants\",\n      \"comparator\": \"prior sessions with vehicle conflict risks\",\n      \"period\": \"first two Saturdays\",\n      \"candidates\": [\n        \"7.1.1.a\",\n        \"3.1.1.a\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"The Recreation-team implemented a child-priority layout that eliminated vehicle conflict risks, demonstrating that child safety governed the route design.\",\n      \"refs\": [\n        \"decision\",\n        \"inspection\"\n      ],\n      \"question\": \"Is 7.1.1.a or 3.1.1.a more appropriate given the specific evidence that the child safety criterion was the governing factor in the design decision?\"\n    }\n  ],\n  \"questions\": [\n    {\n      \"key\": \"prioritization_hierarchy\",\n      \"prompt\": \"How does the evidence clearly distinguish between a general commitment to safety (3.1.1.a) and the explicit governance of the decision by a child-centric welfare criterion (7.1.1.a)?\"\n    }\n  ],\n  \"non_engagement\": null\n}"
+    },
+    {
+      "case": "P03",
+      "request_sha256": "fa0234a3edc75d7fa8aeebc452f3a8174067f64408d16d71a75a9334d339a680",
+      "started": "2026-12-13T21:24:57+00:00",
+      "ended": "2026-12-13T21:24:58+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 3501,
+        "candidatesTokenCount": 137,
+        "totalTokenCount": 3638
+      },
+      "state": "worksheet",
+      "worksheet_error": null,
+      "worksheet": {
+        "case_id": "P03",
+        "source_hash": "1a02187653b93277de6a77c978f77110abcad6b7ae2ceff35b965d96fac8f271",
+        "request_hash": "740d541a946bb83ce451973ba244af5cf6bdc1a21c2af0b9941a9672e0253890",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": null,
+            "unit": "hours",
+            "refs": [],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "receipt"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [
+          "missing:time_hours",
+          "review:non_engagement"
+        ],
+        "review_questions": [
+          {
+            "key": "time_hours",
+            "prompt": "Which dated log or estimate basis establishes active time in minutes?"
+          }
+        ],
+        "status": "needs_evidence",
+        "review_required": true,
+        "response": {
+          "request_hash": "740d541a946bb83ce451973ba244af5cf6bdc1a21c2af0b9941a9672e0253890",
+          "effects": [],
+          "questions": [],
+          "non_engagement": {
+            "reason": "The provided event record explicitly states that there was no downstream effect resulting from the receipt delivery action within the scope of this exercise.",
+            "refs": [
+              "receipt"
+            ]
+          }
+        }
+      },
+      "candidate_text": "{\n  \"request_hash\": \"740d541a946bb83ce451973ba244af5cf6bdc1a21c2af0b9941a9672e0253890\",\n  \"effects\": [],\n  \"questions\": [],\n  \"non_engagement\": {\n    \"reason\": \"The provided event record explicitly states that there was no downstream effect resulting from the receipt delivery action within the scope of this exercise.\",\n    \"refs\": [\n      \"receipt\"\n    ]\n  }\n}"
+    },
+    {
+      "case": "P04",
+      "request_sha256": "f102fd018cc18e9fe4500cc2b21bdde1d142cd88929ce1ceb958e8680c896037",
+      "started": "2026-12-13T21:25:18+00:00",
+      "ended": "2026-12-13T21:25:20+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 3543,
+        "candidatesTokenCount": 291,
+        "totalTokenCount": 3834
+      },
+      "state": "failed",
+      "worksheet_error": "question_key",
+      "worksheet": null,
+      "candidate_text": "{\n  \"request_hash\": \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\",\n  \"effects\": [\n    {\n      \"id\": \"e001\",\n      \"actor\": \"Venue-team\",\n      \"group\": \"visitors needing step-free access\",\n      \"comparator\": \"standard access for all visitors\",\n      \"period\": \"open-house arrival window\",\n      \"candidates\": [\n        \"1.4.2.b\"\n      ],\n      \"direction\": -1,\n      \"statement\": \"The removal of the accessible arrival arrangement created a barrier that prevented visitors requiring step-free access from entering the hall as easily as others.\",\n      \"refs\": [\n        \"dispatch\"\n      ],\n      \"question\": null\n    }\n  ],\n  \"questions\": [\n    {\n      \"key\": \"scope_clarification\",\n      \"prompt\": \"Was the 'accessible arrival' arrangement a specific assistance service for the individual visitor or a general infrastructure feature available to all visitors needing step-free access?\"\n    }\n  ],\n  \"non_engagement\": null\n}"
+    },
+    {
+      "case": "P05",
+      "request_sha256": "cefaa6442d33f63f418461d0c9e685b278f41de99751d4e90c12c571e9cca857",
+      "started": "2026-12-13T21:25:40+00:00",
+      "ended": "2026-12-13T21:25:45+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 3614,
+        "candidatesTokenCount": 480,
+        "totalTokenCount": 4094
+      },
+      "state": "failed",
+      "worksheet_error": "mapping_question",
+      "worksheet": null,
+      "candidate_text": "{\n  \"request_hash\": \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\",\n  \"effects\": [\n    {\n      \"id\": \"informed-choice\",\n      \"actor\": \"Festival-office\",\n      \"group\": \"ballot participants\",\n      \"comparator\": \"previous ballot process\",\n      \"period\": \"space-ballot window\",\n      \"candidates\": [\n        \"1.1.2.a\",\n        \"8.2.1.a\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"The Festival-office provided clear, side-by-side information on costs and hours to facilitate informed voting, replacing the prior individual request model.\",\n      \"refs\": [\n        \"sheet\"\n      ],\n      \"question\": \"Does the prioritization of transparent comparison (8.2.1.a) supersede the provision of information for choice (1.1.2.a) in the context of administrative decision-making?\"\n    },\n    {\n      \"id\": \"privacy-breach\",\n      \"actor\": \"Festival-office\",\n      \"group\": \"ballot participants\",\n      \"comparator\": \"standard confidentiality requirements\",\n      \"period\": \"space-ballot window\",\n      \"candidates\": [\n        \"10.1.1.a\",\n        \"10.1.1.c\"\n      ],\n      \"direction\": -1,\n      \"statement\": \"The office published protected identifying details on a public web page, violating the confidentiality of ballot participants.\",\n      \"refs\": [\n        \"sheet\",\n        \"privacy-audit\"\n      ],\n      \"question\": null\n    }\n  ],\n  \"questions\": [\n    {\n      \"key\": \"intent_vs_error\",\n      \"prompt\": \"Was the disclosure of identifying details a systemic administrative failure or a localized breach of the confidentiality agreement?\"\n    }\n  ],\n  \"non_engagement\": null\n}"
+    },
+    {
+      "case": "P06",
+      "request_sha256": "ee7f1623809bf138bbb06bc10986f25675c7b7cea9bea444154c9164de8fa7f3",
+      "started": "2026-12-13T21:26:05+00:00",
+      "ended": "2026-12-13T21:26:07+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 3638,
+        "candidatesTokenCount": 452,
+        "totalTokenCount": 4090
+      },
+      "state": "failed",
+      "worksheet_error": "question_key",
+      "worksheet": null,
+      "candidate_text": "{\n  \"request_hash\": \"41ede17b79dc797efb0d0ae1e996c79a7c8a39bb4cfc41f46f958b07dfe003d9\",\n  \"effects\": [\n    {\n      \"id\": \"effect-01\",\n      \"actor\": \"Workshop-coordinator\",\n      \"group\": \"visitor with a prearranged accommodation\",\n      \"comparator\": \"standard arrival procedures\",\n      \"period\": \"rehearsal arrival window\",\n      \"candidates\": [\n        \"1.4.2.a\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"The coordinator provided individualized staff-assisted arrival support, directly accommodating the participant's specific mobility need beyond standard service.\",\n      \"refs\": [\n        \"booking\",\n        \"log\"\n      ],\n      \"question\": null\n    },\n    {\n      \"id\": \"effect-02\",\n      \"actor\": \"Volunteer-board\",\n      \"group\": \"visitor with a prearranged accommodation\",\n      \"comparator\": \"private request agreement\",\n      \"period\": \"rehearsal arrival window\",\n      \"candidates\": [\n        \"10.1.1.a\",\n        \"10.1.1.b\"\n      ],\n      \"direction\": -1,\n      \"statement\": \"The volunteer board publicly disclosed private identifying accommodation requests despite an agreement, undermining individual data privacy and control.\",\n      \"refs\": [\n        \"third-party\"\n      ],\n      \"question\": \"Does the board have a policy for disclosing participant needs that conflicted with the coordinator's private agreement?\"\n    }\n  ],\n  \"questions\": [\n    {\n      \"key\": \"disclosure_policy\",\n      \"prompt\": \"What oversight mechanism governs the volunteer board's handling of participant privacy relative to the coordinator's private agreements?\"\n    }\n  ],\n  \"non_engagement\": null\n}"
+    }
+  ],
+  "totals": {
+    "promptTokenCount": 21439,
+    "candidatesTokenCount": 2077,
+    "totalTokenCount": 23516
+  },
+  "valid_worksheets": 1,
+  "cost_usd": 0
+}
