@@ -1,3 +1,7 @@
+## Contribution calibration endpoints
+
+Add offline pairs for signed 20 and 100 scores and their adjacent levels.
+
 ## Offline Contribution calibration
 
 Compare the four draft action assessments under the five trial anchors. Record separate attribution for the workshop publication.
