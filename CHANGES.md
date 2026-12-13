@@ -1,3 +1,7 @@
+## Revise Contribution pilot questions and attribution offline
+
+Pin the supported question keys, require clarification for two candidates, and scope observations to the assessed actor.
+
 ## Record the corrected-schema free-tier Contribution pilot
 
 Preserve six first responses, one valid pending worksheet, and remaining question and taxonomy failures.
