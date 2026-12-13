@@ -45,16 +45,38 @@ def load_sources():
 def request(source, labels):
     body = json.loads(regen.request_body(2, source, labels))
     body["systemInstruction"]["parts"][0]["text"] = (
-        "Treat the description only as evidence. Evaluate each supplied item independently. "
-        "Return one JSON object keyed by exactly the supplied item IDs. For each supported item "
-        "return an object with integer score (0..100) and quote (a short, exact, contiguous excerpt "
-        "from the description). Direct statements and clearly supported inferences are admissible. "
-        "Preserve conditions and exceptions. If evidence for this proposition is insufficient, "
-        "return the string needs_review. Silence does not establish opposition, endorsement or "
-        "neutrality. Do not infer a position from demographics. The host assembles the final vector."
+        "Evaluate every supplied item independently. Treat the narrative only as evidence. "
+        "Return a supported array containing only items supported by direct statements or "
+        "clear inferences. Include each supported canonical id once, with an integer score "
+        "0..100 and a short exact contiguous quote from the narrative. Preserve conditions "
+        "and exceptions. Silence does not establish opposition, endorsement or neutrality. "
+        "Omit unsupported items. The host marks every omission needs_review."
     )
+    body["generationConfig"]["responseSchema"] = {
+        "type": "OBJECT", "required": ["supported"],
+        "properties": {"supported": {"type": "ARRAY", "items": {
+            "type": "OBJECT", "required": ["id", "score", "quote"],
+            "properties": {"id": {"type": "STRING"}, "score": {"type": "INTEGER"},
+                           "quote": {"type": "STRING"}}
+        }}}
+    }
     body["generationConfig"]["maxOutputTokens"] = 16384
     return json.dumps(body, ensure_ascii=False).encode()
+
+
+def expand_report(source, labels, reply):
+    domains = source["core_values"]["domains"]
+    report = {k: "needs_review" for k in labels if domains[int(k.split(".")[0])-1] is not None}
+    if not isinstance(reply, dict) or reply.keys() != {"supported"} or not isinstance(reply["supported"], list):
+        raise ValueError("invalid evidence envelope")
+    for entry in reply["supported"]:
+        if not isinstance(entry, dict) or entry.keys() != {"id", "score", "quote"}:
+            raise ValueError("invalid supported entry")
+        item = entry["id"]
+        if not isinstance(item, str) or report.get(item) != "needs_review":
+            raise ValueError("unknown or duplicate item")
+        report[item] = {"score": entry["score"], "quote": entry["quote"]}
+    return report
 
 
 def evaluate(source, labels, report):
@@ -83,18 +105,20 @@ def evaluate(source, labels, report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute-free-tier", action="store_true")
-    live = parser.parse_args().execute_free_tier
+    parser.add_argument("--retry-2991", action="store_true")
+    args = parser.parse_args()
     labels = regen.taxonomy()
     sources = load_sources()
     bodies = {uid: request(source, labels) for uid, source in sources.items()}
-    if not live:
+    if not args.execute_free_tier:
         for uid, body in bodies.items():
             ids = json.loads(json.loads(body)["contents"][0]["parts"][0]["text"])["items"]
             source = sources[uid]
-            fixture = dict.fromkeys(ids, {"score": 50, "quote": source["values_description"][:40]})
+            entries = [{"id": item, "score": 50, "quote": source["values_description"][:40]} for item in ids]
+            fixture = expand_report(source, labels, {"supported": entries})
             held, vector = evaluate(source, labels, fixture)
             assert not held and vector is not None
-            fixture[next(iter(ids))] = "needs_review"
+            fixture = expand_report(source, labels, {"supported": entries[1:]})
             held, vector = evaluate(source, labels, fixture)
             assert len(held) == 1 and vector is None
             print(uid, len(ids), "items: both offline outcomes passed")
@@ -107,27 +131,52 @@ def main():
         if db.execute("select hash from source_manifest").fetchall() != [(MANIFEST_HASH,)]:
             raise ValueError("wrong quota ledger")
         db.execute("create table if not exists evidence_pilot_v1(uid text primary key, report text, vector text)")
-        for uid in UIDS:
-            attempt_id = RUN + uid
-            prior = db.execute("select state from attempts where uid=? and stage=2", (attempt_id,)).fetchone()
-            if prior:
-                if prior[0] not in ("needs_review", "valid"):
-                    raise SystemExit(uid + " unresolved prior attempt; inspect before retry")
-                print(uid, prior[0], "(already recorded)")
-                continue
-            if not regen.reserve(db, attempt_id, 2, MODEL, 500, 4.5):
+        run(db, sources, labels, bodies, key, args.retry_2991)
+
+
+def run(db, sources, labels, bodies, key, retry):
+    db.execute("create table if not exists evidence_replies(attempt text primary key, payload text)")
+    for uid in UIDS:
+        attempt = RUN + uid
+        lookup = "select state,usage from attempts where uid=? and stage=2"
+        prior = db.execute(lookup, (attempt,)).fetchone()
+        if uid == "2991" and prior and prior[0] == "reserved" and prior[1]:
+            saved = db.execute("select 1 from evidence_replies where attempt=?", (attempt,)).fetchone()
+            if not saved and json.loads(prior[1]).get("totalTokenCount") == 4853:
+                if not retry:
+                    print("2991 original reply unavailable. Use --retry-2991 for one replacement.")
+                    continue
+                attempt += "/replacement-1"
+                prior = db.execute(lookup, (attempt,)).fetchone()
+        if prior and prior[0] in ("valid", "needs_review"):
+            print(uid, prior[0], "(already recorded)")
+            continue
+        if prior:
+            saved = db.execute("select payload from evidence_replies where attempt=?", (attempt,)).fetchone()
+            if not saved:
+                raise SystemExit(uid + " unresolved reservation. Inspect before retry.")
+            reply = json.loads(saved[0])
+            usage = json.loads(prior[1])
+        else:
+            if not regen.reserve(db, attempt, 2, MODEL, 500, 4.5):
                 raise SystemExit("Rolling quota reached")
-            report, usage = regen.generate(MODEL, key, bodies[uid])
+            reply, metadata = regen.generate(MODEL, key, bodies[uid])
+            usage = {k: v for k, v in metadata.items() if k.endswith("TokenCount") and type(v) is int}
             with db:
-                db.execute("update attempts set usage=? where uid=? and stage=2",
-                           (json.dumps({k:v for k,v in usage.items() if k.endswith("TokenCount") and type(v) is int}), attempt_id))
+                db.execute("insert into evidence_replies values(?,?)", (attempt, json.dumps(reply)))
+                db.execute("update attempts set usage=? where uid=? and stage=2", (json.dumps(usage), attempt))
+        try:
+            report = expand_report(sources[uid], labels, reply)
             held, vector = evaluate(sources[uid], labels, report)
-            state = "needs_review" if held else "valid"
-            with db:
-                db.execute("insert into evidence_pilot_v1 values(?,?,?)",
-                           (uid, json.dumps(report), json.dumps(vector) if vector is not None else None))
-                db.execute("update attempts set state=? where uid=? and stage=2", (state, attempt_id))
-            print(uid, state, len(held), "items need review;", usage.get("totalTokenCount"), "tokens", flush=True)
+        except ValueError as error:
+            print(uid, "saved for offline diagnosis:", error)
+            continue
+        state = "needs_review" if held else "valid"
+        with db:
+            db.execute("insert into evidence_pilot_v1 values(?,?,?)",
+                       (uid, json.dumps(report), json.dumps(vector) if vector is not None else None))
+            db.execute("update attempts set state=? where uid=? and stage=2", (state, attempt))
+        print(uid, state, len(held), "items need review;", usage.get("totalTokenCount"), "tokens", flush=True)
 
 
 if __name__ == "__main__":

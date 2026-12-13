@@ -1,3 +1,5 @@
+import sqlite3
+from unittest.mock import patch
 import copy
 from pathlib import Path
 import sys
@@ -26,3 +28,34 @@ class EvidenceTests(unittest.TestCase):
         for report in ({}, dict(self.report, unexpected="needs_review")):
             with self.assertRaises(ValueError):
                 pilot.evaluate(self.source, self.labels, report)
+
+
+    def test_missing_items_are_held_and_unknown_or_duplicate_ids_fail(self):
+        entry = dict(id="1.1.1.a", score=80, quote="protect free choice")
+        report = pilot.expand_report(self.source, self.labels, {"supported": [entry]})
+        self.assertEqual(report, self.report)
+        for entries in ([entry, entry], [dict(entry, id="2.1.1.a")]):
+            with self.assertRaises(ValueError):
+                pilot.expand_report(self.source, self.labels, {"supported": entries})
+
+    def test_lost_reply_replacement_and_restart(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript('''
+            create table attempts(uid text, stage integer, model text, sent real, state text,
+                                  usage text, primary key(uid,stage));
+            create table previous_attempts as select * from attempts where 0;
+            create table evidence_pilot_v1(uid text primary key, report text, vector text);
+        ''')
+        with db:
+            db.execute("insert into attempts values(?,2,?,0,'reserved',?)",
+                       (pilot.RUN + "2991", pilot.MODEL, '{"totalTokenCount":4853}'))
+        sources = dict.fromkeys(pilot.UIDS, self.source)
+        bodies = dict.fromkeys(pilot.UIDS, b"fixture")
+        with patch.object(pilot.regen, "generate", side_effect=[({}, {}), ({"supported": []}, {})]) as send:
+            for retry in (True, True):
+                pilot.run(db, sources, self.labels, bodies, "fixture", retry)
+            self.assertEqual(send.call_count, 2)
+        self.assertEqual(db.execute("select count(*) from attempts").fetchone()[0], 3)
+        self.assertEqual(db.execute("select count(*) from evidence_replies").fetchone()[0], 2)
+        self.assertEqual(db.execute("select uid,vector from evidence_pilot_v1").fetchall(), [("7267", None)])

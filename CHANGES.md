@@ -1,3 +1,7 @@
+## Recover the Step 2 evidence pilot
+
+Save parsed replies before validation and flag every omitted item for review. Retain the first reservation when replacing the lost reply.
+
 ## Two-profile Step 2 evidence pilot
 
 Validate quotes and retain incomplete reports for review before producing a vector.

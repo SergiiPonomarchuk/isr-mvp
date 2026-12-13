@@ -61,3 +61,7 @@ The author verified the first 25 live updates. A fresh read of the other 28 foun
 ## Two-profile evidence pilot
 
 Run python -B scripts/values_evidence_pilot.py for a local rehearsal. The free-tier execution switch --execute-free-tier permits one request each for 2991 and 7267. The shared rolling ledger counts both requests and retains each report privately in evidence_pilot_v1. Any unresolved item holds its profile while the other proceeds. The host validates verbatim quotation membership and records a vector only for complete scored reports. Semantic support requires subsequent review. Retain prior pilot candidates. No Firebase access.
+
+### Recovery after the first evidence request
+
+UID 2991 used 3,629 input and 1,224 output tokens. Coverage validation failed before the reply was retained. UID 7267 was unsent. Run python -B scripts/values_evidence_pilot.py --execute-free-tier --retry-2991 to authorize one replacement and the outstanding request. Both count against the shared quota. Parsed replies are saved privately before validation. The host marks omitted IDs needs_review and rejects duplicates, unknown IDs and invalid quotations. Treat review counts as including possible model omissions. Offline rehearsals covered 139 and 145 items respectively.
