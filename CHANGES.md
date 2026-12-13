@@ -1,3 +1,7 @@
+## Domain pilot recovery and results
+
+Continue collecting domains after a quotation failure and withhold incomplete profiles. Record the 19-request comparison.
+
 ## Domain-by-domain evidence pilot
 
 Compare the same two profiles using 19 separately reserved requests and validate each domain before assembling a report.

@@ -92,3 +92,26 @@ class EvidenceTests(unittest.TestCase):
         for bad in (dict(entry, id="2.1.1.a"), dict(entry, quote="fabricated"), dict(entry, score=101)):
             with self.assertRaises(ValueError):
                 domains.validate_domain(self.source, items, dict(reply, supported=[bad]))
+
+    def test_bad_domain_holds_profile_but_continues_and_reuses_replies(self):
+        import values_domain_pilot as domains
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            create table source_manifest(hash text);
+            create table attempts(uid text, stage integer, state text, usage text);
+            create table evidence_replies(attempt text primary key, payload text);
+        """)
+        db.execute("insert into source_manifest values(?)", (pilot.MANIFEST_HASH,))
+        jobs = {"2991": {1: ({"1.1.1.a": "Choice"}, b""), 2: ({"2.1.1.a": "Care"}, b"")}}
+        for domain in (1, 2):
+            attempt = domains.PREFIX + "2991/" + str(domain)
+            db.execute("insert into attempts values(?,2,'reserved',null)", (attempt,))
+            payload = '{}' if domain == 1 else '{"supported":[],"needs_review":["2.1.1.a"]}'
+            db.execute("insert into evidence_replies values(?,?)", (attempt, payload))
+        with patch.object(pilot.regen, "generate") as send:
+            self.source["core_values"]["domains"][1] = 75
+            domains.run(db, {"2991": self.source}, self.labels, jobs, "fixture")
+            send.assert_not_called()
+        self.assertEqual(db.execute("select count(*) from evidence_domains_v1").fetchone()[0], 0)
+        self.assertEqual(db.execute("select count(*) from attempts where state='recorded'").fetchone()[0], 1)

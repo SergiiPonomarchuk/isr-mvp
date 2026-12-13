@@ -64,18 +64,24 @@ def run(db, sources, labels, jobs, key):
     db.execute("create table if not exists evidence_domains_v1(uid text primary key, report text, vector text)")
     for uid, group in jobs.items():
         report, scores = {}, {}
+        invalid = []
         for domain, (items, body) in group.items():
             attempt = f"{PREFIX}{uid}/{domain}"
             reply = fetch(db, attempt, body, key)
             try:
                 entries, values = validate_domain(sources[uid], items, reply)
             except ValueError as error:
-                raise SystemExit(f"{uid} domain {domain} saved for diagnosis: {error}") from None
+                invalid.append(domain)
+                print(uid, "domain", domain, "saved for diagnosis:", error, flush=True)
+                continue
             report.update(entries)
             scores.update(values)
             with db:
                 db.execute("update attempts set state='recorded' where uid=? and stage=2", (attempt,))
             print(uid, "domain", domain, "scored", len(reply["supported"]), "of", len(items), flush=True)
+        if invalid:
+            print(uid, "held for offline diagnosis of domains", invalid)
+            continue
         held, vector = pilot.evaluate(sources[uid], labels, scores)
         with db:
             db.execute("insert or ignore into evidence_domains_v1 values(?,?,?)",

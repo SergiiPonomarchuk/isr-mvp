@@ -83,3 +83,9 @@ Offline rehearsal passed for 139 applicable items on 2991 and 145 on 7267. Zero 
 The revised whole-profile pilot returned 27 scores across 284 applicable items. Of these, 24 were 100. The comparison keeps the revised rubric, full narrative, model and item definitions and changes the request scope to one non-null domain. Use python -B scripts/values_domain_pilot.py for offline rehearsal. Add --execute-free-tier for at most 19 requests across restarts, nine for 2991 and ten for 7267. The shared ledger reserves each domain separately and stores parsed replies before validation. Invalid replies stop execution for offline diagnosis. Explicit needs_review entries allow the next domain to proceed. A complete resolved profile is required for a vector. Compare scored coverage, maximum scores and evidence quality against both earlier reports. No Firebase access.
 
 Rehearsed 139 and 145 applicable items on pinned sources. Zero provider requests during preparation.
+
+### Domain pilot results
+
+All 19 free requests completed using 40,545 tokens (18,444 for 2991 and 22,101 for 7267). Six replies were reused on restart. The runner now holds a profile after an invalid domain and continues collecting remaining domains. Both profiles are held. No Firebase access.
+
+Across 284 positions, 145 were explicitly unresolved and four more failed quotation matching. Offline item-level inspection found 51 matching quotations for 2991 and 84 for 7267. Of these 135, 71 were tagged direct and 64 indirect, with 46 maximum scores. These counts include individually matching entries from three rejected domains. Semantic review still matters. UID 7267 item 1.4.1.c received zero without explicit rejection. Item 1.4.2.b quoted the taxonomy label. UID 2991 item 2.2.2.a remained unresolved.
