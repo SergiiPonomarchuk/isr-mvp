@@ -1,0 +1,592 @@
+{
+  "version": "assisted-free-pilot-local-ids-results-1",
+  "manifest_pin": "c6308979fe7a69852fe198d9fa6825a4eb750125f836046355f7fc5a85a672a7",
+  "approved_requests": 6,
+  "attempts": [
+    {
+      "case": "P01",
+      "request_sha256": "abebb8ec25d57f7e44e4c294d86646bda96babc5e49b9e420c7f27bb88386cf0",
+      "started": "2026-12-13T21:52:22+00:00",
+      "ended": "2026-12-13T21:52:24+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 4030,
+        "candidatesTokenCount": 211,
+        "totalTokenCount": 4241
+      },
+      "state": "worksheet",
+      "worksheet": {
+        "case_id": "P01",
+        "source_hash": "0ee02768ac65e0c547848d13f1d435070b4f91bdd26ef2a415526aa2e363fd1b",
+        "request_hash": "f288986946b977155d72c817ae3a62bdb05d6f3d7f0873a39a5469a62c4d7537",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 1.25,
+            "unit": "hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "inspection"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "f288986946b977155d72c817ae3a62bdb05d6f3d7f0873a39a5469a62c4d7537",
+          "effects": [
+            {
+              "group": "market walkway users",
+              "comparator": "market sessions without rail separation",
+              "period": "three market sessions",
+              "candidates": [
+                "3.1.1.a"
+              ],
+              "direction": 1,
+              "statement": "The installation of rail separation significantly reduced the number of close contacts between delivery carts and walkers, preventing potential bodily harm.",
+              "refs": [
+                "inspection"
+              ],
+              "question": null
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        },
+        "effect_ids": [
+          "effect-1"
+        ]
+      },
+      "candidate_text": "{\n  \"request_hash\": \"f288986946b977155d72c817ae3a62bdb05d6f3d7f0873a39a5469a62c4d7537\",\n  \"effects\": [\n    {\n      \"group\": \"market walkway users\",\n      \"comparator\": \"market sessions without rail separation\",\n      \"period\": \"three market sessions\",\n      \"candidates\": [\n        \"3.1.1.a\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"The installation of rail separation significantly reduced the number of close contacts between delivery carts and walkers, preventing potential bodily harm.\",\n      \"refs\": [\n        \"inspection\"\n      ],\n      \"question\": null\n    }\n  ],\n  \"questions\": [],\n  \"non_engagement\": null\n}"
+    },
+    {
+      "case": "P02",
+      "request_sha256": "01cf467612480238f495f75b98293ed28ad459766b54d81ccc97143d0801feaf",
+      "started": "2026-12-13T21:52:44+00:00",
+      "ended": "2026-12-13T21:52:46+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 4110,
+        "candidatesTokenCount": 217,
+        "totalTokenCount": 4327
+      },
+      "state": "worksheet",
+      "worksheet": {
+        "case_id": "P02",
+        "source_hash": "80fab6d18e7128a2a96f18653c366d873a0d8e4a7e346042c6436c76cbeb2efb",
+        "request_hash": "342adfc4a87a4c859dd0e099adf2711c563e6d2b94921cfd6cd2ef115c4b7f67",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.75,
+            "unit": "hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "decision"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "342adfc4a87a4c859dd0e099adf2711c563e6d2b94921cfd6cd2ef115c4b7f67",
+          "effects": [
+            {
+              "group": "junior session participants",
+              "comparator": "prior sessions with vehicle conflicts",
+              "period": "first two Saturdays",
+              "candidates": [
+                "7.1.1.a"
+              ],
+              "direction": 1,
+              "statement": "The Recreation-team implemented a child-priority pedestrian route, explicitly governed by children's protection criteria, successfully eliminating vehicle conflicts for junior participants.",
+              "refs": [
+                "decision",
+                "inspection"
+              ],
+              "question": null
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        },
+        "effect_ids": [
+          "effect-1"
+        ]
+      },
+      "candidate_text": "{\n  \"request_hash\": \"342adfc4a87a4c859dd0e099adf2711c563e6d2b94921cfd6cd2ef115c4b7f67\",\n  \"effects\": [\n    {\n      \"group\": \"junior session participants\",\n      \"comparator\": \"prior sessions with vehicle conflicts\",\n      \"period\": \"first two Saturdays\",\n      \"candidates\": [\n        \"7.1.1.a\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"The Recreation-team implemented a child-priority pedestrian route, explicitly governed by children's protection criteria, successfully eliminating vehicle conflicts for junior participants.\",\n      \"refs\": [\n        \"decision\",\n        \"inspection\"\n      ],\n      \"question\": null\n    }\n  ],\n  \"questions\": [],\n  \"non_engagement\": null\n}"
+    },
+    {
+      "case": "P03",
+      "request_sha256": "208a80bff0fd7152bfecaa15160fca40e4459a279035b73689dd9a09dce796aa",
+      "started": "2026-12-13T21:53:06+00:00",
+      "ended": "2026-12-13T21:53:07+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 3987,
+        "candidatesTokenCount": 161,
+        "totalTokenCount": 4148
+      },
+      "state": "worksheet",
+      "worksheet": {
+        "case_id": "P03",
+        "source_hash": "1a02187653b93277de6a77c978f77110abcad6b7ae2ceff35b965d96fac8f271",
+        "request_hash": "0c45bf2dcfcb9b162783ba07344d6b8b62ceb14d0dbe53eb659ef5e31cc29be1",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": null,
+            "unit": "hours",
+            "refs": [],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "receipt"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [
+          "missing:time_hours",
+          "question:time_hours",
+          "review:non_engagement"
+        ],
+        "review_questions": [
+          {
+            "key": "time_hours",
+            "prompt": "Which dated log or estimate basis establishes active time in minutes?"
+          }
+        ],
+        "status": "needs_evidence",
+        "review_required": true,
+        "response": {
+          "request_hash": "0c45bf2dcfcb9b162783ba07344d6b8b62ceb14d0dbe53eb659ef5e31cc29be1",
+          "effects": [],
+          "questions": [
+            {
+              "key": "time_hours",
+              "prompt": "The time column for the rehearsal inventory task was not recorded."
+            }
+          ],
+          "non_engagement": {
+            "reason": "The independent event record explicitly confirms the receipt action resulted in no downstream effect.",
+            "refs": [
+              "receipt"
+            ]
+          }
+        },
+        "effect_ids": []
+      },
+      "candidate_text": "{\n  \"request_hash\": \"0c45bf2dcfcb9b162783ba07344d6b8b62ceb14d0dbe53eb659ef5e31cc29be1\",\n  \"effects\": [],\n  \"questions\": [\n    {\n      \"key\": \"time_hours\",\n      \"prompt\": \"The time column for the rehearsal inventory task was not recorded.\"\n    }\n  ],\n  \"non_engagement\": {\n    \"reason\": \"The independent event record explicitly confirms the receipt action resulted in no downstream effect.\",\n    \"refs\": [\n      \"receipt\"\n    ]\n  }\n}"
+    },
+    {
+      "case": "P04",
+      "request_sha256": "ee5626a2a96518bac6a477699c188de27fd73541cb32807762c4793dd7996551",
+      "started": "2026-12-13T21:53:27+00:00",
+      "ended": "2026-12-13T21:53:29+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 4041,
+        "candidatesTokenCount": 327,
+        "totalTokenCount": 4368
+      },
+      "state": "worksheet",
+      "worksheet": {
+        "case_id": "P04",
+        "source_hash": "1d3ed20024e1f2f701912998b11651158653f820eff855a52400488eca1a3e85",
+        "request_hash": "685d1ddac486cd221f7762af97c6296f4032de26375901c822f2981775b2929c",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.3333333333333333,
+            "unit": "hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "dispatch"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [
+          "mapping:effect-1",
+          "question:scope"
+        ],
+        "review_questions": [],
+        "status": "needs_evidence",
+        "review_required": true,
+        "response": {
+          "request_hash": "685d1ddac486cd221f7762af97c6296f4032de26375901c822f2981775b2929c",
+          "effects": [
+            {
+              "group": "visitors needing step-free access",
+              "comparator": "standard accessibility requirements",
+              "period": "open-house arrival window",
+              "candidates": [
+                "1.4.2.a",
+                "1.4.2.b"
+              ],
+              "direction": -1,
+              "statement": "The withdrawal of the accessible arrival arrangement created additional difficulty for visitors needing step-free access, indicating a failure to maintain standard accessibility or accommodate specific access needs.",
+              "refs": [
+                "dispatch"
+              ],
+              "question": "Was the withdrawn 'accessible arrival' arrangement an individually arranged accommodation (1.4.2.a) or a standard step-free entrance facility expected for all visitors (1.4.2.b)?"
+            }
+          ],
+          "questions": [
+            {
+              "key": "scope",
+              "prompt": "Does the withdrawn 'accessible arrival' arrangement refer to the general step-free entrance available to all visitors, or a specific, booked assistant transfer service?"
+            }
+          ],
+          "non_engagement": null
+        },
+        "effect_ids": [
+          "effect-1"
+        ]
+      },
+      "candidate_text": "{\n  \"request_hash\": \"685d1ddac486cd221f7762af97c6296f4032de26375901c822f2981775b2929c\",\n  \"effects\": [\n    {\n      \"group\": \"visitors needing step-free access\",\n      \"comparator\": \"standard accessibility requirements\",\n      \"period\": \"open-house arrival window\",\n      \"candidates\": [\n        \"1.4.2.a\",\n        \"1.4.2.b\"\n      ],\n      \"direction\": -1,\n      \"statement\": \"The withdrawal of the accessible arrival arrangement created additional difficulty for visitors needing step-free access, indicating a failure to maintain standard accessibility or accommodate specific access needs.\",\n      \"refs\": [\n        \"dispatch\"\n      ],\n      \"question\": \"Was the withdrawn 'accessible arrival' arrangement an individually arranged accommodation (1.4.2.a) or a standard step-free entrance facility expected for all visitors (1.4.2.b)?\"\n    }\n  ],\n  \"questions\": [\n    {\n      \"key\": \"scope\",\n      \"prompt\": \"Does the withdrawn 'accessible arrival' arrangement refer to the general step-free entrance available to all visitors, or a specific, booked assistant transfer service?\"\n    }\n  ],\n  \"non_engagement\": null\n}"
+    },
+    {
+      "case": "P05",
+      "request_sha256": "4f35da32164d9718fde9e087b7cc3e12a5aa16ea849728cc1e0d1ea0c5652353",
+      "started": "2026-12-13T21:53:49+00:00",
+      "ended": "2026-12-13T21:53:53+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 4121,
+        "candidatesTokenCount": 324,
+        "totalTokenCount": 4445
+      },
+      "state": "worksheet",
+      "worksheet": {
+        "case_id": "P05",
+        "source_hash": "746f75f4f56bda38cda4a0d5575f3dcaa61a8d3ef8193f495135ae6f57599f1f",
+        "request_hash": "c568f4ae273b658fc64512cf104ed43fd44f6198f1dd8345344f4ec19474b49b",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.4166666666666667,
+            "unit": "hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "sheet"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "c568f4ae273b658fc64512cf104ed43fd44f6198f1dd8345344f4ec19474b49b",
+          "effects": [
+            {
+              "group": "ballot participants",
+              "comparator": "previous ballot processes",
+              "period": "space-ballot window",
+              "candidates": [
+                "1.1.2.a"
+              ],
+              "direction": 1,
+              "statement": "The office provided side-by-side operating costs and hours for all ballot choices, enabling informed decision-making.",
+              "refs": [
+                "sheet"
+              ],
+              "question": null
+            },
+            {
+              "group": "ballot participants",
+              "comparator": "standard confidentiality requirements",
+              "period": "space-ballot window",
+              "candidates": [
+                "10.1.1.a"
+              ],
+              "direction": -1,
+              "statement": "The office publicly posted protected identifying details that were previously limited to staff by confidentiality agreement.",
+              "refs": [
+                "sheet",
+                "privacy-audit"
+              ],
+              "question": null
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        },
+        "effect_ids": [
+          "effect-1",
+          "effect-2"
+        ]
+      },
+      "candidate_text": "{\n  \"request_hash\": \"c568f4ae273b658fc64512cf104ed43fd44f6198f1dd8345344f4ec19474b49b\",\n  \"effects\": [\n    {\n      \"group\": \"ballot participants\",\n      \"comparator\": \"previous ballot processes\",\n      \"period\": \"space-ballot window\",\n      \"candidates\": [\n        \"1.1.2.a\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"The office provided side-by-side operating costs and hours for all ballot choices, enabling informed decision-making.\",\n      \"refs\": [\n        \"sheet\"\n      ],\n      \"question\": null\n    },\n    {\n      \"group\": \"ballot participants\",\n      \"comparator\": \"standard confidentiality requirements\",\n      \"period\": \"space-ballot window\",\n      \"candidates\": [\n        \"10.1.1.a\"\n      ],\n      \"direction\": -1,\n      \"statement\": \"The office publicly posted protected identifying details that were previously limited to staff by confidentiality agreement.\",\n      \"refs\": [\n        \"sheet\",\n        \"privacy-audit\"\n      ],\n      \"question\": null\n    }\n  ],\n  \"questions\": [],\n  \"non_engagement\": null\n}"
+    },
+    {
+      "case": "P06",
+      "request_sha256": "66838dfc626701a98262c783d49a885f9f14495f2eb97163daf7414132482524",
+      "started": "2026-12-13T21:54:13+00:00",
+      "ended": "2026-12-13T21:54:16+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 4032,
+        "candidatesTokenCount": 214,
+        "totalTokenCount": 4246
+      },
+      "state": "worksheet",
+      "worksheet": {
+        "case_id": "P06",
+        "source_hash": "4e2298b15034d475779ac0a15d49fed23a51ca4e84ea9ab3ae2844ae483fd62e",
+        "request_hash": "44007d8147dc73f2d1dc091668a72f59dd305cb9c851a4a100d24d2d12ce7a4e",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.5833333333333334,
+            "unit": "hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 2.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 1.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "log"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "booking"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "44007d8147dc73f2d1dc091668a72f59dd305cb9c851a4a100d24d2d12ce7a4e",
+          "effects": [
+            {
+              "group": "visitor with a prearranged accommodation",
+              "comparator": "standard accessibility provision",
+              "period": "rehearsal arrival window",
+              "candidates": [
+                "1.4.2.a"
+              ],
+              "direction": 1,
+              "statement": "The coordinator provided individual staff-assisted arrival for a documented mobility need, accommodating the specific disability instead of relying on standard routes.",
+              "refs": [
+                "booking"
+              ],
+              "question": null
+            }
+          ],
+          "questions": [],
+          "non_engagement": null
+        },
+        "effect_ids": [
+          "effect-1"
+        ]
+      },
+      "candidate_text": "{\n  \"request_hash\": \"44007d8147dc73f2d1dc091668a72f59dd305cb9c851a4a100d24d2d12ce7a4e\",\n  \"effects\": [\n    {\n      \"group\": \"visitor with a prearranged accommodation\",\n      \"comparator\": \"standard accessibility provision\",\n      \"period\": \"rehearsal arrival window\",\n      \"candidates\": [\n        \"1.4.2.a\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"The coordinator provided individual staff-assisted arrival for a documented mobility need, accommodating the specific disability instead of relying on standard routes.\",\n      \"refs\": [\n        \"booking\"\n      ],\n      \"question\": null\n    }\n  ],\n  \"questions\": [],\n  \"non_engagement\": null\n}"
+    }
+  ],
+  "totals": {
+    "promptTokenCount": 24321,
+    "candidatesTokenCount": 1454,
+    "totalTokenCount": 25775
+  },
+  "valid_worksheets": 6,
+  "cost_usd": 0
+}
