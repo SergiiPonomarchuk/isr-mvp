@@ -65,3 +65,9 @@ Run python -B scripts/values_evidence_pilot.py for a local rehearsal. The free-t
 ### Recovery after the first evidence request
 
 UID 2991 used 3,629 input and 1,224 output tokens. Coverage validation failed before the reply was retained. UID 7267 was unsent. Run python -B scripts/values_evidence_pilot.py --execute-free-tier --retry-2991 to authorize one replacement and the outstanding request. Both count against the shared quota. Parsed replies are saved privately before validation. The host marks omitted IDs needs_review and rejects duplicates, unknown IDs and invalid quotations. Treat review counts as including possible model omissions. Offline rehearsals covered 139 and 145 items respectively.
+
+### Evidence pilot results
+
+UID 2991 returned 11 scores and 128 unresolved items (4,237 tokens). UID 7267 returned 18 scores and 127 unresolved items (4,709 tokens). All 29 scores were 100. Both profiles remain held. These counts include potential omissions. Three calls including the lost response used 13,799 tokens. No importable vectors were produced.
+
+Offline replay restored the omitted middle of a unique sentence in 2991 item 10.2.1.a from the source. The original reply remains available for review. Only one ellipsis between unique verbatim fragments of at least 12 characters with a gap of at most 200 characters and no sentence-ending punctuation or line breaks is expanded. Quote matching alone cannot validate the score.

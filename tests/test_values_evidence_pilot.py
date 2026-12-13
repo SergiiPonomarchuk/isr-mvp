@@ -59,3 +59,10 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(db.execute("select count(*) from attempts").fetchone()[0], 3)
         self.assertEqual(db.execute("select count(*) from evidence_replies").fetchone()[0], 2)
         self.assertEqual(db.execute("select uid,vector from evidence_pilot_v1").fetchall(), [("7267", None)])
+
+    def test_unique_sentence_excerpt(self):
+        quote = "A community should... respect everyone."
+        text = "A community should always respect everyone."
+        self.assertEqual(pilot.source_quote(text, quote), text)
+        for invalid in (text + text, text.replace("always", "act. We"), "respect everyone. A community should"):
+            self.assertEqual(pilot.source_quote(invalid, quote), quote)

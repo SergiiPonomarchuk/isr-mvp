@@ -5,6 +5,7 @@ import getpass
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import sqlite3
 
@@ -64,6 +65,21 @@ def request(source, labels):
     return json.dumps(body, ensure_ascii=False).encode()
 
 
+def source_quote(text, quote):
+    """Restore a single unambiguous omission. Keep the original reply for audit."""
+    if not isinstance(quote, str) or quote in text or quote.count("...") != 1:
+        return quote
+    left, right = (part.strip() for part in quote.split("..."))
+    if min(len(left), len(right)) < 12 or text.count(left) != 1 or text.count(right) != 1:
+        return quote
+    start = text.index(left)
+    stop = text.index(right)
+    gap = text[start + len(left):stop]
+    if not gap or len(gap) > 200 or re.search(r"[.!?\r\n]", gap):
+        return quote
+    return text[start:stop + len(right)]
+
+
 def expand_report(source, labels, reply):
     domains = source["core_values"]["domains"]
     report = {k: "needs_review" for k in labels if domains[int(k.split(".")[0])-1] is not None}
@@ -75,7 +91,8 @@ def expand_report(source, labels, reply):
         item = entry["id"]
         if not isinstance(item, str) or report.get(item) != "needs_review":
             raise ValueError("unknown or duplicate item")
-        report[item] = {"score": entry["score"], "quote": entry["quote"]}
+        quote = source_quote(source["values_description"], entry["quote"])
+        report[item] = {"score": entry["score"], "quote": quote}
     return report
 
 
@@ -123,9 +140,7 @@ def main():
             assert len(held) == 1 and vector is None
             print(uid, len(ids), "items: both offline outcomes passed")
         return
-    key = os.environ.get("ISR_FREE_GEMINI_KEY") or getpass.getpass("Free-project Gemini key (hidden): ")
-    if not key:
-        raise SystemExit("Missing free-project key")
+    key = os.environ.get("ISR_FREE_GEMINI_KEY")
     ledger = BASE / "values-regeneration/progress.sqlite"
     with closing(sqlite3.connect(ledger.as_uri() + "?mode=rw", uri=True)) as db:
         if db.execute("select hash from source_manifest").fetchall() != [(MANIFEST_HASH,)]:
@@ -158,6 +173,10 @@ def run(db, sources, labels, bodies, key, retry):
             reply = json.loads(saved[0])
             usage = json.loads(prior[1])
         else:
+            if not key:
+                key = getpass.getpass("Free-project Gemini key (hidden): ")
+                if not key:
+                    raise SystemExit("Missing free-project key")
             if not regen.reserve(db, attempt, 2, MODEL, 500, 4.5):
                 raise SystemExit("Rolling quota reached")
             reply, metadata = regen.generate(MODEL, key, bodies[uid])
