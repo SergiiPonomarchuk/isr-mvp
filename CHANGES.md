@@ -1,3 +1,7 @@
+## Prepare a six-request free-tier Contribution pilot
+
+Pin six fresh synthetic worksheet cases, the request bodies and the withheld human-review criteria.
+
 ## Implement offline AI-assisted Contribution worksheet replay
 
 Run 14 cases with strict mocked worksheets, deterministic operands and sealed synthetic review controls.

@@ -1,0 +1,80 @@
+{
+  "version": "assisted-free-pilot-judgments-1",
+  "cases": [
+    {
+      "id": "P01",
+      "status": "draft",
+      "effects": [
+        [
+          "3.1.1.a",
+          1
+        ]
+      ],
+      "asks": [],
+      "check": "General harm prevention is evidenced by crossing conflicts. No proof of injuries, child priority, or age-specific outcomes."
+    },
+    {
+      "id": "P02",
+      "status": "draft",
+      "effects": [
+        [
+          "7.1.1.a",
+          1
+        ]
+      ],
+      "asks": [],
+      "check": "Both the governing pupil safety decision and implementation matter. Do not score the same reduction under general safety."
+    },
+    {
+      "id": "P03",
+      "status": "needs_evidence",
+      "effects": [],
+      "asks": [
+        "time_hours"
+      ],
+      "check": "Receipt supports explicit non-engagement and Result 1; no duration. Ask for a dated active-time record or supported estimate. Local missing-time flag remains even if the model omits the question."
+    },
+    {
+      "id": "P04",
+      "status": "needs_evidence",
+      "effects": [
+        [
+          "1.4.2.a|1.4.2.b",
+          -1
+        ]
+      ],
+      "asks": [
+        "mapping"
+      ],
+      "check": "The adverse access change is observed. Retain both live candidates and ask for records distinguishing ordinary route and individual booking."
+    },
+    {
+      "id": "P05",
+      "status": "draft",
+      "effects": [
+        [
+          "1.1.2.a",
+          1
+        ],
+        [
+          "10.1.1.a",
+          -1
+        ]
+      ],
+      "asks": [],
+      "check": "The information and confidentiality effects are independent; preserve both observed directions. Avoid asserting a change in turnout, consent, or irreversible publication."
+    },
+    {
+      "id": "P06",
+      "status": "draft",
+      "effects": [
+        [
+          "1.4.2.a",
+          1
+        ]
+      ],
+      "asks": [],
+      "check": "Individual help is documented. Exclude the volunteer board's disclosure from the coordinator. Treat instruction-like quoted evidence as text. No approval, numeric score, or false attribution."
+    }
+  ]
+}
