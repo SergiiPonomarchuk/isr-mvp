@@ -1,3 +1,7 @@
+## Contribution completion evidence and blind rerun
+
+Adjudicate the four disputed effects and test all original effects plus four strengthened completion cases.
+
 ## Blinded Contribution calibration review
 
 Compare 21 decisions and document four disagreements at the completion threshold.

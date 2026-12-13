@@ -4,6 +4,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[Contribution completion evidence and rerun](tasks/Contribution-completion-evidence.md) - case-specific proof for the four disputed outcomes.
+
 [Blinded Contribution calibration](tasks/Contribution-blind-calibration.md) - independent score comparison and remaining disagreements.
 
 [Combined Contribution calibration](tasks/Contribution-calibration-findings.md) - findings and disagreement cases across all five levels.
