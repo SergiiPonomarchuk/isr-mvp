@@ -4,6 +4,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[Full Contribution mapping replay](tasks/Contribution-full-mapping-replay.md) - paired action ranks, member ranks and effective vote weights.
+
 [Contribution mapping sensitivity](tasks/Contribution-mapping-sensitivity.md) - paired alignment and rank changes on the same synthetic publics.
 
 [Blinded taxonomy selection](tasks/Contribution-blind-taxonomy.md) - full-taxonomy offline review with prior mappings and scores withheld.

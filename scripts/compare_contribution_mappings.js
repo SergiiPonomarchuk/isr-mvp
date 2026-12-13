@@ -2,7 +2,6 @@
 
 // Read-only comparison on the public draws from analyze_values_coverage.py.
 const assert = require("node:assert/strict");
-const {rows, ids, groups} = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
 const items = require("../functions/contribution-items");
 const {aggregateProfiles} = require("../functions/contribution-offline");
 const specs = {
@@ -13,29 +12,34 @@ const specs = {
 };
 const moves = {A:["1.4.2.a","10.3.2.b"], B:["1.4.2.a","1.4.2.b"], D:["2.1.2.a","4.1.2.a"]};
 const strongerEffects = {"10.2.2.a":-80, "3.2.1.a":80, "2.1.2.a":80, "8.2.1.a":80};
-const positions = new Map();
-let offset = 0;
-items.WIDTHS.forEach((width, domain) => {
-  ids.slice(offset, offset + width).forEach((id, slot) => {
-    assert.ok(id.startsWith((domain + 1) + "."));
-    positions.set(id, [domain, slot]);
+function taxonomyPositions(ids) {
+  const positions = new Map();
+  let offset = 0;
+  items.WIDTHS.forEach((width, domain) => {
+    ids.slice(offset, offset + width).forEach((id, slot) => {
+      assert.ok(id.startsWith((domain + 1) + "."));
+      positions.set(id, [domain, slot]);
+    });
+    offset += width;
   });
-  offset += width;
-});
-assert.equal(ids.length, offset);
-assert.equal(positions.size, offset);
-
-function action(effects) {
-  const domains = Array(10).fill(null);
-  const groups = items.WIDTHS.map(width => Array(width).fill(null));
-  for (const [id, effect] of Object.entries(effects)) {
-    const [domain, slot] = positions.get(id);
-    groups[domain][slot] = domains[domain] = effect;
-  }
-  return {domains, items: groups};
+  assert.equal(ids.length, offset);
+  assert.equal(positions.size, offset);
+  return positions;
 }
 
-function actions(strengthened) {
+function actions(ids, strengthened) {
+  const positions = taxonomyPositions(ids);
+
+  function action(effects) {
+    const domains = Array(10).fill(null);
+    const groups = items.WIDTHS.map(width => Array(width).fill(null));
+    for (const [id, effect] of Object.entries(effects)) {
+      const [domain, slot] = positions.get(id);
+      groups[domain][slot] = domains[domain] = effect;
+    }
+    return {domains, items: groups};
+  }
+
   return Object.entries(specs).map(([name, base]) => {
     const old = Object.fromEntries(Object.entries(base).map(([id, score]) =>
       [id, strengthened ? strongerEffects[id] ?? score : score]));
@@ -56,7 +60,7 @@ const sign = x => Math.abs(x) <= EPS ? 0 : Math.sign(x);
 const rounded = x => +x.toFixed(6);
 const mean = xs => xs.reduce((total, x) => total + x, 0) / xs.length;
 
-function compare(publics, tests) {
+function compare(publics, tests, positions) {
   const pairs = {};
   const perAction = Object.fromEntries(tests.map(({name}) => [name, {
     changed:0, oppositeSign:0, zeroToNonzero:0, nonzeroToZero:0, sharedChanged:0,
@@ -136,8 +140,15 @@ function compare(publics, tests) {
     example, firstReversal, largest};
 }
 
-for (const [size, draws] of Object.entries(groups)) {
-  const publics = draws.map(draw => aggregateProfiles(draw.map(index => rows[index]), items.VERSION).items);
-  console.log(JSON.stringify({size, originalCases:compare(publics, actions(false)),
-    strengthenedCases:compare(publics, actions(true))}));
+if (require.main === module) {
+  const {rows, ids, groups} = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+  const positions = taxonomyPositions(ids);
+  const baseline = actions(ids, false), strengthened = actions(ids, true);
+  for (const [size, draws] of Object.entries(groups)) {
+    const publics = draws.map(draw => aggregateProfiles(draw.map(index => rows[index]), items.VERSION).items);
+    console.log(JSON.stringify({size, originalCases:compare(publics, baseline, positions),
+      strengthenedCases:compare(publics, strengthened, positions)}));
+  }
 }
+
+module.exports = {actions};

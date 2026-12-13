@@ -89,9 +89,11 @@ def inspect(db, recovery=False):
     return rows, list(labels)
 
 
-def analyze(rows, labels, broader=False, mapping_sensitivity=False):
+def analyze(rows, labels, broader=False, mapping_sensitivity=False, vote_weights=False):
     script = (Path(__file__).with_name("compare_contribution_mappings.js")
               if mapping_sensitivity else Path(__file__).with_suffix(".js"))
+    if vote_weights:
+        script = Path(__file__).with_name("replay_contribution_vote_weights.js")
     rng = random.Random(114)
     for mode, sample in [("clean", [r for r in rows if not r["held"]]), ("diagnostic", rows)]:
         print(mode, len(sample), "profiles", flush=True)
@@ -109,8 +111,9 @@ if __name__ == "__main__":
     analysis = parser.add_mutually_exclusive_group()
     analysis.add_argument("--broader", action="store_true")
     analysis.add_argument("--mapping-sensitivity", action="store_true")
+    analysis.add_argument("--vote-weights", action="store_true")
     args = parser.parse_args()
     ledger = pilot.BASE / "values-regeneration/progress.sqlite"
     with closing(sqlite3.connect(ledger.as_uri() + "?mode=ro", uri=True)) as db:
         analyze(*inspect(db, args.recover), broader=args.broader,
-                mapping_sensitivity=args.mapping_sensitivity)
+                mapping_sensitivity=args.mapping_sensitivity, vote_weights=args.vote_weights)
