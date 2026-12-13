@@ -1,0 +1,121 @@
+{
+  "F01": {
+    "effects": [
+      {
+        "group": "keyboard-only testers",
+        "period": "6 December audit session",
+        "candidates": [
+          "10.3.2.b"
+        ],
+        "direction": 1,
+        "comparator": "keyboard focus trapped at submission before the repair",
+        "statement": "Keyboard-only testers completed both submission paths in the post-repair audit.",
+        "refs": [
+          "F01-E1"
+        ],
+        "question": null
+      }
+    ],
+    "non_engagement": null
+  },
+  "F02": {
+    "effects": [
+      {
+        "group": "tool-lending applicants",
+        "period": "7 December closing inspection",
+        "candidates": [
+          "3.2.1.a"
+        ],
+        "direction": 1,
+        "comparator": "no eligibility cards previously displayed",
+        "statement": "Applicants can find the age and deposit rules on two posted cards at checkout.",
+        "refs": [
+          "F02-E1"
+        ],
+        "question": null
+      }
+    ],
+    "non_engagement": null
+  },
+  "F03": {
+    "effects": [
+      {
+        "group": "people attending the kiln",
+        "period": "3 and 8 December comparable sessions",
+        "candidates": [
+          "3.1.1.a"
+        ],
+        "direction": 1,
+        "comparator": "seven hot-zone entries in the comparable earlier session",
+        "statement": "Observed hot-zone entries fell from seven to one after the waiting line was installed.",
+        "refs": [
+          "F03-E1"
+        ],
+        "question": null
+      }
+    ],
+    "non_engagement": null
+  },
+  "F04": {
+    "effects": [
+      {
+        "group": "one disabled workshop attendee",
+        "period": "9 December morning",
+        "candidates": [
+          "1.4.2.a",
+          "1.4.2.b"
+        ],
+        "direction": -1,
+        "comparator": "the attendee previously could set up",
+        "statement": "One disabled attendee turned back when the support arrangement was withdrawn.",
+        "refs": [
+          "F04-E1"
+        ],
+        "question": "Was the withdrawn setup standard or individually arranged? Check the layout or accommodation record."
+      }
+    ],
+    "non_engagement": null
+  },
+  "F05": {
+    "effects": [],
+    "non_engagement": {
+      "reason": "The acknowledgment duplicated an existing filing without a change in the observed period.",
+      "refs": [
+        "F05-E1"
+      ]
+    }
+  },
+  "F06": {
+    "effects": [
+      {
+        "group": "two previously excluded residents",
+        "period": "11 December induction session",
+        "candidates": [
+          "4.1.2.a"
+        ],
+        "direction": 1,
+        "comparator": "membership prerequisite made both residents ineligible",
+        "statement": "Removing the prerequisite opened induction places to two previously ineligible residents.",
+        "refs": [
+          "F06-E1"
+        ],
+        "question": null
+      },
+      {
+        "group": "two previously excluded residents",
+        "period": "11 December induction session",
+        "candidates": [
+          "2.1.2.a"
+        ],
+        "direction": 1,
+        "comparator": "prior exclusion from induction activity",
+        "statement": "Paired with existing members, both new residents took part in the group's work in the observed session.",
+        "refs": [
+          "F06-E2"
+        ],
+        "question": null
+      }
+    ],
+    "non_engagement": null
+  }
+}

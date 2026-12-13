@@ -1,3 +1,7 @@
+## Verify fresh Contribution worksheet inputs offline
+
+Freeze six request bodies, verify draft and pending outcomes through a capped mock rehearsal, and record the independent review and execution gates.
+
 ## Propose a fresh Contribution worksheet evaluation
 
 Prepare six unseen synthetic cases, a held reviewer reference and a bounded Free pilot plan.

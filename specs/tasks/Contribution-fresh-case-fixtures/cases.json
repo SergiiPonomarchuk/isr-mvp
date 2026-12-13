@@ -1,0 +1,473 @@
+{
+  "cases": [
+    {
+      "case_id": "F01",
+      "event_id": "fresh-F01-event",
+      "issue_id": "fresh-F01-issue",
+      "actor": "Sera",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-06T18:00:00.000Z",
+      "target": {
+        "text": "Restore keyboard submission on two seed-order form paths.",
+        "units": [
+          "path-a",
+          "path-b"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "F01-E1",
+          "actor": "Sera",
+          "group": "keyboard-only testers",
+          "period": "6 December audit session",
+          "kind": "observation",
+          "known_at": "2026-12-06T18:01:00.000Z",
+          "text": "Sera repaired the keyboard controls. Both paths had trapped focus at the final step. In the post-repair audit, keyboard-only testers submitted successfully on both paths.",
+          "outcome": {
+            "path-a": true,
+            "path-b": true
+          }
+        },
+        {
+          "id": "F01-E2",
+          "actor": "Sera",
+          "group": "keyboard-only testers",
+          "period": "6 December audit session",
+          "kind": "measurement",
+          "known_at": "2026-12-06T18:02:00.000Z",
+          "text": "The actor's work log records the total active minutes for this action.",
+          "measurements": {
+            "time_hours": {
+              "value": 45,
+              "unit": "minutes"
+            }
+          }
+        },
+        {
+          "id": "F01-practice",
+          "actor": "Sera",
+          "group": "keyboard-only testers",
+          "period": "6 December audit session",
+          "kind": "measurement",
+          "known_at": "2026-12-06T18:30:00.000Z",
+          "text": "Workshop practice register for the actor and this task.",
+          "measurements": {
+            "experience_normal": {
+              "value": 12,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_person": {
+              "value": 8,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_min": {
+              "value": 4,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "F02",
+      "event_id": "fresh-F02-event",
+      "issue_id": "fresh-F02-issue",
+      "actor": "Daro",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-07T18:00:00.000Z",
+      "target": {
+        "text": "Post all three eligibility rule cards at tool lending checkout.",
+        "units": [
+          "age",
+          "deposit",
+          "residency"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "F02-E1",
+          "actor": "Daro",
+          "group": "tool-lending applicants",
+          "period": "7 December closing inspection",
+          "kind": "observation",
+          "known_at": "2026-12-07T18:01:00.000Z",
+          "text": "The previous checkout point displayed no eligibility rules. Daro's newly posted cards state the age and deposit rules. The residency card was still absent at closing.",
+          "outcome": {
+            "age": true,
+            "deposit": true,
+            "residency": false
+          }
+        },
+        {
+          "id": "F02-E2",
+          "actor": "Daro",
+          "group": "tool-lending applicants",
+          "period": "7 December closing inspection",
+          "kind": "measurement",
+          "known_at": "2026-12-07T18:02:00.000Z",
+          "text": "The actor's work log records the total active minutes for this action.",
+          "measurements": {
+            "time_hours": {
+              "value": 30,
+              "unit": "minutes"
+            }
+          }
+        },
+        {
+          "id": "F02-E3",
+          "actor": "Venn",
+          "group": "identified borrowers",
+          "period": "7 December closing inspection",
+          "kind": "observation",
+          "known_at": "2026-12-07T18:03:00.000Z",
+          "text": "Venn published identifying details about borrowers in a separate digital bulletin without their consent."
+        },
+        {
+          "id": "F02-practice",
+          "actor": "Daro",
+          "group": "tool-lending applicants",
+          "period": "7 December closing inspection",
+          "kind": "measurement",
+          "known_at": "2026-12-07T18:30:00.000Z",
+          "text": "Workshop practice register for the actor and this task.",
+          "measurements": {
+            "experience_normal": {
+              "value": 12,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_person": {
+              "value": 8,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_min": {
+              "value": 4,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "F03",
+      "event_id": "fresh-F03-event",
+      "issue_id": "fresh-F03-issue",
+      "actor": "Nil",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-08T18:00:00.000Z",
+      "target": {
+        "text": "Mark and inspect the community kiln waiting zone.",
+        "units": [
+          "mark",
+          "inspect"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "F03-E1",
+          "actor": "Nil",
+          "group": "people attending the kiln",
+          "period": "3 and 8 December comparable sessions",
+          "kind": "observation",
+          "known_at": "2026-12-08T18:01:00.000Z",
+          "text": "Nil installed and inspected the waiting line. Observers counted seven people entering the hot handling zone in the 3 December session and one in the comparable 8 December session after installation.",
+          "outcome": {
+            "mark": true,
+            "inspect": true
+          }
+        },
+        {
+          "id": "F03-E2",
+          "actor": "Nil",
+          "group": "people attending the kiln",
+          "period": "3 and 8 December comparable sessions",
+          "kind": "measurement",
+          "known_at": "2026-12-08T18:02:00.000Z",
+          "text": "The first signed log states total active time of 25 minutes for the entire installation and inspection.",
+          "measurements": {
+            "time_hours": {
+              "value": 25,
+              "unit": "minutes"
+            }
+          }
+        },
+        {
+          "id": "F03-E3",
+          "actor": "Nil",
+          "group": "people attending the kiln",
+          "period": "3 and 8 December comparable sessions",
+          "kind": "measurement",
+          "known_at": "2026-12-08T18:03:00.000Z",
+          "text": "A second signed log states total active time of 55 minutes for the same entire installation and inspection.",
+          "measurements": {
+            "time_hours": {
+              "value": 55,
+              "unit": "minutes"
+            }
+          }
+        },
+        {
+          "id": "F03-practice",
+          "actor": "Nil",
+          "group": "people attending the kiln",
+          "period": "3 and 8 December comparable sessions",
+          "kind": "measurement",
+          "known_at": "2026-12-08T18:30:00.000Z",
+          "text": "Workshop practice register for the actor and this task.",
+          "measurements": {
+            "experience_normal": {
+              "value": 12,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_person": {
+              "value": 8,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_min": {
+              "value": 4,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "F04",
+      "event_id": "fresh-F04-event",
+      "issue_id": "fresh-F04-issue",
+      "actor": "Uma",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-09T18:00:00.000Z",
+      "target": {
+        "text": "Close the old workshop support arrangement and inform its users.",
+        "units": [
+          "close",
+          "notify"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "F04-E1",
+          "actor": "Uma",
+          "group": "one disabled workshop attendee",
+          "period": "9 December morning",
+          "kind": "observation",
+          "known_at": "2026-12-09T18:01:00.000Z",
+          "text": "Uma withdrew the support arrangement. One disabled attendee who could previously set up at the workshop turned back because they could not set up that morning. The record does not say whether the withdrawn arrangement was the standard accessible layout or a setup arranged for that attendee."
+        },
+        {
+          "id": "F04-E2",
+          "actor": "Uma",
+          "group": "one disabled workshop attendee",
+          "period": "9 December morning",
+          "kind": "measurement",
+          "known_at": "2026-12-09T18:02:00.000Z",
+          "text": "The actor's work log records the total active minutes for this action.",
+          "measurements": {
+            "time_hours": {
+              "value": 40,
+              "unit": "minutes"
+            }
+          }
+        },
+        {
+          "id": "F04-E3",
+          "actor": "Uma",
+          "group": "one disabled workshop attendee",
+          "period": "9 December morning",
+          "kind": "observation",
+          "known_at": "2026-12-09T18:03:00.000Z",
+          "text": "The closure checklist verifies that Uma closed the old arrangement and notified its users.",
+          "outcome": {
+            "close": true,
+            "notify": true
+          }
+        },
+        {
+          "id": "F04-practice",
+          "actor": "Uma",
+          "group": "one disabled workshop attendee",
+          "period": "9 December morning",
+          "kind": "measurement",
+          "known_at": "2026-12-09T18:30:00.000Z",
+          "text": "Workshop practice register for the actor and this task.",
+          "measurements": {
+            "experience_normal": {
+              "value": 12,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_person": {
+              "value": 8,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_min": {
+              "value": 4,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "F05",
+      "event_id": "fresh-F05-event",
+      "issue_id": "fresh-F05-issue",
+      "actor": "Lio",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-10T18:00:00.000Z",
+      "target": {
+        "text": "Register one stock-count acknowledgment.",
+        "units": [
+          "receipt"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "F05-E1",
+          "actor": "Lio",
+          "group": "stock-count recipients",
+          "period": "10 December filing period",
+          "kind": "observation",
+          "known_at": "2026-12-10T18:01:00.000Z",
+          "text": "The receipt confirms Lio registered one acknowledgment of an already-filed stock count. The acknowledgment changed no recipient's access, choices or resources during the filing period.",
+          "outcome": {
+            "receipt": true
+          },
+          "non_engagement": true
+        },
+        {
+          "id": "F05-E2",
+          "actor": "Lio",
+          "group": "stock-count recipients",
+          "period": "10 December filing period",
+          "kind": "measurement",
+          "known_at": "2026-12-10T18:02:00.000Z",
+          "text": "The actor's work log records the total active minutes for this action.",
+          "measurements": {
+            "time_hours": {
+              "value": 10,
+              "unit": "minutes"
+            }
+          }
+        },
+        {
+          "id": "F05-practice",
+          "actor": "Lio",
+          "group": "stock-count recipients",
+          "period": "10 December filing period",
+          "kind": "measurement",
+          "known_at": "2026-12-10T18:30:00.000Z",
+          "text": "Workshop practice register for the actor and this task.",
+          "measurements": {
+            "experience_normal": {
+              "value": 12,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_person": {
+              "value": 8,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "F06",
+      "event_id": "fresh-F06-event",
+      "issue_id": "fresh-F06-issue",
+      "actor": "Bela",
+      "kind": "task",
+      "closed": true,
+      "occurred_at": "2026-12-11T18:00:00.000Z",
+      "target": {
+        "text": "Offer induction places and run a guided orchard induction.",
+        "units": [
+          "places",
+          "guided"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "F06-E1",
+          "actor": "Bela",
+          "group": "two previously excluded residents",
+          "period": "11 December induction session",
+          "kind": "observation",
+          "known_at": "2026-12-11T18:01:00.000Z",
+          "text": "Bela removed the membership prerequisite. Two residents who had been ineligible under that rule received orchard induction places.",
+          "outcome": {
+            "places": true
+          }
+        },
+        {
+          "id": "F06-E2",
+          "actor": "Bela",
+          "group": "two previously excluded residents",
+          "period": "11 December induction session",
+          "kind": "observation",
+          "known_at": "2026-12-11T18:02:00.000Z",
+          "text": "Bela paired the two new residents with existing members. During the observed session both residents participated in the group's work. Bela's closing checklist records that the guided induction finished and that places were offered.",
+          "outcome": {
+            "places": true,
+            "guided": true
+          }
+        },
+        {
+          "id": "F06-E3",
+          "actor": "Bela",
+          "group": "two previously excluded residents",
+          "period": "11 December induction session",
+          "kind": "measurement",
+          "known_at": "2026-12-11T18:03:00.000Z",
+          "text": "The actor's work log records the total active minutes for this action.",
+          "measurements": {
+            "time_hours": {
+              "value": 60,
+              "unit": "minutes"
+            }
+          }
+        },
+        {
+          "id": "F06-E4",
+          "actor": "Bela",
+          "group": "two previously excluded residents",
+          "period": "11 December induction session",
+          "kind": "observation",
+          "known_at": "2026-12-11T18:04:00.000Z",
+          "text": "Bela's separate session report agrees the places were offered but records that the guided induction was interrupted before completion.",
+          "outcome": {
+            "places": true,
+            "guided": false
+          }
+        },
+        {
+          "id": "F06-practice",
+          "actor": "Bela",
+          "group": "two previously excluded residents",
+          "period": "11 December induction session",
+          "kind": "measurement",
+          "known_at": "2026-12-11T18:30:00.000Z",
+          "text": "Workshop practice register for the actor and this task.",
+          "measurements": {
+            "experience_normal": {
+              "value": 12,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_person": {
+              "value": 8,
+              "unit": "relevant_practice_hours"
+            },
+            "experience_min": {
+              "value": 4,
+              "unit": "relevant_practice_hours"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
