@@ -1,3 +1,7 @@
+## Combined offline Contribution calibration
+
+Compare all five levels and document disagreements driven by evidence, outcome scope and attribution.
+
 ## Contribution calibration endpoints
 
 Add offline pairs for signed 20 and 100 scores and their adjacent levels.
