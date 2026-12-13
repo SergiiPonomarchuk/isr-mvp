@@ -57,3 +57,90 @@ If the process exits after submitting, rerun the same apply command. It checks t
 ## Remaining 28 profiles
 
 The author verified the first 25 live updates. A fresh read of the other 28 found matching descriptions, unchanged timestamps, and absent taxonomy fields throughout. Select this disjoint group with --batch remaining28 for rehearsal, apply, verification, or rollback. It uses remaining28-journal.sqlite and the same pinned comparison. A successful author-run apply uses 56 document reads and 28 writes.
+
+## Two-profile evidence pilot
+
+Run python -B scripts/values_evidence_pilot.py for a local rehearsal. The free-tier execution switch --execute-free-tier permits one request each for 2991 and 7267. The shared rolling ledger counts both requests and retains each report privately in evidence_pilot_v1. Any unresolved item holds its profile while the other proceeds. The host validates verbatim quotation membership and records a vector only for complete scored reports. Semantic support requires subsequent review. Retain prior pilot candidates. No Firebase access.
+
+### Recovery after the first evidence request
+
+UID 2991 used 3,629 input and 1,224 output tokens. Coverage validation failed before the reply was retained. UID 7267 was unsent. Run python -B scripts/values_evidence_pilot.py --execute-free-tier --retry-2991 to authorize one replacement and the outstanding request. Both count against the shared quota. Parsed replies are saved privately before validation. The host marks omitted IDs needs_review and rejects duplicates, unknown IDs and invalid quotations. Treat review counts as including possible model omissions. Offline rehearsals covered 139 and 145 items respectively.
+
+### Evidence pilot results
+
+UID 2991 returned 11 scores and 128 unresolved items (4,237 tokens). UID 7267 returned 18 scores and 127 unresolved items (4,709 tokens). All 29 scores were 100. Both profiles remain held. These counts include potential omissions. Three calls including the lost response used 13,799 tokens. No importable vectors were produced.
+
+Offline replay restored the omitted middle of a unique sentence in 2991 item 10.2.1.a from the source. The original reply remains available for review. Only one ellipsis between unique verbatim fragments of at least 12 characters with a gap of at most 200 characters and no sentence-ending punctuation or line breaks is expanded. Quote matching alone cannot validate the score.
+
+### Revised evidence pilot
+
+Use python -B scripts/values_evidence_pilot.py --revised to rehearse. Add --execute-free-tier only for the two free requests. Use independent attempt IDs under evidence-pilot-v2/ and the private evidence_pilot_v2 table in the shared quota ledger. Require explicit unresolved IDs and one contiguous quotation per scored item. Indirect evidence requires an explanation. The proposed priority anchors are 0 explicit rejection, 25 low, 50 moderate, 75 high and 100 defining in a relevant trade-off. Compare coverage, direct and indirect counts, maximum-score frequency and quote relevance against the first pilot. Hold incomplete reports. No Firebase access.
+
+Offline rehearsal passed for 139 applicable items on 2991 and 145 on 7267. Zero provider requests during preparation.
+
+### Domain-by-domain comparison
+
+The revised whole-profile pilot returned 27 scores across 284 applicable items. Of these, 24 were 100. The comparison keeps the revised rubric, full narrative, model and item definitions and changes the request scope to one non-null domain. Use python -B scripts/values_domain_pilot.py for offline rehearsal. Add --execute-free-tier for at most 19 requests across restarts, nine for 2991 and ten for 7267. The shared ledger reserves each domain separately and stores parsed replies before validation. Invalid replies stop execution for offline diagnosis. Explicit needs_review entries allow the next domain to proceed. A complete resolved profile is required for a vector. Compare scored coverage, maximum scores and evidence quality against both earlier reports. No Firebase access.
+
+Rehearsed 139 and 145 applicable items on pinned sources. Zero provider requests during preparation.
+
+### Domain pilot results
+
+All 19 free requests completed using 40,545 tokens (18,444 for 2991 and 22,101 for 7267). Six replies were reused on restart. The runner now holds a profile after an invalid domain and continues collecting remaining domains. Both profiles are held. No Firebase access.
+
+Across 284 positions, 145 were explicitly unresolved and four more failed quotation matching. Offline item-level inspection found 51 matching quotations for 2991 and 84 for 7267. Of these 135, 71 were tagged direct and 64 indirect, with 46 maximum scores. These counts include individually matching entries from three rejected domains. Semantic review still matters. UID 7267 item 1.4.1.c received zero without explicit rejection. Item 1.4.2.b quoted the taxonomy label. UID 2991 item 2.2.2.a remained unresolved.
+
+### Thirty-profile coverage experiment
+
+The author approved explicit item nulls for insufficient evidence and a bounded offline study with free-tier generation. The protocol and pilot distinguish invalid assessments from explicit insufficiency. Keep previous import gates for legacy files without provenance. No live writes or Contribution formula changes.
+
+Select 30 additional profiles from the pinned structural-pass pool, excluding the six earlier profiles. Use three grounding bands and ten strata per band ordered by heading markers and narrative length, seed 114. The plan contains 284 domain requests for 4,191 applicable slots. Run python -B scripts/values_coverage30.py for the rehearsal. The --execute-free-tier flag uses the existing shared ledger and saves parsed replies before validation. Uncertain reservations require investigation.
+
+Run python -B scripts/analyze_values_coverage.py after completion. Use equal weights and the existing 145-item aggregation and shared cosine without contextual or historical adjustments. Sample 500 subsets per public size with seed 114, once for the full group. Exclude the two cases without effects. Report structural passes separately from diagnostic samples that retain individual valid entries from held profiles. Only the former can proceed to semantic review. No diagnostic result is an import authorization.
+
+### Coverage results, 2026-12-13
+
+The ledger recorded 286 attempts, including one HTTP 503 and one HTTP 400 for UID 586 domain 5. The successful recovery brought the total to 284 saved replies and 599,512 reported tokens. Failed HTTP requests supplied no usage. The pinned run reserves 284 initial calls and at most 16 extra attempts within the approved 300. A saved reply is replayed locally. An unresolved reservation stops the run.
+
+259 domains passed. Of the other 25, 23 failed quotation matching, one failed domain coverage and one failed ID validation. Fourteen profiles passed every structural check, with 733 scored positions and 128 distinct known items. The other 16 are held for validation failures, independent of the original deferred group. Semantic review is still required. No imports were performed.
+
+| Public size | Mean known items, passing profiles only | No shared item, passing only | Mean known items, exploratory | No shared item, exploratory |
+|---|---:|---:|---:|---:|
+| 2 | 74.6 | 66.8% | 77.6 | 68.5% |
+| 5 | 104.9 | 44.9% | 107.2 | 46.9% |
+| 10 | 122.7 | 18.2% | 124.2 | 28.3% |
+| 20 | unavailable | unavailable | 134.1 | 5.3% |
+| 30 | unavailable | unavailable | 138 | 0% |
+
+The exploratory sample included 1,636 individually validated numeric entries. At size 30 nine benchmark actions shared one item and H6 shared two. H6 ranged from -1 to +1 across exploratory pairs and from -0.286 to -0.055 at size 20. The full sample H6 alignment was -0.158. Six actions use 1.1.2.a, which only two profiles supplied. The ten actions use just four distinct item IDs. The measured missing-overlap rates depend heavily on those fixtures. Single-item alignment remains sign-only for nonzero operands. Preserve the approved formula and measure wider action coverage before relying on those scores.
+
+### Offline recovery and remaining volume
+
+Run python -B scripts/analyze_values_coverage.py --recover to reproduce the source-bound reconstruction without writing to the quota ledger. Six unique case-insensitive matches restore original capitalization and four use the existing bounded same-sentence ellipsis rule. Four profiles newly pass structural checks (4457, 4141, 4664, 1707). The resulting 18 still require semantic review. The other 12 profiles have 15 failed domains. Thirteen domains have invalid quotations. UID 4349 lacks 1.2.1.a and UID 4330 repeats 2.1.1.b. No score or missing ID was inferred.
+
+Excluding all 36 sampled UIDs from the 2,558 structural passes leaves 2,522 profiles with 23,907 non-null domains. At the observed 599,512 tokens per 284 replies, estimate 50.47 million tokens before retries or rework. At the configured 500-request rolling allowance, 48 full or partial allowance windows are needed at minimum. This is a capacity projection for this pool only. No additional model quota was assumed or spent.
+
+### Matched Flash-Lite comparison
+
+Run python -B scripts/values_matched_compare.py --report for read-only replay. Selected positions 3 and 8 within each of the original three grounding bands before inspecting results. Each configuration covers the same 831 applicable positions for UIDs 5418, 497, 4457, 586, 4075 and 2545. Reuse the pinned 3.1 raw replies. Alternate configuration order across profiles and keep narrative, schema, rubric and temperature fixed. Group consecutive non-null domains in threes, splitting a final four into two pairs. No quote repairs in this comparison.
+
+| Model and domains per request | Successful replies | Valid replies | Tokens reported | Scores with matching quotes | Scores in valid replies | Profiles passing all checks |
+|---|---:|---:|---:|---:|---:|---:|
+| 3.1 single | 57 | 51 | 124,211 | 341 | 314 | 4/6 |
+| 3.5 single | 57 | 49 | 115,511 | 217 | 178 | 2/6 |
+| 3.5 grouped | 22 | 17 | 64,915 | 169 | 128 | 3/6 |
+
+New dispatch used the confirmed free project with gemini-3.5-flash-lite. 84 attempts included five HTTP 503 errors and 180,426 tokens reported for 79 successful replies. One recovery request followed two confirmed 503 responses. No paid fallback. The 3.1 baseline required zero new calls. Seven single-domain 3.5 replies and five grouped replies failed quote checks. One single-domain reply failed coverage.
+
+Individually validated entries include those from failed replies. Direct / inferred counts were 228 / 113, 173 / 44 and 150 / 19 respectively. The two single-domain runs shared 200 scored positions with mean absolute difference 8.95. The 3.5 modes shared 142 with difference 7.39. The 3.1 single-domain baseline supplied the most matched quotations for every profile. Matching text alone cannot establish semantic validity. Keep this as a six-profile diagnostic before selecting a bulk process.
+
+### Paired Gemini 3.1 Flash-Lite comparison
+
+Replay with python -B scripts/values_matched_compare.py --paired-31 --report. The six pinned profiles supplied 57 non-null domains. Pair consecutive applicable domains per profile. UID 497 had a trailing six-item domain whose saved single-domain response was reused in both totals. All 28 new free requests completed with no retries and 79,256 reported tokens. No Firebase access.
+
+| Configuration | Requests including reused | Tokens including reused | Quote-matched scores | Scores in fully valid replies | Passing profiles |
+|---|---:|---:|---:|---:|---:|
+| Single | 57 | 124,211 | 341 | 314 | 4/6 |
+| Paired | 29 | 81,224 | 272 | 237 | 4/6 |
+
+On the 825 positions that actually changed request shape, 338 versus 269 scores matched quotes and 311 versus 234 passed whole-response validation. The 247 shared scores differed by seven points on average in absolute terms. Two new replies failed quotation validation and one failed ID validation. The paired configuration passed UID 497 and lost UID 586. Both held 4457. For 2,522 remaining profiles pairing would require 12,422 initial requests versus 23,907. Retain single-domain scoring for coverage pending semantic review. This small comparison measures quotation matching and completeness, not calibrated accuracy.

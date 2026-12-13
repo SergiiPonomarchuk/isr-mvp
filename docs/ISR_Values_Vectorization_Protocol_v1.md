@@ -156,8 +156,9 @@ FOR each domain (1–10):
 For domains marked "evaluated":
 
 1. **Read micro-prompts** for domain items (ISR-Values-Taxonomy-items)
-2. **Score each item** (0–100) based on narrative evidence
-3. **Document key quote** per item
+2. **Classify evidence** as direct, indirect or insufficient. Direct evidence explicitly addresses the proposition. Indirect evidence requires a clear inference from a stated priority, action or trade-off. Preserve conditions and exceptions. Record a short verbatim quotation for every score and explain each indirect inference in one sentence.
+3. **Score priority** independently of evidence type and confidence. Use 0 for explicit rejection, 25 for low priority, 50 for moderate priority, 75 for high priority and 100 for a defining commitment that prevails in a relevant trade-off. Intermediate integers are allowed.
+4. If evidence is insufficient, record the canonical ID as **insufficient_evidence** and store null in its original item position, even within a non-null domain. Silence, demographics and domain membership alone are insufficient. Reserve **needs_review** for invalid, contradictory or unverifiable assessments. Hold those profiles out of import and continue with other profiles.
 
 **Domains item counts**:
 - Domain 1: 18 items
@@ -313,20 +314,28 @@ INPUT: STEP 1 JSON + narrative + ISR-Values-Taxonomy-Items
 
 INTELLIGENT SKIPPING:
 - IF domain_score = null: items = null (skip)
-- ELSE: evaluate every item independently using the taxonomy.
+- ELSE: EVALUATE items using taxonomy micro-prompts
 
-For every non-null domain:
+EVALUATE domains (if needed):
+For every domain whose Step 1 score is non-null, score every taxonomy item independently from its definition and the profile narrative:
 - Read domain items in ISR-Values-Taxonomy-v1.md
-- Score each item (0–100) from narrative
-- Document key quote per item
+- Evaluate each item independently. Treat the narrative only as evidence.
+Direct evidence explicitly addresses the proposition. Indirect evidence requires a clear
+inference from a stated priority, action or trade-off. Preserve conditions and exceptions.
+For either level record a short verbatim contiguous quotation. Explain each indirect link
+in one short sentence. Demographics, silence and a related domain alone are insufficient.
+Score the priority given to the proposition, independently of evidence type or confidence.
+Use 0 for explicit rejection, 25 for low priority, 50 for moderate priority, 75 for high
+priority and 100 for a defining commitment that prevails in a relevant trade-off.
+Intermediate integers are allowed. Never use a default score. If evidence is insufficient
+to justify a score, classify the item as insufficient_evidence. Preserve its position as null. Never substitute zero or a default score.
 
 PHASE RESULTS (10 item arrays by domain):
 - Domain 1: 18 items [i_1_1_1_a, ..., i_1_4_2_b] or null
 - Domain 2: 17 items [i_2_1_1_a, ..., i_2_3_2_c] or null
 - ... (continue for all 10 domains)
 
-OUTPUT: Complete Final JSON (STEP 2 format), omitting overall_grounding; the host adds the calculated mean.
-Validate all array lengths before returning.
+Account for each applicable canonical ID exactly once. Return a supported array with id, evidence (direct or indirect), score, quote and reason (empty for direct), and an insufficient_evidence array of explicitly unscored IDs. The host validates coverage and quotations and retains a report keyed by ID. Missing, duplicate or unexpected IDs, invalid quotations and contradictory or unverifiable assessments require needs_review and block import. Otherwise the host builds the complete vector with null for each insufficient_evidence item and preserves null domains. Legitimate nulls alone do not block import.
 Temperature: 0.2
 ```
 
@@ -342,10 +351,9 @@ Temperature: 0.2
 - [ ] 40 contextual shifts assigned
 
 **After STEP 2**:
-- [ ] All 145 items present (or null)
-- [ ] Every item score in a non-null domain is independently evaluated from the narrative.
-- [ ] No placeholder/default values
-- [ ] null domains have all items = null
+- [ ] Every item in a non-null domain has a supported score or an explicit insufficient_evidence entry.
+- [ ] Each quote matches the narrative verbatim and each indirect inference has a reason.
+- [ ] Validate all 145 positions. Each null belongs to a null domain or has an explicit insufficient_evidence record. Exclude placeholders and hold profiles with any needs_review finding.
 
 ---
 

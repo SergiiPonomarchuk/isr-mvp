@@ -1,3 +1,43 @@
+## Paired Gemini 3.1 comparison
+
+Compare paired domains across the six pinned profiles and reuse the single remaining control without resending it.
+
+## Matched Flash-Lite comparison and action examples
+
+Compare 831 applicable positions across three configurations and draft four evidence-linked synthetic actions for review.
+
+## Offline quote recovery and action sensitivity
+
+Reconstruct ten uniquely supported excerpts in memory and compare ten four-item probes against the approved benchmark on identical simulated publics.
+
+## Individual item nulls and public coverage
+
+Document explicit insufficient evidence, keep invalid reports on hold and compare alignment across simulated publics of up to 30 profiles.
+
+## Domain pilot recovery and results
+
+Continue collecting domains after a quotation failure and withhold incomplete profiles. Record the 19-request comparison.
+
+## Domain-by-domain evidence pilot
+
+Compare the same two profiles using 19 separately reserved requests and validate each domain before assembling a report.
+
+## Revised two-profile evidence pilot
+
+Distinguish direct and inferred evidence, require explicit unresolved IDs and retain both pilot versions separately.
+
+## Evidence pilot results
+
+The evidence pilot restored one uniquely located sentence from a saved reply and held both profiles for review.
+
+## Recover the Step 2 evidence pilot
+
+Save parsed replies before validation and flag every omitted item for review. Retain the first reservation when replacing the lost reply.
+
+## Two-profile Step 2 evidence pilot
+
+Validate quotes and retain incomplete reports for review before producing a vector.
+
 ## Prepare the remaining 28 Values profiles
 
 Select the remaining profiles from the pinned comparison and keep a separate recovery journal for this batch.
@@ -253,12 +293,12 @@ Automatic final-task closure with continuing member comments/reactions and Compl
 
 ## 2026-11-30 - E1 actual SDK parity and recovery-proof gap
 
-## 2026-11-30 — Contribution E1 recovery proof completed
+## 2026-11-30 ï¿½ Contribution E1 recovery proof completed
 
 - One explicitly approved additional emulator case proves parent-forced shutdown, same-deadline/counter resume from stored cursor 4, and independent 360/72 read-back parity. Retain all original attempts and evidence.
 - Original global caps respected; all ports closed; E1 SDK-only acceptance complete. Application scores, production, providers, UI and rules remain unchanged.
 
-## 2026-11-30 — Approved E1 forced-shutdown proof preparation
+## 2026-11-30 ï¿½ Approved E1 forced-shutdown proof preparation
 
 - Add one explicitly approved parent-kill verification case with hash-bound completed-session carry; retain all old charges, cases, paths and deadlines under the unchanged global limits.
 - Preflight the fresh seed and same-deadline recovery before launch; require successful parent termination and actual stored cursor 4 on resume. No additional emulator case executed at this checkpoint.
@@ -526,11 +566,11 @@ Author confirmed both interpretation rules. Prompt v5 respects explicit narrowin
 
 Completed all 14 pinned case outcomes, preserving two source-verified v3 cases and running 12 v4 reviews. Ten pass, three clarification and one not_consistent; repeated clarification and unsupported public-policy-only reasoning remain unresolved. Nineteen cumulative reviews, 13 embedding texts, US$0.296917 reserved under original limits. No more calls, live writes or deployment; report specs/tasks/M3-aligned-pilot-report.md. All passes are single-reference; no multi-reference/full-population acceptance claimed.
 
-## 2026-11-17 — Grounding prompt v3 and two actual pilot passes
+## 2026-11-17 ï¿½ Grounding prompt v3 and two actual pilot passes
 
 Author-approved input quotation clarification passed the lock/pothole cases. Playground response was rejected for neighborhood versus street_segment reference scope. Seven cumulative reviews, three embedding texts, US$0.098801 reserved; no further call or live write. Completed free prompt/validator contract audit and prepared bounded alignment/completion proposal; see specs/tasks/M3-grounding-pilot-report.md. Models, math and validation unchanged.
 
-## 2026-11-17 — Approved technical continuation and grounded-output stop
+## 2026-11-17 ï¿½ Approved technical continuation and grounded-output stop
 
 Added cumulative 20-attempt continuation preserving all prior reservations and receipts. Diagnosed provider schema state complexity, simplified provider-only constraints while retaining strict validation, and obtained model output. The model copied a reference title as an aspect; strict input grounding rejected it. Four cumulative reviews, zero embeddings, US$0.055576 reserved. No further semantic prompt work or provider request; concrete next proposal in specs/tasks/M3-technical-continuation-report.md. No production/deployment/scoring changes.
 
