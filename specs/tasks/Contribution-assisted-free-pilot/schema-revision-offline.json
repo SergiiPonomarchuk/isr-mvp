@@ -1,0 +1,130 @@
+{
+  "version": "assisted-free-pilot-schema-revision-check-1",
+  "revision_pin": "847f8801cf6b0e2c8d6621e6a6f88b8d1f3869b96e449041b7b57e7d0ac2fef2",
+  "execution_approved": false,
+  "provider_requests": 0,
+  "provider_tokens": 0,
+  "provider_cost_usd": 0,
+  "comparisons": [
+    {
+      "case": "P01",
+      "removed_enum_sites": 13,
+      "old_bytes": 16892,
+      "revised_bytes": 15904,
+      "binding_unchanged": true,
+      "old_response_rejection": "exclusive_non_engagement",
+      "mock_status": "draft",
+      "mock_effects": [
+        {
+          "items": [
+            "3.1.1.a"
+          ],
+          "sign": 1
+        }
+      ],
+      "mock_flags": [],
+      "review_required": true
+    },
+    {
+      "case": "P02",
+      "removed_enum_sites": 13,
+      "old_bytes": 17249,
+      "revised_bytes": 16261,
+      "binding_unchanged": true,
+      "old_response_rejection": "taxonomy_item",
+      "mock_status": "draft",
+      "mock_effects": [
+        {
+          "items": [
+            "7.1.1.a"
+          ],
+          "sign": 1
+        }
+      ],
+      "mock_flags": [],
+      "review_required": true
+    },
+    {
+      "case": "P03",
+      "removed_enum_sites": 13,
+      "old_bytes": 16736,
+      "revised_bytes": 15748,
+      "binding_unchanged": true,
+      "old_response_rejection": "references",
+      "mock_status": "needs_evidence",
+      "mock_effects": [],
+      "mock_flags": [
+        "missing:time_hours",
+        "question:time_hours",
+        "review:non_engagement"
+      ],
+      "review_required": true
+    },
+    {
+      "case": "P04",
+      "removed_enum_sites": 13,
+      "old_bytes": 16946,
+      "revised_bytes": 15958,
+      "binding_unchanged": true,
+      "old_response_rejection": "exclusive_non_engagement",
+      "mock_status": "needs_evidence",
+      "mock_effects": [
+        {
+          "items": [
+            "1.4.2.a",
+            "1.4.2.b"
+          ],
+          "sign": -1
+        }
+      ],
+      "mock_flags": [
+        "mapping:effect-1"
+      ],
+      "review_required": true
+    },
+    {
+      "case": "P05",
+      "removed_enum_sites": 13,
+      "old_bytes": 17225,
+      "revised_bytes": 16237,
+      "binding_unchanged": true,
+      "old_response_rejection": "exclusive_non_engagement",
+      "mock_status": "draft",
+      "mock_effects": [
+        {
+          "items": [
+            "1.1.2.a"
+          ],
+          "sign": 1
+        },
+        {
+          "items": [
+            "10.1.1.a"
+          ],
+          "sign": -1
+        }
+      ],
+      "mock_flags": [],
+      "review_required": true
+    },
+    {
+      "case": "P06",
+      "removed_enum_sites": 13,
+      "old_bytes": 17402,
+      "revised_bytes": 16414,
+      "binding_unchanged": true,
+      "old_response_rejection": "taxonomy_item",
+      "mock_status": "draft",
+      "mock_effects": [
+        {
+          "items": [
+            "1.4.2.a"
+          ],
+          "sign": 1
+        }
+      ],
+      "mock_flags": [],
+      "review_required": true
+    }
+  ]
+}
