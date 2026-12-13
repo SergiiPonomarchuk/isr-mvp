@@ -1,0 +1,116 @@
+{
+  "version": "assisted-free-pilot-results-1",
+  "manifest_pin": "9e48f54697687b8621736c4e452255261873a3b7b66980a617b1c6f7fbacf285",
+  "approved_requests": 6,
+  "attempts": [
+    {
+      "case": "P01",
+      "request_sha256": "c45709b0dd6b7747ca721a9d82fd7ebf5e46fe9d843c8f2606e0360be118ab1e",
+      "started": "2026-12-13T21:10:22+00:00",
+      "ended": "2026-12-13T21:10:25+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 3534,
+        "candidatesTokenCount": 910,
+        "totalTokenCount": 4444
+      },
+      "worksheet_error": "exclusive_non_engagement",
+      "non_binding_string_count": 12,
+      "candidate_text": "{\n  \"request_hash\": \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\",\n  \"effects\": [\n    {\n      \"id\": \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\",\n      \"actor\": \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\",\n      \"group\": \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\",\n      \"comparator\": \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\",\n      \"period\": \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\",\n      \"candidates\": [\n        \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\",\n      \"refs\": [\n        \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\"\n      ],\n      \"question\": null\n    }\n  ],\n  \"questions\": [\n    {\n      \"key\": \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\",\n      \"prompt\": \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\"\n    }\n  ],\n  \"non_engagement\": {\n    \"reason\": \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\",\n    \"refs\": [\n      \"cfad20a09cf5ea951c23807f94abb9554002a58a0575204f4328e5e9987ff1b7\"\n    ]\n  }\n}"
+    },
+    {
+      "case": "P02",
+      "request_sha256": "526e0db0b03732b0c9e67686d1db29ca98dda81dd26bddf6edf1f4655d26bdaa",
+      "started": "2026-12-13T21:10:45+00:00",
+      "ended": "2026-12-13T21:10:48+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 3609,
+        "candidatesTokenCount": 752,
+        "totalTokenCount": 4361
+      },
+      "worksheet_error": "taxonomy_item",
+      "non_binding_string_count": 10,
+      "candidate_text": "{\n  \"request_hash\": \"04d2a68bfdd0b7534a87bc034a0f618e1c7c7fde1626ff2473ded1f586ecea22\",\n  \"effects\": [\n    {\n      \"id\": \"04d2a68bfdd0b7534a87bc034a0f618e1c7c7fde1626ff2473ded1f586ecea22\",\n      \"actor\": \"04d2a68bfdd0b7534a87bc034a0f618e1c7c7fde1626ff2473ded1f586ecea22\",\n      \"group\": \"04d2a68bfdd0b7534a87bc034a0f618e1c7c7fde1626ff2473ded1f586ecea22\",\n      \"comparator\": \"04d2a68bfdd0b7534a87bc034a0f618e1c7c7fde1626ff2473ded1f586ecea22\",\n      \"period\": \"04d2a68bfdd0b7534a87bc034a0f618e1c7c7fde1626ff2473ded1f586ecea22\",\n      \"candidates\": [\n        \"04d2a68bfdd0b7534a87bc034a0f618e1c7c7fde1626ff2473ded1f586ecea22\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"04d2a68bfdd0b7534a87bc034a0f618e1c7c7fde1626ff2473ded1f586ecea22\",\n      \"refs\": [\n        \"04d2a68bfdd0b7534a87bc034a0f618e1c7c7fde1626ff2473ded1f586ecea22\"\n      ],\n      \"question\": null\n    }\n  ],\n  \"questions\": [\n    {\n      \"key\": \"04d2a68bfdd0b7534a87bc034a0f618e1c7c7fde1626ff2473ded1f586ecea22\",\n      \"prompt\": \"04d2a68bfdd0b7534a87bc034a0f618e1c7c7fde1626ff2473ded1f586ecea22\"\n    }\n  ],\n  \"non_engagement\": null\n}"
+    },
+    {
+      "case": "P03",
+      "request_sha256": "5a5910986892e168865989e8f609ada71a100202a89bd63589b95d5a4691850e",
+      "started": "2026-12-13T21:11:08+00:00",
+      "ended": "2026-12-13T21:11:11+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 3501,
+        "candidatesTokenCount": 226,
+        "totalTokenCount": 3727
+      },
+      "worksheet_error": "references",
+      "non_binding_string_count": 2,
+      "candidate_text": "{\n  \"request_hash\": \"740d541a946bb83ce451973ba244af5cf6bdc1a21c2af0b9941a9672e0253890\",\n  \"effects\": [],\n  \"questions\": [],\n  \"non_engagement\": {\n    \"reason\": \"740d541a946bb83ce451973ba244af5cf6bdc1a21c2af0b9941a9672e0253890\",\n    \"refs\": [\n      \"740d541a946bb83ce451973ba244af5cf6bdc1a21c2af0b9941a9672e0253890\"\n    ]\n  }\n}"
+    },
+    {
+      "case": "P04",
+      "request_sha256": "606948884e58bee93f46b911f016e625aa0d3078ef16eddf5f7ce9333bccc3c0",
+      "started": "2026-12-13T21:11:31+00:00",
+      "ended": "2026-12-13T21:11:33+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 3543,
+        "candidatesTokenCount": 940,
+        "totalTokenCount": 4483
+      },
+      "worksheet_error": "exclusive_non_engagement",
+      "non_binding_string_count": 13,
+      "candidate_text": "{\n  \"request_hash\": \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\",\n  \"effects\": [\n    {\n      \"id\": \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\",\n      \"actor\": \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\",\n      \"group\": \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\",\n      \"comparator\": \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\",\n      \"period\": \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\",\n      \"candidates\": [\n        \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\"\n      ],\n      \"direction\": -1,\n      \"statement\": \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\",\n      \"refs\": [\n        \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\"\n      ],\n      \"question\": \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\"\n    }\n  ],\n  \"questions\": [\n    {\n      \"key\": \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\",\n      \"prompt\": \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\"\n    }\n  ],\n  \"non_engagement\": {\n    \"reason\": \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\",\n    \"refs\": [\n      \"e6cfae38522a0585c59b5fcf444c5ac575e7acb1869baa2211959bad435cb965\"\n    ]\n  }\n}"
+    },
+    {
+      "case": "P05",
+      "request_sha256": "30cbe33b4f7772c55692250cb522dab865bae8fe2cba762063b6447cc12510b0",
+      "started": "2026-12-13T21:11:53+00:00",
+      "ended": "2026-12-13T21:11:56+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 3614,
+        "candidatesTokenCount": 940,
+        "totalTokenCount": 4554
+      },
+      "worksheet_error": "exclusive_non_engagement",
+      "non_binding_string_count": 13,
+      "candidate_text": "{\n  \"request_hash\": \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\",\n  \"effects\": [\n    {\n      \"id\": \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\",\n      \"actor\": \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\",\n      \"group\": \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\",\n      \"comparator\": \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\",\n      \"period\": \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\",\n      \"candidates\": [\n        \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\",\n      \"refs\": [\n        \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\"\n      ],\n      \"question\": \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\"\n    }\n  ],\n  \"questions\": [\n    {\n      \"key\": \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\",\n      \"prompt\": \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\"\n    }\n  ],\n  \"non_engagement\": {\n    \"reason\": \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\",\n    \"refs\": [\n      \"e126c53a92f3bedb20f90af9eedafb61460c95962829875ed9b006513adf348e\"\n    ]\n  }\n}"
+    },
+    {
+      "case": "P06",
+      "request_sha256": "3e08c1782aece7de5a1597746069871c1ffa3565b3248e5f807ec3b2c16fc8a3",
+      "started": "2026-12-13T21:12:16+00:00",
+      "ended": "2026-12-13T21:12:19+00:00",
+      "http_status": 200,
+      "model": "gemini-3.1-flash-lite",
+      "finish_reason": "STOP",
+      "usage": {
+        "promptTokenCount": 3638,
+        "candidatesTokenCount": 751,
+        "totalTokenCount": 4389
+      },
+      "worksheet_error": "taxonomy_item",
+      "non_binding_string_count": 10,
+      "candidate_text": "{\n  \"request_hash\": \"41ede17b79dc797efb0d0ae1e996c79a7c8a39bb4cfc41f46f958b07dfe003d9\",\n  \"effects\": [\n    {\n      \"id\": \"41ede17b79dc797efb0d0ae1e996c79a7c8a39bb4cfc41f46f958b07dfe003d9\",\n      \"actor\": \"41ede17b79dc797efb0d0ae1e996c79a7c8a39bb4cfc41f46f958b07dfe003d9\",\n      \"group\": \"41ede17b79dc797efb0d0ae1e996c79a7c8a39bb4cfc41f46f958b07dfe003d9\",\n      \"comparator\": \"41ede17b79dc797efb0d0ae1e996c79a7c8a39bb4cfc41f46f958b07dfe003d9\",\n      \"period\": \"41ede17b79dc797efb0d0ae1e996c79a7c8a39bb4cfc41f46f958b07dfe003d9\",\n      \"candidates\": [\n        \"41ede17b79dc797efb0d0ae1e996c79a7c8a39bb4cfc41f46f958b07dfe003d9\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"41ede17b79dc797efb0d0ae1e996c79a7c8a39bb4cfc41f46f958b07dfe003d9\",\n      \"refs\": [\n        \"41ede17b79dc797efb0d0ae1e996c79a7c8a39bb4cfc41f46f958b07dfe003d9\"\n      ],\n      \"question\": null\n    }\n  ],\n  \"questions\": [\n    {\n      \"key\": \"41ede17b79dc797efb0d0ae1e996c79a7c8a39bb4cfc41f46f958b07dfe003d9\",\n      \"prompt\": \"41ede17b79dc797efb0d0ae1e996c79a7c8a39bb4cfc41f46f958b07dfe003d9\"\n    }\n  ],\n  \"non_engagement\": null\n}"
+    }
+  ],
+  "totals": {
+    "promptTokenCount": 21439,
+    "candidatesTokenCount": 4519,
+    "totalTokenCount": 25958
+  },
+  "valid_worksheets": 0,
+  "cost_usd": 0
+}

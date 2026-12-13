@@ -1,0 +1,83 @@
+"""Mocked one-shot transport controls, with no network."""
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import sqlite3
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import run_contribution_free_pilot as R
+from contribution_trial_request import encode
+
+
+def proof():
+    return dict(project="test-project", project_number="123", tier="Free", billing_enabled=False,
+                remaining_rpd=6, available_rpm=15, available_tpm=250000,
+                checked_at=R.now(), source="cloud_current_usage", manifest_pin=R.Pilot.MANIFEST_PIN)
+
+
+class FreePilotTransportTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.labels, cls.bodies, cls.manifest = R.Pilot.prepare()
+
+    def test_billing_and_quota_block_before_first_attempt(self):
+        for patch in (dict(billing_enabled=True), dict(tier="Paid"), dict(remaining_rpd=5),
+                      dict(available_rpm=1), dict(available_tpm=1000),
+                      dict(checked_at=(datetime.now(timezone.utc)-timedelta(minutes=6)).isoformat())):
+            with self.subTest(patch=patch), sqlite3.connect(":memory:") as db:
+                with self.assertRaises(ValueError):
+                    R.run(db, self.labels, self.bodies, self.manifest, dict(proof(), **patch),
+                          "fake_test_credential", send=lambda *_: self.fail("transport called"))
+
+    def test_success_and_reservations(self):
+        keys = list(self.bodies)
+        sends, delays = [], []
+        with sqlite3.connect(":memory:") as db:
+            def transport(body, key):
+                case = keys[len(sends)]
+                self.assertEqual(body, self.bodies[case]["body"])
+                self.assertEqual(db.execute("select state from attempts where case_id=?", (case,)).fetchone()[0],
+                                 "reserved")
+                sends.append(case)
+                worksheet = dict(request_hash=self.bodies[case]["binding"], effects=[],
+                                 questions=[], non_engagement=None)
+                reply = dict(modelVersion=R.Pilot.MODEL, usageMetadata=dict(promptTokenCount=500,
+                             candidatesTokenCount=50,totalTokenCount=550),
+                             candidates=[dict(finishReason="STOP", content=dict(parts=[dict(text=encode(worksheet).decode())]))])
+                return 200, encode(reply)
+            R.run(db, self.labels, self.bodies, self.manifest, proof(), "fake_test_credential",
+                  send=transport, delay=delays.append)
+            self.assertEqual(sends, keys)
+            self.assertEqual(delays, [20] * 5)
+            self.assertEqual(db.execute("select distinct state from attempts").fetchall(), [("worksheet",)])
+
+    def test_no_retry_after_http_failure_or_uncertain_send(self):
+        for status in (400, 403, 429, 503, None):
+            with self.subTest(status=status), sqlite3.connect(":memory:") as db:
+                sends = []
+                def transport(body, key):
+                    sends.append(body)
+                    if status is None:
+                        raise TimeoutError()
+                    return status, None
+                with self.assertRaises(R.StopPilot):
+                    R.run(db, self.labels, self.bodies, self.manifest, proof(), "fake_test_credential",
+                          send=transport, delay=lambda _: self.fail("should stop"))
+                self.assertEqual(len(sends), 1)
+                self.assertEqual(dict(db.execute("select state,count(*) from attempts group by state")),
+                                 {"stopped":1, "unrun":5})
+
+    def test_wrong_model_cannot_continue(self):
+        reply = dict(modelVersion="gemini-other")
+        with sqlite3.connect(":memory:") as db:
+            with self.assertRaises(R.StopPilot):
+                R.run(db, self.labels, self.bodies, self.manifest, proof(), "fake_test_credential",
+                      send=lambda *_:(200,encode(reply)), delay=lambda _: self.fail("should stop"))
+            self.assertEqual(dict(db.execute("select state,count(*) from attempts group by state")),
+                             {"stopped":1, "unrun":5})
+
+
+if __name__ == "__main__":
+    unittest.main()

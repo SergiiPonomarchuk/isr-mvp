@@ -1,3 +1,7 @@
+## Record six-request free-tier Contribution pilot results
+
+Preserve all first responses and the one-shot transport. All six worksheets failed local validation with repeated binding text.
+
 ## Prepare a six-request free-tier Contribution pilot
 
 Pin six fresh synthetic worksheet cases, the request bodies and the withheld human-review criteria.
