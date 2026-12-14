@@ -60,3 +60,8 @@ Use these arguments for the command inside the dedicated emulator lifetime. The 
     python -B scripts/rehearse_d2_sandbox_history.py --backup 'A:/ISR/mvp/dbbackup/d1-20261114-123138' --project demo-isr-sandbox --firestore-host 127.0.0.1:8089 --report sandbox-history-receipt.json
 
 If any step stops, the partially populated sandbox is evidence of that attempt and is ineligible for a create-only restart. Startup verifies the next instance is empty. Normal-mode data and credentials are outside the rehearsal. This is a disposable verification run and does not create a deployed or automatically populated sandbox.
+
+## Rehearsal result
+
+- 2026-12-14. [PR145](https://github.com/SergiiPonomarchuk/isr-mvp/pull/145) merged. The fresh sandbox emulator created and read back all **24,953** documents in **543** batches, including the 9,150 profiles and 9,150 profile vector documents. Every typed read-back digest matched. The [aggregate receipt](D2-sandbox-history-rehearsal.json) matches the pinned preflight collection by collection. The normal project was outside the connection path. All rehearsal ports closed.
+- Verification covered six focused sandbox tests. The full Python suite ran 418 tests with four skips. The local Node suite reported 469 passing, seven skipped and six known E1 checkpoint failures.

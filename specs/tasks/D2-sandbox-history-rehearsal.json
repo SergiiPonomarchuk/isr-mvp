@@ -1,0 +1,26 @@
+{
+  "binary_create_batches": 543,
+  "created_documents": 24953,
+  "document_create_precondition": "exists=false",
+  "empty_target_verified": true,
+  "normal_project_connections": 0,
+  "read_back_documents": 24953,
+  "source_manifest_sha256": "54e566bd90c8070a5769ad82dec8d931fa33e6f065846796b0d417b50daef4a9",
+  "target": {
+    "database": "(default)",
+    "host": "127.0.0.1:8089",
+    "project": "demo-isr-sandbox"
+  },
+  "verified_by_collection": {
+    "actions": 1188,
+    "discussions": 194,
+    "discussions__messages": 1696,
+    "issue_vectors": 4,
+    "issues": 82,
+    "microcommunities": 194,
+    "microcommunity_members": 3295,
+    "user_vectors": 9150,
+    "users": 9150
+  },
+  "version": "d2-sandbox-history-rehearsal-1"
+}
