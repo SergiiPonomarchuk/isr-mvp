@@ -1,3 +1,7 @@
+## Rehearse the create-only sandbox history import
+
+Bind the binary writer to the isolated sandbox project, check the pinned projection, and compare every created document on read-back.
+
 ## Prepare the isolated sandbox history import
 
 Pin the offline 9,150-profile roster and sanitized history projection. Verify both data boundaries without writing a database.

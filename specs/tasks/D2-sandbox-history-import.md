@@ -46,3 +46,22 @@ From the repository root, repeat the same offline check without starting an emul
 Compare the aggregate output to the committed report. The normal project, preview port and non-loopback host all fail before scanning. The command opens no target database and produces no import payload files.
 
 - 2026-12-14. Full dry run passed. No database writes. The exact dated source and isolated target are ready for implementation of the create-only import and read-back rehearsal.
+
+## Authorized create-only rehearsal
+
+The author approved one create-only rehearsal after PR145, with full read-back of 24,953 documents. Use a fresh disposable instance that starts Firestore alone under `demo-isr-sandbox` on `127.0.0.1:8089`. Run from a separate temporary directory so emulator logs and working files stay outside both the project checkout and the private source archive. Do not supply an import/export directory from either application mode. Keep the standard sandbox-emulator rules which deny direct client access.
+
+The [rehearsal command](../../scripts/rehearse_d2_sandbox_history.py) requires the exact project and host in both its arguments and the emulator environment. It inspects the target for existing root collections and stops before source processing if the target is occupied. It validates every sanitized document against the pinned projection before the first write. A second streaming pass verifies each document digest before batching, and verifies all source hashes again at completion. The binary Firestore writer uses an existence-false precondition on every write. A batch is only counted after all of its exact document names and typed value digests return from the sandbox in a read-back. No retry overwrites a document.
+
+Use these arguments for the command inside the dedicated emulator lifetime. The report path is new and stores aggregate evidence only.
+
+    $env:GCLOUD_PROJECT = 'demo-isr-sandbox'
+    $env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:8089'
+    python -B scripts/rehearse_d2_sandbox_history.py --backup 'A:/ISR/mvp/dbbackup/d1-20261114-123138' --project demo-isr-sandbox --firestore-host 127.0.0.1:8089 --report sandbox-history-receipt.json
+
+If any step stops, the partially populated sandbox is evidence of that attempt and is ineligible for a create-only restart. Startup verifies the next instance is empty. Normal-mode data and credentials are outside the rehearsal. This is a disposable verification run and does not create a deployed or automatically populated sandbox.
+
+## Rehearsal result
+
+- 2026-12-14. [PR145](https://github.com/SergiiPonomarchuk/isr-mvp/pull/145) merged. The fresh sandbox emulator created and read back all **24,953** documents in **543** batches, including the 9,150 profiles and 9,150 profile vector documents. Every typed read-back digest matched. The [aggregate receipt](D2-sandbox-history-rehearsal.json) matches the pinned preflight collection by collection. The normal project was outside the connection path. All rehearsal ports closed.
+- Verification covered six focused sandbox tests. The full Python suite ran 418 tests with four skips. The local Node suite reported 469 passing, seven skipped and six known E1 checkpoint failures.

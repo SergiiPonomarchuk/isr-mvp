@@ -59,7 +59,7 @@ def double(number):
     return number
 
 
-def to_value(value):
+def to_value(value, *, root=ROOT):
     """Convert R0 JSON to the Firestore REST Value representation."""
     if value is None:
         return {"nullValue": None}
@@ -73,16 +73,16 @@ def to_value(value):
     if isinstance(value, str):
         return {"stringValue": value}
     if isinstance(value, list):
-        return {"arrayValue": {"values": [to_value(v) for v in value]}}
+        return {"arrayValue": {"values": [to_value(v, root=root) for v in value]}}
     if "__type" not in value:
-        return {"mapValue": {"fields": to_fields(value)}}
+        return {"mapValue": {"fields": to_fields(value, root=root)}}
 
     tag = value["__type"]
     keys = value.keys() - {"__type"}
     if tag == "timestamp" and keys == {"value"}:
         return {"timestampValue": timestamp(value["value"])}
     if tag == "reference" and keys == {"path"}:
-        return {"referenceValue": ROOT + "/" + document_path(value["path"])}
+        return {"referenceValue": root + "/" + document_path(value["path"])}
     if tag == "bytes" and keys == {"base64"}:
         data = base64.b64decode(value["base64"], validate=True)
         return {"bytesValue": base64.b64encode(data).decode("ascii")}
@@ -101,9 +101,9 @@ def to_value(value):
     raise RecoveryError("Unknown or malformed R0 type tag.")
 
 
-def to_fields(data):
+def to_fields(data, *, root=ROOT):
     require(isinstance(data, dict), "Document fields must be a map.")
-    return {k: to_value(v) for k, v in data.items()}
+    return {k: to_value(v, root=root) for k, v in data.items()}
 
 
 def wire_bytes(obj):
@@ -166,14 +166,17 @@ def records(files):
 
 
 class Emulator:
+    host = HOST
+    root = ROOT
+
     def __init__(self):
-        require(os.environ.get("FIRESTORE_EMULATOR_HOST") == HOST,
-                f"Set FIRESTORE_EMULATOR_HOST to the dedicated emulator at {HOST}.")
-        self.http = http.client.HTTPConnection(HOST, timeout=120)
+        require(os.environ.get("FIRESTORE_EMULATOR_HOST") == self.host,
+                f"Set FIRESTORE_EMULATOR_HOST to the dedicated emulator at {self.host}.")
+        self.http = http.client.HTTPConnection(self.host, timeout=120)
         self.writer = None
 
     def post(self, method, body):
-        self.http.request("POST", f"/v1/{ROOT}:{method}", wire_bytes(body),
+        self.http.request("POST", f"/v1/{self.root}:{method}", wire_bytes(body),
                           {"Content-Type": "application/json", "Authorization": "Bearer owner"})
         response = self.http.getresponse()
         raw = response.read()
@@ -189,9 +192,9 @@ class Emulator:
         from google.protobuf.json_format import ParseDict
 
         if self.writer is None:
-            channel = grpc.insecure_channel(HOST, options=(("grpc.enable_http_proxy", 0),))
+            channel = grpc.insecure_channel(self.host, options=(("grpc.enable_http_proxy", 0),))
             self.writer = FirestoreGrpcTransport(channel=channel)
-        request = CommitRequest(database=ROOT.removesuffix("/documents"))
+        request = CommitRequest(database=self.root.removesuffix("/documents"))
         writes = [{"update": doc, "currentDocument": {"exists": False}} for doc in docs]
         ParseDict({"writes": writes}, CommitRequest.pb(request))
         self.writer.commit(request, timeout=120, metadata=(("authorization", "Bearer owner"),))
@@ -208,7 +211,7 @@ class Emulator:
             doc = result.get("found", {})
             name = doc.get("name")
             require(name in remaining, "Read-back document missing or unexpected.")
-            path = name[len(ROOT) + 1:]
+            path = name[len(self.root) + 1:]
             require(digest(doc.get("fields", {})) == expected[path], "Read-back field mismatch.")
             remaining.remove(name)
         require(not remaining, "Incomplete read-back.")
