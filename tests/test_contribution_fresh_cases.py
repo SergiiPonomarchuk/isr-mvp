@@ -128,5 +128,52 @@ class FreshContributionCasesTests(unittest.TestCase):
         delay.assert_called_once_with(21)
 
 
+    def test_evidence_revision_changes_only_guidance_version_and_binding(self):
+        labels, revised, manifest = Fresh.prepare(revision=True)
+        self.assertEqual(labels, self.labels)
+        self.assertEqual(manifest["previous_manifest_pin"], Fresh.MANIFEST_PIN)
+        self.assertFalse(manifest["execution_approved"])
+        for key, row in revised.items():
+            with self.subTest(case=key):
+                original = self.bodies[key]
+                old_wire, new_wire = (parse(x["body"]) for x in (original, row))
+                self.assertEqual(new_wire["generationConfig"], old_wire["generationConfig"])
+                old, new = (parse(wire["contents"][0]["parts"][0]["text"])["body"]
+                            for wire in (old_wire, new_wire))
+                self.assertEqual({k for k in new if new[k] != old[k]}, {"version", "instructions"})
+                self.assertNotEqual(row["binding"], original["binding"])
+                self.assertNotIn(Fresh.hashed(self.replies).encode(), row["body"])
+                previously_bound = encode({**self.replies[key], "request_hash": original["binding"]})
+                with self.assertRaisesRegex(ValueError, "^request_binding$"):
+                    Fresh.Contract.worksheet(row["case"], labels, row["rubric_hash"], previously_bound,
+                                             local_ids=True, local_measurements=True, fresh_evidence=True)
+
+        guidance = Fresh.Contract.FRESH_EVIDENCE_PROMPT
+        for requirement in ("advances the value", "3.2.1.a", "8.2.1.a", "Separate target completion from observed effects", "keep the full period",
+                            "specific record or observation"):
+            self.assertIn(requirement, guidance)
+
+    def test_revised_mocks_preserve_review_and_separate_result_from_inclusion(self):
+        report = Fresh.audit(revision=True)
+        original = Fresh.audit()
+        self.assertEqual(report["mocked_requests"], list(Fresh.CASE_IDS))
+        self.assertEqual(report["simulated_delays_seconds"], [21] * 5)
+        self.assertEqual(report["provider_requests"], 0)
+        self.assertNotEqual(report["manifest_pin"], original["manifest_pin"])
+        for revised, baseline in zip(report["worksheets"], original["worksheets"], strict=True):
+            self.assertTrue(revised["review_required"])
+            self.assertEqual({k:v for k,v in revised.items() if k not in {"request_hash","response"}},
+                             {k:v for k,v in baseline.items() if k not in {"request_hash","response"}})
+        f02, f03, f04 = report["worksheets"][1:4]
+        self.assertEqual(f02["response"]["effects"][0]["candidates"], ["3.2.1.a"])
+        self.assertEqual(f03["response"]["effects"][0]["direction"], 1)
+        self.assertEqual(f03["response"]["effects"][0]["period"], "3 and 8 December comparable sessions")
+        self.assertIn("layout or accommodation record", f04["response"]["effects"][0]["question"])
+        f06 = report["worksheets"][-1]
+        self.assertIsNone(f06["operands"]["result"]["value"])
+        self.assertEqual([x["candidates"] for x in f06["response"]["effects"]],
+                         [["4.1.2.a"], ["2.1.2.a"]])
+
+
 if __name__ == "__main__":
     unittest.main()

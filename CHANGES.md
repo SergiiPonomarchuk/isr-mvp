@@ -1,3 +1,15 @@
+## Prepare cited scope and mapping evidence fields offline
+
+Derive the comparison period from an observation, require separate mapping evidence text, and distinguish changed eligibility from rule visibility.
+
+## Record the revised Contribution Free pilot
+
+Preserve six first responses and compare the corrected direction and taxonomy outcomes with the remaining scope, ambiguity and duplication findings.
+
+## Revise fresh Contribution evidence guidance offline
+
+Clarify item selection, direction, scope, evidence questions and completion. Preview six revised bodies and replay the archived first replies.
+
 ## Record a simulated Contribution source review
 
 Review six cases and five altered mocks, including F04's false draft when a credible mapping is dropped.

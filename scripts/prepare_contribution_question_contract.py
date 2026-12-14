@@ -13,6 +13,7 @@ PIN = "46572d549f52ec723a860a83a04bb5068f104fcd7798bd774036cfca7ca6558c"
 LOCAL_IDS_VERSION = "assisted-free-pilot-local-effect-ids-1"
 LOCAL_IDS_PIN = "c6308979fe7a69852fe198d9fa6825a4eb750125f836046355f7fc5a85a672a7"
 MEASUREMENT_VERSION = "assisted-free-pilot-local-measurement-questions-1"
+FRESH_EVIDENCE_VERSION = "assisted-free-pilot-fresh-evidence-1"
 MEASUREMENT_PIN = "254c801d90b5ab410165609af7d620f4562f7c35e864b1567fc9304ce271f26f"
 QUESTION_KEYS = (*A.OPERANDS, "scope")
 MODEL_QUESTION_RULE = """Use the top-level questions array only for missing inputs or unresolved action scope. The key must be one of: time_hours, experience_normal, experience_person, experience_min, result, scope.
@@ -40,6 +41,13 @@ MEASUREMENT_PROMPT = LOCAL_IDS_PROMPT.replace(
     "Local code handles all missing or conflicting numeric inputs, including duration. Do not emit a top-level questions array or ask measurement questions. "
     "Ask only an inline item-clarification question for an effect with two genuinely plausible candidates. For a single candidate, set effect.question to null.",
 )
+FRESH_EVIDENCE_PROMPT = MEASUREMENT_PROMPT + """
+Set direction relative to the selected value. Use +1 when the action advances the value and -1 when it undermines the value. A decrease in harmful incidents or exposure advances bodily-harm prevention.
+Use 3.2.1.a when the evidence shows that standing rules or eligibility requirements became easier or harder to know. Use 8.2.1.a for transparency about specific decisions or how they were made. A posting of standing rules alone supports the rule-visibility item.
+Separate target completion from observed effects. A disputed completion record belongs to local Result review. It does not erase an independently documented change or create a choice of taxonomy items. Where changing eligibility opens places and separate evidence shows people were welcomed and took part, record the opportunity and inclusion effects separately.
+For each effect, copy the group and period from a cited observation that covers its scope. If that record compares two periods, keep the full period and describe the baseline in comparator. Limit the changed outcome to what those observations establish.
+For a genuinely ambiguous mapping, ask for the specific record or observation that would distinguish the candidates as well as the fact it must establish.
+"""
 MEASUREMENT_ASKS = {
     "time_hours": "What was the active duration in minutes, and which dated work record or documented estimate supports it?",
     "experience_normal": "What is the typical relevant practice in hours, and which practice record or rubric supports it?",
@@ -90,12 +98,15 @@ def provider_schema(case, *, local_ids=False, local_measurements=False):
     return schema
 
 
-def request(case, labels, rubric_hash, *, local_ids=False, local_measurements=False):
+def request(case, labels, rubric_hash, *, local_ids=False, local_measurements=False, fresh_evidence=False):
+    require(not fresh_evidence or local_measurements, "fresh_evidence_requires_local_measurements")
     A.check_source(case)
     schema = provider_schema(case, local_ids=local_ids, local_measurements=local_measurements)
     # The full source stays pinned locally. The model receives only the assessed actor's records.
     visible = {**case, "evidence":[row for row in case["evidence"] if row["actor"] == case["actor"]]}
-    if local_measurements:
+    if fresh_evidence:
+        version, instructions = FRESH_EVIDENCE_VERSION, FRESH_EVIDENCE_PROMPT
+    elif local_measurements:
         version, instructions = MEASUREMENT_VERSION, MEASUREMENT_PROMPT
     else:
         version, instructions = (LOCAL_IDS_VERSION, LOCAL_IDS_PROMPT) if local_ids else (VERSION, PROMPT)
@@ -177,9 +188,11 @@ def measurement_review_questions(sheet):
     return questions
 
 
-def worksheet(case, labels, rubric_hash, raw, *, local_ids=False, local_measurements=False):
-    """Validate the new binding and contract before reusing the local assessment gate."""
-    approved = request(case, labels, rubric_hash, local_ids=local_ids, local_measurements=local_measurements)
+def worksheet(case, labels, rubric_hash, raw, *, local_ids=False, local_measurements=False,
+              fresh_evidence=False):
+    """Validate the binding and contract before reusing the local assessment gate."""
+    approved = request(case, labels, rubric_hash, local_ids=local_ids, local_measurements=local_measurements,
+                       fresh_evidence=fresh_evidence)
     require(type(raw) is bytes and len(raw) <= A.LIMIT, "response_limit")
     response = parse(raw)
     fields = [key for key in A.SCHEMA["required"] if not local_measurements or key != "questions"]
