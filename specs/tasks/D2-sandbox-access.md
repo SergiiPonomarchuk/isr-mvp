@@ -59,7 +59,7 @@ The preview uses the existing discussion and message shapes and shares the messa
 | Tasks, assignments, subtasks, task notes and reactions in `prototype/js/main.js` | Recheck the existing lifecycle and actor-specific conditions on the server and attribute the mutation. |
 | Assessed history, capture, corrections and pending review in the legacy fixture adapters | Keep fixture runners isolated. Public sandbox versions need their own authenticated, attributed operations and existing review checks. |
 
-There is no production filter-by-date or bulk moderation path in this increment. The preview lookup is paged and supports account, display name, or synthetic profile. The seed fixture has three synthetic profiles and one discussion. Importing the 9,150-profile history and real Google OAuth configuration are later sandbox release work.
+There is no production filter-by-date or bulk moderation path in this increment. The preview lookup is paged and supports account, display name, or synthetic profile. The seed fixture has three synthetic profiles and one discussion. The [9,150-profile history import preflight](D2-sandbox-history-import.md) is prepared separately. Applying that import and real Google OAuth configuration are later sandbox release work.
 
 ### Rehearsal
 
