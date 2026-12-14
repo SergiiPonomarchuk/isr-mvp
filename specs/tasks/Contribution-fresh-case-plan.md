@@ -69,3 +69,7 @@ For the independent review, provide only the [sources](Contribution-fresh-case-f
 ## Simulated review
 
 The author requested a simulation because no human reviewer was available. The [report](Contribution-fresh-case-simulated-review.md) records six evidence judgments and five semantic checks. An altered mock gave F04 a draft after losing a credible candidate. Independent review and execution remain false in the pinned preview manifest.
+
+## Live Free pilot
+
+The six authorized requests completed at $0. The [results](Contribution-fresh-case-results.md) preserve the first replies and source review. Structural and local question checks passed. Wrong item or direction selections on F02, F03 and F06 prevented a pass.

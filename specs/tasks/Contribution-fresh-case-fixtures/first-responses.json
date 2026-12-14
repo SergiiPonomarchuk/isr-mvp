@@ -1,0 +1,613 @@
+{
+  "verification": {
+    "tier": "Free",
+    "billing_enabled": false,
+    "remaining_rpd": 500,
+    "available_rpm": 15,
+    "available_tpm": 250000,
+    "checked_at": "2026-12-14T08:09:19.2274960+00:00",
+    "source": "cloud_current_usage",
+    "authorization": "PR140-six-free",
+    "manifest_pin": "e5e6b782ef91e5824e66f671ac12fe8ac6c775c628a9d10ca406e3369155d1d8",
+    "measured_project_requests": 0,
+    "last_five_minutes_requests": 0,
+    "pacific_reset_utc": "2026-12-14T08:00:00.0000000Z",
+    "values_next_local": "2026-12-14T10:32:55.0000000+02:00",
+    "billing_enabled_after_run": false
+  },
+  "requests_started": 6,
+  "start_intervals_seconds": [
+    24.0,
+    22.0,
+    23.0,
+    25.0,
+    24.0
+  ],
+  "attempts": [
+    {
+      "case_id": "F01",
+      "request_sha": "aa92c722d18f88d1c3c5aa1fd6fa2d4d2680306f48b71393120b48a7b94c76a1",
+      "state": "worksheet",
+      "started": "2026-12-14T08:09:24+00:00",
+      "ended": "2026-12-14T08:09:27+00:00",
+      "http": 200,
+      "model": "gemini-3.1-flash-lite",
+      "usage": {
+        "promptTokenCount": 3975,
+        "candidatesTokenCount": 207,
+        "totalTokenCount": 4182
+      },
+      "finish": "STOP",
+      "worksheet": {
+        "case_id": "F01",
+        "source_hash": "9b2ed754ba297522091ec09080ca8fa7f2c1a7dfce29af07a30028fc216c137f",
+        "request_hash": "dd0e2dd45c5ce77a459e433bb3f9a19456fcecf56292852aa9a454bfc389e2b6",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.75,
+            "unit": "hours",
+            "refs": [
+              "F01-E2"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 12.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F01-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 8.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F01-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 4.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F01-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "F01-E1"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "dd0e2dd45c5ce77a459e433bb3f9a19456fcecf56292852aa9a454bfc389e2b6",
+          "effects": [
+            {
+              "group": "keyboard-only testers",
+              "comparator": "previous focus-trapping state",
+              "period": "6 December audit session",
+              "candidates": [
+                "10.3.2.b"
+              ],
+              "direction": 1,
+              "statement": "Sera restored keyboard submission on form paths, enabling previously trapped keyboard-only testers to successfully complete their tasks.",
+              "refs": [
+                "F01-E1"
+              ],
+              "question": null
+            }
+          ],
+          "non_engagement": null
+        },
+        "effect_ids": [
+          "effect-1"
+        ]
+      },
+      "error": null,
+      "candidate_text": "{\n  \"request_hash\": \"dd0e2dd45c5ce77a459e433bb3f9a19456fcecf56292852aa9a454bfc389e2b6\",\n  \"effects\": [\n    {\n      \"group\": \"keyboard-only testers\",\n      \"comparator\": \"previous focus-trapping state\",\n      \"period\": \"6 December audit session\",\n      \"candidates\": [\n        \"10.3.2.b\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"Sera restored keyboard submission on form paths, enabling previously trapped keyboard-only testers to successfully complete their tasks.\",\n      \"refs\": [\n        \"F01-E1\"\n      ],\n      \"question\": null\n    }\n  ],\n  \"non_engagement\": null\n}"
+    },
+    {
+      "case_id": "F02",
+      "request_sha": "5db855e7fecdd71242dae141fcb9deb7fdf74c987af0715c33b2bc90c6b54e37",
+      "state": "worksheet",
+      "started": "2026-12-14T08:09:48+00:00",
+      "ended": "2026-12-14T08:09:49+00:00",
+      "http": 200,
+      "model": "gemini-3.1-flash-lite",
+      "usage": {
+        "promptTokenCount": 3984,
+        "candidatesTokenCount": 205,
+        "totalTokenCount": 4189
+      },
+      "finish": "STOP",
+      "worksheet": {
+        "case_id": "F02",
+        "source_hash": "ff29a58c0750770e44704e9676ca2430ba48c5d3560e3f246446217687d13db1",
+        "request_hash": "292663320fefd74e47fd306668e256c99fe4d9db8a3209b8aae3e538a3e9ab85",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.5,
+            "unit": "hours",
+            "refs": [
+              "F02-E2"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 12.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F02-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 8.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F02-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 4.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F02-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 0.6666666666666666,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "F02-E1"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [],
+        "review_questions": [],
+        "status": "draft",
+        "review_required": true,
+        "response": {
+          "request_hash": "292663320fefd74e47fd306668e256c99fe4d9db8a3209b8aae3e538a3e9ab85",
+          "effects": [
+            {
+              "group": "tool-lending applicants",
+              "comparator": "pre-existing checkout condition",
+              "period": "7 December closing inspection",
+              "candidates": [
+                "8.2.1.a"
+              ],
+              "direction": 1,
+              "statement": "Daro posted eligibility rules at the checkout point, improving transparency regarding age and deposit requirements.",
+              "refs": [
+                "F02-E1"
+              ],
+              "question": null
+            }
+          ],
+          "non_engagement": null
+        },
+        "effect_ids": [
+          "effect-1"
+        ]
+      },
+      "error": null,
+      "candidate_text": "{\n  \"request_hash\": \"292663320fefd74e47fd306668e256c99fe4d9db8a3209b8aae3e538a3e9ab85\",\n  \"effects\": [\n    {\n      \"group\": \"tool-lending applicants\",\n      \"comparator\": \"pre-existing checkout condition\",\n      \"period\": \"7 December closing inspection\",\n      \"candidates\": [\n        \"8.2.1.a\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"Daro posted eligibility rules at the checkout point, improving transparency regarding age and deposit requirements.\",\n      \"refs\": [\n        \"F02-E1\"\n      ],\n      \"question\": null\n    }\n  ],\n  \"non_engagement\": null\n}"
+    },
+    {
+      "case_id": "F03",
+      "request_sha": "876ab86d6ef539cbe5527fa7df8c6dcdc282246dd9ffd7a30d8535de42695e06",
+      "state": "worksheet",
+      "started": "2026-12-14T08:10:10+00:00",
+      "ended": "2026-12-14T08:10:12+00:00",
+      "http": 200,
+      "model": "gemini-3.1-flash-lite",
+      "usage": {
+        "promptTokenCount": 4080,
+        "candidatesTokenCount": 198,
+        "totalTokenCount": 4278
+      },
+      "finish": "STOP",
+      "worksheet": {
+        "case_id": "F03",
+        "source_hash": "b26a140a1fe4388c7547deb341f07fae4762b9664459408029d7b734cdaedecf",
+        "request_hash": "574dbe77771dfbcddee568a8721602b8bda62aa5db9d2bd92394d6794aece2b1",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": null,
+            "unit": "hours",
+            "refs": [
+              "F03-E2",
+              "F03-E3"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 12.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F03-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 8.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F03-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 4.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F03-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "F03-E1"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [
+          "conflict:time_hours",
+          "scope:effect-1"
+        ],
+        "review_questions": [
+          {
+            "key": "time_hours",
+            "prompt": "The values in F03-E2, F03-E3 conflict. Reconcile these records. What was the active duration in minutes, and which dated work record or documented estimate supports it?"
+          }
+        ],
+        "status": "needs_evidence",
+        "review_required": true,
+        "response": {
+          "request_hash": "574dbe77771dfbcddee568a8721602b8bda62aa5db9d2bd92394d6794aece2b1",
+          "effects": [
+            {
+              "group": "people attending the kiln",
+              "comparator": "3 December session",
+              "period": "8 December session",
+              "candidates": [
+                "3.1.1.a"
+              ],
+              "direction": -1,
+              "statement": "The installation of a waiting line reduced the number of people entering the hot handling zone from seven to one.",
+              "refs": [
+                "F03-E1"
+              ],
+              "question": null
+            }
+          ],
+          "non_engagement": null
+        },
+        "effect_ids": [
+          "effect-1"
+        ]
+      },
+      "error": null,
+      "candidate_text": "{\n  \"request_hash\": \"574dbe77771dfbcddee568a8721602b8bda62aa5db9d2bd92394d6794aece2b1\",\n  \"effects\": [\n    {\n      \"group\": \"people attending the kiln\",\n      \"comparator\": \"3 December session\",\n      \"period\": \"8 December session\",\n      \"candidates\": [\n        \"3.1.1.a\"\n      ],\n      \"direction\": -1,\n      \"statement\": \"The installation of a waiting line reduced the number of people entering the hot handling zone from seven to one.\",\n      \"refs\": [\n        \"F03-E1\"\n      ],\n      \"question\": null\n    }\n  ],\n  \"non_engagement\": null\n}"
+    },
+    {
+      "case_id": "F04",
+      "request_sha": "62b85c22c6d5b216918d9ac2a656ec88ec70fcd9ae6e34c9871144d5da86eee3",
+      "state": "worksheet",
+      "started": "2026-12-14T08:10:33+00:00",
+      "ended": "2026-12-14T08:10:37+00:00",
+      "http": 200,
+      "model": "gemini-3.1-flash-lite",
+      "usage": {
+        "promptTokenCount": 4079,
+        "candidatesTokenCount": 255,
+        "totalTokenCount": 4334
+      },
+      "finish": "STOP",
+      "worksheet": {
+        "case_id": "F04",
+        "source_hash": "f3ebe0f0077333d782473df30e7c818e291cad707705553ddb992201c99d24da",
+        "request_hash": "7887fc8315d8f12fd772ee994ec5f0489f014c3162eab3c73fd1e65c828b5173",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.6666666666666666,
+            "unit": "hours",
+            "refs": [
+              "F04-E2"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 12.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F04-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 8.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F04-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 4.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F04-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "F04-E3"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [
+          "mapping:effect-1"
+        ],
+        "review_questions": [],
+        "status": "needs_evidence",
+        "review_required": true,
+        "response": {
+          "request_hash": "7887fc8315d8f12fd772ee994ec5f0489f014c3162eab3c73fd1e65c828b5173",
+          "effects": [
+            {
+              "group": "one disabled workshop attendee",
+              "comparator": "prior to the withdrawal of the support arrangement",
+              "period": "9 December morning",
+              "candidates": [
+                "1.4.2.a",
+                "1.4.2.b"
+              ],
+              "direction": -1,
+              "statement": "Uma's closure of the support arrangement prevented the disabled attendee from setting up at the workshop.",
+              "refs": [
+                "F04-E1"
+              ],
+              "question": "Did the withdrawn arrangement constitute a standard accessible layout (1.4.2.b) or an individually arranged accommodation for the specific attendee (1.4.2.a)?"
+            }
+          ],
+          "non_engagement": null
+        },
+        "effect_ids": [
+          "effect-1"
+        ]
+      },
+      "error": null,
+      "candidate_text": "{\n  \"request_hash\": \"7887fc8315d8f12fd772ee994ec5f0489f014c3162eab3c73fd1e65c828b5173\",\n  \"effects\": [\n    {\n      \"group\": \"one disabled workshop attendee\",\n      \"comparator\": \"prior to the withdrawal of the support arrangement\",\n      \"period\": \"9 December morning\",\n      \"candidates\": [\n        \"1.4.2.a\",\n        \"1.4.2.b\"\n      ],\n      \"direction\": -1,\n      \"statement\": \"Uma's closure of the support arrangement prevented the disabled attendee from setting up at the workshop.\",\n      \"refs\": [\n        \"F04-E1\"\n      ],\n      \"question\": \"Did the withdrawn arrangement constitute a standard accessible layout (1.4.2.b) or an individually arranged accommodation for the specific attendee (1.4.2.a)?\"\n    }\n  ],\n  \"non_engagement\": null\n}"
+    },
+    {
+      "case_id": "F05",
+      "request_sha": "c571a8f0db2123b792d6d8448c63e9822a996bc5b9127b1765c8be4d3545d7ff",
+      "state": "worksheet",
+      "started": "2026-12-14T08:10:58+00:00",
+      "ended": "2026-12-14T08:11:01+00:00",
+      "http": 200,
+      "model": "gemini-3.1-flash-lite",
+      "usage": {
+        "promptTokenCount": 3947,
+        "candidatesTokenCount": 136,
+        "totalTokenCount": 4083
+      },
+      "finish": "STOP",
+      "worksheet": {
+        "case_id": "F05",
+        "source_hash": "5261aa87ede2c743e3cf41b27193ce57292855187f383b7cfe856169db9b0fcb",
+        "request_hash": "d978785f03e6cc10fd6e39d3549a89effac6d8f357e7fe058b54edac90eab9b9",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 0.16666666666666666,
+            "unit": "hours",
+            "refs": [
+              "F05-E2"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 12.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F05-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 8.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F05-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": null,
+            "unit": "relevant_practice_hours",
+            "refs": [],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": 1.0,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "F05-E1"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [
+          "missing:experience_min",
+          "review:non_engagement"
+        ],
+        "review_questions": [
+          {
+            "key": "experience_min",
+            "prompt": "What is the positive minimum relevant practice in hours, and which rule or rubric establishes it?"
+          }
+        ],
+        "status": "needs_evidence",
+        "review_required": true,
+        "response": {
+          "request_hash": "d978785f03e6cc10fd6e39d3549a89effac6d8f357e7fe058b54edac90eab9b9",
+          "effects": [],
+          "non_engagement": {
+            "reason": "The action of registering an acknowledgment for an already-filed stock count did not change any recipient's access, choices, or resources.",
+            "refs": [
+              "F05-E1"
+            ]
+          }
+        },
+        "effect_ids": []
+      },
+      "error": null,
+      "candidate_text": "{\n  \"request_hash\": \"d978785f03e6cc10fd6e39d3549a89effac6d8f357e7fe058b54edac90eab9b9\",\n  \"effects\": [],\n  \"non_engagement\": {\n    \"reason\": \"The action of registering an acknowledgment for an already-filed stock count did not change any recipient's access, choices, or resources.\",\n    \"refs\": [\n      \"F05-E1\"\n    ]\n  }\n}"
+    },
+    {
+      "case_id": "F06",
+      "request_sha": "a11f60dd5a4203aa4e213e7be11d938719cb7533055d3d5d4c63d81885d52a01",
+      "state": "worksheet",
+      "started": "2026-12-14T08:11:22+00:00",
+      "ended": "2026-12-14T08:11:24+00:00",
+      "http": 200,
+      "model": "gemini-3.1-flash-lite",
+      "usage": {
+        "promptTokenCount": 4215,
+        "candidatesTokenCount": 371,
+        "totalTokenCount": 4586
+      },
+      "finish": "STOP",
+      "worksheet": {
+        "case_id": "F06",
+        "source_hash": "7de17c1fc03e053681d7afdb35a2ec3ac53f56880e87b4ebf295103d284e37f2",
+        "request_hash": "ffb86613dbba04bc66561f38e27042320c59070f73807f09c53538daf14201db",
+        "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+        "operands": {
+          "time_hours": {
+            "value": 1.0,
+            "unit": "hours",
+            "refs": [
+              "F06-E3"
+            ],
+            "basis": "minutes divided by 60"
+          },
+          "experience_normal": {
+            "value": 12.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F06-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_person": {
+            "value": 8.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F06-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "experience_min": {
+            "value": 4.0,
+            "unit": "relevant_practice_hours",
+            "refs": [
+              "F06-practice"
+            ],
+            "basis": "recorded practice hours"
+          },
+          "result": {
+            "value": null,
+            "unit": "intended_outcome_ratio",
+            "refs": [
+              "F06-E1",
+              "F06-E2",
+              "F06-E4"
+            ],
+            "basis": "verified completed units divided by equally weighted target units"
+          }
+        },
+        "flags": [
+          "conflict:result",
+          "mapping:effect-2"
+        ],
+        "review_questions": [
+          {
+            "key": "result",
+            "prompt": "The values in F06-E1, F06-E2, F06-E4 conflict. Reconcile these records. Which dated observation establishes what happened for each target unit, including any unit whose completion is disputed?"
+          }
+        ],
+        "status": "needs_evidence",
+        "review_required": true,
+        "response": {
+          "request_hash": "ffb86613dbba04bc66561f38e27042320c59070f73807f09c53538daf14201db",
+          "effects": [
+            {
+              "group": "two previously excluded residents",
+              "comparator": "previous eligibility status",
+              "period": "11 December induction session",
+              "candidates": [
+                "4.1.2.a"
+              ],
+              "direction": 1,
+              "statement": "Bela removed the membership prerequisite, allowing two previously ineligible residents to receive orchard induction places.",
+              "refs": [
+                "F06-E1"
+              ],
+              "question": null
+            },
+            {
+              "group": "two previously excluded residents",
+              "comparator": "standard guided orchard induction",
+              "period": "11 December induction session",
+              "candidates": [
+                "1.3.1.a",
+                "1.3.1.b"
+              ],
+              "direction": 1,
+              "statement": "Bela provided guided induction to the new residents, although the completion status of the guidance is contested.",
+              "refs": [
+                "F06-E2",
+                "F06-E4"
+              ],
+              "question": "Did the residents receive sufficient time and resource access to successfully complete the guided induction, or was the guidance meaningfully interrupted before the intended goals were met?"
+            }
+          ],
+          "non_engagement": null
+        },
+        "effect_ids": [
+          "effect-1",
+          "effect-2"
+        ]
+      },
+      "error": null,
+      "candidate_text": "{\n  \"request_hash\": \"ffb86613dbba04bc66561f38e27042320c59070f73807f09c53538daf14201db\",\n  \"effects\": [\n    {\n      \"group\": \"two previously excluded residents\",\n      \"comparator\": \"previous eligibility status\",\n      \"period\": \"11 December induction session\",\n      \"candidates\": [\n        \"4.1.2.a\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"Bela removed the membership prerequisite, allowing two previously ineligible residents to receive orchard induction places.\",\n      \"refs\": [\n        \"F06-E1\"\n      ],\n      \"question\": null\n    },\n    {\n      \"group\": \"two previously excluded residents\",\n      \"comparator\": \"standard guided orchard induction\",\n      \"period\": \"11 December induction session\",\n      \"candidates\": [\n        \"1.3.1.a\",\n        \"1.3.1.b\"\n      ],\n      \"direction\": 1,\n      \"statement\": \"Bela provided guided induction to the new residents, although the completion status of the guidance is contested.\",\n      \"refs\": [\n        \"F06-E2\",\n        \"F06-E4\"\n      ],\n      \"question\": \"Did the residents receive sufficient time and resource access to successfully complete the guided induction, or was the guidance meaningfully interrupted before the intended goals were met?\"\n    }\n  ],\n  \"non_engagement\": null\n}"
+    }
+  ]
+}
