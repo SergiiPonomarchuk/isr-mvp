@@ -38,3 +38,7 @@ Use the exact preserved PR141 archive for a local replay.
 ## Verification status
 
 - 2026-12-14. Verified six revised mocks and six exact archived first replies. Zero provider requests, zero tokens and $0. The preview remains unapproved for execution. A live rerun requires its own authorization and Free quota verification.
+
+## Live rerun
+
+The [six-request Free pilot results](Contribution-fresh-evidence-guidance-results.md) preserve the exact replies. The revision corrected the F02 item and F03 sign. The scope and evidence-question issues persisted, and F06 introduced a wrong item and a duplicate alongside the recovered participation effect.

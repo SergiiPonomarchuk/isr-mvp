@@ -1,3 +1,7 @@
+## Record the revised Contribution Free pilot
+
+Preserve six first responses and compare the corrected direction and taxonomy outcomes with the remaining scope, ambiguity and duplication findings.
+
 ## Revise fresh Contribution evidence guidance offline
 
 Clarify item selection, direction, scope, evidence questions and completion. Preview six revised bodies and replay the archived first replies.
