@@ -1,0 +1,61 @@
+{
+  "version": "contribution-fresh-evidence-fields-1",
+  "worksheet_contract": "contribution-fresh-evidence-fields-1",
+  "model": "gemini-3.1-flash-lite",
+  "route": "/v1beta/models/gemini-3.1-flash-lite:generateContent",
+  "execution_approved": false,
+  "independent_review_complete": false,
+  "maximum_total_requests": 6,
+  "maximum_paid_usd": 0,
+  "maximum_retries": 0,
+  "maximum_probe_requests": 0,
+  "maximum_fallback_requests": 0,
+  "minimum_seconds_between_starts": 21,
+  "maximum_request_body_bytes": 24576,
+  "max_output_tokens_per_request": 1536,
+  "inputs_sha256": "8b98edafbf78e29efcbf2d76d37f1803a00e6be5d0523a55d7c71c6d85bc8c22",
+  "proposed_reviewer_reference_sha256": "04257ff495ff24316bb2d8227ad7286a0cde61d451626e31c3e9bf31c9b7f4b4",
+  "mock_replies_sha256": "1b4d420aca3131a7fe0a4c4be41e07bdee2addae01d99f1bfd82093117bd353e",
+  "canonical_taxonomy_sha256": "13c7ccbb8223dc9a8eb1ec7fd380dde98541435d657c902c22922057ab67a464",
+  "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+  "bodies": [
+    {
+      "case": "F01",
+      "bytes": 19999,
+      "sha256": "471445a39c8193e358e28b898a9627b0e22dec78854d01a3173d44fa3fb06479",
+      "request_hash": "5872f413dc99f1d15da8cb38741c6cacd58d28e0b5afb31250eeb234d1352e03"
+    },
+    {
+      "case": "F02",
+      "bytes": 20052,
+      "sha256": "c9a1b9102f7e36d2c70a1cc0348992403eb5d5a906b562790909d80814d57ae8",
+      "request_hash": "7a10e3173d2c8b8fd9cb6d0acf6445de3412a4c27319bd188121e539ff1ba0bb"
+    },
+    {
+      "case": "F03",
+      "bytes": 20482,
+      "sha256": "8af687a71ea768c27b1defe4dfaabc16aca931186d48677fc433dbd2b0e70bd7",
+      "request_hash": "61d7fae048eefd98d1f6e0e589439aec087a6016fc0eb0b9ba3fdc1070216dd3"
+    },
+    {
+      "case": "F04",
+      "bytes": 20518,
+      "sha256": "c3f60ce4304466b3f74d6b3d2659bf8e7182b980a4669a8b4cb1b956d2a1a307",
+      "request_hash": "d8fbaf0bb7b204882e541d76fa500296eba63d64103c9ea57693452e0918dc30"
+    },
+    {
+      "case": "F05",
+      "bytes": 19927,
+      "sha256": "3974f870c5003859c9c8df068a51d9f276bc91bd8df67b9f96bc55cca8352556",
+      "request_hash": "63d264cdf7f425c24650fb635169edc97d7c27101e0640430f3afdb87740f6b8"
+    },
+    {
+      "case": "F06",
+      "bytes": 21079,
+      "sha256": "b044987aeac3437e3e41977f58c4547a2cb968ddf3385b155ab56766ba00315f",
+      "request_hash": "fb428d9e824a4d8d3376113189c3bcd693000010ad3c26a96da5147c79387d86"
+    }
+  ],
+  "previous_manifest_pin": "96ff4f976b28a46b85b610b22b3f02b39ada38b0ebc34c84a0abceca66be3aba",
+  "guidance_sha256": "63e689d38338f73d561154c84c57fe777c3259490cd962b3f119757f003ed9cd"
+}
