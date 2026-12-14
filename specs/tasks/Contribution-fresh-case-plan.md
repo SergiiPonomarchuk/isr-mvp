@@ -65,3 +65,7 @@ All six replies passed the local validator and retained human review. The rehear
 The bodies range from 17,813 to 18,885 UTF-8 bytes. The output cap is 1,536 tokens per request. Body byte counts are local measurements. Pre-dispatch quota verification still needs a conservative token bound, along with the current Free project status and quota.
 
 For the independent review, provide only the [sources](Contribution-fresh-case-fixtures/cases.json), [taxonomy](../../docs/ISR-Values-Taxonomy-v1.md), [effect criteria](Contribution-effect-criteria.md), and [selection rules](Contribution-taxonomy-selection-rules.md), together with the recording instructions in section 2. Keep the plan's outcome table, reviewer reference and mock replies withheld until first judgments are frozen. These hand-written mocks verify the worksheet contract. The independent review and live-model accuracy are still pending.
+
+## Simulated review
+
+The author requested a simulation because no human reviewer was available. The [report](Contribution-fresh-case-simulated-review.md) records six evidence judgments and five semantic checks. An altered mock gave F04 a draft after losing a credible candidate. Independent review and execution remain false in the pinned preview manifest.
