@@ -1,0 +1,59 @@
+{
+  "version": "contribution-fresh-case-preview-1",
+  "worksheet_contract": "assisted-free-pilot-local-measurement-questions-1",
+  "model": "gemini-3.1-flash-lite",
+  "route": "/v1beta/models/gemini-3.1-flash-lite:generateContent",
+  "execution_approved": false,
+  "independent_review_complete": false,
+  "maximum_total_requests": 6,
+  "maximum_paid_usd": 0,
+  "maximum_retries": 0,
+  "maximum_probe_requests": 0,
+  "maximum_fallback_requests": 0,
+  "minimum_seconds_between_starts": 21,
+  "maximum_request_body_bytes": 24576,
+  "max_output_tokens_per_request": 1536,
+  "inputs_sha256": "8b98edafbf78e29efcbf2d76d37f1803a00e6be5d0523a55d7c71c6d85bc8c22",
+  "proposed_reviewer_reference_sha256": "04257ff495ff24316bb2d8227ad7286a0cde61d451626e31c3e9bf31c9b7f4b4",
+  "mock_replies_sha256": "1b4d420aca3131a7fe0a4c4be41e07bdee2addae01d99f1bfd82093117bd353e",
+  "canonical_taxonomy_sha256": "13c7ccbb8223dc9a8eb1ec7fd380dde98541435d657c902c22922057ab67a464",
+  "rubric_hash": "a3f3029dea6e833a4d0025a2ddf8f0f6defacc136340d4d5209dadf62ebbd7f9",
+  "bodies": [
+    {
+      "case": "F01",
+      "bytes": 17885,
+      "sha256": "aa92c722d18f88d1c3c5aa1fd6fa2d4d2680306f48b71393120b48a7b94c76a1",
+      "request_hash": "dd0e2dd45c5ce77a459e433bb3f9a19456fcecf56292852aa9a454bfc389e2b6"
+    },
+    {
+      "case": "F02",
+      "bytes": 17938,
+      "sha256": "5db855e7fecdd71242dae141fcb9deb7fdf74c987af0715c33b2bc90c6b54e37",
+      "request_hash": "292663320fefd74e47fd306668e256c99fe4d9db8a3209b8aae3e538a3e9ab85"
+    },
+    {
+      "case": "F03",
+      "bytes": 18368,
+      "sha256": "876ab86d6ef539cbe5527fa7df8c6dcdc282246dd9ffd7a30d8535de42695e06",
+      "request_hash": "574dbe77771dfbcddee568a8721602b8bda62aa5db9d2bd92394d6794aece2b1"
+    },
+    {
+      "case": "F04",
+      "bytes": 18364,
+      "sha256": "62b85c22c6d5b216918d9ac2a656ec88ec70fcd9ae6e34c9871144d5da86eee3",
+      "request_hash": "7887fc8315d8f12fd772ee994ec5f0489f014c3162eab3c73fd1e65c828b5173"
+    },
+    {
+      "case": "F05",
+      "bytes": 17813,
+      "sha256": "c571a8f0db2123b792d6d8448c63e9822a996bc5b9127b1765c8be4d3545d7ff",
+      "request_hash": "d978785f03e6cc10fd6e39d3549a89effac6d8f357e7fe058b54edac90eab9b9"
+    },
+    {
+      "case": "F06",
+      "bytes": 18885,
+      "sha256": "a11f60dd5a4203aa4e213e7be11d938719cb7533055d3d5d4c63d81885d52a01",
+      "request_hash": "ffb86613dbba04bc66561f38e27042320c59070f73807f09c53538daf14201db"
+    }
+  ]
+}
