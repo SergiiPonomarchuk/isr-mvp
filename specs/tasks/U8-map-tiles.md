@@ -4,6 +4,8 @@ Status: APPROVED 2026-11-10 (author: option a, OpenStreetMap tiles). Implemented
 Branch: u8-map-tiles (originally stacked on U6; PR #22 retargeted to main after U6 #21 merged as `6b6ae7a` on 2026-11-12; never main)
 Source: a side finding of U5 and U6 (2026-11-10): the map loads Google's tiles without a key or an account.
 
+The [operating-mode decision](../../docs/ISR-MVP-Operating-Modes.md) sets the future provider choice separately for each mode. This task records the legacy prototype rollout.
+
 ## 1. Context (verified 2026-11-10)
 
 | Fact | Evidence |

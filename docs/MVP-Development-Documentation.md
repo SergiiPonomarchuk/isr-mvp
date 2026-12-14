@@ -4,6 +4,8 @@ This document serves as the guide for frontend design patterns, UI consistency, 
 
 ---
 
+See [ISR MVP operating modes](ISR-MVP-Operating-Modes.md) for the sandbox and normal-mode data, identity and geography boundaries.
+
 ## 1. UI Reuse Principle
 
 > [!IMPORTANT]
