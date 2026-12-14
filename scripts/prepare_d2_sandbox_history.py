@@ -92,7 +92,7 @@ def check_actors(bucket, data, roster):
     return 0
 
 
-def prepare(archive, roster_file, destination):
+def prepare(archive, roster_file, destination, *, visit=None):
     roster, roster_digest = profile_roster(roster_file)
     files = {file.stem: (file, count) for file, count in archive_files(archive)}
     require(set(files) == KEPT | EXCLUDED, "Unexpected source collection set.")
@@ -151,6 +151,8 @@ def prepare(archive, roster_file, destination):
                                                        ensure_ascii=True, separators=(",", ":")).encode("ascii") + b"\n")
                 except (ValueError, TypeError, KeyError, OverflowError, AttributeError, RecoveryError):
                     raise RecoveryError(f"Invalid source record in {bucket} at line {actual}.") from None
+                if visit is not None:
+                    visit(path, data)
         require(actual == count, "Source collection count changed.")
         hashes[bucket] = source_hash.hexdigest()
         if bucket in KEPT:
