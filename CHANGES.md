@@ -1,3 +1,7 @@
+## Revise fresh Contribution evidence guidance offline
+
+Clarify item selection, direction, scope, evidence questions and completion. Preview six revised bodies and replay the archived first replies.
+
 ## Record a simulated Contribution source review
 
 Review six cases and five altered mocks, including F04's false draft when a credible mapping is dropped.

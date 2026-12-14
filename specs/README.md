@@ -4,6 +4,8 @@
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.
 
+[Fresh Contribution evidence guidance](tasks/Contribution-fresh-evidence-guidance.md) - revised offline instructions and exact first-reply replay.
+
 [Fresh Contribution case evaluation](tasks/Contribution-fresh-case-plan.md) - proposed unseen cases, Free limits and review checks.
 
 [Local measurement questions](tasks/Contribution-pilot-local-measurement-questions.md) - six-case offline question responsibility and evidence checks.
