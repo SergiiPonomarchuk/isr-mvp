@@ -1,3 +1,7 @@
+## Record the fresh Contribution Free pilot
+
+Preserve six first responses, quota evidence and source adjudication of the item, direction and scope errors.
+
 ## Record a simulated Contribution source review
 
 Review six cases and five altered mocks, including F04's false draft when a credible mapping is dropped.
