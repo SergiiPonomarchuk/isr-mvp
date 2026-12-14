@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ISR Sandbox</title>
+  <link rel="stylesheet" href="sandbox.css">
+</head>
+<body>
+  <main class="sandbox-shell">
+    <header class="sandbox-header">
+      <h1>ISR Sandbox</h1>
+      <p>Explore how an ad-hoc public works in Bilim and Andim.</p>
+      <p id="sandbox-status" role="status">Connecting to the sandbox emulator...</p>
+      <button type="button" id="signin" hidden>Sign in with Google</button>
+      <button type="button" id="signout" hidden>Sign out</button>
+    </header>
+
+    <section class="dash-card sandbox-panel" id="profile-panel" hidden aria-labelledby="profile-title">
+      <h2 id="profile-title">Adopt a profile</h2>
+      <p>Your activity appears under the synthetic profile. Sandbox moderators can identify your Google account and review or remove the changes you make.</p>
+      <form id="adopt-form">
+        <label for="profiles">Available synthetic profiles</label>
+        <select id="profiles" required></select>
+        <div class="sandbox-actions">
+          <button type="submit">Adopt profile</button>
+          <button type="button" id="profile-more" hidden>Next profiles</button>
+        </div>
+      </form>
+      <div id="adoption" hidden>
+        <p id="adopted-profile"></p>
+        <button type="button" id="release">Release profile</button>
+      </div>
+    </section>
+
+    <section class="dash-card sandbox-panel" id="discussion-panel" hidden aria-labelledby="discussion-title">
+      <h2 id="discussion-title">Discussion</h2>
+      <ol id="messages" class="sandbox-messages"></ol>
+      <button type="button" id="refresh">Refresh discussion</button>
+      <form id="send-form">
+        <label for="message-text">Message</label>
+        <textarea id="message-text" maxlength="2000" rows="3" required></textarea>
+        <button type="submit">Send message</button>
+      </form>
+    </section>
+
+    <section class="dash-card sandbox-panel" aria-labelledby="map-title">
+      <h2 id="map-title">Fictional geography</h2>
+      <label for="place-search">Find a place</label>
+      <input type="search" id="place-search" autocomplete="off">
+      <ul id="places"></ul>
+      <p id="map-status" role="status" hidden>The Bilim image is unavailable in this preview.</p>
+      <img id="bilim-map" alt="Map of fictional Bilim" hidden>
+    </section>
+  </main>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
+  <script src="sandbox-mode.js"></script>
+  <script src="sandbox.js"></script>
+</body>
+</html>

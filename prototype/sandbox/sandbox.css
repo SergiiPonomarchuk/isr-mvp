@@ -1,0 +1,77 @@
+.sandbox-shell {
+  display: grid;
+  gap: 1rem;
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: 2rem 1rem;
+}
+
+.sandbox-header h1, .sandbox-panel h2 {
+  margin-top: 0;
+}
+
+.sandbox-panel form, .sandbox-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: start;
+}
+
+.sandbox-panel form {
+  flex-direction: column;
+}
+
+.sandbox-messages {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+#bilim-map {
+  width: 100%;
+  height: auto;
+}
+
+.sandbox-shell [hidden] {
+  display: none;
+}
+
+body {
+  margin: 0;
+  color: #1e293b;
+  background: #f1f5f9;
+  font-family: system-ui, sans-serif;
+}
+
+.sandbox-panel {
+  padding: 1rem 1.25rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.9rem;
+  background: white;
+}
+
+.sandbox-shell button, .sandbox-shell select, .sandbox-shell input, .sandbox-shell textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #64748b;
+  border-radius: 0.6rem;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+.sandbox-shell button {
+  cursor: pointer;
+  border-radius: 999px;
+}
+
+.sandbox-shell button:hover {
+  background: #e2e8f0;
+}
+
+#message-text {
+  width: 100%;
+}

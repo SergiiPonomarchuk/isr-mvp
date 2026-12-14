@@ -41,3 +41,36 @@ References for implementation include [Firebase project configuration](https://f
 ## Status
 
 - 2026-12-14. Captured the author decision, audited the existing boundaries and prepared the first increment for review. Code implementation awaits plan approval under the repo's specification-first workflow. The Bilim image must be supplied or located before its real map is integrated.
+
+## Implemented emulator preview
+
+The isolated sandbox is served at `http://127.0.0.1:5018/` under Firebase project `demo-isr-sandbox`. Its hosting root contains only sandbox files. The Auth emulator listens on 9109, Firestore on 8089 and Functions on 5019, all on loopback. The callable verifies the exact emulator target, origin and Google test identity. The isolated Firestore rules deny all client reads and writes. Participant and moderator reads go through the callable.
+
+The preview uses the existing discussion and message shapes and shares the message payload, preview and lifecycle logic. It supports sending a top-level message to the one allowlisted seed discussion with verified membership. It also supports a moderator's filtered audit lookup and removal of an eligible visitor-created message. A removal preserves the seed messages and later participants' messages. A message with replies or marks, or in a frozen discussion, requires a later moderation flow. Profile candidates and eligible discussions are explicitly flagged when seeding the isolated emulator.
+
+### Remaining browser write families
+
+| Current browser path | Required sandbox authorization before exposing the path |
+|---|---|
+| `prototype/js/main.js` profile registration, and profile and `prototype/js/values.js` edits | Enrollment builds normal-mode profiles in its own project. In sandbox, profile and Values edits require a current adoption and an atomic attributed update. |
+| `createIssue`, option changes, and discussion/issue phase transitions in `prototype/js/main.js` | Use one server operation per change with adoption and lifecycle checks. Keep Analyzer output and publication tied to the same isolated project. |
+| Message replies and marks in `prototype/js/main.js` | Keep the message's adopted actor and verify membership and target state. Record a private audit event in the mutation transaction. |
+| Votes in `prototype/js/main.js` | Use a current adopted eligible member and freeze the accepted result under the shared vote logic. Resolve moderation without changing already-frozen results. |
+| Tasks, assignments, subtasks, task notes and reactions in `prototype/js/main.js` | Recheck the existing lifecycle and actor-specific conditions on the server and attribute the mutation. |
+| Assessed history, capture, corrections and pending review in the legacy fixture adapters | Keep fixture runners isolated. Public sandbox versions need their own authenticated, attributed operations and existing review checks. |
+
+There is no production filter-by-date or bulk moderation path in this increment. The preview lookup is paged and supports account, display name, or synthetic profile. The seed fixture has three synthetic profiles and one discussion. Importing the 9,150-profile history and real Google OAuth configuration are later sandbox release work.
+
+### Rehearsal
+
+Use a fresh directory or emulator worktree. Do not supply a production snapshot. Run with Node 22 and the existing Firebase packages available in its parent `functions/node_modules`. Run from the repository root in PowerShell.
+
+    $env:GCLOUD_PROJECT = 'demo-isr-sandbox'
+    firebase emulators:exec --project demo-isr-sandbox --config firebase.sandbox-emulator.json --only 'auth,firestore,functions,hosting' 'node scripts/verify_d2_sandbox_emulator.js'
+
+The rehearsal refuses non-loopback emulator environment variables before seeding. It uses synthetic Google identities and a separate normal-project sentinel to check store isolation. It exercises profile contention, renew and release, stale writes, audit privacy, idempotency, and moderator removal. The fictional map tests use example bounds. The real Bilim image and its reference points still need to be supplied before seeded geography can be displayed.
+
+## Implementation status
+
+- 2026-12-14. Implemented the approved emulator increment in PR144. The isolated Auth, Firestore, Functions and Hosting rehearsal passed. Verified concurrent adoption, expiry, stale request refusal, atomic message attribution, moderator-only audit access, scoped removal and independent Firestore project IDs. Hosting refused legacy scripts and configuration. Emulator processes were stopped.
+- Node ran 482 tests, with 469 passing, seven skipped and six recurring E1 checkpoint failures. Python ran 412 tests with four skips. The real Bilim image, calibration, full history import, live Google configuration and the remaining write flows are separate. No cloud deploy or live datastore write.
