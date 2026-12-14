@@ -1,3 +1,11 @@
+## Implement the isolated D2 sandbox preview
+
+Add emulator-only Google identity, exclusive adoption, an attributed discussion message, restricted moderation, and fictional geography fixtures.
+
+## Specify normal and sandbox operating modes
+
+Record isolated data, fictional geography, Google profile adoption and protected visitor attribution. Prepare the first offline D2 increment for review.
+
 ## Prepare Pacific-day Values admission
 
 Make scheduled Values reservations respect the verified Free project's quota day and shared usage while preserving manual rolling allowances.

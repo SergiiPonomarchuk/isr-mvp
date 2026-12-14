@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Operating modes](../docs/ISR-MVP-Operating-Modes.md) and [D2 sandbox access](tasks/D2-sandbox-access.md) define the two data environments and the sandbox-first implementation plan.
+
 [Values regeneration](tasks/Values-regeneration.md) - free-tier batch commands and resume behavior.
 
 [Values profile import proposal](tasks/Values-profile-import.md) - local inventory and Firestore quota plan.

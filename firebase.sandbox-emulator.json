@@ -1,0 +1,15 @@
+{
+  "firestore": {"rules": "firestore.sandbox-emulator.rules"},
+  "functions": {"source": "functions/sandbox"},
+  "hosting": {"public": "prototype/sandbox"},
+  "emulators": {
+    "auth": {"host": "127.0.0.1", "port": 9109},
+    "firestore": {"host": "127.0.0.1", "port": 8089},
+    "functions": {"host": "127.0.0.1", "port": 5019},
+    "hosting": {"host": "127.0.0.1", "port": 5018},
+    "hub": {"host": "127.0.0.1", "port": 4419},
+    "logging": {"host": "127.0.0.1", "port": 4519},
+    "singleProjectMode": false,
+    "ui": {"enabled": false}
+  }
+}

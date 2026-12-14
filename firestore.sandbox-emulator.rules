@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Sandbox preview clients use authenticated server operations only.
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

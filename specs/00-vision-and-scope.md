@@ -22,6 +22,10 @@ Says what ISR is meant to be, what the MVP is, and what it is not. Also records 
   Full conventions: 14-conventions.md (S0 batch 2).
 - **Public overview:** `docs/mvp.html` is a public-facing description of the concept. It is not normative ([S0-D2](decisions/S0-D2-mvp-html-overview.md)). Its AAuth, gISR and encryption features are NOT IMPLEMENTED.
 
+## Operating modes
+
+The [operating-mode decision](../docs/ISR-MVP-Operating-Modes.md) defines the normal deployment with an empty starting database and the separate fictional sandbox with seeded profile history. Current implementation work targets the sandbox.
+
 ## As built
 | Statement | Status | Evidence |
 |---|---|---|

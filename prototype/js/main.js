@@ -3439,15 +3439,10 @@ function initTopicDetailViews() {
           if (!text) return;
 
           try {
-            const newMsg = {
-              uid: currentUserId,
-              text: text,
-              timestamp: new Date().toISOString(),
-              marks: []
-            };
-            if (replyToMsgId !== null) {
-              newMsg.parentID = replyToMsgId;
-            }
+            const newMsg = window.ISRDiscussionMessage.messageData(
+              currentUserId, text, new Date().toISOString(), replyToMsgId);
+            const preview = window.ISRDiscussionMessage.messagePreview(
+              newMsg, window.userCache[currentUserId] || 'User');
 
             const batch = db.batch();
             const newMsgRef = db.collection("discussions").doc(topicId).collection("messages").doc();
@@ -3456,10 +3451,7 @@ function initTopicDetailViews() {
             const discRef = db.collection("discussions").doc(topicId);
             batch.update(discRef, {
               message_count: firebase.firestore.FieldValue.increment(1),
-              last_message_sender_name: window.userCache[currentUserId] || 'User',
-              last_message_sender_uid: currentUserId,
-              last_message_text: text,
-              last_message_timestamp: new Date().toISOString()
+              ...preview
             });
 
             // Also check if there's an issue ref in issues collection to sync its message metadata
@@ -3468,10 +3460,7 @@ function initTopicDetailViews() {
             if (issueSnap.exists) {
               batch.update(issueRef, {
                 message_count: firebase.firestore.FieldValue.increment(1),
-                last_message_sender_name: window.userCache[currentUserId] || 'User',
-                last_message_sender_uid: currentUserId,
-                last_message_text: text,
-                last_message_timestamp: new Date().toISOString()
+                ...preview
               });
             }
 
