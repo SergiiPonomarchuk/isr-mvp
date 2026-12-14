@@ -17,3 +17,5 @@ The frozen plan still covers the same 2,522 profiles and 23,907 domains, with ma
 The target hourly task offset is minute 05. The runner derives the actual reset independently from the Pacific timezone and keeps the first five minutes clear for quota reconciliation. An unavailable quota query or current competing traffic makes the task skip that slot. An existing window can reserve until its verified end, where the reservation transaction stops further sends.
 
 Unit tests cover winter, summer, both Pacific daylight-saving transitions, the exact day boundary, a shared project with twelve prior requests, a stale-day run, overlapping local reservations, and refusals for billing enabled, insufficient minute quota, recent traffic and incomplete telemetry.
+
+- 2026-12-14. The read-only full-plan and Google Cloud preflight succeeded. The project had 486 requests remaining before conservatively charging two same-day local reservations. No provider requests were made by this preparation. Installation of the local Windows task at minute 05 awaits explicit approval of persistent automatic Values dispatch under this quota policy.
