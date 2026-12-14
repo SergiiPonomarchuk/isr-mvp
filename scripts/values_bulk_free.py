@@ -44,11 +44,12 @@ def check_plan(db, sources, labels, live):
     if db.execute("select hash from source_manifest").fetchall() != [(pilot.MANIFEST_HASH,)]:
         raise ValueError("wrong quota ledger")
     digest = hashlib.sha256(MODEL.encode())
-    count = 0
+    count = max_body_bytes = 0
     for uid, source in sources.items():
         for attempt, items, body in jobs(uid, source, labels):
             digest.update(attempt.encode() + body)
             count += 1
+            max_body_bytes = max(max_body_bytes, len(body))
     if count != 23907 or len(sources) != 2522:
         raise ValueError("domain scope drift")
     if live:
@@ -62,6 +63,7 @@ def check_plan(db, sources, labels, live):
         print("Profiles:", dict(db.execute("select state,count(*) from bulk31_profiles group by state")))
     print(len(sources), "profiles,", count, "domains. Attempts:",
           dict(db.execute("select state,count(*) from attempts where uid like ? group by state", (PREFIX+"%",))))
+    return max_body_bytes
 
 
 def assemble(source, labels, scores):
@@ -75,7 +77,7 @@ def assemble(source, labels, scores):
     return regen.finalize(2, source, result, source["meta"]["gl_cs"], explicit_nulls=True)
 
 
-def run(db, sources, labels, limit, cap, key):
+def run(db, sources, labels, limit, cap, key, *, request_day=None):
     sent = 0
     totals = Counter()
     for uid, source in sources.items():
@@ -85,16 +87,19 @@ def run(db, sources, labels, limit, cap, key):
         held = False
         for attempt, items, body in jobs(uid, source, labels):
             for suffix in ("", "/retry"):
-                # A rejected quota request can resume after a full rolling day.
-                # Keep each rejected reservation in the shared historical count.
+                # Retain rejected reservations when a new allowance can resume the domain.
                 identity = attempt + suffix
                 prior = db.execute("select state from attempts where uid=? and stage=2", (identity,)).fetchone()
                 if prior == ("quota",):
                     with db:
                         db.execute("begin immediate")
                         stamp = db.execute("select sent from attempts where uid=? and stage=2", (identity,)).fetchone()[0]
-                        if stamp > time.time() - 86400:
-                            raise SystemExit("Provider quota stop. Wait 24 hours from the rejection.")
+                        now = time.time()
+                        if request_day is not None and not request_day.start <= now < request_day.end:
+                            raise SystemExit("Request day ended. Refresh the Free quota.")
+                        cutoff = request_day.start if request_day is not None else now - 86400
+                        if stamp >= cutoff:
+                            raise SystemExit("Provider quota stop. Wait for a new allowance.")
                         db.execute("insert into previous_attempts select * from attempts where uid=? and stage=2",
                                    (identity,))
                         db.execute("delete from attempts where uid=? and stage=2", (identity,))
@@ -109,7 +114,8 @@ def run(db, sources, labels, limit, cap, key):
                     held = True
                     break
                 else:
-                    if sent >= limit or not regen.reserve(db, identity, 2, MODEL, cap, 4.5):
+                    if sent >= limit or not regen.reserve(
+                            db, identity, 2, MODEL, cap, 4.5, request_day=request_day):
                         print("Request allowance reached.", sent, "new reservations", dict(totals))
                         return
                     sent += 1

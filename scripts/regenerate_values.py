@@ -131,20 +131,24 @@ def finalize(stage, original, result, pairs, *, explicit_nulls=False):
     return result
 
 
-def reserve(db, uid, stage, model, cap, delay, retry=False, legacy=False):
+def reserve(db, uid, stage, model, cap, delay, retry=False, legacy=False, *, request_day=None):
     db.execute('begin immediate')
     try:
         now = time.time()
         count, latest = db.execute('select count(*),max(sent) from attempts where sent>=?',
                                    (now-86400,)).fetchone()
-        count += db.execute('select count(*) from previous_attempts where sent>=?', (now-86400,)).fetchone()[0]
-        if count >= cap:
+        if request_day is None:
+            count += db.execute('select count(*) from previous_attempts where sent>=?', (now-86400,)).fetchone()[0]
+            allowed = count < cap
+        else:
+            allowed = request_day.remaining(db, now) > 0
+        if not allowed:
             db.rollback()
             return False
         if latest is not None and latest+delay > now:
             db.rollback()
             time.sleep(latest+delay-now)
-            return reserve(db, uid, stage, model, cap, delay, retry, legacy)
+            return reserve(db, uid, stage, model, cap, delay, retry, legacy, request_day=request_day)
         if legacy:
             row = db.execute('select state from attempts where uid=? and stage=?',(uid,stage)).fetchone()
             if stage != 2 or row != ('valid',) or db.execute('select 1 from independent_items where uid=?',(uid,)).fetchone():

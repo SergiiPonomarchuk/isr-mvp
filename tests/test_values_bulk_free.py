@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import values_bulk_free as bulk
+from values_pacific_quota import RequestDay
 
 
 class BulkTests(unittest.TestCase):
@@ -71,6 +72,21 @@ class BulkTests(unittest.TestCase):
             self.advance(86401)
             self.execute()
         self.assertEqual(self.db.execute("select state,vector from bulk31_profiles").fetchone(), ("needs_review",None))
+
+    def test_pacific_reservation_counts_previous_rows_and_stops_at_reset(self):
+        start = self.clock - 600
+        request_day = RequestDay(start, self.clock + 4, 2)
+        self.db.executemany("insert into previous_attempts(sent) values(?)", [(start - 0.1,), (start,)])
+        self.db.commit()
+        with patch.object(bulk.regen, "generate", side_effect=self.generate) as send:
+            bulk.run(self.db, self.sources, self.labels, 500, 500, "fixture", request_day=request_day)
+            self.assertEqual(send.call_count, 1)
+            self.advance(5)
+            bulk.run(self.db, self.sources, self.labels, 500, 500, "fixture", request_day=request_day)
+            self.assertEqual(send.call_count, 1)
+            next_day = RequestDay(request_day.end, request_day.end + 86400, 500)
+            bulk.run(self.db, self.sources, self.labels, 500, 500, "fixture", request_day=next_day)
+            self.assertEqual(send.call_count, 2)
 
     def test_interruption_never_resubmits_uncertain_domain(self):
         with patch.object(bulk.regen, "generate", side_effect=TimeoutError()):

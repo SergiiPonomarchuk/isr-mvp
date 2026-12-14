@@ -1,3 +1,7 @@
+## Prepare Pacific-day Values admission
+
+Make scheduled Values reservations respect the verified Free project's quota day and shared usage while preserving manual rolling allowances.
+
 ## Record a simulated Contribution source review
 
 Review six cases and five altered mocks, including F04's false draft when a credible mapping is dropped.
