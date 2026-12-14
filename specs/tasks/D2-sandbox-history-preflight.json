@@ -1,0 +1,68 @@
+{
+  "documents_by_collection": {
+    "actions": 1188,
+    "discussions": 194,
+    "discussions__messages": 1696,
+    "issue_vectors": 4,
+    "issues": 82,
+    "microcommunities": 194,
+    "microcommunity_members": 3295,
+    "user_vectors": 9150,
+    "users": 9150
+  },
+  "excluded_by_collection": {
+    "analyzer_logs": 4,
+    "geocode_cache": 1,
+    "issue_drafts": 4,
+    "user_packs": 37,
+    "users": 1
+  },
+  "historical_shape": {
+    "actions_linked_to_discussion_only": 618,
+    "actions_without_topic": 108,
+    "discussion_only_topics": 112,
+    "typed_reference_targets": 0
+  },
+  "projected_collection_sha256": {
+    "actions": "79edfb102dea6ab6097a343c89ea8006bf238c3e4d7c1748852e77301e0dcea2",
+    "discussions": "a52a0e329c73e0f1705c013f732e171ec4d7f1e075916fd909cc255b804e1335",
+    "discussions__messages": "4bd3b49f6719aa8d2ad7d1e305e5d6068b5a4c639d50289beed00e1d0d15fb59",
+    "issue_vectors": "ac2fd6077894d17067f333047e4b4ad5d520388a36fdd6251deb8a3ca95ccf27",
+    "issues": "3916a297b01dd8bdfd7e39dc9bb8a74ae5e668ef89478319a7f5c28cf8cf4343",
+    "microcommunities": "d6445d2b7a9e815b5603374b21524cb772b81bbdd8ea5474c53eafebdbbdf634",
+    "microcommunity_members": "28244d98d20561ed9786d420e31db5d320447360fdaabd36f798fecc02678851",
+    "user_vectors": "2db0b51bc891bca9becb67ff4c4018e606f5558da6583c2349cd8f011c8993a3",
+    "users": "c276cd41e0269e76714e526d42bcd654bc0bed0db4b89b86d792518a4c7cd1b9"
+  },
+  "redacted_field_counts": {
+    "email": 9150
+  },
+  "roster_sha256": "d36a0339f429475c24495a4f56385dfa4d3b554f6f478ec977de9d0a07949198",
+  "selected_documents": 24953,
+  "social_relationship_records": 53412,
+  "source_collection_sha256": {
+    "actions": "547743d94e1f75e5fa75de31ccbef0f3827ab41478e74ef549993cc19fdc6b83",
+    "analyzer_logs": "0e0cb0449c839ac526e25029c627431f1a32682352dfb97c3d2e694b840d66c5",
+    "discussions": "1c273cd5e73fd91ced2651fae1df0d083040366fef4892e833b965f9b33ec708",
+    "discussions__messages": "c488b08a277f21e803a9a59bedaf77a64854c28486639c56a0a882f22c827159",
+    "geocode_cache": "8e24520de1377e2f66666d5037bb0f3e61bf7d2916a807d418e8ebe6d9ee66b3",
+    "issue_drafts": "b60f30b805a4dfdcd48f3800fc959b4fdfa1e610d2c85f48fbeb80fe727bac7a",
+    "issue_vectors": "c024173e85d1ad78d7a3b0a7b4bea9e87346de5ba1e6ab6c76082cdb37fefa56",
+    "issues": "54506816a7cb1c2ace06d2b033e67055f483905a58f06234bd51c3be9c86b1bd",
+    "microcommunities": "cf8f48396926968079fcb58ec6fc96cb6861d9414228c2c647dd0b112547d010",
+    "microcommunity_members": "d9715cfdeca5bac6eb019cc1ccd8e7870d17b317c86b687901f37ab4a2f58833",
+    "user_packs": "7b93243e425d6075fed83098f04492143babd8cab668fb0fad47365c0c445495",
+    "user_vectors": "5951319077b26c2ba53821f90bdf506c414260d8f681b1a0cbcedf9a6ece82be",
+    "users": "0ae85e375d782dee589c16abc77ef22af8206a3ed70b36caf4c01894067e9b0b"
+  },
+  "source_documents": 25000,
+  "source_finished_utc": "2026-11-14T10:38:44.013175+00:00",
+  "source_manifest_sha256": "54e566bd90c8070a5769ad82dec8d931fa33e6f065846796b0d417b50daef4a9",
+  "target": {
+    "database": "(default)",
+    "host": "127.0.0.1:8089",
+    "project": "demo-isr-sandbox"
+  },
+  "version": "d2-sandbox-history-preflight-1",
+  "writes_performed": 0
+}

@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Sandbox history import preflight](tasks/D2-sandbox-history-import.md) pins the vetted offline source, its sanitized projection, and the exact sandbox target.
+
 [Operating modes](../docs/ISR-MVP-Operating-Modes.md) and [D2 sandbox access](tasks/D2-sandbox-access.md) define the two data environments and the sandbox-first implementation plan.
 
 [Values regeneration](tasks/Values-regeneration.md) - free-tier batch commands and resume behavior.

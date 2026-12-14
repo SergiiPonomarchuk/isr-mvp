@@ -1,3 +1,7 @@
+## Prepare the isolated sandbox history import
+
+Pin the offline 9,150-profile roster and sanitized history projection. Verify both data boundaries without writing a database.
+
 ## Implement the isolated D2 sandbox preview
 
 Add emulator-only Google identity, exclusive adoption, an attributed discussion message, restricted moderation, and fictional geography fixtures.
