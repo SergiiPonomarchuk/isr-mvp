@@ -68,3 +68,17 @@ with backups and running the existing encrypted enrollment. Keep UID 504 held.
 - The read-only preflight found 300 project requests, 291 local reservations
   and 278 matches. The working balance was 187. The first run checks again.
   Before activation the Pacific day held 689,714 reported tokens.
+
+### First scheduled run with the revised job
+
+The fresh Free check at 15:31:24 Kyiv time on December 18 confirmed 187.
+The runner stopped at 15:45:30 with zero verified allowance and exit code 0.
+All 187 replies were saved (178 recorded, nine requiring review, no new
+uncertainties). Reported usage increased by 413,429 tokens to 1,103,143 across
+478 local daily reservations. The allowance was $0. Aggregate monitoring and
+unmatched charges make 478 local reservations distinct from project usage.
+
+There were 11 additional candidates and eight additional holds. Offline replay
+matched all 69 candidates except for regenerated timestamps. Of 47 held
+profiles, 40 had a source quotation failure. UID 504 remains held with no
+vector. SQLite quick_check passed. Automatic quarter-hour checks remain active.
