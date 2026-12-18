@@ -20,7 +20,7 @@
     return;
   }
 
-  $('bilim-map').addEventListener('load', () => {$('bilim-map').hidden = false;});
+  $('bilim-map').addEventListener('load', () => {$('bilim-map').hidden = false; $('use-geo').disabled = false;});
   $('bilim-map').addEventListener('error', () => {$('bilim-illustration').hidden = true;});
 
   let topics = new Map();
@@ -366,10 +366,97 @@
     $('messages').replaceChildren();
   }
 
+  let point = {x: 0.5, y: 0.5};
+  let filterVersion = 0;
+  let filterTimer;
+  const clamp = n => Math.min(1, Math.max(0, n));
+
+  function drawGeo() {
+    const enabled = $('use-geo').checked;
+    const radius = $('radius').valueAsNumber;
+    $('radius').disabled = !enabled;
+    $('radius-value').value = radius.toFixed(1) + ' km';
+    $('geo-target').hidden = $('geo-center').hidden = !enabled;
+    const style = $('geo-target').style;
+    // Keep the pin visible even when its tip is at the upper edge.
+    $('geo-pin').style.transform = point.y < 0.24
+      ? 'translate(-50%, -4%) rotate(180deg)' : 'translate(-50%, -96%)';
+    style.setProperty('--x', point.x * 100 + '%');
+    style.setProperty('--y', point.y * 100 + '%');
+    style.setProperty('--diameter', 200 * radius * mode.map.pixelsPerKm / mode.map.width + '%');
+    $('geo-hint').textContent = enabled
+      ? 'Choose a point on the map or use arrow keys. Only homes within the radius are included.'
+      : 'Enable Use Geo to filter by home location.';
+  }
+
+  function resetFilters() {
+    clearTimeout(filterTimer);
+    filterVersion++;
+    $('search-form').reset();
+    $('age-max').setCustomValidity('');
+    $('use-geo').checked = false;
+    $('radius').value = '1';
+    point = {x: 0.5, y: 0.5};
+    drawGeo();
+  }
+
+  function scheduleSearch(delay = 0) {
+    clearTimeout(filterTimer);
+    const version = ++filterVersion;
+    $('adopt').disabled = $('profiles').disabled = true;
+    $('profile-more').hidden = true;
+    const low = $('age-min').valueAsNumber, high = $('age-max').valueAsNumber;
+    $('age-max').setCustomValidity(low > high ? 'Maximum age must be at least the minimum age.' : '');
+    if (!$('search-form').checkValidity()) {
+      $('profile-hint').textContent = low > high ? 'Check the age range.' : 'Enter whole ages from 0 to 200.';
+      return;
+    }
+    $('profile-hint').textContent = 'Finding profiles…';
+    const run = () => {
+      if (version !== filterVersion || !auth.currentUser || adoption) return;
+      if (busy) { filterTimer = setTimeout(run, 80); return; }
+      act(() => list());
+    };
+    filterTimer = setTimeout(run, delay);
+  }
+
+  $('use-geo').onchange = () => { drawGeo(); scheduleSearch(); };
+  $('radius').oninput = () => { drawGeo(); scheduleSearch(180); };
+  $('geo-center').onclick = () => { point = {x: 0.5, y: 0.5}; drawGeo(); scheduleSearch(); };
+  $('geo-target').onclick = event => {
+    if (!event.detail) return;
+    const box = $('geo-target').getBoundingClientRect();
+    point = {x: clamp((event.clientX - box.left) / box.width), y: clamp((event.clientY - box.top) / box.height)};
+    drawGeo();
+    scheduleSearch();
+  };
+  $('geo-target').onkeydown = event => {
+    const step = {ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1]}[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const pixels = mode.map.pixelsPerKm * (event.shiftKey ? .5 : .05);
+    point = {x: clamp(point.x + step[0] * pixels / mode.map.width),
+      y: clamp(point.y + step[1] * pixels / mode.map.height)};
+    drawGeo();
+    scheduleSearch(150);
+  };
+
   async function list(after) {
-    if (!after) filter = {search: $('search').value.trim(), membersOnly: $('members-only').checked,
-      votingOnly: $('voting-only').checked, todoOnly: $('todo-only').checked};
+    const version = filterVersion;
+    if (!after) {
+      filter = {search: $('search').value.trim(), membersOnly: $('members-only').checked,
+        votingOnly: $('voting-only').checked, todoOnly: $('todo-only').checked};
+      if ($('gender').value) filter.gender = $('gender').value;
+      if ($('profession').value.trim()) filter.profession = $('profession').value.trim();
+      if ($('age-min').value) filter.ageMin = $('age-min').valueAsNumber;
+      if ($('age-max').value) filter.ageMax = $('age-max').valueAsNumber;
+      if ($('use-geo').checked) filter.geo = {...point, radiusKm: $('radius').valueAsNumber};
+    }
+    $('profiles').disabled = $('adopt').disabled = true;
+    $('profile-more').hidden = true;
     const result = await request('profiles', {...filter, ...(after ? {after} : {})});
+    if (version !== filterVersion || adoption) return;
+    $('profiles').disabled = false;
     next = result.next;
     if (!after) profiles = new Map();
     $('profiles').replaceChildren(...result.profiles.map(profile => {
@@ -385,6 +472,9 @@
       ? 'ToDo becomes available when a sandbox vote has a winner. Try clearing a filter.'
       : 'Try a different name, ID or filter.';
     $('adopt').disabled = !result.profiles.some(profile => profile.available);
+    if ($('profiles').selectedIndex < 0 || $('profiles').selectedOptions[0]?.disabled) {
+      $('profiles').selectedIndex = result.profiles.findIndex(profile => profile.available);
+    }
     $('profile-more').hidden = !next;
   }
 
@@ -502,11 +592,10 @@
   });
   $('search-form').onsubmit = event => {
     event.preventDefault();
-    act(() => list());
+    scheduleSearch();
   };
-  $('todo-only').onchange = () => act(() => list());
-  $('voting-only').onchange = () => act(() => list());
-  $('members-only').onchange = () => act(() => list());
+  $('search-form').oninput = event => scheduleSearch(event.target.type === 'search' ? 300 : 120);
+  $('clear-filters').onclick = () => { resetFilters(); scheduleSearch(); };
   $('topics').onchange = () => act(async () => {
     pending = null;
     $('message-text').value = '';
@@ -562,6 +651,8 @@
 
   auth.onAuthStateChanged(async user => {
     const session = ++epoch;
+    resetFilters();
+    $('profiles').replaceChildren();
     $('moderation').hidden = true;
     $('moderation').open = false;
     $('records').replaceChildren();

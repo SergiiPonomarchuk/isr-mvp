@@ -33,5 +33,15 @@
     return {x: (place.lng - west) / (east - west), y: (north - place.lat) / (north - south)};
   }
 
-  return {origin, projectId, image, configFor, lookup, pin};
+  // Similarity fit against the supplied Bilim road network. See D2-sandbox-access.
+  const map = Object.freeze({width: 5942, height: 2591, pixelsPerKm: 936.51});
+  function mapLocation(x, y) {
+    if (![x, y].every(v => Number.isFinite(v) && v >= 0 && v <= 1)) return null;
+    const dx = (x * map.width - 3314.69) * 1000 / map.pixelsPerKm;
+    const dy = (y * map.height - 1213.36) * 1000 / map.pixelsPerKm;
+    const cos = Math.cos(0.349933), sin = Math.sin(0.349933);
+    return [47.595 - (dy * cos - dx * sin) / 111195, 7.62 + (dx * cos + dy * sin) / 74985];
+  }
+
+  return {origin, projectId, image, configFor, lookup, pin, map, mapLocation};
 }));
