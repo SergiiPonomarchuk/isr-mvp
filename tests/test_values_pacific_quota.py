@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sys
+import sqlite3
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -43,6 +44,34 @@ class PacificQuotaTests(unittest.TestCase):
         usage = lambda token, start, stop: data
         window = project_window(command, lambda: checked_at, 10000, usage)
         self.assertEqual(window.cap, 488)
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            create table attempts(uid text, model text, stage integer, state text, sent real);
+            create table previous_attempts as select * from attempts where 0;
+            create table evidence_replies(attempt text primary key);
+        """)
+        for i in range(291):
+            uid = f"bulk31-v1/{i}/1"
+            db.execute("insert into attempts values(?,?,?,?,?)",
+                       (uid, MODEL, 2, "recorded" if i < 289 else "uncertain", window.start + 70))
+            if i < 289:
+                db.execute("insert into evidence_replies values(?)", (uid,))
+        success = {"resource":{"labels":{"method":"service.GenerateContent"}},
+                   "metric":{"labels":{"response_code":"200"}}, "points":[
+                       {"interval":{"startTime":"2026-12-14T07:59:33Z","endTime":"2026-12-14T08:00:33Z"},
+                        "value":{"int64Value":"10"}},
+                       {"interval":{"startTime":"2026-12-14T08:01:00Z","endTime":"2026-12-14T08:02:00Z"},
+                        "value":{"int64Value":"290"}}]}
+        def balance():
+            return project_window(command, lambda: checked_at, 10000,
+                                  lambda *_: {"timeSeries":[success]}, ledger=db).remaining(db, checked_at)
+        self.assertEqual(balance(), 198)
+        success["metric"]["labels"]["response_code"] = "403"
+        self.assertEqual(balance(), 0)
+        success["metric"]["labels"]["response_code"] = "200"
+        success["points"][1]["value"]["int64Value"] = "500"
+        self.assertEqual(balance(), 0)
         with self.assertRaisesRegex(ValueError, "incomplete"):
             project_window(command, lambda: checked_at, 10000, lambda *_: {"nextPageToken":"more"})
         recent = data["timeSeries"][0]["points"][1]["interval"]

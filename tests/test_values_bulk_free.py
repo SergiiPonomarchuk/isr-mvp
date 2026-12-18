@@ -177,3 +177,70 @@ class BulkTests(unittest.TestCase):
             self.execute()
             self.assertEqual(send.call_count, 2)
         self.assertEqual(self.db.execute("select count(*) from attempts").fetchone(), (3,))
+
+    def test_resume_after_sleep_does_not_retry_or_hide_auth_errors(self):
+        def interrupt(*args):
+            self.advance(1300)
+            raise OSError("private cause")
+        logs = []
+        day = RequestDay(self.clock, self.clock + 86400, 500)
+        with patch.object(bulk.regen, "generate", side_effect=interrupt) as send:
+            stop = bulk.run(self.db, self.sources, self.labels, 500, 500, "fixture",
+                            request_day=day, report=logs.append)
+            self.assertIn("sleep", stop)
+            self.assertEqual(logs, ["Request failure OSError"])
+            self.assertEqual(send.call_count, 1)
+        with patch.object(bulk.regen, "generate", side_effect=self.generate) as send:
+            self.scheduled(2)
+            self.assertEqual(send.call_count, 2)
+        self.assertEqual(self.db.execute("select state from bulk31_profiles where uid='1'").fetchone(),
+                         ("needs_review",))
+
+    def test_recovery_after_transient_streak(self):
+        for error in (TimeoutError(), ValueError("provider HTTP 503")):
+            with self.subTest(error=type(error).__name__):
+                for table in ("attempts", "bulk31_profiles", "evidence_replies"):
+                    self.db.execute("delete from " + table)
+                self.db.commit()
+                with patch.object(bulk.regen, "generate", side_effect=error) as send:
+                    self.scheduled()
+                    self.scheduled()
+                    self.assertEqual(send.call_count, 2)
+                self.advance(901)
+                with patch.object(bulk.regen, "generate", side_effect=self.generate) as resumed:
+                    self.scheduled()
+                    self.assertGreater(resumed.call_count, 0)
+
+    def test_system_awake_released_on_shutdown(self):
+        from values_windows_job import awake
+        calls = []
+        def api(value):
+            calls.append(value)
+            return 1
+        with self.assertRaises(SystemExit), awake(api):
+            raise SystemExit()
+        self.assertEqual(calls, [0x80000001, 0x80000000])
+        with self.assertRaises(RuntimeError), awake(lambda _: 0):
+            self.fail("must stop if system hold failed")
+
+    def test_reconciliation_charges_unmatched_and_new_attempts(self):
+        from values_free_project import match_saved
+        start = self.clock
+        with patch.object(bulk.regen, "generate", side_effect=self.generate):
+            self.scheduled(2)
+        end = self.clock
+        self.advance(600)
+        points = [(start, end, 3)]
+        self.assertEqual(match_saved(self.db, start, self.clock, points), 3)
+        self.assertEqual(match_saved(self.db, start, end, points), 0)
+        self.assertEqual(match_saved(self.db, start, self.clock, [(end+200,end+230,4)]), 0)
+        self.db.execute("delete from evidence_replies")
+        self.assertEqual(match_saved(self.db, start, self.clock, points), 0)
+        self.db.execute("insert into previous_attempts(sent) values(?)", (start,))
+        self.db.commit()
+        day = RequestDay(start, start+86400, 3, 3)
+        self.assertEqual(day.remaining(self.db, self.clock), 1)
+        with patch.object(bulk.regen, "generate", side_effect=self.generate) as send:
+            bulk.run(self.db, {"3":self.source}, self.labels, 500, 500, "fixture", request_day=day)
+            self.assertEqual(send.call_count, 1)
+        self.assertEqual(day.remaining(self.db, self.clock), 0)

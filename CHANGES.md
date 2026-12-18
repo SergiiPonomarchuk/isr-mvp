@@ -1,3 +1,7 @@
+## Resume Free Values regeneration after interruptions
+
+Reconcile mature saved replies against project usage. Retain uncertain charges and stop on billing, authorization or integrity failures. The Windows runner requests system availability during generation, reports daily counts and cools down transient outages. Check every 15 minutes starting five minutes after the hour.
+
 ## Filter adoption by demographics and distance
 
 Combine profile ID or name, gender, age range, profession and activity filters with a movable Bilim map pin. Use Geo starts at 1 km and supports 0.1 through 5 km. Compute distance to the profile's home in the isolated sandbox and return only the existing profile summary fields.

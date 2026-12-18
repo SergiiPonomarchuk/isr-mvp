@@ -52,7 +52,7 @@ def verified_limits(command, max_body_bytes):
     return min(500, limits[DAILY])
 
 
-def project_window(command, now, max_body_bytes, read_usage=None):
+def project_window(command, now, max_body_bytes, read_usage=None, *, ledger=None, report=None):
     cap = verified_limits(command, max_body_bytes)
     stamp = now()
     start, end = day_bounds(stamp)
@@ -67,6 +67,7 @@ def project_window(command, now, max_body_bytes, read_usage=None):
     data = read_usage(token, start - 300, stamp)
     if not isinstance(data, dict) or data.get("nextPageToken") or data.get("executionErrors"):
         raise ValueError("incomplete project request monitoring")
+    successes = []
     requests = 0
     for series in data.get("timeSeries", []):
         for point in series["points"]:
@@ -79,9 +80,51 @@ def project_window(command, now, max_body_bytes, read_usage=None):
                 raise ValueError("invalid project request monitoring")
             if count and end_at > stamp - 300:
                 raise ValueError("recent shared-project traffic")
+            if (begin_at >= start and 0 < end_at - begin_at <= 60
+                    and series.get("resource", {}).get("labels", {}).get("method", "").endswith(".GenerateContent")
+                    and str(series.get("metric", {}).get("labels", {}).get("response_code")) == "200"
+                    and count.is_integer() and count):
+                successes.append((begin_at, end_at, int(count)))
             if end_at > start:
                 requests += count
-    return RequestDay.from_project(stamp, cap, requests)
+    day = RequestDay.from_project(stamp, cap, requests)
+    matched = match_saved(ledger, day.start, stamp, successes) if ledger is not None else 0
+    # Saturating the residual before adding credits must never create headroom.
+    if requests >= cap:
+        matched = 0
+    if report:
+        report(f"Free limit {cap} project {math.ceil(requests)} matched {matched}")
+    return RequestDay(day.start, day.end, day.cap, matched)
+
+
+def match_saved(db, start, stamp, successes):
+    """Pair each settled local reply with at most one monitored success.
+
+    The single writer finishes a response before reserving the next domain.
+    A long gap alone cannot justify matching unrelated later traffic.
+    """
+    rows = db.execute("""
+        select sent, next_sent from (
+            select uid, model, stage, state, sent, lead(sent) over(order by sent) next_sent
+            from attempts where sent >= ?
+        ) where uid like 'bulk31-v1/%' and model=? and stage=2
+          and state in ('recorded','needs_review') and sent <= ?
+          and exists (select 1 from evidence_replies where attempt=uid)
+        order by sent
+    """, (start, MODEL, stamp - 300))
+    slots = iter(sorted(successes, key=lambda p: p[1]))
+    point = next(slots, None)
+    matched = 0
+    for sent, following in rows:
+        while point and point[1] < sent:
+            point = next(slots, None)
+        if not point:
+            break
+        begin, end, count = point
+        if begin <= min(sent + 120, following or stamp):
+            matched += 1
+            point = (begin, end, count - 1) if count > 1 else next(slots, None)
+    return matched
 
 
 def fetch_usage(token, start, end):
