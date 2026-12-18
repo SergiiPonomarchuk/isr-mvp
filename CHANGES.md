@@ -1,3 +1,9 @@
+## Keep two sandbox visitors in sync on refresh
+
+Refresh discovers follow-ups and updates the selected phase. Refreshing a
+reply keeps its parent, and each new task defaults to the adopted profile.
+Exercise the complete two-visitor journey against a disposable projection.
+
 ## Queue one Free comparison before scheduled Values work
 
 Run the twelve approved requests once through the shared quota ledger and lock.
