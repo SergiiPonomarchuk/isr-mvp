@@ -1,0 +1,131 @@
+'use strict';
+(async()=>{
+  document.documentElement.hidden=false;
+  const $=id=>document.getElementById(id);
+  const origin='http://127.0.0.1:5038';
+  const status=msg=>{$('sandbox-status').textContent=msg;};
+  const load=src=>new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=src;
+    script.onload=resolve;
+    script.onerror=reject;
+    document.head.append(script);
+  });
+  try {
+    if(location.origin!==origin || location.search || window.firebase || document.body.dataset.mode!=='sandbox-reader'
+      || document.body.dataset.project!=='demo-isr-sandbox') throw Error();
+    let observe;
+    const changes=new BroadcastChannel('sandbox-stage2');
+    const auth={
+      currentUser:null,
+      async onAuthStateChanged(fn){
+        observe=fn;
+        try {await identify('identify');} catch {status('Sandbox unavailable.');}
+      },
+      async enter(){await identify('enter');},
+      async signOut(){
+        try {await request({command:'exit'});}
+        finally {auth.currentUser=null;changes.postMessage('exit');reset();}
+      }
+    };
+    async function identify(command){
+      const {view,until}=await request({command});
+      auth.currentUser=view ? {uid:view,until,getIdTokenResult:async()=>({claims:{}})} : null;
+      await observe(auth.currentUser);
+    }
+    changes.onmessage=()=>reset();
+    let frame, epoch=0, expiry, renewal, adoption;
+    function clear(){
+      epoch++;
+      frame?.remove();
+      frame=adoption=null;
+      clearTimeout(expiry);
+      clearInterval(renewal);
+      document.querySelector('main').hidden=false;
+    }
+    function reset(){
+      clear();
+      location.replace('/');
+    }
+
+    async function request(data) {
+      const user=auth.currentUser, started=epoch;
+      const res=await fetch('/reader',{method:'POST',headers:{'Content-Type':'application/json','X-Sandbox-View':user?.uid||''},
+        body:JSON.stringify(data),redirect:'error',credentials:'same-origin'});
+      if(res.status===401) reset();
+      if(!res.ok) throw Error(res.status===409?'Adoption unavailable.':'Sandbox request refused.');
+      const value=await res.json();
+      if(started!==epoch || user!==auth.currentUser) throw Error('Session changed.');
+      return value;
+    }
+    const scoped=(command,fields={})=>request({command,...fields,leaseId:adoption.leaseId});
+    const arm=()=>{
+      clearTimeout(expiry);
+      expiry=setTimeout(reset,Math.max(0,Math.min(auth.currentUser.until,adoption.expiresAt)-Date.now()));
+    };
+    async function check(renew) {
+      if(!adoption) return;
+      try {
+        const binding=renew ? await scoped('renew') : (await request({command:'session'})).adoption;
+        if(!binding || binding.leaseId!==adoption.leaseId || binding.expiresAt<=Date.now()) return reset();
+        adoption.expiresAt=binding.expiresAt;
+        arm();
+        if(frame && !document.hidden) frame.hidden=false;
+      } catch {reset();}
+    }
+    document.addEventListener('visibilitychange',()=>{
+      if(!frame) return;
+      if(document.hidden) frame.hidden=true;
+      else check(false);
+    });
+    window.addEventListener('pagehide',clear);
+    window.addEventListener('pageshow',e=>{if(e.persisted) reset();});
+    window.addEventListener('message',async e=>{
+      if(!frame || e.source!==frame.contentWindow || e.origin!=='null' || !adoption) return;
+      const {command,topicId,kind,after,seq}=e.data || {};
+      if(command==='release'||command==='logout'){
+        const leaseId=adoption.leaseId;
+        clear();
+        try {await request({command:'release',leaseId});}
+        catch {status('Could not release. The adoption expires automatically.');}
+        finally {
+          if(command==='logout') await auth.signOut();
+          else {changes.postMessage('release');reset();}
+        }
+        return;
+      }
+      if(command!=='dashboard' && command!=='detail') return;
+      const current=frame;
+      try {
+        const result=await scoped(command,command==='detail'?{topicId,kind,after}:{});
+        if(frame===current && Date.now()<adoption.expiresAt) e.source.postMessage({seq,result},'*');
+      } catch {
+        if(frame===current){
+          clear();
+          $('discussion-panel').hidden=true;
+          $('adoption').hidden=true;
+          status('Dashboard unavailable. Reload to verify your session.');
+        }
+      }
+    });
+    window.readerSession={auth,async call(data){
+      const value=await request(data);
+      const selected=data.command==='session'?value.adoption:data.command==='adopt'?value:null;
+      if(!selected) return {data:value};
+      clear();
+      adoption=selected;
+      arm();
+      renewal=setInterval(()=>{if(!document.hidden) check(true);},600000);
+      frame=document.createElement('iframe');
+      frame.id='reader';
+      frame.title='ISR sandbox dashboard';
+      frame.sandbox='allow-scripts';
+      frame.src='/frame';
+      document.querySelector('main').hidden=true;
+      document.body.append(frame);
+      // Keep the legacy picker from starting its participation views.
+      return new Promise(()=>{});
+    }};
+    await load('/picker.js');
+  } catch {status('Local sandbox authentication unavailable.');}
+})();

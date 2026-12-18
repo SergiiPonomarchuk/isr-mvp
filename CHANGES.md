@@ -1,3 +1,10 @@
+## Connect the original dashboard to the isolated sandbox reader
+
+Use temporary local visitors for Stage 2. Keep the existing lease and
+membership checks, imported decisions, separate action histories and
+private ballot boundaries. The original UI and both earlier previews
+remain available. [Review and test guide](specs/tasks/D2-prototype-migration.md#local-visitor-decision-and-review-guide).
+
 ## Preserve the prototype in an isolated sandbox preview
 
 Add the Stage 1 offline preview and desktop/mobile comparison harness
