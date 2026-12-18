@@ -3,8 +3,10 @@
 const {createHash, randomUUID} = require('node:crypto');
 const {FieldPath, FieldValue} = require('firebase-admin/firestore');
 const {HttpsError} = require('firebase-functions/v2/https');
+const {rounds} = require('./rounds');
 const {participation, activeChat} = require('./participation');
-const {phaseOf} = require('../lifecycle');
+const lifecycle = require('../lifecycle');
+const {phaseOf} = lifecycle;
 const {messageData, messagePreview} = require('../../prototype/js/discussion-message');
 
 const PROJECT = 'demo-isr-sandbox';
@@ -135,6 +137,8 @@ function makeSandbox(db, clock = Date.now) {
     return topics;
   }
 
+  const decisions = rounds({db, audit, clock, requireAdoption, memberTopics, fields, check, matches, ID, UUID});
+
   async function history(actor, data) {
     return db.runTransaction(async tx => {
       const {binding} = await requireAdoption(tx, actor, data);
@@ -145,6 +149,16 @@ function makeSandbox(db, clock = Date.now) {
       const entries = docs.filter(doc => doc.exists && doc.get('sandboxPreview') !== true)
         .map(doc => ({id: doc.id, title: doc.get('topic') || 'Discussion ' + doc.id, preview: false,
           manual: !doc.get('status') && ['2026-12-09', '2026-12-13'].includes(doc.get('ends'))}));
+      const choices = await tx.get(db.collection('sandboxRounds').where('members', 'array-contains', id)
+        .select('sourceId', 'title', 'phase'));
+      const byId = new Map(entries.map(entry => [entry.id, entry]));
+      for (const row of choices.docs) {
+        const sourceId = row.get('sourceId');
+        if (!topics.has(sourceId)) continue;
+        if (row.id === sourceId && byId.has(row.id)) byId.get(row.id).phase = row.get('phase');
+        else if (row.id.startsWith('follow-')) entries.push({id: row.id, title: row.get('title'),
+          phase: row.get('phase'), sourceId, preview: false});
+      }
       const previews = await tx.get(discussions.where('sandboxPreview', '==', true));
       for (const doc of previews.docs) {
         const publicId = doc.get('microcommunity_id');
@@ -163,6 +177,15 @@ function makeSandbox(db, clock = Date.now) {
   }
 
   async function authorizeThread(tx, actor, data) {
+    if (data.topicId.startsWith('follow-')) {
+      const {binding, state} = await decisions.authorize(tx, actor, data);
+      check(state.followUp && (data.command === 'thread' ||
+        (['post', 'react'].includes(data.command) && state.phase === 'chat'
+          && !lifecycle.isExpired(state.ends, lifecycle.todayIn(undefined, new Date(clock())))
+          && !data.parentID?.startsWith('seed-') && !data.messageId?.startsWith('seed-'))),
+      'permission-denied', 'Follow-up discussion is closed.');
+      return binding;
+    }
     const {binding} = await requireAdoption(tx, actor, data);
     const allowed = await memberTopics(tx, binding.profileId);
     check(allowed.has(data.topicId), 'permission-denied', 'This profile is outside the ad-hoc public.');
@@ -334,6 +357,9 @@ function makeSandbox(db, clock = Date.now) {
   return async (auth, data) => {
     const actor = actorFrom(auth);
     const command = data?.command;
+    if (['createFollowUp', 'round', 'propose', 'support', 'ballot'].includes(command)) {
+      return decisions.handle(actor, data);
+    }
     if (['thread', 'post', 'react', 'closeThread'].includes(command)) return threads.handle(actor, data);
     if (command === 'audit' || command === 'remove') return moderate(actor, data);
     if (command === 'history' || command === 'archive') {
@@ -347,9 +373,10 @@ function makeSandbox(db, clock = Date.now) {
       return command === 'history' ? history(actor, data) : archive(actor, data);
     }
     if (command === 'profiles') {
-      fields(data, ['command'], ['after', 'search', 'membersOnly']);
+      fields(data, ['command'], ['after', 'search', 'membersOnly', 'votingOnly']);
       check((data.after === undefined || matches(data.after, PROFILE))
         && (data.search === undefined || (typeof data.search === 'string' && data.search.length <= 100))
+        && (data.votingOnly === undefined || typeof data.votingOnly === 'boolean')
         && (data.membersOnly === undefined || typeof data.membersOnly === 'boolean'),
       'invalid-argument', 'Invalid search or cursor.');
       const term = (data.search ?? '').trim().toLowerCase();
@@ -358,13 +385,24 @@ function makeSandbox(db, clock = Date.now) {
       if (PROFILE.test(term)) query = query.where(FieldPath.documentId(), '==', term);
       const members = data.membersOnly ? new Set((await db.collection('microcommunity_members')
         .select('user_id').get()).docs.map(row => String(row.get('user_id')))) : null;
+      let voters = null;
+      if (data.votingOnly) {
+        voters = new Set();
+        const open = await db.collection('sandboxRounds').where('phase', '==', 'voting')
+          .select('members', 'ballots', 'ends').get();
+        const today = lifecycle.todayIn(undefined, new Date(clock()));
+        for (const doc of open.docs) {
+          if (lifecycle.isExpired(doc.get('ends'), today)) continue;
+          for (const id of doc.get('members')) if (!Object.hasOwn(doc.get('ballots'), id)) voters.add(id);
+        }
+      }
       // Scan only projected names for case-insensitive substring search on the fixed local roster.
       const results = [];
-      const size = term ? 500 : members ? 350 : 21;
+      const size = term ? 500 : members || voters ? 350 : 21;
       while (results.length < 21) {
         const chunk = await query.limit(size).get();
         for (const doc of chunk.docs) {
-          if (members && !members.has(doc.id)) continue;
+          if ((members && !members.has(doc.id)) || (voters && !voters.has(doc.id))) continue;
           const name = doc.get('displayName');
           if (typeof name !== 'string' || (term && doc.id !== term && !name.toLowerCase().includes(term))) continue;
           results.push(doc);

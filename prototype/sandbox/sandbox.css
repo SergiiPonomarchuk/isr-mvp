@@ -77,7 +77,7 @@ body {
 }
 
 #search-form, #action-list { margin-bottom: 1.25rem; }
-#members-only { min-height: auto; accent-color: #12605c; }
+#members-only, #voting-only { min-height: auto; accent-color: #12605c; }
 #profiles, #topics { width: 100%; }
 #actions, #topic-title { overflow-wrap: anywhere; }
 #actions li { margin-bottom: 0.75rem; }
@@ -101,3 +101,14 @@ body {
 
 #messages li { margin-block: 0.5rem; }
 #messages p { white-space: pre-wrap; }
+
+#round, #follow-up { padding: 1rem; background: #eff8f6; border-radius: .8rem; margin: .8rem 0; overflow-wrap: anywhere; }
+#round h3 { margin: 0; color: #115e59; }
+#follow-up summary { cursor: pointer; font-weight: 600; }
+#create-follow input, #create-follow textarea, #propose input, #choices { width: 100%; }
+#choices label { display: flex; align-items: center; padding: .55rem; gap: .6rem; border: 1px solid #cbd5e1; background: white; border-radius: .55rem; margin-bottom: .4rem; }
+#choices input { min-height: auto; accent-color: #12605c; }
+#choices label:has(:checked) { border-color: #12605c; background: #dff4ed; }
+#cast, #create-follow button { background: #12605c; color: white; }
+#round-detail { white-space: pre-wrap; }
+#support-status { margin-bottom: .5rem; }
