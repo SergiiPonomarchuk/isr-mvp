@@ -87,3 +87,17 @@ body {
 #search-form button:hover, #adopt:hover { background: #104946; }
 .sandbox-shell button:disabled { opacity: 0.55; cursor: default; }
 .sandbox-messages time { display: block; color: #52627a; font-size: 0.85rem; }
+
+#thread { border-top: 1px solid #ccd7df; margin-top: 1.5rem; }
+#posts { padding: 0; list-style: none; }
+#posts li { background: #f4f8fa; padding: 0.9rem; border-radius: 0.75rem; }
+#posts p { white-space: pre-wrap; }
+#posts blockquote, #reply { border-left: 3px solid #12605c; padding-left: 0.75rem; margin: 0.75rem 0; }
+:is(#messages, #posts) button { font-size: 0.86rem; min-height: 2rem; padding: 0.3rem 0.6rem; }
+:is(#messages, #posts) button[aria-pressed=true], #send-form button { background: #12605c; color: white; }
+#send-form { margin-top: 1rem; }
+#records, #reply { overflow-wrap: anywhere; }
+#records li { margin-block: 1rem; }
+
+#messages li { margin-block: 0.5rem; }
+#messages p { white-space: pre-wrap; }

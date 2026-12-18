@@ -30,3 +30,19 @@ test('shared message and preview preserve the legacy format and optional parent'
     last_message_text: posted.text, last_message_timestamp: posted.timestamp
   });
 });
+
+test('sandbox manual deadlines apply only to chat and preserve the source dates', () => {
+  const {activeChat} = require('../sandbox/participation');
+  const now = Date.UTC(2027, 0, 15);
+  for (const ends of ['2026-12-09', '2026-12-13']) {
+    const disc = Object.freeze({ends});
+    assert.equal(activeChat(disc, undefined, false, now), true);
+    assert.equal(activeChat(disc, {status: 'open', ends}, true, now), false);
+    for (const status of ['in_process', 'tasks', 'inactive', 'archived', 'approved']) {
+      assert.equal(activeChat(disc, {status}, false, now), false);
+    }
+    assert.equal(activeChat({...disc, status: 'Voting'}, undefined, false, now), false);
+  }
+  assert.equal(activeChat({ends: '2026-12-08'}, undefined, false, now), false);
+  assert.equal(activeChat({ends: '2027-01-15'}, undefined, false, now), true);
+});
