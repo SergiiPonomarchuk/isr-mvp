@@ -2,6 +2,10 @@
 
 Search the isolated roster by ID or part of a name, filter by public membership and read the adopted profile's actions and discussions. Imported threads stay read-only. Membership and lease checks apply to every page.
 
+## Keep Free Values regeneration moving after an isolated uncertain reply
+
+Hold the affected profile without resending its uncertain request. Stop scheduled dispatch for the Pacific day after two consecutive or five total uncertain outcomes. Keep the existing billing checks, project quota and operator stops.
+
 ## Rehearse the create-only sandbox history import
 
 Bind the binary writer to the isolated sandbox project, check the pinned projection, and compare every created document on read-back.

@@ -19,3 +19,14 @@ The target hourly task offset is minute 05. The runner derives the actual reset 
 Unit tests cover winter, summer, both Pacific daylight-saving transitions, the exact day boundary, a shared project with twelve prior requests, a stale-day run, overlapping local reservations, and refusals for billing enabled, insufficient minute quota, recent traffic and incomplete telemetry.
 
 - 2026-12-14. The read-only full-plan and Google Cloud preflight succeeded. The project had 486 requests remaining before conservatively charging two same-day local reservations. No provider requests were made by this preparation. Installation of the local Windows task at minute 05 awaits explicit approval of persistent automatic Values dispatch under this quota policy.
+
+## Scheduled profile quarantine
+
+Approved after the UID 345 interruption. A scheduled Pacific-day run may isolate an ambiguous timeout, connection loss, transient server failure or incomplete/unparseable output. Keep its reservation charged. Immediately save that profile as needs_review with no vector, skip remaining domains and continue with the next profile. Recover a stranded reservation the same way when no reply exists. A saved reply still takes precedence. Never resend the uncertain domain.
+
+Use a conservative daily stop after five uncertain scheduled attempts or two consecutive uncertain outcomes without a completed response. Recheck at the next Pacific day. Keep the existing operator pause for authorization errors, unexpected exceptions and other unclassified failures. Preserve quota and 503 handling, the manual runner, plan digest, Free billing checks, pacing and project limit. Test offline before activating for future scheduled runs. No additional dispatch for testing.
+
+### Verification
+
+- Installed the approved hourly Pacific schedule following PR143. The original runner stopped at UID 345 after an uncertain retry and required operator intervention. A read-only replay matched the original 17 candidate vectors except for regenerated timestamps.
+- The updated module passed 11 focused tests, the full Python suite (423 tests, four skipped) and the Node suite (475 passed, seven skipped). Both checkout and installed copies reproduced the pinned 2,522 profiles and 23,907 domains offline. Installation kept a backup and left the active process running its existing code. The next scheduled process loads the new module. No extra provider requests or tokens for these checks.
