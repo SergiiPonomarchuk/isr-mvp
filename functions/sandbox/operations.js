@@ -3,6 +3,7 @@
 const {createHash, randomUUID} = require('node:crypto');
 const {FieldPath, FieldValue} = require('firebase-admin/firestore');
 const {HttpsError} = require('firebase-functions/v2/https');
+const {participation, activeChat} = require('./participation');
 const {phaseOf} = require('../lifecycle');
 const {messageData, messagePreview} = require('../../prototype/js/discussion-message');
 
@@ -140,9 +141,10 @@ function makeSandbox(db, clock = Date.now) {
       const id = binding.profileId;
       const topics = await memberTopics(tx, id);
       const refs = [...topics].map(topic => discussions.doc(topic));
-      const docs = refs.length ? await tx.getAll(...refs, {fieldMask: ['topic', 'sandboxPreview']}) : [];
+      const docs = refs.length ? await tx.getAll(...refs, {fieldMask: ['topic', 'sandboxPreview', 'status', 'ends']}) : [];
       const entries = docs.filter(doc => doc.exists && doc.get('sandboxPreview') !== true)
-        .map(doc => ({id: doc.id, title: doc.get('topic') || 'Discussion ' + doc.id, preview: false}));
+        .map(doc => ({id: doc.id, title: doc.get('topic') || 'Discussion ' + doc.id, preview: false,
+          manual: !doc.get('status') && ['2026-12-09', '2026-12-13'].includes(doc.get('ends'))}));
       const previews = await tx.get(discussions.where('sandboxPreview', '==', true));
       for (const doc of previews.docs) {
         const publicId = doc.get('microcommunity_id');
@@ -160,6 +162,19 @@ function makeSandbox(db, clock = Date.now) {
     }, {readOnly: true});
   }
 
+  async function authorizeThread(tx, actor, data) {
+    const {binding} = await requireAdoption(tx, actor, data);
+    const allowed = await memberTopics(tx, binding.profileId);
+    check(allowed.has(data.topicId), 'permission-denied', 'This profile is outside the ad-hoc public.');
+    const [disc, issue, user, thread] = await tx.getAll(discussions.doc(data.topicId),
+      db.collection('issues').doc(data.topicId), users.doc(binding.profileId),
+      db.collection('sandboxThreads').doc(data.topicId));
+    check(user.get('sandboxEligible') === true && disc.exists && disc.get('sandboxPreview') !== true
+      && (data.command === 'thread' || data.command === 'closeThread' && thread.exists
+        || activeChat(disc.data(), issue.data(), thread.exists, clock())), 'permission-denied', 'This discussion is read-only.');
+    return {...binding, closed: thread.exists};
+  }
+
   async function archive(actor, data) {
     return db.runTransaction(async tx => {
       const {binding} = await requireAdoption(tx, actor, data);
@@ -168,6 +183,7 @@ function makeSandbox(db, clock = Date.now) {
       const ref = discussions.doc(data.topicId);
       const doc = await tx.get(ref);
       check(doc.exists && doc.get('sandboxPreview') !== true, 'not-found', 'Unknown historical discussion.');
+      const issue = await tx.get(db.collection('issues').doc(data.topicId));
       const messages = ref.collection('messages');
       let query = messages.orderBy('timestamp').orderBy(FieldPath.documentId());
       if (data.after) {
@@ -177,7 +193,12 @@ function makeSandbox(db, clock = Date.now) {
       }
       const page = await tx.get(query.limit(26));
       const rows = page.docs.slice(0, 25);
-      return {messages: rows.map(row => ({
+      const state = await tx.get(db.collection('sandboxThreads').doc(data.topicId));
+      const active = activeChat(doc.data(), issue.data(), state.exists, clock());
+      const marks = await threads.seedReactions(tx, actor, binding, data.topicId, rows);
+      return {active, deadline: doc.get('ends') ?? null, closed: state.exists,
+        messages: rows.map((row, index) => ({
+        id: 'seed-' + row.id, reactions: marks[index],
         uid: String(row.get('uid')), text: row.get('text') ?? '', timestamp: row.get('timestamp')
       })), next: page.size > rows.length ? rows.at(-1).id : null};
     }, {readOnly: true});
@@ -243,6 +264,9 @@ function makeSandbox(db, clock = Date.now) {
     });
   }
 
+  const threads = participation({db, audit, clock, authorize: authorizeThread,
+    fields, check, matches, ID, UUID});
+
   async function moderate(actor, data) {
     check(actor.moderator, 'permission-denied', 'Moderator access required.');
     if (data.command === 'audit') {
@@ -254,13 +278,24 @@ function makeSandbox(db, clock = Date.now) {
       let query = audit.where(data.filter, '==', data.value).orderBy(FieldPath.documentId());
       if (data.after) query = query.startAfter(data.after);
       const snapshot = await query.limit(25).get();
-      return {records: snapshot.docs.map(doc => ({id: doc.id, ...doc.data()})),
+      const records = snapshot.docs.map(doc => ({id: doc.id, ...doc.data()}));
+      const visible = records.filter(row => !row.removedAt && row.kind.startsWith('thread.')
+        && matches(row.topicId, ID) && !['thread.withdraw', 'thread.close'].includes(row.kind));
+      if (visible.length) {
+        const refs = visible.map(row => row.seedId
+          ? discussions.doc(row.topicId).collection('messages').doc(row.seedId)
+          : db.collection('sandboxThreads').doc(row.topicId).collection('posts').doc(row.targetPath.split('/').at(-1)));
+        const docs = await db.getAll(...refs, {fieldMask: ['text']});
+        visible.forEach((row, i) => { row.content = docs[i].get('text') ?? ''; });
+      }
+      return {records,
         next: snapshot.size === 25 ? snapshot.docs.at(-1).id : null};
     }
     fields(data, ['command', 'id']);
     check(matches(data.id, /^[a-f0-9]{64}$/), 'invalid-argument', 'Invalid operation ID.');
     return db.runTransaction(async tx => {
       const record = (await tx.get(audit.doc(data.id))).data();
+      if (record?.kind?.startsWith('thread.')) return threads.remove(tx, actor, data.id, record);
       check(record?.kind === 'message.create' && matches(record.topicId, ID),
         'not-found', 'No visitor message for that operation.');
       if (record.removedAt) return {removed: false};
@@ -299,6 +334,7 @@ function makeSandbox(db, clock = Date.now) {
   return async (auth, data) => {
     const actor = actorFrom(auth);
     const command = data?.command;
+    if (['thread', 'post', 'react', 'closeThread'].includes(command)) return threads.handle(actor, data);
     if (command === 'audit' || command === 'remove') return moderate(actor, data);
     if (command === 'history' || command === 'archive') {
       if (command === 'history') fields(data, ['command', 'leaseId']);

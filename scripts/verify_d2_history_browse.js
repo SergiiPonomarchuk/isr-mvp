@@ -35,7 +35,11 @@ async function main() {
   const users = await projection('users', ['displayName', 'sandboxEligible']);
   const members = await projection('microcommunity_members', ['user_id', 'microcommunity_id']);
   const publics = await projection('microcommunities', ['microcommunity_id', 'issue_id']);
-  const topics = await projection('discussions', ['topic']);
+  const topics = await projection('discussions', ['topic','ends','status']);
+  const issues = await projection('issues', ['status', 'ends']);
+  const {activeChat} = require('../functions/sandbox/participation');
+  const issueMap = new Map(issues.map(row => [row.id, row.data]));
+  assert.equal(topics.filter(t => activeChat(t.data, issueMap.get(t.id), false, Date.now())).length, 115);
   const actions = await projection('actions', ['uid', 'action_name', 'action_text', 'created_at']);
   assert.deepEqual([users.length, members.length, publics.length, topics.length, actions.length],
     [9150, 3295, 194, 194, 1188]);
@@ -47,13 +51,16 @@ async function main() {
     byUser.get(id).add(byPublic.get(String(data.microcommunity_id)));
   }
   assert.equal(byUser.size, 571);
-  const profileId = String(actions.find(row => byUser.has(String(row.data.uid))).data.uid);
+  const chats = new Set(topics.filter(t => !t.data.status).map(t => t.id));
+  assert.equal(chats.size, 115);
+  const profileId = String(actions.find(row => [...(byUser.get(String(row.data.uid)) ?? [])]
+    .some(id => chats.has(id))).data.uid);
   const expected = byUser.get(profileId);
-  const topicId = [...expected][0];
+  const topicId = [...expected].find(id => chats.has(id));
   const other = topics.find(row => !expected.has(row.id));
   other.data.participants = [profileId]; // Deliberate disagreement. Never authorize via participants.
   for (const [collection, rows] of Object.entries({users, microcommunity_members: members,
-    microcommunities: publics, discussions: topics, actions})) {
+    microcommunities: publics, discussions: topics, issues, actions})) {
     for (let i = 0; i < rows.length; i += 400) {
       const batch = db.batch();
       for (const row of rows.slice(i, i + 400)) batch.create(db.collection(collection).doc(row.id), row.data);
@@ -90,14 +97,82 @@ async function main() {
   await assert.rejects(call('send', {leaseId, topicId, operationId: crypto.randomUUID(), text: 'blocked'}),
     denied('not-found'));
   const first = await call('archive', {leaseId, topicId});
-  assert.deepEqual(Object.keys(first.messages[0]).sort(), ['text', 'timestamp', 'uid']);
+  assert.deepEqual(Object.keys(first.messages[0]).sort(), ['id', 'reactions', 'text', 'timestamp', 'uid']);
   const last = await call('archive', {leaseId, topicId, after: first.next});
   assert.equal(last.next, null);
   assert.deepEqual([...first.messages, ...last.messages].map(row => row.text),
     Array.from({length: 26}, (_, i) => String(i)));
   await assert.rejects(invoke({...auth, uid: 'other'}, {command: 'archive', leaseId, topicId}),
     denied('failed-precondition'));
+  const base = {topicId, leaseId};
+  const moderator = {...auth, token: {...auth.token, sandboxModerator: true}};
+  const mod = (command, fields) => invoke(moderator, {command, ...fields});
+  const seedRef = db.collection('discussions').doc(topicId);
+  const before = (await seedRef.get()).data();
+  const seed = await messages.doc('100').get();
+  assert.equal(first.active, true);
+  assert.equal(first.messages[0].id, 'seed-100');
+  const payload = {...base, text: 'Test visitor post', operationId: crypto.randomUUID()};
+  await assert.rejects(call('post', {...payload, accountUid: 'fake'}), denied('invalid-argument'));
+  await assert.rejects(call('post', {...payload, topicId: other.id}), denied('permission-denied'));
+  await assert.rejects(call('post', {...payload, parentID: 'seed-missing'}), denied('not-found'));
+  const posted = await call('post', payload);
+  assert.deepEqual(await call('post', payload), posted);
+  await assert.rejects(call('post', {...payload, text: 'changed'}), denied('already-exists'));
+  const alternate = [...byUser].find(([id, set]) => id !== profileId && set.has(topicId));
+  assert.ok(alternate);
+  const visitor = {...auth, uid: 'second', token: {...auth.token, name: 'Second Visitor'}};
+  const second = await invoke(visitor, {command: 'adopt', profileId: alternate[0]});
+  const reply = await invoke(visitor, {command: 'post', leaseId: second.leaseId, topicId,
+    text: 'Independent reply', parentID: posted.id, operationId: crypto.randomUUID()});
+  await invoke(visitor, {command: 'release', leaseId: second.leaseId});
+  await call('post', {...base, text: 'Answer to seed', parentID: 'seed-100', operationId: crypto.randomUUID()});
+  const react = (type, add, messageId = posted.id) =>
+    call('react', {...base, type, add, messageId, operationId: crypto.randomUUID()});
+  const original = await react('good', true, 'seed-100');
+  assert.equal((await call('archive', base)).messages[0].reactions[0].count, 1);
+  await react('good', false, 'seed-100');
+  const replacement = await react('good', true, 'seed-100');
+  assert.equal((await mod('remove', original)).removed, false);
+  assert.equal((await call('archive', base)).messages[0].reactions[0].count, 1);
+  assert.equal((await mod('remove', replacement)).removed, true);
+  const mark = await react('good', true);
+  await react('funny', true);
+  await assert.rejects(react('flood', true), denied('invalid-argument'));
+  await assert.rejects(react('other', true), denied('invalid-argument'));
+  const thread = await call('thread', base);
+  assert.equal(thread.messages.length, 3);
+  assert.ok(!JSON.stringify(thread).includes('Test Reader'));
+  assert.equal(thread.messages.find(m => m.id === reply.id).quote, payload.text);
+  const filter = {filter: 'profileId', value: profileId};
+  await assert.rejects(call('audit', filter), denied('permission-denied'));
+  const audit = (await mod('audit', filter)).records;
+  assert.ok(audit.every(row => row.accountUid === auth.uid && row.displayName === auth.token.name));
+  assert.equal(audit.find(r => r.id === posted.id).content, payload.text);
+  await assert.rejects(call('remove', posted), denied('permission-denied'));
+  assert.equal((await mod('remove', mark)).removed, true);
+  assert.equal((await mod('remove', posted)).removed, true);
+  assert.equal((await mod('remove', posted)).removed, false);
+  const redacted = await call('thread', base);
+  assert.ok(!JSON.stringify(redacted).includes(payload.text));
+  assert.equal(redacted.messages.find(m => m.id === reply.id).quote, 'Removed message');
+  await assert.rejects(react('good', true), denied('not-found'));
+  const close = {...base, operationId: crypto.randomUUID()};
+  await assert.rejects(call('closeThread', close), denied('permission-denied'));
+  const closed = await mod('closeThread', close);
+  assert.deepEqual(await mod('closeThread', close), closed);
+  assert.equal((await call('archive', base)).active, false);
+  await assert.rejects(call('post', {...payload, operationId: crypto.randomUUID()}), denied('permission-denied'));
+  await assert.rejects(react('good', true, 'seed-100'), denied('permission-denied'));
+  assert.deepEqual(await call('thread', base), redacted);
+  assert.deepEqual((await seedRef.get()).data(), before);
+  assert.deepEqual((await seed.ref.get()).data(), seed.data());
+  const frozen = topics.find(row => expected.has(row.id) && row.data.status === 'Voting');
+  if (frozen) await assert.rejects(call('post', {...payload, topicId: frozen.id}), denied('permission-denied'));
+  console.log('Passed participation, attribution, reactions, moderation, manual closure and seed preservation.');
   now += LEASE_MS;
+  await assert.rejects(call('thread', base), denied('failed-precondition'));
+  await assert.rejects(call('post', payload), denied('failed-precondition'));
   await assert.rejects(call('archive', {leaseId, topicId, after: first.next}), denied('failed-precondition'));
   await assert.rejects(call('history', {leaseId}), denied('failed-precondition'));
   const empty = users.find(row => !byUser.has(row.id) && !actions.some(a => String(a.data.uid) === row.id));

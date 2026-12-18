@@ -52,14 +52,39 @@
       <p id="history-status" role="status"></p>
       <select id="topics" aria-label="Discussions" hidden></select>
       <h3 id="topic-title"></h3>
+      <p id="deadline"></p>
+      <button type="button" id="close-topic" hidden>Close discussion</button>
       <ol id="messages" class="sandbox-messages"></ol>
       <button type="button" id="message-more" hidden>More messages</button>
       <button type="button" id="refresh" hidden>Refresh discussion</button>
+      <div id="thread" hidden>
+        <h3>Sandbox discussion</h3>
+        <p>These counts show sandbox reactions only. You can choose two per message. Original posts and marks are preserved.</p>
+        <button type="button" id="older" hidden>Earlier posts</button>
+        <ol id="posts" class="sandbox-messages" aria-live="polite"></ol>
+        <div id="reply" hidden><span id="reply-to"></span> <button type="button" id="cancel-reply">Cancel reply</button></div>
+      </div>
       <form id="send-form" hidden>
         <label for="message-text">Message</label>
         <textarea id="message-text" maxlength="2000" rows="3" required></textarea>
         <button type="submit">Send message</button>
       </form>
+    </section>
+
+    <section class="dash-card sandbox-panel" id="moderation" hidden>
+      <h2>Moderator review</h2>
+      <form id="audit-form">
+        <label for="filter">Find visitor activity by exact match</label>
+        <select id="filter">
+          <option value="profileId">Synthetic profile ID</option>
+          <option value="displayName">Google display name</option>
+          <option value="accountUid">Google account ID</option>
+        </select>
+        <input id="filter-value" aria-label="Filter value" required maxlength="200">
+        <button type="submit">Find activity</button>
+      </form>
+      <ol id="records"></ol>
+      <button type="button" id="audit-more" hidden>More activity</button>
     </section>
 
     <section class="dash-card sandbox-panel" aria-labelledby="map-title">
