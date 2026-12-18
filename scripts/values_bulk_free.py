@@ -6,6 +6,8 @@ import getpass
 import hashlib
 import http.client
 import json
+import socket
+import ssl
 import sqlite3
 import time
 
@@ -87,13 +89,41 @@ def isolated_failure(error):
             }))
 
 
+def transient_network(error):
+    return (isinstance(error, (socket.gaierror, http.client.RemoteDisconnected))
+            or isinstance(error, OSError) and getattr(error, "winerror", None)
+            in {64, 121, 1231, 10050, 10051, 10052, 10053, 10054, 10060, 10065, 11001, 11002})
+
+
+def failure_category(error):
+    if isinstance(error, ValueError) and str(error) in {
+        f"provider HTTP {n}" for n in (400, 401, 403, 408, 429, 500, 502, 503, 504)
+    }:
+        return str(error)
+    if transient_network(error):
+        return "network"
+    return type(error).__name__
+
+
 def uncertainty_limit(db, day):
     # Ignore service rejections between failures. Successful responses reset the streak.
+    recent = db.execute("select state,sent from attempts where uid like ? and sent>=? "
+                        "order by sent desc,rowid desc limit 2", (PREFIX + "%", day.start)).fetchall()
+    if (len(recent) == 2 and all(row[0] == "http503" for row in recent)
+            and time.time() - recent[0][1] < 900):
+        return "Cooling down service outage"
     states = [row[0] for row in db.execute(
         "select state from attempts where uid like ? and sent>=? and sent<? "
         "and state in ('uncertain','recorded','needs_review') order by sent desc,rowid desc",
         (PREFIX + "%", day.start, day.end))]
-    return states[:2] == ["uncertain", "uncertain"] or states.count("uncertain") >= 5
+    if states.count("uncertain") >= 5:
+        return "Daily uncertainty limit"
+    if states[:2] == ["uncertain", "uncertain"]:
+        latest = db.execute("select max(sent) from attempts where uid like ? and state='uncertain'",
+                            (PREFIX + "%",)).fetchone()[0]
+        if time.time() - latest < 900:
+            return "Cooling down repeated interruptions"
+    return None
 
 
 def quarantine(db, uid, findings, identity, reason):
@@ -102,9 +132,10 @@ def quarantine(db, uid, findings, identity, reason):
                (uid, json.dumps(findings)))
 
 
-def run(db, sources, labels, limit, cap, key, *, request_day=None):
-    if request_day and uncertainty_limit(db, request_day):
-        return
+def run(db, sources, labels, limit, cap, key, *, request_day=None, report=None):
+    if request_day and (stop := uncertainty_limit(db, request_day)):
+        return stop
+    last_activity = time.time()
     sent = 0
     totals = Counter()
     for uid, source in sources.items():
@@ -148,11 +179,14 @@ def run(db, sources, labels, limit, cap, key, *, request_day=None):
                     held = True
                     break
                 else:
+                    if request_day and time.time() - last_activity > 180:
+                        return "Long interruption, refresh quota next tick"
                     if sent >= limit or not regen.reserve(
                             db, identity, 2, MODEL, cap, 4.5, request_day=request_day):
                         print("Request allowance reached.", sent, "new reservations", dict(totals))
                         return
                     sent += 1
+                    started = time.time()
                     try:
                         reply, metadata = regen.generate(MODEL, key, body)
                     except Exception as error:
@@ -160,18 +194,29 @@ def run(db, sources, labels, limit, cap, key, *, request_day=None):
                         state = "http503" if reason == "provider HTTP 503" else "uncertain"
                         if reason == "provider HTTP 429":
                             state = "quota"
-                        isolate = request_day and state == "uncertain" and isolated_failure(error)
+                        interrupted = (time.time() - started > 180 and isinstance(error, OSError)
+                                       and not isinstance(error, ssl.SSLError))
+                        isolate = request_day and state == "uncertain" and (
+                            isolated_failure(error) or transient_network(error)
+                            or interrupted or reason == "provider HTTP 408")
                         with db:
                             if isolate:
                                 quarantine(db, uid, findings, identity, state)
                             db.execute("update attempts set state=? where uid=? and stage=2", (state, identity))
+                        if report:
+                            report("Request failure " + failure_category(error))
+                        if isolate and (transient_network(error) or time.time() - started > 180):
+                            return "Network or sleep interruption, refresh quota next tick"
                         if isolate:
                             quarantined = True
                             break
                         if state == "http503":
+                            if request_day and suffix:
+                                return "Cooling down service outage"
                             time.sleep(20)
                             continue
                         raise SystemExit(f"{identity} stopped: {state}. Reservation retained.") from None
+                    last_activity = started
                     usage = {k: v for k, v in metadata.items() if k.endswith("TokenCount") and type(v) is int}
                     totals.update(usage)
                     with db:
@@ -196,8 +241,8 @@ def run(db, sources, labels, limit, cap, key, *, request_day=None):
             if quarantined:
                 break
         if quarantined:
-            if uncertainty_limit(db, request_day):
-                return
+            if stop := uncertainty_limit(db, request_day):
+                return stop
             continue
         vector = None if held else assemble(source, labels, scores)
         status = "needs_review" if held else "candidate"

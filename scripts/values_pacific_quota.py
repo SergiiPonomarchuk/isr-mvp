@@ -19,6 +19,7 @@ class RequestDay:
     start: float
     end: float
     cap: int
+    matched: int = 0
 
     @classmethod
     def from_project(cls, checked_at, daily_limit, project_requests):
@@ -35,4 +36,4 @@ class RequestDay:
             return 0
         used = sum(db.execute("select count(*) from " + table + " where sent>=?", (self.start,)).fetchone()[0]
                    for table in ("attempts", "previous_attempts"))
-        return max(0, self.cap - used)
+        return max(0, self.cap - used + self.matched)

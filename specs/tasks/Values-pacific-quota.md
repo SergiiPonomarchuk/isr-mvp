@@ -30,3 +30,55 @@ Use a conservative daily stop after five uncertain scheduled attempts or two con
 
 - Installed the approved hourly Pacific schedule following PR143. The original runner stopped at UID 345 after an uncertain retry and required operator intervention. A read-only replay matched the original 17 candidate vectors except for regenerated timestamps.
 - The updated module passed 11 focused tests, the full Python suite (423 tests, four skipped) and the Node suite (475 passed, seven skipped). Both checkout and installed copies reproduced the pinned 2,522 profiles and 23,907 domains offline. Installation kept a backup and left the active process running its existing code. The next scheduled process loads the new module. No extra provider requests or tokens for these checks.
+
+## PR152 approved daily recovery plan
+
+Supersede the double charge above only for mature, saved, same-model scheduled
+replies matched one-to-one against monitored successful GenerateContent counts
+in plausible request intervals. All project traffic is charged, including
+reset-straddling buckets. Retain unmatched, uncertain, archived, rejected and
+new local charges. The hard limit is the lower of 500 and the verified Free
+limit per Pacific day, with a zero dollar allowance. Use a dedicated project.
+Aggregate telemetry cannot identify an individual request. Require a quiet
+preflight and complete monitoring and never spend a guessed balance.
+
+Check at minutes 05, 20, 35 and 50. Hold only a Windows system awake request
+during generation and release on every exit. After a sleep interruption,
+refresh admission on a later tick. Isolate transient failures without resending
+uncertain requests. Cool down repeated failures and retain a five-uncertain
+daily cutoff. Preserve authorization, integrity and quota stops. Log only
+sanitized categories and aggregate progress. Test offline before installing
+with backups and running the existing encrypted enrollment. Keep UID 504 held.
+
+### Verification and activation on 2026-12-18
+
+- Full offline suites passed. Node passed 481 with seven skipped. Python ran
+  427 with four skipped. Fixtures exercised sleep, authorization, outage
+  cooldown, archived charges, stale replies, shared usage and exhausted limits.
+- Windows installation uses scripts/values_windows_job.py as job.py and
+  values_bulk_free.py, values_free_project.py and values_pacific_quota.py in
+  its scripts directory. Existing encrypted enrollment stays in place.
+  Backed up all four files, checked hashes against the tested tree and verified
+  all 2,522 profiles / 23,907 domains offline on the installed copy.
+- Changed the existing trigger from PT1H to PT15M at minute 05. The interactive
+  task catches up when available and ignores overlap. The system availability
+  request cannot override manual sleep, shutdown or a disconnected drive.
+  To roll back while idle, disable the task, restore the four backed-up files,
+  restore PT1H and enable it again after an offline plan check.
+- The read-only preflight found 300 project requests, 291 local reservations
+  and 278 matches. The working balance was 187. The first run checks again.
+  Before activation the Pacific day held 689,714 reported tokens.
+
+### First scheduled run with the revised job
+
+The fresh Free check at 15:31:24 Kyiv time on December 18 confirmed 187.
+The runner stopped at 15:45:30 with zero verified allowance and exit code 0.
+All 187 replies were saved (178 recorded, nine requiring review, no new
+uncertainties). Reported usage increased by 413,429 tokens to 1,103,143 across
+478 local daily reservations. The allowance was $0. Aggregate monitoring and
+unmatched charges make 478 local reservations distinct from project usage.
+
+There were 11 additional candidates and eight additional holds. Offline replay
+matched all 69 candidates except for regenerated timestamps. Of 47 held
+profiles, 40 had a source quotation failure. UID 504 remains held with no
+vector. SQLite quick_check passed. Automatic quarter-hour checks remain active.
