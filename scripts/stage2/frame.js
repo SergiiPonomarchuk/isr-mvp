@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-  const origin='http://127.0.0.1:5038';
+  const origin='http://127.0.0.1:5048';
   if(parent===window || location.origin!==origin || location.search ||
     document.body.dataset.mode!=='sandbox-reader' || document.body.dataset.project!=='demo-isr-sandbox') return;
   const body=document.body;
@@ -10,6 +10,12 @@
   const session=storage({tourCompleted:'true'}),preferences=storage({});
   const leave=()=>parent.postMessage({command:'logout'},origin);
   const waiting=new Map();
+  const cursors=new Map();
+  let redraw, refreshing=0;
+  function subscribe(query,fn){
+    redraw=async()=>fn(await query.get());
+    return query.onSnapshot(fn);
+  }
   let serial=0, home, uid, current, selected='grouped';
   const send=(command,fields={})=>new Promise(resolve=>{
     waiting.set(++serial,resolve);
@@ -48,9 +54,17 @@
   const active=e=>e.phase==='chat' || e.phase==='todo' || e.phase==='approved' || e.eligible;
   function install(entry){
     const {id,title,member:m}=entry;
+    const stamp=entry.activity||entry.last_message_timestamp||'';
+    if(!cursors.has(id)) cursors.set(id,stamp);
     const shared={...entry,topic:title,participants:[uid],submitter_id:entry.submitter_id||entry.creator_uid||'—',
       isr_scores:{[uid]:entry.weight??m.isr_score},relevance_scores:{[uid]:m.relevance_score},
       ends:entry.origin==='imported' && entry.phase==='chat'?null:entry.ends};
+    if(entry.phase==='chat'){
+      const counts=JSON.parse(preferences.getItem('chat_read_counts')||'{}');
+      shared.message_count=(entry.message_count||0)+(entry.activity?1:0);
+      counts[id]=Math.max(0,shared.message_count-(cursors.get(id)===stamp?0:1));
+      preferences.setItem('chat_read_counts',JSON.stringify(counts));
+    }
     const voting=entry.phase==='voting';
     if(shared.last_message_text) shared.last_message_text=element('span',shared.last_message_text).textContent;
     data.discussions[id]={...shared,status:voting?'Voting':entry.phase==='chat'?null:'approved'};
@@ -99,7 +113,7 @@
     return box;
   };
   function addHistory(){
-    const entries=home.entries;
+
     const menu=byId('menu');
     const link=(text,fn)=>{
       const a=element('a',text);
@@ -112,6 +126,7 @@
       byId('section-modal-title').textContent='Issue history';
       const panel=byId('section-modal-body');
       panel.replaceChildren();
+      const entries=home.entries;
       if(!entries.length) panel.append(element('p','No history for this profile.'));
       for(const entry of entries){
         const item=info(entry);
@@ -128,22 +143,28 @@
         panel.append(item);
       }
     });
+    link('Refresh',()=>chat.refresh());
+    link('Visitor reference',()=>chat.reference());
+    if(home.moderator) link('Moderation',()=>chat.review());
     link('Release profile',()=>parent.postMessage({command:'release'},origin));
   }
   async function open(id,modal){
     const entry=home.entries.find(e=>e.id===id && active(e));
     if(!entry) return false;
+    cursors.set(id,entry.activity||entry.last_message_timestamp||'');
     const state=await loadPages(entry,true);
     return current===state && modal.dataset.activeTopicId===id && modal.dataset.topicDetailOpen==='1';
   }
   async function loadPages(entry,original){
     const id=entry.id;
-    const state={id,entry,rows:{},pages:{}};
+    const state={id,entry,rows:{},pages:{},live:original && entry.phase==='chat'};
     if(original) current=state;
     const ref='discussions/'+id+'/messages';
     if(original) data[ref]={};
     async function page(kind,after){
-      const result=await send('detail',{topicId:id,kind,after});
+      const live=original && entry.phase==='chat' && kind==='posts';
+      const result=await send('detail',{topicId:id,kind:live?'latest':kind,after});
+      if(live){state.writable=result.writable;if(!after)state.version=result.version;}
       if(original && current!==state) return;
       state.pages[kind]=result.next;
       state.rows[kind]=(state.rows[kind]||[]).concat(result.rows);
@@ -171,7 +192,9 @@
     box.append(element('summary',(entry.origin==='sandbox'?'Sandbox':'Imported')+' · '+entry.phase+
       ' · '+(entry.members??entry.member.count??'—')+' members · Details and history'));
     box.append(info(entry));
-    for(const kind of ['public','seed','posts']){
+    // The active thread renders both message sources itself. Do not retain
+    // a second, stale copy of a moderated message in the disclosure.
+    for(const kind of state.live?['public']:['public','seed','posts']){
       const section=element('details','');
       section.append(element('summary',({public:'Ad-hoc public',seed:'Imported messages',posts:'Sandbox messages'})[kind]));
       for(const row of rows[kind]||[]){
@@ -212,11 +235,13 @@
     addHistory();
     for(const label of document.querySelectorAll('.dashboard-section-label')) label.append(' · Example');
     const nav=document.querySelector('.navbar');
-    const badge=element('small','Sandbox · Read only');
+    const badge=button('Refresh',()=>chat.refresh());
+    badge.id='sandbox-refresh';
+    badge.title='Refresh sandbox discussions';
     badge.style.cssText='margin-left:12px;font-size:11px;color:#546c89;text-align:center';
     if(nav) nav.insertBefore(badge,byId('menu-button').closest('.navbar > *'));
     byId('logout-link').textContent='Sign out';
-    byId('menu-button').title='Read-only sandbox · Release profile or sign out';
+    byId('menu-button').title='Sandbox · Release profile or sign out';
     const modal=byId('section-modal-body');
     const writes=['.topic-send-btn','.deadline-vote-btn','.voting-vote-btn','.task-status-checkbox',
       '.subtask-status-checkbox','#chat-new-topic-btn','#values-save-btn','#values-edit-btn','#values-explain-btn',
@@ -232,10 +257,12 @@
         if(box){box.open=true;box.children[2].open=true;box.scrollIntoView();}
         return;
       }
+      if(e.target.closest('[data-chat-compose]'))return;
       if(e.target.closest(writes.join(','))){e.preventDefault();e.stopImmediatePropagation();notice();}
     },true);
     new MutationObserver(()=>{
-      modal.querySelectorAll(writes.join(',')).forEach(el=>{if(!el.disabled) el.disabled=true;});
+      chat.dismiss();
+      modal.querySelectorAll(writes.join(',')).forEach(el=>{if(!el.disabled && !el.closest('[data-chat-compose]')) el.disabled=true;});
       if(current && current.rows.public && modal.dataset.activeTopicId===current.id &&
         modal.dataset.topicDetailOpen==='1' && modal.querySelector('.topic-detail-title') && !byId('reader-provenance')){
         modal.prepend(provenance(current));
@@ -254,9 +281,25 @@
         }
         modal.prepend(text);
       }
-    }).observe(modal,{subtree:true,childList:true});
+    }).observe(modal,{subtree:true,childList:true,attributes:true,attributeFilter:['data-active-topic-id','data-topic-detail-open']});
+    new MutationObserver(()=>chat.dismiss()).observe(byId('section-modal-overlay'),{attributes:true,attributeFilter:['class']});
     document.documentElement.hidden=false;
   }
-  window.stage={reader:{firestore,functions:block},session,preferences,leave,block,open,start,pending,actions,
+  async function refreshHome(){
+    const run=++refreshing;
+    const result=await send('dashboard');
+    if(run!==refreshing || !result.profile || result.profile.uid!==home.profile.uid) return;
+    if(result.moderator!==home.moderator) {parent.postMessage({command:'reload'},origin);return;}
+    home.entries=result.entries;
+    data.discussions={};
+    home.entries.filter(active).forEach(install);
+    await redraw?.();
+  }
+  const chat=window.sandboxDiscussion({watch:(topicId,version)=>parent.postMessage({command:'watch',topicId,version},origin),send,element,button,byId,refreshHome,
+    visitor:()=>home,view:()=>current,uid:()=>uid,seen:(id,stamp)=>cursors.set(id,stamp)});
+  window.addEventListener('message',e=>{
+    if(e.origin===origin && e.source===parent && e.data?.event==='refresh' && home) chat.refresh();
+  });
+  window.stage={chat,subscribe,reader:{firestore,functions:block},session,preferences,leave,block,open,start,pending,actions,
     members:()=>current?.entry.members??current?.entry.member.count??'—'};
 })();
