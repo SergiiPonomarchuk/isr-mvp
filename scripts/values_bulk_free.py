@@ -4,6 +4,7 @@ from collections import Counter
 from contextlib import closing, contextmanager
 import getpass
 import hashlib
+import http.client
 import json
 import sqlite3
 import time
@@ -77,7 +78,33 @@ def assemble(source, labels, scores):
     return regen.finalize(2, source, result, source["meta"]["gl_cs"], explicit_nulls=True)
 
 
+def isolated_failure(error):
+    return (isinstance(error, (TimeoutError, ConnectionError, http.client.IncompleteRead,
+                               json.JSONDecodeError, UnicodeDecodeError))
+            or (isinstance(error, ValueError) and str(error) in {
+                "provider HTTP 500", "provider HTTP 502", "provider HTTP 504",
+                "response size", "incomplete response",
+            }))
+
+
+def uncertainty_limit(db, day):
+    # Ignore service rejections between failures. Successful responses reset the streak.
+    states = [row[0] for row in db.execute(
+        "select state from attempts where uid like ? and sent>=? and sent<? "
+        "and state in ('uncertain','recorded','needs_review') order by sent desc,rowid desc",
+        (PREFIX + "%", day.start, day.end))]
+    return states[:2] == ["uncertain", "uncertain"] or states.count("uncertain") >= 5
+
+
+def quarantine(db, uid, findings, identity, reason):
+    findings[identity] = reason
+    db.execute("insert into bulk31_profiles values(?, 'needs_review', null, ?)",
+               (uid, json.dumps(findings)))
+
+
 def run(db, sources, labels, limit, cap, key, *, request_day=None):
+    if request_day and uncertainty_limit(db, request_day):
+        return
     sent = 0
     totals = Counter()
     for uid, source in sources.items():
@@ -85,6 +112,7 @@ def run(db, sources, labels, limit, cap, key, *, request_day=None):
             continue
         scores, findings = {}, {}
         held = False
+        quarantined = False
         for attempt, items, body in jobs(uid, source, labels):
             for suffix in ("", "/retry"):
                 # Retain rejected reservations when a new allowance can resume the domain.
@@ -110,6 +138,12 @@ def run(db, sources, labels, limit, cap, key, *, request_day=None):
                 if saved:
                     reply = regen.audit.parse(saved[0])
                 elif prior:
+                    if request_day and prior[0] in ("uncertain", "reserved"):
+                        with db:
+                            db.execute("update attempts set state='uncertain' where uid=? and stage=2", (identity,))
+                            quarantine(db, uid, findings, identity, prior[0])
+                        quarantined = True
+                        break
                     findings[identity] = prior[0]
                     held = True
                     break
@@ -126,8 +160,14 @@ def run(db, sources, labels, limit, cap, key, *, request_day=None):
                         state = "http503" if reason == "provider HTTP 503" else "uncertain"
                         if reason == "provider HTTP 429":
                             state = "quota"
+                        isolate = request_day and state == "uncertain" and isolated_failure(error)
                         with db:
+                            if isolate:
+                                quarantine(db, uid, findings, identity, state)
                             db.execute("update attempts set state=? where uid=? and stage=2", (state, identity))
+                        if isolate:
+                            quarantined = True
+                            break
                         if state == "http503":
                             time.sleep(20)
                             continue
@@ -153,6 +193,12 @@ def run(db, sources, labels, limit, cap, key, *, request_day=None):
             else:
                 held = True
                 findings[attempt] = "503 retries exhausted"
+            if quarantined:
+                break
+        if quarantined:
+            if uncertainty_limit(db, request_day):
+                return
+            continue
         vector = None if held else assemble(source, labels, scores)
         status = "needs_review" if held else "candidate"
         with db:

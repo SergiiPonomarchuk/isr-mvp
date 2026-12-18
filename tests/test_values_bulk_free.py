@@ -88,6 +88,67 @@ class BulkTests(unittest.TestCase):
             bulk.run(self.db, self.sources, self.labels, 500, 500, "fixture", request_day=next_day)
             self.assertEqual(send.call_count, 2)
 
+    def scheduled(self, count=3):
+        sources = {str(i): self.source for i in range(1, count+1)}
+        day = RequestDay(2000000000, 2000086400, 500)
+        bulk.run(self.db, sources, self.labels, 500, 500, "fixture", request_day=day)
+
+    def test_scheduled_isolates_uncertain_retry_and_moves_on(self):
+        responses = iter([ValueError("provider HTTP 503"), TimeoutError()])
+
+        def generate(*args):
+            error = next(responses, None)
+            if error:
+                raise error
+            return self.generate(*args)
+
+        with patch.object(bulk.regen, "generate", side_effect=generate) as send:
+            self.scheduled(2)
+            self.scheduled(2)
+            self.assertEqual(send.call_count, 4)
+        rows = self.db.execute("select uid,state,vector,findings from bulk31_profiles order by uid").fetchall()
+        self.assertEqual(rows[0][:3], ("1", "needs_review", None))
+        self.assertIn("/retry", rows[0][3])
+        self.assertEqual(rows[1][1], "candidate")
+        self.assertEqual(self.db.execute("select count(*) from attempts").fetchone(), (4,))
+
+    def test_scheduled_stranded_reservation(self):
+        with patch.object(bulk.regen, "generate", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.scheduled()
+        with patch.object(bulk.regen, "generate", side_effect=self.generate) as send:
+            self.scheduled(2)
+            self.assertEqual(send.call_count, 2)
+        self.assertEqual(self.db.execute("select state from attempts order by sent limit 1").fetchone(),
+                         ("uncertain",))
+
+    def test_scheduled_streak_stops_across_invocations(self):
+        with patch.object(bulk.regen, "generate", side_effect=TimeoutError()) as send:
+            self.scheduled()
+            self.scheduled()
+            self.assertEqual(send.call_count, 2)
+        self.advance(86400)
+        with patch.object(bulk.regen, "generate", side_effect=self.generate) as send:
+            bulk.run(self.db, {"3": self.source}, self.labels, 500, 500, "fixture",
+                     request_day=RequestDay(self.clock, self.clock + 86400, 500))
+            self.assertEqual(send.call_count, 2)
+
+    def test_five_interspersed_failures_stop_for_day(self):
+        def generate(*args):
+            if send.call_count % 2 == 0:
+                raise ConnectionResetError()
+            return self.generate(*args)
+        with patch.object(bulk.regen, "generate", side_effect=generate) as send:
+            self.scheduled(8)
+            self.scheduled(8)
+            self.assertEqual(send.call_count, 10)
+
+    def test_scheduled_auth_error_still_stops_immediately(self):
+        with patch.object(bulk.regen, "generate", side_effect=ValueError("provider HTTP 403")) as send:
+            with self.assertRaisesRegex(SystemExit, "uncertain"):
+                self.scheduled()
+            self.assertEqual(send.call_count, 1)
+
     def test_interruption_never_resubmits_uncertain_domain(self):
         with patch.object(bulk.regen, "generate", side_effect=TimeoutError()):
             with self.assertRaises(SystemExit):
