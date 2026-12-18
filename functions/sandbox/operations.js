@@ -3,6 +3,7 @@
 const {createHash, randomUUID} = require('node:crypto');
 const {FieldPath, FieldValue} = require('firebase-admin/firestore');
 const {HttpsError} = require('firebase-functions/v2/https');
+const {todo, commands: taskCommands} = require('./todo');
 const {rounds} = require('./rounds');
 const {participation, activeChat} = require('./participation');
 const lifecycle = require('../lifecycle');
@@ -138,6 +139,8 @@ function makeSandbox(db, clock = Date.now) {
   }
 
   const decisions = rounds({db, audit, clock, requireAdoption, memberTopics, fields, check, matches, ID, UUID});
+
+  const tasks = todo({db, authorize: decisions.authorize, audit, clock, fields, check, matches, ID, UUID, PROFILE});
 
   async function history(actor, data) {
     return db.runTransaction(async tx => {
@@ -357,6 +360,7 @@ function makeSandbox(db, clock = Date.now) {
   return async (auth, data) => {
     const actor = actorFrom(auth);
     const command = data?.command;
+    if (taskCommands.includes(command)) return tasks(actor, data);
     if (['createFollowUp', 'round', 'propose', 'support', 'ballot'].includes(command)) {
       return decisions.handle(actor, data);
     }
@@ -373,9 +377,10 @@ function makeSandbox(db, clock = Date.now) {
       return command === 'history' ? history(actor, data) : archive(actor, data);
     }
     if (command === 'profiles') {
-      fields(data, ['command'], ['after', 'search', 'membersOnly', 'votingOnly']);
+      fields(data, ['command'], ['after', 'search', 'membersOnly', 'votingOnly', 'todoOnly']);
       check((data.after === undefined || matches(data.after, PROFILE))
         && (data.search === undefined || (typeof data.search === 'string' && data.search.length <= 100))
+        && (data.todoOnly === undefined || typeof data.todoOnly === 'boolean')
         && (data.votingOnly === undefined || typeof data.votingOnly === 'boolean')
         && (data.membersOnly === undefined || typeof data.membersOnly === 'boolean'),
       'invalid-argument', 'Invalid search or cursor.');
@@ -396,13 +401,19 @@ function makeSandbox(db, clock = Date.now) {
           for (const id of doc.get('members')) if (!Object.hasOwn(doc.get('ballots'), id)) voters.add(id);
         }
       }
+      let approved = null;
+      if (data.todoOnly) {
+        const finished = await db.collection('sandboxRounds').where('phase', '==', 'approved').select('members').get();
+        approved = new Set(finished.docs.flatMap(row => row.get('members')));
+        if (!approved.size) return {profiles: [], next: null};
+      }
       // Scan only projected names for case-insensitive substring search on the fixed local roster.
       const results = [];
-      const size = term ? 500 : members || voters ? 350 : 21;
+      const size = term ? 500 : members || voters || approved ? 350 : 21;
       while (results.length < 21) {
         const chunk = await query.limit(size).get();
         for (const doc of chunk.docs) {
-          if ((members && !members.has(doc.id)) || (voters && !voters.has(doc.id))) continue;
+          if ((members && !members.has(doc.id)) || (voters && !voters.has(doc.id)) || (approved && !approved.has(doc.id))) continue;
           const name = doc.get('displayName');
           if (typeof name !== 'string' || (term && doc.id !== term && !name.toLowerCase().includes(term))) continue;
           results.push(doc);

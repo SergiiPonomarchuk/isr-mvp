@@ -5,14 +5,6 @@
   const mode = window.ISRSandboxMode;
   const status = message => {$('sandbox-status').textContent = message;};
 
-  function renderPlaces() {
-    $('places').replaceChildren(...mode.lookup($('place-search').value).map(place => {
-      const item = document.createElement('li');
-      item.textContent = place.onMap ? place.name : place.name + ' (outside the Bilim map)';
-      return item;
-    }));
-  }
-
   let auth;
   let call;
   try {
@@ -28,11 +20,8 @@
     return;
   }
 
-  $('place-search').addEventListener('input', renderPlaces);
-  renderPlaces();
   $('bilim-map').addEventListener('load', () => {$('bilim-map').hidden = false;});
-  $('bilim-map').addEventListener('error', () => {$('map-status').hidden = false;});
-  $('bilim-map').src = mode.image;
+  $('bilim-map').addEventListener('error', () => {$('bilim-illustration').hidden = true;});
 
   let topics = new Map();
   let more = null;
@@ -134,9 +123,9 @@
       const item = document.createElement('li');
       item.append(element('strong', row.displayName + ' · ' + row.accountUid),
         element('p', ['Profile #' + row.profileId, 'Topic ' + row.topicId, row.timestamp,
-          row.kind, row.type, row.content].filter(Boolean).join(' · ')));
+          row.kind, row.type, row.content, row.changes?.step, row.changes?.status].filter(Boolean).join(' · ')));
       if (row.removedAt) item.append(element('span', 'Removed ' + row.removedAt));
-      else if (!row.kind.startsWith('round.') && !['thread.withdraw', 'thread.close'].includes(row.kind)) item.append(button('Remove', () => act(async () => {
+      else if (!row.kind.startsWith('task.') && !row.kind.startsWith('round.') && !['thread.withdraw', 'thread.close'].includes(row.kind)) item.append(button('Remove', () => act(async () => {
         if (!window.confirm('Remove this visitor contribution?')) return;
         await request('remove', {id: row.id});
         item.replaceChildren(element('span', 'Removed'));
@@ -158,9 +147,112 @@
   let round = null;
   let creation = null;
   const percent = value => (100 * value).toFixed(2) + '%';
-  const roundTitle = {chat: 'Discussion', voting: 'Voting', approved: 'Final result', inactive: 'Closed without a winner'};
+  const roundTitle = {chat: 'Discussion', voting: 'Voting', approved: 'ToDo', inactive: 'Closed without a winner'};
+
+  let newTask = null;
+
+  function fillMembers(select, members, selected) {
+    select.replaceChildren(...members.map(m => new Option(m.name + ' · #' + m.id, m.id)));
+    select.value = selected;
+  }
+
+  async function editTask(task, command, fields = {}) {
+    await request(command, {topicId: $('topics').value, leaseId: adoption.leaseId,
+      operationId: crypto.randomUUID(), taskId: task.id, revision: task.revision, ...fields});
+    await loadTasks();
+  }
+
+  function taskCard(task, members) {
+    const card = document.createElement('article');
+    const done = task.status === 'done';
+    const owner = members.find(m => m.id === task.in_charge_uid);
+    const assignee = (owner?.name || 'Profile') + ' · #' + task.in_charge_uid;
+    const status = done ? 'Completed ' + task.completedAt.slice(0, 10)
+      : task.progress ? 'In progress' : 'Pending';
+    card.append(element('h4', task.step), element('p', assignee + (task.deadline ? ' · Due ' + task.deadline : '')),
+      element('strong', status + ' · ' + task.progress + '%'));
+    const meter = document.createElement('progress');
+    meter.setAttribute('aria-label', 'Task progress');
+    meter.max = 100;
+    meter.value = task.progress;
+    card.append(meter);
+    const mine = task.in_charge_uid === adoption.profileId;
+    if (done || !mine) {
+      if (task.results) card.append(element('p', task.results));
+      if (mine) card.append(button('Reopen task', () => act(() => editTask(task, 'reopenTask'))));
+      return card;
+    }
+    const form = document.createElement('form');
+    const pct = document.createElement('input');
+    Object.assign(pct, {type: 'number', min: '0', max: '99', required: true, value: String(task.progress)});
+    const note = document.createElement('textarea');
+    Object.assign(note, {value: task.results, maxLength: 2000, rows: 2});
+    const progressLabel = element('label', 'Progress (%) ');
+    progressLabel.append(pct);
+    const resultLabel = element('label', 'Progress notes or result');
+    resultLabel.append(note);
+    const actions = element('div', '');
+    actions.className = 'sandbox-actions';
+    actions.append(element('button', 'Save progress'), button('Mark complete', () =>
+      act(() => editTask(task, 'completeTask', {results: note.value}))));
+    form.append(progressLabel, resultLabel, actions);
+    form.onsubmit = event => {
+      event.preventDefault();
+      act(() => editTask(task, 'progressTask', {progress: pct.valueAsNumber, results: note.value}));
+    };
+    card.append(form);
+    const others = members.filter(member => member.id !== adoption.profileId);
+    if (others.length) {
+      const transfer = document.createElement('details');
+      const target = document.createElement('select');
+      target.setAttribute('aria-label', 'New assignee');
+      fillMembers(target, others, others[0].id);
+      transfer.append(element('summary', 'Reassign task'), target, button('Transfer', () => {
+        if (window.confirm('Transfer responsibility to ' + target.selectedOptions[0].textContent + '?')) {
+          act(() => editTask(task, 'assignTask', {assignee: target.value}));
+        }
+      }));
+      card.append(transfer);
+    }
+    return card;
+  }
+
+  async function loadTasks() {
+    const {tasks, members} = await request('todo', {topicId: $('topics').value, leaseId: adoption.leaseId});
+    const completed = tasks.filter(t => t.status === 'done').length;
+    $('todo-summary').textContent = tasks.length ? completed + ' of ' + tasks.length + ' tasks complete'
+      : 'Add the first task for the winning option.';
+    $('todo-progress').max = tasks.length || 1;
+    $('todo-progress').value = completed;
+    $('todo-progress').hidden = !tasks.length;
+    $('tasks').replaceChildren(...tasks.map(task => taskCard(task, members)));
+    fillMembers($('task-assignee'), members, $('task-assignee').value || adoption.profileId);
+    $('todo').hidden = false;
+  }
+
+  $('task-create').onsubmit = event => {
+    event.preventDefault();
+    act(async () => {
+      const fields = {topicId: $('topics').value, leaseId: adoption.leaseId, step: $('task-step').value.trim(),
+        assignee: $('task-assignee').value, deadline: $('task-deadline').value || null};
+      const key = JSON.stringify(fields);
+      if (newTask?.key !== key) newTask = {key, operationId: crypto.randomUUID()};
+      await request('addTask', {...fields, operationId: newTask.operationId});
+      newTask = null;
+      $('task-create').reset();
+      $('new-task').open = false;
+      await loadTasks();
+    });
+  };
 
   function resetRound() {
+    newTask = null;
+    $('todo').hidden = true;
+    $('new-task').open = false;
+    $('task-create').reset();
+    $('tasks').replaceChildren();
+    $('task-assignee').replaceChildren();
+    $('todo-summary').textContent = '';
     round = creation = null;
     $('round').hidden = true;
     $('follow-up').hidden = true;
@@ -253,6 +345,8 @@
   function showAdoption() {
     resetRound();
     $('profile-picker').hidden = Boolean(adoption);
+    $('profile-title').textContent = adoption ? 'Your profile' : 'Adopt a profile';
+    if (auth.currentUser && !adoption && !$('bilim-map').hasAttribute('src')) $('bilim-map').src = mode.image;
     $('adoption').hidden = !adoption;
     $('discussion-panel').hidden = !adoption;
     $('adopted-profile').textContent = adoption ? 'Acting as ' + adoption.displayName : '';
@@ -274,7 +368,7 @@
 
   async function list(after) {
     if (!after) filter = {search: $('search').value.trim(), membersOnly: $('members-only').checked,
-      votingOnly: $('voting-only').checked};
+      votingOnly: $('voting-only').checked, todoOnly: $('todo-only').checked};
     const result = await request('profiles', {...filter, ...(after ? {after} : {})});
     next = result.next;
     if (!after) profiles = new Map();
@@ -287,6 +381,9 @@
       return option;
     }));
     if (!result.profiles.length) $('profiles').add(new Option('No matching profiles', ''));
+    $('profile-hint').textContent = result.profiles.length ? '' : filter.todoOnly
+      ? 'ToDo becomes available when a sandbox vote has a winner. Try clearing a filter.'
+      : 'Try a different name, ID or filter.';
     $('adopt').disabled = !result.profiles.some(profile => profile.available);
     $('profile-more').hidden = !next;
   }
@@ -300,7 +397,8 @@
       return item;
     }));
     topics = new Map(result.discussions.map(topic => [topic.id, topic]));
-    const priority = topic => topic.phase === 'voting' && $('voting-only').checked ? 2 : Number(Boolean(topic.manual));
+    const priority = topic => topic.phase === 'approved' && $('todo-only').checked ? 3
+      : topic.phase === 'voting' && $('voting-only').checked ? 2 : Number(Boolean(topic.manual));
     result.discussions.sort((a, b) => priority(b) - priority(a));
     $('topics').replaceChildren(...result.discussions.map(topic =>
       new Option((topic.phase ? roundTitle[topic.phase] + ' · ' : topic.manual ? 'Chat · ' : '') + topic.title, topic.id)));
@@ -326,7 +424,10 @@
     $('topic-title').textContent = topic.title;
     $('refresh').hidden = false;
     $('follow-up').hidden = Boolean(topic.preview);
-    if (topic.phase && !append) displayRound(await request('round', fields));
+    if (topic.phase && !append) {
+      displayRound(await request('round', fields));
+      if (round.phase === 'approved') await loadTasks();
+    }
     if (topic.sourceId) {
       writable = round.phase === 'chat';
       await loadPosts();
@@ -359,7 +460,7 @@
     if (busy) return;
     busy = true;
     $('topics').disabled = true;
-    $('round').inert = $('follow-up').inert = true;
+    $('todo').inert = $('round').inert = $('follow-up').inert = true;
     $('posts').inert = true;
     $('messages').inert = true;
     try {
@@ -376,7 +477,7 @@
     } finally {
       busy = false;
       $('topics').disabled = false;
-      $('round').inert = $('follow-up').inert = false;
+      $('todo').inert = $('round').inert = $('follow-up').inert = false;
       $('posts').inert = false;
       $('messages').inert = false;
     }
@@ -403,6 +504,7 @@
     event.preventDefault();
     act(() => list());
   };
+  $('todo-only').onchange = () => act(() => list());
   $('voting-only').onchange = () => act(() => list());
   $('members-only').onchange = () => act(() => list());
   $('topics').onchange = () => act(async () => {
@@ -461,6 +563,7 @@
   auth.onAuthStateChanged(async user => {
     const session = ++epoch;
     $('moderation').hidden = true;
+    $('moderation').open = false;
     $('records').replaceChildren();
     $('filter-value').value = '';
     $('audit-more').hidden = true;

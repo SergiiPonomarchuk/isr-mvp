@@ -2,7 +2,7 @@
   display: grid;
   gap: 1rem;
   margin: 0 auto;
-  max-width: 48rem;
+  max-width: 58rem;
   padding: 2rem 1rem;
 }
 
@@ -34,7 +34,7 @@
 }
 
 .sandbox-shell [hidden] {
-  display: none;
+  display: none !important;
 }
 
 body {
@@ -77,7 +77,7 @@ body {
 }
 
 #search-form, #action-list { margin-bottom: 1.25rem; }
-#members-only, #voting-only { min-height: auto; accent-color: #12605c; }
+#members-only, #voting-only, #todo-only { min-height: auto; accent-color: #12605c; }
 #profiles, #topics { width: 100%; }
 #actions, #topic-title { overflow-wrap: anywhere; }
 #actions li { margin-bottom: 0.75rem; }
@@ -112,3 +112,32 @@ body {
 #cast, #create-follow button { background: #12605c; color: white; }
 #round-detail { white-space: pre-wrap; }
 #support-status { margin-bottom: .5rem; }
+
+#profile-picker { display: grid; grid-template-columns: minmax(19rem, 4fr) 5fr; gap: 1.2rem; align-items: center; }
+.profile-filters { min-width: 0; }
+#search-form .sandbox-actions { width: 100%; }
+#search { flex: 1; min-width: 8rem; }
+#bilim-illustration { margin: 0; min-width: 0; }
+#bilim-map { display: block; border-radius: 0.6rem; }
+#bilim-illustration figcaption, .privacy-note { color: #475569; font-size: .9rem; }
+#bilim-illustration figcaption { margin-top: .4rem; }
+.privacy-note { grid-column: 1 / -1; border-top: 1px solid #e2e8f0; padding-top: .85rem; margin: 0; }
+.sandbox-header h1 { margin-bottom: .45rem; }
+#signin { color: white; background: #12605c; }
+#todo { padding: .5rem 0 1.3rem; border-bottom: 1px solid #cbd5e1; overflow-wrap: anywhere; }
+#todo progress { display: block; margin: .55rem 0; accent-color: #12605c; width: 100%; }
+#todo article { padding: 1rem; margin: 1rem 0; border: 1px solid #cbd5e1; border-radius: .75rem; }
+#todo h4 { margin: 0; }
+#todo p { white-space: pre-wrap; }
+#todo summary { cursor: pointer; color: #115e59; font-weight: 600; margin: 1rem 0 .5rem; }
+#todo form { margin-top: .75rem; }
+#todo label, #todo textarea, #task-step, #task-assignee { width: 100%; }
+#todo textarea { display: block; margin-top: .4rem; }
+#todo .sandbox-actions button:last-child, #task-create button { background: #12605c; color: white; }
+@media (max-width: 48rem) {
+  #profile-picker { grid-template-columns: minmax(0, 1fr); }
+  .sandbox-shell { padding: 1rem .75rem; grid-template-columns: minmax(0, 1fr); }
+}
+
+#moderation summary { cursor: pointer; font-weight: 600; }
+#moderation[open] summary { margin-bottom: 1rem; }

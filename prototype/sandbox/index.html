@@ -10,7 +10,7 @@
   <main class="sandbox-shell">
     <header class="sandbox-header">
       <h1>ISR Sandbox</h1>
-      <p>Explore how an ad-hoc public works in Bilim and Andim.</p>
+      <p>Explore how an ad-hoc public works in Bilim, a small fictional city next to the larger city of Andim.</p>
       <p id="sandbox-status" role="status">Connecting to the sandbox emulator...</p>
       <button type="button" id="signin" hidden>Sign in with Google</button>
       <button type="button" id="signout" hidden>Sign out</button>
@@ -18,8 +18,8 @@
 
     <section class="dash-card sandbox-panel" id="profile-panel" hidden aria-labelledby="profile-title">
       <h2 id="profile-title">Adopt a profile</h2>
-      <p>Your activity appears under the synthetic profile. Sandbox moderators can identify your Google account and review or remove the changes you make.</p>
       <div id="profile-picker">
+      <div class="profile-filters">
       <form id="search-form">
         <label for="search">Find a profile by name or exact ID</label>
         <div class="sandbox-actions">
@@ -28,15 +28,23 @@
         </div>
         <label><input type="checkbox" id="members-only"> Only profiles with public membership</label>
         <label><input type="checkbox" id="voting-only"> Profiles with an available ballot</label>
+        <label><input type="checkbox" id="todo-only"> Profiles with an approved issue</label>
       </form>
       <form id="adopt-form">
         <label for="profiles">Available synthetic profiles</label>
         <select id="profiles" required></select>
+        <span id="profile-hint" role="status"></span>
         <div class="sandbox-actions">
           <button type="submit" id="adopt">Adopt profile</button>
           <button type="button" id="profile-more" hidden>Next profiles</button>
         </div>
       </form>
+      </div>
+      <figure id="bilim-illustration">
+        <img id="bilim-map" alt="Illustrated map of the fictional city of Bilim" hidden>
+        <figcaption>Bilim</figcaption>
+      </figure>
+      <p class="privacy-note">Other participants see your adopted profile. Sandbox moderators can see your Google account name and review your changes.</p>
       </div>
       <div id="adoption" hidden>
         <p id="adopted-profile"></p>
@@ -85,6 +93,24 @@
         <p id="support-status"></p>
         <button type="button" id="support"></button>
       </section>
+      <section id="todo" hidden aria-labelledby="todo-title">
+        <h3 id="todo-title">ToDo</h3>
+        <p id="todo-summary" role="status"></p>
+        <progress id="todo-progress" aria-label="Tasks completed"></progress>
+        <div id="tasks"></div>
+        <details id="new-task">
+          <summary>Add a task</summary>
+          <form id="task-create">
+            <label for="task-step">What needs to be done?</label>
+            <input id="task-step" maxlength="500" required>
+            <label for="task-assignee">Assign to a member</label>
+            <select id="task-assignee" required></select>
+            <label for="task-deadline">Due date (optional)</label>
+            <input id="task-deadline" type="date">
+            <button type="submit">Add task</button>
+          </form>
+        </details>
+      </section>
       <p id="deadline"></p>
       <button type="button" id="close-topic" hidden>Close discussion</button>
       <ol id="messages" class="sandbox-messages"></ol>
@@ -104,8 +130,8 @@
       </form>
     </section>
 
-    <section class="dash-card sandbox-panel" id="moderation" hidden>
-      <h2>Moderator review</h2>
+    <details class="dash-card sandbox-panel" id="moderation" hidden>
+      <summary>Moderator review</summary>
       <form id="audit-form">
         <label for="filter">Find visitor activity by exact match</label>
         <select id="filter">
@@ -118,16 +144,7 @@
       </form>
       <ol id="records"></ol>
       <button type="button" id="audit-more" hidden>More activity</button>
-    </section>
-
-    <section class="dash-card sandbox-panel" aria-labelledby="map-title">
-      <h2 id="map-title">Fictional geography</h2>
-      <label for="place-search">Find a place</label>
-      <input type="search" id="place-search" autocomplete="off">
-      <ul id="places"></ul>
-      <p id="map-status" role="status" hidden>The Bilim image is unavailable in this preview.</p>
-      <img id="bilim-map" alt="Map of fictional Bilim" hidden>
-    </section>
+    </details>
   </main>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>

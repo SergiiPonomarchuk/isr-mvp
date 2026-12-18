@@ -46,3 +46,25 @@ test('sandbox manual deadlines apply only to chat and preserve the source dates'
   assert.equal(activeChat({ends: '2026-12-08'}, undefined, false, now), false);
   assert.equal(activeChat({ends: '2027-01-15'}, undefined, false, now), true);
 });
+
+test('task progress, transfer, completion and reopening retain the selected results', () => {
+  const {taskChanges} = require('../sandbox/todo');
+  let task = {revision: 0, in_charge_uid: '1', progress: 0, status: 'pending'};
+  const update = (command, fields = {}) => {
+    task = {...task, ...taskChanges(Object.freeze(task), {command, ...fields}, '2026-12-18T12:00:00Z')};
+  };
+  update('progressTask', {progress: 35, results: 'Survey started'});
+  assert.equal(task.status, 'in_process');
+  update('assignTask', {assignee: '2'});
+  assert.equal(task.in_charge_uid, '2');
+  assert.equal(task.progress, 35);
+  update('completeTask', {results: 'Survey filed'});
+  assert.equal(task.status, 'done');
+  assert.equal(task.progress, 100);
+  assert.ok(task.completedAt);
+  update('reopenTask');
+  assert.equal(task.status, 'pending');
+  assert.equal(task.completedAt, null);
+  assert.equal(task.results, 'Survey filed');
+  assert.equal(task.revision, 4);
+});

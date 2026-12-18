@@ -1,3 +1,7 @@
+## Track work after a sandbox vote
+
+Show the original Bilim illustration next to the signed-in profile picker and remove the place lookup. Approved sandbox rounds support task assignment, transfer, progress notes, completion and reopening. The server stores visitor attribution separately from task views and leaves imported data and voting results unchanged.
+
 ## Create follow-up issues and vote in the isolated sandbox
 
 Open fresh rounds for the 76 archived voting inputs without copying earlier ballots. Follow-ups use the selected public's fixed membership and ISR weights. The server checks adoption, weights, turnout and confirmation before freezing a result. Add a profile filter for available ballots.
