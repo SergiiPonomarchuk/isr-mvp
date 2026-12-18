@@ -108,10 +108,83 @@ function makeSandbox(db, clock = Date.now) {
     });
   }
 
-  async function requireMember(tx, actor, data) {
+  async function requireAdoption(tx, actor, data) {
     const {binding, lease} = await getAdoption(tx, actor.uid);
     check(active(binding, lease, actor.uid, clock(), data.leaseId),
-      'failed-precondition', 'Adopt a profile before opening this discussion.');
+      'failed-precondition', 'Adopt a profile before viewing history.');
+    return {binding, lease};
+  }
+
+  function memberships(profileId) {
+    return db.collection('microcommunity_members')
+      .where('user_id', 'in', [profileId, Number(profileId)]);
+  }
+
+  // Seeded topics use the public's issue_id, including discussion-only topics.
+  async function memberTopics(tx, profileId) {
+    const rows = await tx.get(memberships(profileId).select('microcommunity_id'));
+    const ids = new Set(rows.docs.map(row => String(row.get('microcommunity_id'))));
+    const refs = [...ids].filter(id => matches(id, ID)).map(id => db.collection('microcommunities').doc(id));
+    const publics = refs.length ? await tx.getAll(...refs) : [];
+    const topics = new Set();
+    for (const doc of publics) {
+      const id = String(doc.get('issue_id') ?? '');
+      if (doc.exists && String(doc.get('microcommunity_id')) === doc.id && matches(id, ID)) topics.add(id);
+    }
+    return topics;
+  }
+
+  async function history(actor, data) {
+    return db.runTransaction(async tx => {
+      const {binding} = await requireAdoption(tx, actor, data);
+      const id = binding.profileId;
+      const topics = await memberTopics(tx, id);
+      const refs = [...topics].map(topic => discussions.doc(topic));
+      const docs = refs.length ? await tx.getAll(...refs, {fieldMask: ['topic', 'sandboxPreview']}) : [];
+      const entries = docs.filter(doc => doc.exists && doc.get('sandboxPreview') !== true)
+        .map(doc => ({id: doc.id, title: doc.get('topic') || 'Discussion ' + doc.id, preview: false}));
+      const previews = await tx.get(discussions.where('sandboxPreview', '==', true));
+      for (const doc of previews.docs) {
+        const publicId = doc.get('microcommunity_id');
+        if (publicId != null && !(await tx.get(memberships(id).where('microcommunity_id', '==', publicId).limit(1))).empty) {
+          entries.push({id: doc.id, title: doc.get('title') || 'Discussion', preview: true});
+        }
+      }
+      const actions = await tx.get(db.collection('actions').where('uid', 'in', [id, Number(id)])
+        .select('action_name', 'action_text', 'created_at'));
+      return {discussions: entries.sort((a, b) => a.title.localeCompare(b.title)),
+        actions: actions.docs.map(doc => ({
+          title: doc.get('action_name') || 'Action', text: doc.get('action_text') || '',
+          date: doc.get('created_at') || ''
+        })).sort((a, b) => b.date.localeCompare(a.date))};
+    }, {readOnly: true});
+  }
+
+  async function archive(actor, data) {
+    return db.runTransaction(async tx => {
+      const {binding} = await requireAdoption(tx, actor, data);
+      const allowed = await memberTopics(tx, binding.profileId);
+      check(allowed.has(data.topicId), 'permission-denied', 'This profile is outside the ad-hoc public.');
+      const ref = discussions.doc(data.topicId);
+      const doc = await tx.get(ref);
+      check(doc.exists && doc.get('sandboxPreview') !== true, 'not-found', 'Unknown historical discussion.');
+      const messages = ref.collection('messages');
+      let query = messages.orderBy('timestamp').orderBy(FieldPath.documentId());
+      if (data.after) {
+        const cursor = await tx.get(messages.doc(data.after));
+        check(cursor.exists, 'invalid-argument', 'Invalid message cursor.');
+        query = query.startAfter(cursor);
+      }
+      const page = await tx.get(query.limit(26));
+      const rows = page.docs.slice(0, 25);
+      return {messages: rows.map(row => ({
+        uid: String(row.get('uid')), text: row.get('text') ?? '', timestamp: row.get('timestamp')
+      })), next: page.size > rows.length ? rows.at(-1).id : null};
+    }, {readOnly: true});
+  }
+
+  async function requireMember(tx, actor, data) {
+    const {binding, lease} = await requireAdoption(tx, actor, data);
     const discussion = discussions.doc(data.topicId);
     const disc = (await tx.get(discussion)).data();
     check(disc?.sandboxPreview === true && disc.microcommunity_id != null,
@@ -227,18 +300,49 @@ function makeSandbox(db, clock = Date.now) {
     const actor = actorFrom(auth);
     const command = data?.command;
     if (command === 'audit' || command === 'remove') return moderate(actor, data);
+    if (command === 'history' || command === 'archive') {
+      if (command === 'history') fields(data, ['command', 'leaseId']);
+      else {
+        fields(data, ['command', 'leaseId', 'topicId'], ['after']);
+        check(matches(data.topicId, ID) && (data.after === undefined || matches(data.after, ID)),
+          'invalid-argument', 'Invalid historical topic or cursor.');
+      }
+      check(matches(data.leaseId, UUID), 'invalid-argument', 'Invalid lease.');
+      return command === 'history' ? history(actor, data) : archive(actor, data);
+    }
     if (command === 'profiles') {
-      fields(data, ['command'], ['after']);
-      check(data.after === undefined || matches(data.after, PROFILE), 'invalid-argument', 'Invalid page cursor.');
-      let query = users.where('sandboxEligible', '==', true).orderBy(FieldPath.documentId());
+      fields(data, ['command'], ['after', 'search', 'membersOnly']);
+      check((data.after === undefined || matches(data.after, PROFILE))
+        && (data.search === undefined || (typeof data.search === 'string' && data.search.length <= 100))
+        && (data.membersOnly === undefined || typeof data.membersOnly === 'boolean'),
+      'invalid-argument', 'Invalid search or cursor.');
+      const term = (data.search ?? '').trim().toLowerCase();
+      let query = users.where('sandboxEligible', '==', true).select('displayName').orderBy(FieldPath.documentId());
       if (data.after) query = query.startAfter(data.after);
-      const snapshot = await query.limit(20).get();
+      if (PROFILE.test(term)) query = query.where(FieldPath.documentId(), '==', term);
+      const members = data.membersOnly ? new Set((await db.collection('microcommunity_members')
+        .select('user_id').get()).docs.map(row => String(row.get('user_id')))) : null;
+      // Scan only projected names for case-insensitive substring search on the fixed local roster.
+      const results = [];
+      const size = term ? 500 : members ? 350 : 21;
+      while (results.length < 21) {
+        const chunk = await query.limit(size).get();
+        for (const doc of chunk.docs) {
+          if (members && !members.has(doc.id)) continue;
+          const name = doc.get('displayName');
+          if (typeof name !== 'string' || (term && doc.id !== term && !name.toLowerCase().includes(term))) continue;
+          results.push(doc);
+          if (results.length === 21) break;
+        }
+        if (chunk.size < size) break;
+        query = query.startAfter(chunk.docs.at(-1));
+      }
+      const page = results.slice(0, 20);
+      const locks = page.length ? await db.getAll(...page.map(doc => leases.doc(doc.id))) : [];
       const now = clock();
-      const lockDocs = snapshot.empty ? [] : await db.getAll(...snapshot.docs.map(doc => leases.doc(doc.id)));
-      return {profiles: snapshot.docs.map((doc, index) => ({
-        id: doc.id, displayName: doc.get('displayName'),
-        available: !(lockDocs[index].get('expiresAt') > now)
-      })), next: snapshot.size === 20 ? snapshot.docs.at(-1).id : null};
+      return {profiles: page.map((doc, index) => ({
+        id: doc.id, displayName: doc.get('displayName'), available: !(locks[index].get('expiresAt') > now)
+      })), next: results.length > page.length ? page.at(-1).id : null};
     }
     if (command === 'session') {
       fields(data, ['command']);

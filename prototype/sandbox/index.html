@@ -19,14 +19,24 @@
     <section class="dash-card sandbox-panel" id="profile-panel" hidden aria-labelledby="profile-title">
       <h2 id="profile-title">Adopt a profile</h2>
       <p>Your activity appears under the synthetic profile. Sandbox moderators can identify your Google account and review or remove the changes you make.</p>
+      <div id="profile-picker">
+      <form id="search-form">
+        <label for="search">Find a profile by name or exact ID</label>
+        <div class="sandbox-actions">
+          <input id="search" type="search" maxlength="100" placeholder="Name or ID">
+          <button type="submit">Search</button>
+        </div>
+        <label><input type="checkbox" id="members-only"> Only profiles with public membership</label>
+      </form>
       <form id="adopt-form">
         <label for="profiles">Available synthetic profiles</label>
         <select id="profiles" required></select>
         <div class="sandbox-actions">
-          <button type="submit">Adopt profile</button>
+          <button type="submit" id="adopt">Adopt profile</button>
           <button type="button" id="profile-more" hidden>Next profiles</button>
         </div>
       </form>
+      </div>
       <div id="adoption" hidden>
         <p id="adopted-profile"></p>
         <button type="button" id="release">Release profile</button>
@@ -34,10 +44,18 @@
     </section>
 
     <section class="dash-card sandbox-panel" id="discussion-panel" hidden aria-labelledby="discussion-title">
-      <h2 id="discussion-title">Discussion</h2>
+      <h2 id="discussion-title">Profile history</h2>
+      <details id="action-list">
+        <summary id="action-count"></summary>
+        <ul id="actions"></ul>
+      </details>
+      <p id="history-status" role="status"></p>
+      <select id="topics" aria-label="Discussions" hidden></select>
+      <h3 id="topic-title"></h3>
       <ol id="messages" class="sandbox-messages"></ol>
-      <button type="button" id="refresh">Refresh discussion</button>
-      <form id="send-form">
+      <button type="button" id="message-more" hidden>More messages</button>
+      <button type="button" id="refresh" hidden>Refresh discussion</button>
+      <form id="send-form" hidden>
         <label for="message-text">Message</label>
         <textarea id="message-text" maxlength="2000" rows="3" required></textarea>
         <button type="submit">Send message</button>

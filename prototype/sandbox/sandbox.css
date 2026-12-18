@@ -75,3 +75,15 @@ body {
 #message-text {
   width: 100%;
 }
+
+#search-form, #action-list { margin-bottom: 1.25rem; }
+#members-only { min-height: auto; accent-color: #12605c; }
+#profiles, #topics { width: 100%; }
+#actions, #topic-title { overflow-wrap: anywhere; }
+#actions li { margin-bottom: 0.75rem; }
+#action-list summary { cursor: pointer; font-weight: 600; }
+.sandbox-panel { min-width: 0; }
+#search-form button, #adopt { color: white; background: #12605c; }
+#search-form button:hover, #adopt:hover { background: #104946; }
+.sandbox-shell button:disabled { opacity: 0.55; cursor: default; }
+.sandbox-messages time { display: block; color: #52627a; font-size: 0.85rem; }
