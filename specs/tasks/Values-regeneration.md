@@ -161,3 +161,81 @@ Set a smaller cap for other activity or lower project limits. The shared 24-hour
 Parsed replies and token counts are committed before validation. The evidence_replies table retains original entries. The bulk31_profiles table stores candidates or held profiles, with findings identifying invalid domains and unique case or same-sentence ellipsis restorations. Source-bound explicit insufficient_evidence entries become null at their canonical positions. Failed profiles have no vector. Review candidates for semantic validity before considering an import. No Firebase operations or scheduled tasks.
 
 Offline checks verified the full request plan, a 4 plus 15 request restart on an in-memory ledger copy, and mock coverage for explicit nulls, zero, source recovery, invalid reports, interruption, quota and service failures. Zero live bulk requests and zero provider tokens during preparation.
+
+### PR153 offline quotation recovery and paired pilot design
+
+Approved for offline work only. Read the PR152 cohort through a read-only
+SQLite snapshot. Reproduce the original validation, then try unique exact
+restorations of initial I also and paired Markdown emphasis on copies.
+Retain the original answers, item IDs, scores, reasons and evidence levels.
+Report rule, item and source offsets for review. Revalidate entire domains
+and assemble profiles only in memory. Never accept paraphrases or silently
+drop a failed score.
+
+Construct a second request format with local source IDs. Keep the rubric,
+taxonomy and scoring contract. Allow one segment or two consecutive segments,
+resolving each selection to a single exact span including intervening text.
+Bind to the prepared input digest. Flag all results for semantic review.
+Test fixtures and saved evidence offline. Prepare six matched pairs for
+approval, without execution, credential access, scheduler changes or writes
+to the ledger or Firebase. Preserve all earlier holds and the pinned plan.
+
+#### Rehearsal and proposed Free comparison
+
+Run `python -B scripts/values_source_replay.py --details` with the A drive
+connected. Offsets are zero-based Unicode character indices, end exclusive.
+Keep original replies immutable. The unique initial I also repair requires a
+minimum four-word model quote. Emphasis permits one missing pair of asterisks
+around a single word. Neither rule establishes relevance or preserves the
+intended meaning by itself. Review context before accepting any result.
+
+The numbered input splits at line breaks or whitespace after . ! ? and assigns
+ordered local IDs. This heuristic can split abbreviations or leave long spans.
+The host resolves one ID or two adjacent IDs against the prepared source and
+preserves the original gap. A local request digest checks input drift. It is
+not provider authentication. Inspect surrounding text for missed qualifiers.
+A mechanically valid citation can still support the wrong proposition.
+
+Proposed comparison, pending explicit approval and a separate guarded dispatcher.
+Use Gemini 3.1 Flash-Lite only. Maximum 12 synchronous requests, no retries,
+$0. Six new baseline requests use the current quote contract. Six matched
+requests use numbered sources. Alternate which format goes first per pair.
+Hold taxonomy, narrative, rubric and model settings fixed. Pairs in order
+are 396/5 (also), 505/3 (emphasis), 337/10 (ellipsis), 478/5 (pronoun),
+313/1 and 316/2 (passing controls). Each arm covers 82 item decisions.
+Prepared SHA-256 over ordered binary request hashes
+`04ae30bea7f31ef3d6ed93c304dc42e1c737b297582b46180468aa0e769d5d9f`.
+
+Before any dispatch verify current Free enrollment, disabled billing, limits,
+complete monitoring and 12 available shared project slots under the same
+Windows lock. Reserve each attempt separately against the Pacific cap of 500,
+including uncertain sends. Space starts at least 4.5 seconds apart. Defer
+if the daily runner is busy or capacity is unavailable. Stop on service,
+quota, authorization or integrity failure. No extra daily budget. Preserve
+pilot results separately from bulk candidates and never replace saved evidence.
+
+Report raw and restored baseline validity, exact coverage, references,
+supported/insufficient counts, paired score differences, latency and tokens.
+For a larger experiment require six valid numbered replies, all IDs accounted
+for once, zero invalid references and at least as many supported items as the
+restored baseline across the six domains. Review both arms independently with
+format hidden after rendering quotes. Check every supported item, changed
+abstention and score difference against the full narrative. Flag speaker
+changes, missing exceptions, ambiguous item mappings, indirect leaps and
+unsupported scores. Require zero unresolved material errors and no regression
+on either control. A tie on validation alone cannot justify switching. Report
+simulated review separately from human review. No automatic rollout or import.
+This enriched sample cannot estimate population accuracy.
+
+#### Offline status
+
+The 385 domains reproduced 60 quotation failures (69 items) and one other
+coverage failure. Nine initial omissions and one Markdown omission were
+restored. Seven domains cleared. UIDs 396, 438 and 458 assembled in memory.
+The remaining 53 quotation failures and one coverage failure stay held.
+On the six paired inputs, 37 of 42 saved scored examples round-tripped
+individually, preserving the score and exact quote inside the resolved span.
+Four lacked unique matching text and one exceeded two segments. This exercise
+tests local resolution only. No model responses were generated. Largest
+prepared request 12,845 bytes. Zero provider calls and zero provider tokens.
+Six focused tests passed. Full Node suite passed 481 with seven skipped. Python ran 433 with four skipped and no failures.
