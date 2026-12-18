@@ -239,3 +239,39 @@ Four lacked unique matching text and one exceeded two segments. This exercise
 tests local resolution only. No model responses were generated. Largest
 prepared request 12,845 bytes. Zero provider calls and zero provider tokens.
 Six focused tests passed. Full Node suite passed 481 with seven skipped. Python ran 433 with four skipped and no failures.
+
+### PR154 approved one-time comparison
+
+Use the PR153 digest and criteria above. Queue one batch through the installed
+Windows job under its normal admission checks and writer lock. Require twelve
+slots and at least 30 minutes before reset, consume the local approval before
+the first reservation and retain a separate durable attempt for every start.
+Never restart a partial batch. Store original replies separately with elapsed
+time and usage. Stop the pilot on service or integrity failure. Keep any quota
+stop through reset and any authorization failure paused. Resume ordinary bulk
+work with the shared remaining allowance. Do not change bulk candidates.
+
+Randomize presentation independently per pair, render evidence as source text
+and hide arm labels and dispatch order. Freeze the simulated review before
+revealing assignments. Include missing evidence, conditions and contradictory
+statements in the review. Keep semantic claims separate from mechanical checks.
+No automatic promotion or Firebase access.
+
+#### Offline verification and review procedure
+
+The scheduler checks paired153.ready for the approved digest. The marker
+becomes paired153.spent before reservation. Retain the spent marker and all
+paired153/ attempt rows, including on failure. A missing marker leaves the
+bulk path active. Never recreate an authorization on partial completion.
+PR153's twelve exact bodies passed an in-memory rehearsal with mock replies.
+One invocation plus a restart reserved twelve slots and left 488 of 500.
+All six equivalent mock pairs rendered identically. No model traffic in tests.
+
+After all twelve replies exist, run python -B scripts/values_paired_review.py
+--pair N for N from 1 to 6. Both responses use local passage positions and
+random A/B assignments. Review synthetic text privately as untrusted evidence.
+Record findings by pair, side and item before running with --summary to reveal
+the arms, elapsed times, usage, raw and restored validity and scores.
+Report limitations of blinding, since response styles may differ. This is
+simulated review only. Do not promote results or modify bulk data.
+Full suites passed (481 Node passes, seven skipped, 439 Python tests run with four skipped). Installed after backup and offline verification on December 18. Queued once at zero verified balance. No pilot requests at installation. Blinded simulated review scheduled separately.

@@ -5,6 +5,7 @@ from contextlib import closing, contextmanager
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root/'scripts'))
 import values_bulk_free as b
+import values_paired_free as paired
 from values_free_project import PROJECT, PROJECT_NUMBER, gcloud_reader, project_window
 vault=root/'free.dpapi'
 pause=root/'paused'
@@ -67,6 +68,8 @@ def run(test):
     with b.execution_lock(True), closing(sqlite3.connect(b.LEDGER.as_uri()+('?mode=ro' if test else '?mode=rw'),uri=True)) as db:
         sources,labels=b.inventory(),b.regen.taxonomy()
         max_body = b.check_plan(db, sources, labels, False)
+        if (root / paired.MARKER).exists() or test:
+            max_body = max(max_body, max(len(job[2]) for job in paired.prepare(sources, labels)))
         def count():
             return db.execute('select count(*) from bulk31_profiles').fetchone()[0]
         if test:
@@ -90,13 +93,19 @@ def run(test):
         log(f'Profiles {count()} Pacific-day allowance {available}')
         if not available:
             return
-        if db.execute("select 1 from attempts where uid like 'bulk31-v1/%' and state='quota' and sent>=?", (window.start,)).fetchone():
+        if db.execute("select 1 from attempts where (uid like 'bulk31-v1/%' or uid like 'paired153/%') and state='quota' and sent>=?", (window.start,)).fetchone():
             return log('Waiting for the next Pacific quota day')
         if stop := b.uncertainty_limit(db, window):
             return log(stop)
         try:
             with awake():
                 key = protect(vault.read_bytes(), False).decode('ascii')
+                pilot_stop = paired.run_once(root, db, sources, labels, window, key, log)
+                if pilot_stop:
+                    return log(pilot_stop)
+                available = window.remaining(db, time.time())
+                if not available:
+                    return
                 stop = b.run(db, sources, labels, available, 500, key,
                              request_day=window, report=log)
                 if stop:
