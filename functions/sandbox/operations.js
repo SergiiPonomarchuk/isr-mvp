@@ -3,6 +3,8 @@
 const {createHash, randomUUID} = require('node:crypto');
 const {FieldPath, FieldValue} = require('firebase-admin/firestore');
 const {HttpsError} = require('firebase-functions/v2/https');
+const {filters, profileIndex} = require('./profile-filter');
+const {todo, commands: taskCommands} = require('./todo');
 const {rounds} = require('./rounds');
 const {participation, activeChat} = require('./participation');
 const lifecycle = require('../lifecycle');
@@ -138,6 +140,8 @@ function makeSandbox(db, clock = Date.now) {
   }
 
   const decisions = rounds({db, audit, clock, requireAdoption, memberTopics, fields, check, matches, ID, UUID});
+
+  const tasks = todo({db, authorize: decisions.authorize, audit, clock, fields, check, matches, ID, UUID, PROFILE});
 
   async function history(actor, data) {
     return db.runTransaction(async tx => {
@@ -357,6 +361,7 @@ function makeSandbox(db, clock = Date.now) {
   return async (auth, data) => {
     const actor = actorFrom(auth);
     const command = data?.command;
+    if (taskCommands.includes(command)) return tasks(actor, data);
     if (['createFollowUp', 'round', 'propose', 'support', 'ballot'].includes(command)) {
       return decisions.handle(actor, data);
     }
@@ -373,13 +378,16 @@ function makeSandbox(db, clock = Date.now) {
       return command === 'history' ? history(actor, data) : archive(actor, data);
     }
     if (command === 'profiles') {
-      fields(data, ['command'], ['after', 'search', 'membersOnly', 'votingOnly']);
+      fields(data, ['command'], ['after', 'search', 'membersOnly', 'votingOnly', 'todoOnly',
+        'gender', 'ageMin', 'ageMax', 'profession', 'geo']);
       check((data.after === undefined || matches(data.after, PROFILE))
         && (data.search === undefined || (typeof data.search === 'string' && data.search.length <= 100))
+        && (data.todoOnly === undefined || typeof data.todoOnly === 'boolean')
         && (data.votingOnly === undefined || typeof data.votingOnly === 'boolean')
         && (data.membersOnly === undefined || typeof data.membersOnly === 'boolean'),
       'invalid-argument', 'Invalid search or cursor.');
       const term = (data.search ?? '').trim().toLowerCase();
+      const match = filters(data, check);
       let query = users.where('sandboxEligible', '==', true).select('displayName').orderBy(FieldPath.documentId());
       if (data.after) query = query.startAfter(data.after);
       if (PROFILE.test(term)) query = query.where(FieldPath.documentId(), '==', term);
@@ -396,20 +404,39 @@ function makeSandbox(db, clock = Date.now) {
           for (const id of doc.get('members')) if (!Object.hasOwn(doc.get('ballots'), id)) voters.add(id);
         }
       }
-      // Scan only projected names for case-insensitive substring search on the fixed local roster.
+      let approved = null;
+      if (data.todoOnly) {
+        const finished = await db.collection('sandboxRounds').where('phase', '==', 'approved').select('members').get();
+        approved = new Set(finished.docs.flatMap(row => row.get('members')));
+        if (!approved.size) return {profiles: [], next: null};
+      }
+      const eligible = id => (!members || members.has(id)) && (!voters || voters.has(id))
+        && (!approved || approved.has(id));
       const results = [];
-      const size = term ? 500 : members || voters ? 350 : 21;
-      while (results.length < 21) {
-        const chunk = await query.limit(size).get();
-        for (const doc of chunk.docs) {
-          if ((members && !members.has(doc.id)) || (voters && !voters.has(doc.id))) continue;
-          const name = doc.get('displayName');
-          if (typeof name !== 'string' || (term && doc.id !== term && !name.toLowerCase().includes(term))) continue;
-          results.push(doc);
-          if (results.length === 21) break;
+      if (match) {
+        const index = await profileIndex(db, users, clock);
+        const refs = [];
+        for (const [id, row] of index) {
+          if ((data.after && id <= data.after) || !eligible(id) || !match(row)) continue;
+          if (term && (PROFILE.test(term) ? term !== id : !row.name.includes(term))) continue;
+          refs.push(users.doc(id));
+          if (refs.length === 21) break;
         }
-        if (chunk.size < size) break;
-        query = query.startAfter(chunk.docs.at(-1));
+        if (refs.length) results.push(...await db.getAll(...refs, {fieldMask: ['displayName']}));
+      } else {
+        const size = term ? 500 : members || voters || approved ? 350 : 21;
+        while (results.length < 21) {
+          const chunk = await query.limit(size).get();
+          for (const doc of chunk.docs) {
+            if (!eligible(doc.id)) continue;
+            const name = doc.get('displayName');
+            if (typeof name !== 'string' || (term && doc.id !== term && !name.toLowerCase().includes(term))) continue;
+            results.push(doc);
+            if (results.length === 21) break;
+          }
+          if (chunk.size < size) break;
+          query = query.startAfter(chunk.docs.at(-1));
+        }
       }
       const page = results.slice(0, 20);
       const locks = page.length ? await db.getAll(...page.map(doc => leases.doc(doc.id))) : [];

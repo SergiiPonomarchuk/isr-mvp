@@ -46,3 +46,61 @@ test('sandbox manual deadlines apply only to chat and preserve the source dates'
   assert.equal(activeChat({ends: '2026-12-08'}, undefined, false, now), false);
   assert.equal(activeChat({ends: '2027-01-15'}, undefined, false, now), true);
 });
+
+test('task progress, transfer, completion and reopening retain the selected results', () => {
+  const {taskChanges} = require('../sandbox/todo');
+  let task = {revision: 0, in_charge_uid: '1', progress: 0, status: 'pending'};
+  const update = (command, fields = {}) => {
+    task = {...task, ...taskChanges(Object.freeze(task), {command, ...fields}, '2026-12-18T12:00:00Z')};
+  };
+  update('progressTask', {progress: 35, results: 'Survey started'});
+  assert.equal(task.status, 'in_process');
+  update('assignTask', {assignee: '2'});
+  assert.equal(task.in_charge_uid, '2');
+  assert.equal(task.progress, 35);
+  update('completeTask', {results: 'Survey filed'});
+  assert.equal(task.status, 'done');
+  assert.equal(task.progress, 100);
+  assert.ok(task.completedAt);
+  update('reopenTask');
+  assert.equal(task.status, 'pending');
+  assert.equal(task.completedAt, null);
+  assert.equal(task.results, 'Survey filed');
+  assert.equal(task.revision, 4);
+});
+
+test('Bilim map uses the calibrated rotation and metre scale', () => {
+  const {haversineDistance} = require('../geo');
+  const {width, height, pixelsPerKm} = mode.map;
+  assert.deepEqual(mode.mapLocation(3314.69 / width, 1213.36 / height), [47.595, 7.62]);
+  const center = mode.mapLocation(0.5, 0.5);
+  assert.ok(Math.abs(center[0] - 47.593128) < 0.00001 && Math.abs(center[1] - 7.615803) < 0.00001);
+  for (const [x, y] of [[0.5 + pixelsPerKm / width, 0.5], [0.5, 0.5 + pixelsPerKm / height]]) {
+    assert.ok(Math.abs(haversineDistance(center, mode.mapLocation(x, y)) - 1000) < 1);
+  }
+  assert.equal(mode.mapLocation(-0.01, 0.5), null);
+  assert.equal(mode.mapLocation(NaN, 0.5), null);
+});
+
+test('adoption filters combine exact age, profession and gender with home only', () => {
+  const {filters, attributes} = require('../sandbox/profile-filter');
+  const center = mode.mapLocation(.5, .5);
+  const data = {gender: 'Female', ageMin: 30, ageMax: 30, profession: 'EngIN',
+    geo: {x: .5, y: .5, radiusKm: 1}};
+  const source = {birthDate: '1996-12-18', gender: 'Female', post: [{job:'Writer'}, {job:'Engineer'}],
+    geography: [{type: 'work', geo: center}, {type: 'home', geo: center}]};
+  const match = filters(data, assert.ok);
+  const row = attributes(source, '2026-12-18');
+  assert.ok(match(row));
+  assert.ok(!match(attributes(source, '2026-12-17')));
+  assert.ok(!match({...row, gender: 'Male'}));
+  assert.ok(!match({...row, jobs: ['writer']}));
+  assert.ok(!match(attributes({...source, geography: source.geography.slice(0,1)}, '2026-12-18')));
+  assert.ok(!match({...row, home: mode.mapLocation(0, 0)}));
+  for (const radiusKm of [0.1, 5]) assert.ok(filters({geo: {...data.geo, radiusKm}}, assert.ok)(row));
+  for (const radiusKm of [0, 0.15, 5.1, '1', NaN]) {
+    assert.throws(() => filters({geo: {...data.geo, radiusKm}}, assert.ok));
+  }
+  assert.throws(() => filters({ageMin: 40, ageMax: 30}, assert.ok));
+  assert.equal(filters({}, assert.ok), null);
+});
