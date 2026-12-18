@@ -151,3 +151,45 @@ The supplied map folder includes a local OSM extract but the JPEG is not georefe
 - Added the controls to the signed-in picker. One bounded, paged projection builds an in-memory index per sandbox database and calendar day when a demographic or radius filter is first used. The roster's indexed fields are fixed in this increment. Adoption availability and voting/ToDo eligibility are queried separately. A first search may take several seconds while the index is built.
 - All 9,150 profiles have the required fields and exactly one home. At the default center, 0.1 km selected zero homes, 1 km selected 7,349 and 5 km selected 9,150. Compared the first two pages against a separate scan of projected home distances. Checked combined gender, birthday, job and ID queries and changed the center. No coordinates or birth dates were returned. The radius overlay clips at the image boundary. The actual distance filter still uses the full radius.
 - Nine focused Node tests passed. Desktop and 390-pixel browser checks passed pin movement, range extremes, age and profession inputs, clearing and layout. The real local emulator sign-in verified the map, filtered results, paging and sign-out. The standalone runtime requires functions/geo.js alongside isr.js and lifecycle.js. Added that existing helper and rechecked the authenticated flow. No normal database or live Firebase operations.
+
+## Approved end-to-end sandbox verification after PR154
+
+Use the existing disposable projection only, with loopback 18089 and
+demo-isr-sandbox enforced before initialization. Exercise competing adoptions,
+two signed-in browser sessions, discussion, replies, marks, owner moderation,
+follow-up discovery, confirmation at 30 percent ISR, voting, assignment,
+progress, completion and release. Compare imported document identity and
+update times on the read-only source before and after. Fix reproducible
+interaction defects and rerun. No normal-mode access, provider calls, rules
+changes, persistent writes or automatic promotion of test activity.
+
+### Journey verification
+
+Run the three disposable scripts in order as documented above. Then run
+node scripts/verify_sandbox_journey.js with Playwright and the functions
+dependencies on NODE_PATH and SANDBOX_CHROME set to a Chrome executable
+(or use Playwright's bundled Chromium). The test refuses other projects
+and ports. It uses two browser contexts, a synthetic Auth and callable
+bridge to the real sandbox handlers and a separate Firestore emulator.
+Static files come from the branch. No browser HTTP request leaves the harness.
+
+The two members individually fall below 30 percent and together exceed it.
+They compete for a lease, adopt distinct profiles, create and discover a
+follow-up, reply, react, moderate, cancel and confirm both thresholds, vote,
+create and transfer a task, complete, reopen and complete again. The test
+checks private attribution and release on desktop and mobile. This does
+not test live Google OAuth or hosted callable transport.
+
+Reproduced and fixed three UI failures. Refresh missed new issues, a draft
+reply became a top-level post on refresh, and subsequent task creation
+silently selected the first member. Refresh now reloads history and phase,
+retains a same-topic reply target and defaults new assignments to self.
+No change to the frozen ISR map, original records or server permissions.
+
+All three disposable prerequisite scripts and the two-browser journey passed.
+The 24,953 imported paths and update times had the same SHA-256 before and
+after the browser test. The separate count check confirmed 9,150 eligible
+profiles. Node passed 481 with seven skips. Python ran 439 with four skips.
+Backed up the local sandbox script and verified its served hash on 5018.
+The disposable emulator was stopped. Refresh is manual. No push notifications
+or general rollback of dependent votes and tasks are implemented.

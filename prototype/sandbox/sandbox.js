@@ -33,6 +33,7 @@
   let busy = false;
   let pending = null;
   let parentID = null;
+  let draftTopic = null;
   let older = null;
   let writable = false;
   let auditFilter = null;
@@ -45,8 +46,16 @@
     if (message) $('message-text').focus();
   }
 
-  function clearThread() {
-    replyTo(null);
+  function clearThread(topicId = null) {
+    if (!topicId || draftTopic !== topicId) {
+      pending = null;
+      $('message-text').value = '';
+      replyTo(null);
+    } else if (parentID) {
+      // Keep the target even when paging hides the parent. Never resend as a new post.
+      $('reply-to').textContent = 'Replying to the selected message';
+    }
+    draftTopic = topicId;
     older = null;
     writable = false;
     $('deadline').textContent = '';
@@ -70,6 +79,10 @@
   }
 
   function renderPost(message) {
+    if (message.id === parentID) {
+      $('reply-to').textContent = message.removed ? 'Message removed. Cancel reply to start a new post.'
+        : 'Replying to #' + message.uid + ' · ' + message.text.slice(0, 100);
+    }
     const item = document.createElement('li');
     item.append(element('strong', 'Profile #' + message.uid),
       element('time', new Date(message.timestamp).toLocaleString()));
@@ -107,6 +120,7 @@
     if (!previous) $('posts').replaceChildren();
     $('posts').prepend(...result.messages.reverse().map(renderPost));
     if (!result.messages.length && !previous) $('posts').textContent = 'No sandbox posts yet.';
+    if (!writable) replyTo(null);
     $('thread').hidden = false;
     $('send-form').hidden = !writable;
   }
@@ -240,6 +254,7 @@
       await request('addTask', {...fields, operationId: newTask.operationId});
       newTask = null;
       $('task-create').reset();
+      $('task-assignee').value = adoption.profileId;
       $('new-task').open = false;
       await loadTasks();
     });
@@ -267,6 +282,8 @@
 
   function displayRound(state) {
     round = state;
+    const selected = $('topics').selectedOptions[0];
+    if (selected) selected.textContent = roundTitle[state.phase] + ' · ' + state.title;
     const voting = state.phase === 'voting';
     const chat = state.phase === 'chat';
     $('round').hidden = false;
@@ -507,7 +524,7 @@
     if (!append) {
       $('messages').replaceChildren();
       resetRound();
-      clearThread();
+      clearThread(topic.id);
     }
     $('send-form').hidden = true;
     $('message-more').hidden = true;
@@ -604,7 +621,7 @@
   $('message-more').onclick = () => act(() => openDiscussion(true));
   $('profile-more').onclick = () => act(() => list(next));
   $('release').onclick = () => act(async () => {await release(); await list();});
-  $('refresh').onclick = () => act(openDiscussion);
+  $('refresh').onclick = () => act(() => loadHistory($('topics').value));
   $('adopt-form').onsubmit = event => {
     event.preventDefault();
     act(async () => {
