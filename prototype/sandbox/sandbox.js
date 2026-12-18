@@ -34,7 +34,10 @@
   $('bilim-map').addEventListener('error', () => {$('map-status').hidden = false;});
   $('bilim-map').src = mode.image;
 
-  const topicId = 'd2-bilim';
+  let topics = new Map();
+  let more = null;
+  let filter = {};
+  let epoch = 0;
   let adoption = null;
   let next = null;
   let profiles = new Map();
@@ -42,20 +45,35 @@
   let pending = null;
 
   async function request(command, fields = {}) {
-    return (await call({command, ...fields})).data;
+    const started = epoch;
+    const result = await call({command, ...fields});
+    if (epoch !== started) throw new Error('The account changed. Please try again.');
+    return result.data;
   }
 
   function showAdoption() {
-    $('adopt-form').hidden = Boolean(adoption);
+    $('profile-picker').hidden = Boolean(adoption);
     $('adoption').hidden = !adoption;
     $('discussion-panel').hidden = !adoption;
     $('adopted-profile').textContent = adoption ? 'Acting as ' + adoption.displayName : '';
     $('send-form').hidden = true;
+    topics.clear();
+    $('topics').replaceChildren();
+    $('topics').hidden = true;
+    $('history-status').textContent = '';
+    $('action-count').textContent = '';
+    $('action-list').open = false;
+    $('actions').replaceChildren();
+    $('topic-title').textContent = '';
+    $('refresh').hidden = true;
+    $('message-more').hidden = true;
+    $('message-text').value = '';
     $('messages').replaceChildren();
   }
 
   async function list(after) {
-    const result = await request('profiles', after ? {after} : {});
+    if (!after) filter = {search: $('search').value.trim(), membersOnly: $('members-only').checked};
+    const result = await request('profiles', {...filter, ...(after ? {after} : {})});
     next = result.next;
     if (!after) profiles = new Map();
     $('profiles').replaceChildren(...result.profiles.map(profile => {
@@ -63,35 +81,72 @@
       const option = document.createElement('option');
       option.value = profile.id;
       option.disabled = !profile.available;
-      option.textContent = profile.displayName + (profile.available ? '' : ' (adopted)');
+      option.textContent = profile.displayName + ' · #' + profile.id + (profile.available ? '' : ' (adopted)');
       return option;
     }));
+    if (!result.profiles.length) $('profiles').add(new Option('No matching profiles', ''));
+    $('adopt').disabled = !result.profiles.some(profile => profile.available);
     $('profile-more').hidden = !next;
   }
 
-  async function openDiscussion() {
-    if (!adoption) return;
-    const result = await request('discussion', {topicId, leaseId: adoption.leaseId});
-    $('discussion-title').textContent = result.title;
-    $('messages').replaceChildren(...result.messages.map(message => {
+  async function loadHistory() {
+    const result = await request('history', {leaseId: adoption.leaseId});
+    $('action-count').textContent = 'Actions (' + result.actions.length + ')';
+    $('actions').replaceChildren(...result.actions.map(action => {
       const item = document.createElement('li');
-      item.textContent = (String(message.uid) === adoption.profileId ? adoption.displayName
-        : profiles.get(String(message.uid)) ?? 'Profile ' + message.uid) + ': ' + message.text;
+      item.textContent = [action.date.slice(0, 10), action.title, action.text].filter(Boolean).join(' · ');
       return item;
     }));
-    $('send-form').hidden = false;
+    topics = new Map(result.discussions.map(topic => [topic.id, topic]));
+    $('topics').replaceChildren(...result.discussions.map(topic => new Option(topic.title, topic.id)));
+    $('topics').hidden = !topics.size;
+    $('history-status').textContent = topics.size ? 'Discussions (' + topics.size + ')'
+      : 'This profile has no discussions through ad-hoc public membership.';
+    if (topics.size) await openDiscussion();
+  }
+
+  async function openDiscussion(append = false) {
+    const topic = topics.get($('topics').value);
+    if (!adoption || !topic) return;
+    const fields = {topicId: topic.id, leaseId: adoption.leaseId};
+    if (append && more) fields.after = more;
+    if (!append) $('messages').replaceChildren();
+    $('send-form').hidden = true;
+    $('message-more').hidden = true;
+    $('topic-title').textContent = topic.title + (topic.preview ? '' : ' · Read only');
+    $('refresh').hidden = false;
+    const result = await request(topic.preview ? 'discussion' : 'archive', fields);
+    more = result.next;
+    $('messages').append(...result.messages.map(message => {
+      const item = document.createElement('li');
+      const time = document.createElement('time');
+      time.textContent = String(message.timestamp ?? '').slice(0, 16).replace('T', ' ');
+      item.append(time, (String(message.uid) === adoption.profileId ? adoption.displayName
+        : profiles.get(String(message.uid)) ?? 'Profile ' + message.uid) + ': ' + message.text);
+      return item;
+    }));
+    if (!result.messages.length && !append) $('messages').textContent = 'No messages yet.';
+    $('message-more').hidden = !more;
+    $('send-form').hidden = !topic.preview;
   }
 
   async function act(work) {
     if (busy) return;
     busy = true;
+    $('topics').disabled = true;
     try {
       await work();
       status(adoption ? 'Profile adopted.' : auth.currentUser ? 'Choose a synthetic profile.' : 'Sign in to adopt a profile.');
     } catch (error) {
+      if (error.code === 'functions/failed-precondition' && adoption) {
+        adoption = null;
+        pending = null;
+        showAdoption();
+      }
       status(error.message ?? 'Sandbox request failed.');
     } finally {
       busy = false;
+      $('topics').disabled = false;
     }
   }
 
@@ -112,6 +167,17 @@
       await auth.signOut();
     }
   });
+  $('search-form').onsubmit = event => {
+    event.preventDefault();
+    act(() => list());
+  };
+  $('members-only').onchange = () => act(() => list());
+  $('topics').onchange = () => act(async () => {
+    pending = null;
+    $('message-text').value = '';
+    await openDiscussion();
+  });
+  $('message-more').onclick = () => act(() => openDiscussion(true));
   $('profile-more').onclick = () => act(() => list(next));
   $('release').onclick = () => act(async () => {await release(); await list();});
   $('refresh').onclick = () => act(openDiscussion);
@@ -120,13 +186,15 @@
     act(async () => {
       adoption = await request('adopt', {profileId: $('profiles').value});
       showAdoption();
-      await openDiscussion();
+      await loadHistory();
     });
   };
   $('send-form').onsubmit = event => {
     event.preventDefault();
     act(async () => {
       if (!adoption) return;
+      const topicId = $('topics').value;
+      if (!topics.get(topicId)?.preview) return;
       const text = $('message-text').value.trim();
       if (!text) return;
       if (pending?.text !== text || pending?.leaseId !== adoption.leaseId) {
@@ -140,6 +208,7 @@
   };
 
   auth.onAuthStateChanged(async user => {
+    epoch++;
     adoption = null;
     pending = null;
     profiles.clear();
@@ -156,7 +225,7 @@
       adoption = (await request('session')).adoption;
       showAdoption();
       status(adoption ? 'Profile adopted.' : 'Choose a synthetic profile.');
-      if (adoption) await openDiscussion();
+      if (adoption) await loadHistory();
     } catch (error) {
       status(error.message);
     }
