@@ -1,3 +1,7 @@
+## Create follow-up issues and vote in the isolated sandbox
+
+Open fresh rounds for the 76 archived voting inputs without copying earlier ballots. Follow-ups use the selected public's fixed membership and ISR weights. The server checks adoption, weights, turnout and confirmation before freezing a result. Add a profile filter for available ballots.
+
 ## Participate in imported sandbox discussions
 
 Keep the 115 chat topics open for manual moderator closure. Store posts, replies, reaction changes and private visitor attribution separately from the D2 import. Moderators can filter activity, remove a visitor's message or reaction and preserve replies. Earlier deadlines, source records and outcomes remain intact.

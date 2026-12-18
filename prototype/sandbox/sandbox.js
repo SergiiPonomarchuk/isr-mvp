@@ -136,7 +136,7 @@
         element('p', ['Profile #' + row.profileId, 'Topic ' + row.topicId, row.timestamp,
           row.kind, row.type, row.content].filter(Boolean).join(' · ')));
       if (row.removedAt) item.append(element('span', 'Removed ' + row.removedAt));
-      else if (!['thread.withdraw', 'thread.close'].includes(row.kind)) item.append(button('Remove', () => act(async () => {
+      else if (!row.kind.startsWith('round.') && !['thread.withdraw', 'thread.close'].includes(row.kind)) item.append(button('Remove', () => act(async () => {
         if (!window.confirm('Remove this visitor contribution?')) return;
         await request('remove', {id: row.id});
         item.replaceChildren(element('span', 'Removed'));
@@ -155,7 +155,103 @@
     return result.data;
   }
 
+  let round = null;
+  let creation = null;
+  const percent = value => (100 * value).toFixed(2) + '%';
+  const roundTitle = {chat: 'Discussion', voting: 'Voting', approved: 'Final result', inactive: 'Closed without a winner'};
+
+  function resetRound() {
+    round = creation = null;
+    $('round').hidden = true;
+    $('follow-up').hidden = true;
+    $('follow-up').open = false;
+    $('create-follow').reset();
+    $('propose').reset();
+    $('choices').replaceChildren();
+    for (const id of ['round-state', 'round-detail', 'round-weight', 'round-result', 'support-status']) {
+      $(id).textContent = '';
+    }
+  }
+
+  function displayRound(state) {
+    round = state;
+    const voting = state.phase === 'voting';
+    const chat = state.phase === 'chat';
+    $('round').hidden = false;
+    $('round-state').textContent = roundTitle[state.phase] + (state.ends ? ' · Ends ' + state.ends : '');
+    $('round-detail').textContent = state.followUp
+      ? state.followUp.location + ' · Created by profile #' + state.followUp.author + '\n' + state.followUp.description
+      : 'Fresh sandbox round · Original votes and results are preserved separately.';
+    $('round-weight').textContent = state.members + ' members · Your ISR ' + state.weight.toFixed(3)
+      + ' of ' + state.pool.toFixed(3) + ' (' + percent(state.weight / state.pool) + ')';
+    $('round-result').textContent = chat ? 'Proposed options (' + state.options.length + ')'
+      : (state.result ? 'Winner · ' + state.options[state.result.winner] + ' · ' : '')
+        + state.counted + ' ballots · ' + percent(state.turnout) + ' weighted turnout';
+    $('choices').replaceChildren(...state.options.map((label, index) => {
+      const item = document.createElement('label');
+      if (voting) {
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'choice';
+        input.value = index;
+        input.required = true;
+        input.checked = state.selected === index;
+        item.append(input);
+      }
+      item.append(element('span', label + (chat ? '' : ' · ' + state.scores[index].toFixed(3) + ' ISR')));
+      return item;
+    }));
+    $('cast').hidden = !voting;
+    $('cast').textContent = state.selected === null ? 'Cast vote' : 'Update vote';
+    $('propose').hidden = !chat || state.options.length >= 20;
+    $('support').hidden = !chat && !voting;
+    $('support').disabled = Boolean(state.blocked && !state.supporting);
+    $('support').textContent = state.supporting ? 'Withdraw support' : chat ? 'Support starting voting' : 'Support finishing voting';
+    $('support-status').textContent = chat || voting ? percent(state.support)
+      + ' of 30% ISR support required to ' + (chat ? 'start' : 'finish') + ' voting.'
+      + (state.blocked ? ' Currently blocked · ' + state.blocked : '') : '';
+  }
+
+  async function decide(command, fields) {
+    const body = {leaseId: adoption.leaseId, topicId: $('topics').value, operationId: crypto.randomUUID(),
+      revision: round.revision, ...fields};
+    const result = await request(command, body);
+    if (result.confirm) {
+      const action = result.confirm === 'start_voting' ? 'start voting' : 'finish voting and freeze the result';
+      if (!window.confirm('Support will reach ' + percent(result.share) + '. Proceed to ' + action + '?')) return;
+      await request(command, {...body, confirm: true});
+    }
+    await loadHistory(body.topicId);
+  }
+
+  $('create-follow').onsubmit = event => {
+    event.preventDefault();
+    act(async () => {
+      const topic = topics.get($('topics').value);
+      const body = {leaseId: adoption.leaseId, topicId: topic.sourceId || topic.id,
+        title: $('follow-title').value.trim(), description: $('follow-detail').value.trim(),
+        location: $('follow-place').value, options: $('follow-options').value.split('\n').map(s => s.trim()).filter(Boolean)};
+      const key = JSON.stringify(body);
+      if (creation?.key !== key) creation = {key, operationId: crypto.randomUUID()};
+      const result = await request('createFollowUp', {...body, operationId: creation.operationId});
+      pending = null;
+      $('message-text').value = '';
+      await loadHistory(result.topicId);
+    });
+  };
+  $('propose').onsubmit = event => {
+    event.preventDefault();
+    act(() => decide('propose', {label: $('new-option').value.trim()}));
+  };
+  $('ballot').onsubmit = event => {
+    event.preventDefault();
+    const input = $('choices').querySelector(':checked');
+    if (input) act(() => decide('ballot', {choice: Number(input.value)}));
+  };
+  $('support').onclick = () => act(() => decide('support', {confirm: false}));
+
   function showAdoption() {
+    resetRound();
     $('profile-picker').hidden = Boolean(adoption);
     $('adoption').hidden = !adoption;
     $('discussion-panel').hidden = !adoption;
@@ -177,7 +273,8 @@
   }
 
   async function list(after) {
-    if (!after) filter = {search: $('search').value.trim(), membersOnly: $('members-only').checked};
+    if (!after) filter = {search: $('search').value.trim(), membersOnly: $('members-only').checked,
+      votingOnly: $('voting-only').checked};
     const result = await request('profiles', {...filter, ...(after ? {after} : {})});
     next = result.next;
     if (!after) profiles = new Map();
@@ -194,7 +291,7 @@
     $('profile-more').hidden = !next;
   }
 
-  async function loadHistory() {
+  async function loadHistory(selected) {
     const result = await request('history', {leaseId: adoption.leaseId});
     $('action-count').textContent = 'Actions (' + result.actions.length + ')';
     $('actions').replaceChildren(...result.actions.map(action => {
@@ -203,12 +300,14 @@
       return item;
     }));
     topics = new Map(result.discussions.map(topic => [topic.id, topic]));
-    result.discussions.sort((a, b) => Number(Boolean(b.manual)) - Number(Boolean(a.manual)));
+    const priority = topic => topic.phase === 'voting' && $('voting-only').checked ? 2 : Number(Boolean(topic.manual));
+    result.discussions.sort((a, b) => priority(b) - priority(a));
     $('topics').replaceChildren(...result.discussions.map(topic =>
-      new Option((topic.manual ? 'Chat · ' : '') + topic.title, topic.id)));
+      new Option((topic.phase ? roundTitle[topic.phase] + ' · ' : topic.manual ? 'Chat · ' : '') + topic.title, topic.id)));
     $('topics').hidden = !topics.size;
     $('history-status').textContent = topics.size ? 'Discussions (' + topics.size + ')'
       : 'This profile has no discussions through ad-hoc public membership.';
+    if (topics.has(selected)) $('topics').value = selected;
     if (topics.size) await openDiscussion();
   }
 
@@ -219,17 +318,25 @@
     if (append && more) fields.after = more;
     if (!append) {
       $('messages').replaceChildren();
+      resetRound();
       clearThread();
     }
     $('send-form').hidden = true;
     $('message-more').hidden = true;
     $('topic-title').textContent = topic.title;
     $('refresh').hidden = false;
+    $('follow-up').hidden = Boolean(topic.preview);
+    if (topic.phase && !append) displayRound(await request('round', fields));
+    if (topic.sourceId) {
+      writable = round.phase === 'chat';
+      await loadPosts();
+      return;
+    }
     const result = await request(topic.preview ? 'discussion' : 'archive', fields);
     more = result.next;
     writable = Boolean(result.active);
     $('close-topic').hidden = !writable || $('moderation').hidden;
-    $('deadline').textContent = topic.preview ? '' : (writable
+    $('deadline').textContent = topic.preview ? '' : topic.phase ? 'Original discussion · Read only' : (writable
       ? 'Open until a moderator closes this discussion.'
       : result.closed ? 'Closed by a moderator · Read only' : 'Read only')
       + (result.deadline ? ' Original deadline ' + result.deadline : '');
@@ -252,6 +359,7 @@
     if (busy) return;
     busy = true;
     $('topics').disabled = true;
+    $('round').inert = $('follow-up').inert = true;
     $('posts').inert = true;
     $('messages').inert = true;
     try {
@@ -268,6 +376,7 @@
     } finally {
       busy = false;
       $('topics').disabled = false;
+      $('round').inert = $('follow-up').inert = false;
       $('posts').inert = false;
       $('messages').inert = false;
     }
@@ -294,6 +403,7 @@
     event.preventDefault();
     act(() => list());
   };
+  $('voting-only').onchange = () => act(() => list());
   $('members-only').onchange = () => act(() => list());
   $('topics').onchange = () => act(async () => {
     pending = null;

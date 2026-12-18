@@ -13,6 +13,15 @@ const db = getFirestore(app);
 const auth = {uid: 'reader', token: {aud: PROJECT, iss: 'https://securetoken.google.com/' + PROJECT,
   firebase: {sign_in_provider: 'google.com'}, name: 'Test Reader'}};
 
+function decode(value) {
+  if (value.arrayValue) return (value.arrayValue.values ?? []).map(decode);
+  if (value.mapValue) return Object.fromEntries(Object.entries(value.mapValue.fields ?? {})
+    .map(([k, v]) => [k, decode(v)]));
+  if ('integerValue' in value) return Number(value.integerValue);
+  if ('nullValue' in value) return null;
+  return value.stringValue ?? value.booleanValue ?? value.doubleValue ?? value.timestampValue;
+}
+
 async function projection(collection, fields) {
   const response = await fetch('http://127.0.0.1:8089/v1/projects/demo-isr-sandbox/databases/(default)/documents:runQuery', {
     method: 'POST', headers: {'content-type': 'application/json', authorization: 'Bearer owner'},
@@ -23,8 +32,7 @@ async function projection(collection, fields) {
   return (await response.json()).map(({document}) => {
     const data = {};
     for (const [key, value] of Object.entries(document.fields ?? {})) {
-      assert.ok('stringValue' in value || 'booleanValue' in value || 'integerValue' in value);
-      data[key] = value.stringValue ?? value.booleanValue ?? Number(value.integerValue);
+      data[key] = decode(value);
     }
     return {id: document.name.split('/').at(-1), data};
   });
@@ -33,10 +41,10 @@ async function projection(collection, fields) {
 async function main() {
   assert.equal((await db.listCollections()).length, 0, 'Start with an empty disposable emulator.');
   const users = await projection('users', ['displayName', 'sandboxEligible']);
-  const members = await projection('microcommunity_members', ['user_id', 'microcommunity_id']);
+  const members = await projection('microcommunity_members', ['user_id', 'microcommunity_id', 'isr_score']);
   const publics = await projection('microcommunities', ['microcommunity_id', 'issue_id']);
-  const topics = await projection('discussions', ['topic','ends','status']);
-  const issues = await projection('issues', ['status', 'ends']);
+  const topics = await projection('discussions', ['topic','ends','status','isr_scores']);
+  const issues = await projection('issues', ['status', 'ends', 'isr_scores', 'options', 'votes']);
   const {activeChat} = require('../functions/sandbox/participation');
   const issueMap = new Map(issues.map(row => [row.id, row.data]));
   assert.equal(topics.filter(t => activeChat(t.data, issueMap.get(t.id), false, Date.now())).length, 115);
@@ -67,6 +75,7 @@ async function main() {
       await batch.commit();
     }
   }
+  await require('./seed_sandbox_rounds').seed(db, true);
   const messages = db.collection('discussions').doc(topicId).collection('messages');
   const batch = db.batch();
   for (let i = 0; i < 26; i++) batch.create(messages.doc(String(100 + i)), {

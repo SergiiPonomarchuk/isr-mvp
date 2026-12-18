@@ -27,6 +27,7 @@
           <button type="submit">Search</button>
         </div>
         <label><input type="checkbox" id="members-only"> Only profiles with public membership</label>
+        <label><input type="checkbox" id="voting-only"> Profiles with an available ballot</label>
       </form>
       <form id="adopt-form">
         <label for="profiles">Available synthetic profiles</label>
@@ -52,6 +53,38 @@
       <p id="history-status" role="status"></p>
       <select id="topics" aria-label="Discussions" hidden></select>
       <h3 id="topic-title"></h3>
+      <details id="follow-up" hidden>
+        <summary>Create a follow-up issue</summary>
+        <p>The new issue uses this public’s existing members and fixed ISR weights.</p>
+        <form id="create-follow">
+          <label for="follow-title">Issue title</label>
+          <input id="follow-title" maxlength="300" required>
+          <label for="follow-detail">Description</label>
+          <textarea id="follow-detail" rows="3" maxlength="4000" required></textarea>
+          <label for="follow-place">City</label>
+          <select id="follow-place"><option>Bilim</option><option>Andim</option></select>
+          <label for="follow-options">Proposed options, one per line (optional)</label>
+          <textarea id="follow-options" rows="3" placeholder="Up to 20 options, 300 characters each"></textarea>
+          <button type="submit">Create issue</button>
+        </form>
+      </details>
+      <section id="round" hidden aria-labelledby="round-state">
+        <h3 id="round-state"></h3>
+        <p id="round-detail"></p>
+        <p id="round-weight"></p>
+        <p id="round-result" role="status"></p>
+        <form id="ballot">
+          <div id="choices"></div>
+          <button id="cast" type="submit">Cast vote</button>
+        </form>
+        <form id="propose">
+          <label for="new-option">Propose an option</label>
+          <input id="new-option" maxlength="300" required>
+          <button type="submit">Add option</button>
+        </form>
+        <p id="support-status"></p>
+        <button type="button" id="support"></button>
+      </section>
       <p id="deadline"></p>
       <button type="button" id="close-topic" hidden>Close discussion</button>
       <ol id="messages" class="sandbox-messages"></ol>
