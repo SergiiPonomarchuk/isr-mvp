@@ -1,3 +1,11 @@
+## Preserve the prototype in an isolated sandbox preview
+
+Add the Stage 1 offline preview and desktop/mobile comparison harness
+under `scripts/stage1`. Reuse the original dashboard and sandbox picker
+with three read-only synthetic profiles. Both action archives belong to
+the sandbox. Keep normal mode, imported history and the existing emulator
+preview unchanged. See [the review guide](specs/tasks/D2-prototype-migration.md#stage-1-verification-and-review).
+
 ## Audit integration of the original prototype and sandbox
 
 Document the existing interface, data dependencies, differences between action

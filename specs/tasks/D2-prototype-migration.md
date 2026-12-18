@@ -1,6 +1,6 @@
 # Proposed migration to one ISR interface
 
-**Status — for approval. No implementation authorized by this document.**
+**Status — Stage 1 approved after PR156. Stage 2 and subsequent work await approval.**
 
 Read the [integration audit](D2-prototype-integration-audit.md) for the evidence and source locations. The goal is one application experience implemented from the original UI, with separate deployments and databases. Only the sandbox is in scope. This plan preserves the original prototype as the reference for layout, interactions and established calculations. It does not create an empty normal environment or migrate any data between projects.
 
@@ -17,7 +17,7 @@ Each stage is a separate reviewable change with a stop point. Maintain the curre
 
 ### 1. Preserve the UI and prove isolation first
 
-**Recommended first approval.** Capture a reference inventory and desktop/mobile screenshots from an offline, network-blocked copy of the original interface using deterministic synthetic fixtures. Record content, order, empty states, section navigation, dialog stacking, sorting, keyboard behavior and the selected-person header. Keep HTML structure, CSS, renderers and pure logic as the source of truth. Do not edit the older detached preview.
+**Approved scope.** Capture a reference inventory and desktop/mobile screenshots from an offline, network-blocked copy of the original interface using deterministic synthetic fixtures. Record content, order, empty states, section navigation, dialog stacking, sorting, keyboard behavior and the selected-person header. Keep HTML structure, CSS, renderers and pure logic as the source of truth. Do not edit the older detached preview.
 
 Build a disposable sandbox-only package of those assets. Use a trusted entry point that selects the sandbox before loading Firebase or service-dependent code. Gate initialization of legacy listeners, registration, automatic repair, endpoints and third-party scripts. Bundle or explicitly allow required static resources without transmitting profile data. Keep the current sandbox sign-in and picker as the pre-adoption boundary. The first proof uses fixtures and read-only browser flows. No replacement of the active preview, new commands, new database writes or editing of normal mode.
 
@@ -69,10 +69,87 @@ Run the [PR155 browser journey](../../scripts/verify_sandbox_journey.js) against
 
 The existing preview remains a fallback until the author accepts the integrated experience. Revert a failed rehearsal by discarding its disposable package and data. For a later approved local cutover, retain the prior package and a verified sandbox-only checkpoint. Roll back the UI independently of history. Never overwrite later visitor activity from a checkpoint. Public deployment, real OAuth configuration, broader rules and normal-mode implementation require separate decisions.
 
-## Approval requested
+## Approval history
 
-Approve **stage 1 only** to establish the original UI reference and isolated package. The later open decisions are the two action sources, presentation of unavailable or sample information, and which remaining legacy actions should be exposed first. No decision on scoring, paid services, public hosting or normal-mode activation is needed for stage 1.
+The author approved **stage 1 only** to establish the original UI reference and isolated package. The later open decisions are the two action sources, presentation of unavailable or sample information, and which remaining legacy actions should be exposed first. No decision on scoring, paid services, public hosting or normal-mode activation is needed for stage 1.
 
 ## Audit verification log
 
 PR155 merged at bc69788. Source inventory and offline archive checks completed. On the unchanged application baseline, Node passed 481 with seven skipped and Python ran 439 with four skipped. The audit change is documentation only. The proposed integration, browser comparison and combined workflow have not been implemented or tested.
+
+## Stage 1 implementation record
+
+The author clarified that all existing profiles and both sets of actions
+belong to the synthetic sandbox. No real user records are present in that
+dataset. Keep the two historical formats distinct pending reconciliation.
+Future real visitor attribution remains private. Do not use the historical
+prototype dataset to populate normal mode.
+
+Approved plan. Compose the original interface with deterministic local fixtures
+on 127.0.0.1:5028. Retain the sandbox sign-in and picker boundary in simulation.
+Use no Firebase SDK, project credentials, remote assets or database services.
+Compare the standalone package against an offline original-page control on
+desktop and mobile. Keep 5018 running independently. Stop before Stage 2.
+
+## Stage 1 verification and review
+
+PR156 merged at d6a1e36. The standalone Node server in `scripts/stage1`
+builds an allowlisted set of assets in memory from the checked-out
+prototype. It binds only to `127.0.0.1:5028`. No hosting configuration
+or file in the original application changes. Restart after a source edit.
+The tab stores a sample selection only. Logout clears it. This is an
+offline simulation of sign-in and adoption. No identity or lease is issued.
+
+Run `node scripts/stage1/server.js` and open http://127.0.0.1:5028/.
+Choose **Simulate Google sign-in**, select Mira Novak, then **Adopt profile**.
+Use Logout in the user menu to switch to Nina Keller for the empty state.
+Stop this server before running `node scripts/stage1/verify.js`. The verifier
+starts its own temporary instance. It needs Playwright on the Node module
+path and Chromium. Set `STAGE_CHROME` for an installed Chrome executable and
+`STAGE_SHOTS` for a local screenshot folder. Neither setting is required
+with Playwright's bundled browser and in-memory comparison.
+
+### Reference inventory
+
+| View or interaction | Expected result with the same sample data |
+|---|---|
+| Selected profile | Mira Novak and MN on desktop, MN on mobile. Nina Keller and NK after switching. |
+| Dashboard | Summary of two discussions, one active vote, one To Do. Guidance and readiness above Chat, Voting and To Do. Context news follows. Mobile stacks these panels. |
+| Chat | New shows the square before the library. Important reverses that order. Open the square and its Relevance details. |
+| Stacked dialogs | Relevance opens over the thread. Escape dismisses the upper dialog and leaves the thread open. Further Escape navigation returns to the dashboard. |
+| Voting and To Do | Park crossing and garden planting appear in the corresponding lists. |
+| User menu | Enter opens the menu. Actions has no records. Values, Profile and Settings retain their original sections. |
+| No memberships | Nina has empty dashboard lists and no chat rows. The preceding profile's thread is absent. |
+
+The comparison uses the original dashboard markup and unmodified scripts
+with a local stand-in for the database in a separate browser context.
+Both sides omit remote dependencies, use the same sample reader and
+system fonts and fix time to 2026-12-18 12:00 UTC. The check compares
+visible text, dialog layers and PNG bytes for full dashboards and viewport-sized dialogs in one browser run.
+Capture from the same scroll position so reload restoration and content
+below a fixed dialog do not affect comparison.
+The picker is captured separately. It has an explicit simulation label.
+Legacy sign-up, SDK initialization, automatic repair, remote maps, AI and
+writes are unavailable. Guidance, readiness percentages and news retain
+the original illustrative copy. They are not calculated for these samples.
+
+The browser trace permits only local GET requests for two HTML routes,
+two stylesheets, the logo, Bilim image and local scripts. The server
+rejects unexpected hosts, origins, query strings and unknown paths.
+A missing mode, wrong project or existing SDK refuses bootstrap. The
+content security policy disallows connections and form submissions.
+No emulator is required or contacted. The send control reports a read-only
+notice. The reader returns copies and rejects writes. This proof covers
+the listed read flows only. It does not verify real authentication, access
+controls, performance at scale or the deferred write workflows.
+
+### Status log
+
+2026-12-18 — Stage 1 ready for author review. Chrome matched all 14 views
+at each of 1366 × 900 and 390 × 844, including the empty profile. One
+dashboard initialization per navigation. No unexpected network requests.
+The rejection checks passed. Node passed 481 and skipped seven. Python
+ran 439 with four skipped and no failures. The original application and
+the existing preview on 5018 are unchanged. Zero provider requests, zero
+tokens and zero database operations. Stop here before connecting real
+sandbox sessions and authorized data in Stage 2.
