@@ -1,3 +1,9 @@
+## Audit integration of the original prototype and sandbox
+
+Document the existing interface, data dependencies, differences between action
+histories and proposed migration gates after PR155. No application or data
+change. The first implementation stage awaits approval.
+
 ## Keep two sandbox visitors in sync on refresh
 
 Refresh discovers follow-ups and updates the selected phase. Refreshing a
