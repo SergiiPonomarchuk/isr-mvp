@@ -1,0 +1,180 @@
+'use strict';
+
+const {FieldPath} = require('firebase-admin/firestore');
+const {view} = require('../../functions/sandbox/rounds');
+const {activeChat} = require('../../functions/sandbox/participation');
+const {phaseOf, isExpired, todayIn} = require('../../functions/lifecycle');
+
+const pick = (row, keys) => Object.fromEntries(keys.split(' ').filter(k=>row?.[k] != null &&
+  ['string','boolean','number'].includes(typeof row[k])).map(k=>[k,row[k]]));
+const list = (rows, keys) => (Array.isArray(rows) ? rows : []).map(row=>pick(row,keys));
+const numbers = a => Array.isArray(a) ? a.map(v=>Number.isFinite(v) ? v : null) : [];
+const vector = raw => {
+  if (!raw) return null;
+  const items = Array.isArray(raw.items) ? numbers(raw.items) : Object.fromEntries(
+    Object.entries(raw.items || {}).filter(([k])=>/^d([1-9]|10)$/.test(k)).map(([k,v])=>[k,numbers(v)]));
+  const shifts = Object.fromEntries(Object.entries(raw.contextual_shifts || {})
+    .filter(([k])=>/^[a-z_]+$/.test(k)).map(([k,v])=>[k,numbers(v)]));
+  return {items,domains:numbers(raw.domains),conflict_resolution:numbers(raw.conflict_resolution),
+    contextual_shifts:shifts};
+};
+
+function profile(row) {
+  const taxonomy = vector(row.values_taxonomy);
+  return {...pick(row,'uid firstName lastName displayName birthDate gender nationality values_description'),
+    post:list(row.post,'job department place'),skills:list(row.skills,'name type educationLevel specialization time'),
+    geography:list(row.geography,'type place'),features:(row.features || []).filter(x=>typeof x==='string'),
+    values_taxonomy:taxonomy, taxonomyVersion:pick(row.values_taxonomy,'version').version ?? null,
+    known:taxonomy ? Object.values(taxonomy.items).flat().filter(Number.isFinite).length : null};
+}
+function action(row) {
+  return {...pick(row,'action_id action_name action_text action_type issue_id issue_name created_at complexity '+
+    'time_hours result_factor sentiment_scalar type_weight uid'),marks:list(row.marks,'uid mark'),
+    vector_data:vector(row.vector_data)};
+}
+const task = row=>({...pick(row,'id step in_charge_uid in_charge_name deadline status progress results revision completedAt updatedAt'),
+  subtasks:list(row.subtasks,'id step status deadline in_charge_uid')});
+const member = row=>pick(row,'user_id displayName microcommunity_id relevance_score expertise_score contribution_score '+
+  'isr_score D_score G_score S_score X_score');
+const getAll = (tx,refs,mask)=>refs.length ? tx.getAll(...refs,...(mask ? [{fieldMask:mask.split(' ')}] : [])) : [];
+const PAGE = 25;
+
+async function dashboard(ctx, tx, uid) {
+  const {db,clock,memberTopics} = ctx;
+  const idList = [...await memberTopics(tx,uid)];
+  const docs = (name,mask)=>getAll(tx,idList.map(id=>db.collection(name).doc(id)),mask);
+  const [self, members, original, issues, closures, rounds, actions] = await Promise.all([
+    tx.get(db.collection('users').doc(uid)),
+    tx.get(db.collection('microcommunity_members').where('user_id','in',[uid,Number(uid)])),
+    docs('discussions','topic creator_uid created_at status ends last_message_timestamp last_message_text last_message_sender_uid last_message_sender_name message_count'),
+    docs('issues','title submitter_id status ends options tasks votes description created_at'),
+    docs('sandboxThreads','closedAt'),
+    tx.get(db.collection('sandboxRounds').where('members','array-contains',uid)),
+    tx.get(db.collection('actions').where('uid','in',[uid,Number(uid)]))
+  ]);
+  ctx.check(self.get('sandboxEligible')===true,'permission-denied','Profile unavailable.');
+  const memberRows=members.docs.map(d=>member(d.data()));
+  const publics=await getAll(tx,memberRows.map(m=>db.collection('microcommunities').doc(String(m.microcommunity_id))),
+    'issue_id member_count');
+  const byTopic=new Map(publics.map((p,i)=>[String(p.get('issue_id')),{...memberRows[i],count:p.get('member_count')}]));
+  const entries=[];
+  for (const [i,d] of original.entries()) {
+    if (!d.exists || !byTopic.has(d.id)) continue;
+    const issue=issues[i].data(), disc=d.data();
+    const phase=phaseOf(disc,issue);
+    const open=activeChat(disc,issue,closures[i].exists,clock());
+    entries.push({id:d.id,sourceId:d.id,origin:'imported',member:byTopic.get(d.id),
+      phase:phase==='chat' && !open ? 'closed' : phase,closed:closures[i].exists,
+      title:disc.topic || issue?.title || d.id,...pick(disc,'creator_uid created_at ends message_count '+
+        'last_message_text last_message_timestamp last_message_sender_uid last_message_sender_name'),
+      ...pick(issue,'description submitter_id'),options:list(issue?.options,'label score description budget'),
+      selection:issue?.votes?.[uid] ?? null,tasks:(issue?.tasks || []).map(task)});
+  }
+  for (const doc of rounds.docs) {
+    const raw=doc.data(), m=byTopic.get(raw.sourceId);
+    if (!m || !Object.hasOwn(raw.weights,uid) || !idList.includes(raw.sourceId)) continue;
+    const {followUp,...summary}=view(raw,uid);
+    const eligible=raw.phase==='voting' && !isExpired(raw.ends,todayIn(undefined,new Date(clock())));
+    const originalItem=entries.find(e=>e.origin==='imported' && e.id===raw.sourceId);
+    const tasks=raw.phase==='approved' ? (await tx.get(doc.ref.collection('tasks').orderBy('createdAt')))
+      .docs.map(d=>({...task(d.data()),id:d.id})) : [];
+    entries.push({...summary,origin:'sandbox',id:doc.id,sourceId:raw.sourceId,member:m,eligible,
+      creator_uid:followUp?.author??originalItem?.creator_uid,description:followUp?.description??originalItem?.description,
+      created_at:raw.createdAt,options:raw.options.map((label,i)=>({label,score:summary.scores[i]})),tasks});
+  }
+  const latest = new Map();
+  const topicIds=[...new Set(entries.map(e=>e.id))];
+  for(let i=0;i<topicIds.length;i+=16) {
+    await Promise.all(topicIds.slice(i,i+16).map(async id=>{
+      const recent=await tx.get(db.collection('sandboxThreads').doc(id).collection('posts')
+        .orderBy('timestamp','desc').limit(1));
+      latest.set(id,recent);
+    }));
+  }
+  for (const entry of entries) {
+    const last=latest.get(entry.id).docs[0]?.data();
+    if (last && !last.removed && last.timestamp > (entry.last_message_timestamp || '')) {
+      entry.last_message_timestamp=last.timestamp;
+      entry.last_message_text=last.text;
+      entry.last_message_sender_uid=last.uid;
+      delete entry.last_message_sender_name;
+    }
+  }
+  const grouped=[], flat=[];
+  for (const doc of actions.docs) {
+    const row=doc.data();
+    if (Array.isArray(row.records)) grouped.push(...row.records.filter(r=>String(r.uid)===uid).map(action));
+    else if (row.action_id) flat.push(action(row));
+  }
+  const actors=[...new Set([...grouped,...flat].flatMap(a=>a.marks.map(m=>String(m.uid))))].filter(x=>/^\d+$/.test(x));
+  const names=await getAll(tx,actors.map(id=>db.collection('users').doc(id)),'displayName');
+  return {profile:profile(self.data()),entries,grouped,flat,
+    names:Object.fromEntries(names.filter(d=>d.exists).map(d=>[d.id,d.get('displayName')]))};
+}
+
+async function detail(ctx,tx,actor,binding,data) {
+  const {db,check,memberTopics,threads}=ctx;
+  const {topicId:id,kind,after}=data;
+  const allowed=await memberTopics(tx,binding.profileId);
+  const round=(await tx.get(db.collection('sandboxRounds').doc(id))).data();
+  const source=round?.sourceId || id;
+  check(allowed.has(source) && (!round || Object.hasOwn(round.weights,binding.profileId)) &&
+    (id===source || id.startsWith('follow-')),'permission-denied','Not your public.');
+  let collection;
+  if (kind==='public') {
+    const mc=(await tx.get(db.collection('microcommunities').where('issue_id','==',source).limit(1))).docs[0];
+    check(mc,'not-found','Public unavailable.');
+    collection=db.collection('microcommunity_members').where('microcommunity_id','==',mc.get('microcommunity_id'));
+  } else if (kind==='seed') {
+    if (source!==id) return {rows:[],next:null};
+    collection=db.collection('discussions').doc(id).collection('messages');
+  } else collection=db.collection('sandboxThreads').doc(id).collection('posts');
+  let query=kind==='public' ? collection.orderBy(FieldPath.documentId()) :
+    collection.orderBy('timestamp').orderBy(FieldPath.documentId());
+  if (after) {
+    const ref=kind==='public' ? db.collection('microcommunity_members').doc(after) : collection.doc(after);
+    const cursor=await tx.get(ref);
+    check(cursor.exists && (kind!=='public' || (await tx.get(collection.where(FieldPath.documentId(),'==',after))).size===1),
+      'invalid-argument','Invalid cursor.');
+    query=query.startAfter(cursor);
+  }
+  const page=await tx.get(query.limit(PAGE+1));
+  const docs=page.docs.slice(0,PAGE);
+  const next=page.size>PAGE ? docs.at(-1).id : null;
+  if (kind==='public') return {rows:docs.map(d=>member(d.data())),next};
+  const overlay=kind==='seed' ? await threads.seedReactions(tx,actor,binding,id,docs) : [];
+  const authors=[...new Set(docs.map(d=>String(d.get('uid'))).filter(x=>/^\d+$/.test(x)))];
+  const people=await getAll(tx,authors.map(x=>db.collection('users').doc(x)),'displayName');
+  const names=new Map(people.filter(d=>d.exists).map(d=>[d.id,d.get('displayName')]));
+  return {rows:docs.map((d,i)=>{
+    const m=d.data(), seed=kind==='seed', prefix=seed?'seed-':'post-';
+    const parent=m.parentID==null ? null : String(m.parentID);
+    const counts={};
+    if (!seed) for(const mark of m.marks || []) counts[mark.type]=(counts[mark.type]||0)+1;
+    return {id:prefix+d.id,uid:String(m.uid),author:names.get(String(m.uid)),timestamp:m.timestamp,
+      parentID:parent && (seed ? prefix+parent : parent.startsWith('seed-') ? parent : prefix+parent),
+      text:m.removed ? '[Removed]' : m.text,removed:Boolean(m.removed),
+      historical:seed ? (m.marks || []).map(v=>typeof v==='string'? v : pick(v,'uid reaction mark type')) : [],
+      reactions:seed ? overlay[i].filter(x=>x.count).map(x=>pick(x,'type count')) :
+        Object.entries(counts).map(([type,count])=>({type,count}))};
+  }),next};
+}
+
+function readers(ctx) {
+  return (actor,data)=>{
+    const {command,leaseId,topicId,kind,after}=data;
+    const {db,check,fields,matches,ID,UUID,requireAdoption,clock}=ctx;
+    const home=command==='dashboard';
+    fields(data,home ? ['command','leaseId'] : ['command','leaseId','topicId','kind'],home ? [] : ['after']);
+    check(matches(leaseId,UUID) && (home || command==='detail' && matches(topicId,ID)
+      && ['public','seed','posts'].includes(kind) && (after===undefined || matches(after,ID))),
+    'invalid-argument','Invalid read.');
+    return db.runTransaction(async tx=>{
+      const {binding}=await requireAdoption(tx,actor,data);
+      const result=home ? await dashboard(ctx,tx,binding.profileId) : await detail(ctx,tx,actor,binding,data);
+      check(binding.expiresAt>clock(),'failed-precondition','Lease expired.');
+      return result;
+    },{readOnly:true});
+  };
+}
+module.exports={readers,profile};

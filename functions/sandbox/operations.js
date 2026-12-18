@@ -61,7 +61,7 @@ function sameLease(binding, lease, uid, requestedLease) {
     && binding.leaseId === requestedLease;
 }
 
-function makeSandbox(db, clock = Date.now) {
+function makeSandbox(db, clock = Date.now, previewReaders = null) {
   const users = db.collection('users');
   const bindings = db.collection('sandboxAdoptions');
   const leases = db.collection('sandboxProfileLeases');
@@ -358,9 +358,12 @@ function makeSandbox(db, clock = Date.now) {
     });
   }
 
+  // Only the separate read-only UI preview supplies this adapter.
+  const read = previewReaders?.({db, clock, fields, check, matches, ID, UUID, requireAdoption, memberTopics, threads});
   return async (auth, data) => {
     const actor = actorFrom(auth);
     const command = data?.command;
+    if (read && (command === 'dashboard' || command === 'detail')) return read(actor, data);
     if (taskCommands.includes(command)) return tasks(actor, data);
     if (['createFollowUp', 'round', 'propose', 'support', 'ballot'].includes(command)) {
       return decisions.handle(actor, data);

@@ -1,6 +1,6 @@
 # Proposed migration to one ISR interface
 
-**Status — Stage 1 approved after PR156. Stage 2 and subsequent work await approval.**
+**Status — Stage 2 approved after the Stage 1 review. Later stages await approval.**
 
 Read the [integration audit](D2-prototype-integration-audit.md) for the evidence and source locations. The goal is one application experience implemented from the original UI, with separate deployments and databases. Only the sandbox is in scope. This plan preserves the original prototype as the reference for layout, interactions and established calculations. It does not create an empty normal environment or migrate any data between projects.
 
@@ -153,3 +153,105 @@ ran 439 with four skipped and no failures. The original application and
 the existing preview on 5018 are unchanged. Zero provider requests, zero
 tokens and zero database operations. Stop here before connecting real
 sandbox sessions and authorized data in Stage 2.
+
+## Stage 2 implementation plan
+
+Reuse the picker and existing sandbox leases with local test visitors.
+Bind a separate loopback preview to 5038, leaving 5018 and 5028 untouched.
+Allow only identity, lease and scoped read operations. Adapt explicit
+responses for the original interface within a disposable read-only frame.
+Distinguish current rounds, imported outcomes and the two action formats.
+Check the projections against synthetic data, including empty states,
+lease changes and blocked requests. Stop before Stage 3.
+
+### Local visitor decision and review guide
+
+The author deferred Google identification until release preparation.
+The SDK popup attempted to load an external Google library. This local
+test build skips the popup, Google and the Auth SDK entirely. The server
+issues a random visitor identity with no moderator privileges, using the
+same synthetic actor format as the sandbox journey test. The normal
+sandbox callable still requires Auth. Never deploy this preview or use
+its visitor mechanism for external users.
+
+From this branch, with the existing sandbox Firestore emulator running,
+use Node 22 with the functions dependencies on NODE_PATH.
+
+```powershell
+$env:GCLOUD_PROJECT = 'demo-isr-sandbox'
+$env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:8089'
+node scripts/stage2/server.js
+```
+
+Open http://127.0.0.1:5038/ and choose **Enter as test visitor**.
+Search for 1016, adopt the profile, inspect Chat, Voting and To Do,
+then use the user menu for Profile, Values, Actions and Issue history.
+The Actions source switch starts with grouped records. The individual
+source is separate. Check the details disclosure for the original public,
+marks, reply links, frozen results and paged messages. Use **Release profile**
+to return to search. A separate browser context creates another visitor.
+Tabs share a visitor until sign-out. A server restart forgets visitor
+sessions. Outstanding adoptions then expire within 30 minutes.
+
+The browser holds a session cookie restricted to the local reader path.
+The eight-hour visitor session and renewable 30-minute profile lease
+are distinct. A profile ID in the browser grants no access. The server
+resolves membership and rechecks the lease before returning data. Only
+lease operations can write to the sandbox emulator. The display frame
+is disposable and has no direct database, network, storage or identity
+access. Sign-out, lease failure or expiry discards the frame. On return
+from a hidden tab, the parent verifies the lease before redisplay.
+
+The package reuses the original renderer and styles. The summary counts
+active rounds and personally pending ballots separately. Imported rounds
+remain historical. Current tallies come from the shared server calculation,
+without sending other members' ballots. The reader shows stored Values
+coverage and leaves absent scores unknown. A missing source version is
+reported as unspecified. No action is scored for Contribution here.
+
+**Limits.** Guidance, readiness and news are labeled examples. Initial
+message pages and membership pages contain at most 25 rows each. Additional
+pages appear in the history disclosure. Reload for a fresh dashboard.
+This stage does not establish unread history, real-time synchronization,
+full legacy interaction support, Google authentication or public security.
+The server enforces read-only participation even for legacy controls that
+are still visible. The original participation preview stays on 5018.
+
+### Stage 2 verification
+
+Use a separate disposable sandbox emulator on 127.0.0.1:18089 with the
+same demo project and the access-denying sandbox rules. Never export it
+over the persistent sandbox. The browser verifier requires Playwright,
+Chromium and an unused port 5038. STAGE_CHROME and STAGE_SHOTS work as
+for Stage 1. The sample and checks are for the unchanged PR156 seed and
+sandbox round baseline.
+
+```powershell
+$env:GCLOUD_PROJECT = 'demo-isr-sandbox'
+Remove-Item Env:FIRESTORE_EMULATOR_HOST -ErrorAction SilentlyContinue
+node scripts/stage2/sample.js --create-test-sample
+$env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:18089'
+node scripts/stage2/checks.js
+node scripts/stage2/verify.js
+```
+
+2026-12-19 — A full disposable archive restore exceeded the 2 GB test
+heap. The alternative rehearsal used 688 copied documents for three
+synthetic profiles, plus disposable edge cases. No change to the source
+or the 24,953 imported documents was required. The checks covered lease
+competition, foreign and expired leases, an empty profile, absent and
+text-only Values, separate action histories, membership filtering,
+imported and follow-up discussions, message pagination, denied commands,
+desktop and mobile navigation, release and sign-out. Profile 1016 showed
+six discussions, four current votes, four pending and one To Do. Profile
+8418 had 104 memberships and 40 current rounds. This was a sampled
+rehearsal, not a new full-database integrity audit.
+
+**Status log, 2026-12-19.** Stage 2 ready for review. Repeated the
+rehearsal from a fresh 688-document sample. Node passed 481 with seven
+skipped. Python ran 439 with four skipped and no failures. Verified a
+20-result page, a next cursor, profile 1016 and an unadopted session
+against the persistent sandbox without reserving any profile. No external
+sign-in, provider requests, deployment, normal access or imported writes.
+Google sign-in and real-user attribution remain deferred for this preview.
+Stage 3 is outside this change.
