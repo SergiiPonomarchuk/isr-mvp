@@ -1,3 +1,9 @@
+## Queue one Free comparison before scheduled Values work
+
+Run the twelve approved requests once through the shared quota ledger and lock.
+Keep receipts separate, randomize the two sides and provide a read-only
+simulated review tool. No changes to bulk assessments or Firebase.
+
 ## Test Values quotation recovery and numbered evidence offline
 
 Replay 40 held profiles without changing their state. Compare exact restoration
