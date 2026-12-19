@@ -46,7 +46,7 @@ async function dashboard(ctx, tx, uid, actor) {
   const [self, members, original, issues, closures, rounds, actions] = await Promise.all([
     tx.get(db.collection('users').doc(uid)),
     tx.get(db.collection('microcommunity_members').where('user_id','in',[uid,Number(uid)])),
-    docs('discussions','topic creator_uid created_at status ends last_message_timestamp last_message_text last_message_sender_uid last_message_sender_name message_count'),
+    docs('discussions','topic creator_uid created_at status ends independentSandbox last_message_timestamp last_message_text last_message_sender_uid last_message_sender_name message_count'),
     docs('issues','title submitter_id status ends options tasks votes description created_at'),
     docs('sandboxThreads','closedAt'),
     tx.get(db.collection('sandboxRounds').where('members','array-contains',uid)),
@@ -59,7 +59,7 @@ async function dashboard(ctx, tx, uid, actor) {
   const byTopic=new Map(publics.map((p,i)=>[String(p.get('issue_id')),{...memberRows[i],count:p.get('member_count')}]));
   const entries=[];
   for (const [i,d] of original.entries()) {
-    if (!d.exists || !byTopic.has(d.id)) continue;
+    if (!d.exists || !byTopic.has(d.id) || d.get('independentSandbox')===true) continue;
     const issue=issues[i].data(), disc=d.data();
     const phase=phaseOf(disc,issue);
     const open=activeChat(disc,issue,closures[i].exists,clock());
@@ -187,9 +187,11 @@ async function detail(ctx,tx,actor,binding,data) {
 }
 
 function readers(ctx) {
+  const independent=require('./independent').issues(ctx);
   return (actor,data)=>{
     const {command,leaseId,topicId,kind,after}=data;
     const {db,check,fields,matches,ID,UUID,requireAdoption,clock}=ctx;
+    if(['checkIndependent','createIndependent','findIndependent','joinIndependent'].includes(command))return independent(actor,data);
     if(command==='saveProfile')return require('./profile').save(ctx,actor,data,profile);
     const home=command==='dashboard';
     fields(data,home ? ['command','leaseId'] : ['command','leaseId','topicId','kind'],home ? [] : ['after']);

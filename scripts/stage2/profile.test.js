@@ -10,9 +10,9 @@ const {server}=require('./server');
 assert.equal(process.env.GCLOUD_PROJECT,PROJECT);
 assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18089');
 const db=getFirestore(initializeApp({projectId:PROJECT}));
-const origin='http://127.0.0.1:5078';
+const origin='http://127.0.0.1:5088';
 async function run(){
-  const site=server(db).listen(5078,'127.0.0.1');
+  const site=server(db).listen(5088,'127.0.0.1');
   const browser=await chromium.launch({executablePath:process.env.STAGE_CHROME});
   const page=await browser.newPage();
   page.setDefaultTimeout(8500);
@@ -70,7 +70,7 @@ async function run(){
     await browser.close();
     site.close();
     const lease=await db.doc('sandboxProfileLeases/1016').get();
-    if(lease.exists&&lease.get('uid').startsWith('stage6a-')){
+    if(lease.exists&&lease.get('uid').startsWith('stage6b-')){
       await db.collection('sandboxAdoptions').doc(lease.get('uid')).delete();
       await lease.ref.delete();
     }

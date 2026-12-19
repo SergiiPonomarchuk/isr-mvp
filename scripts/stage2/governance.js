@@ -216,5 +216,5 @@ window.sandboxGovernance=({byId,send,button,element,refreshHome,view,home,chat,w
   // ISROptions escapes its own arguments. Undo the frame transport encoding once.
   const details=o=>ISROptions.optionDetailsHtml({...o,budget:text(o.budget),
     funding_source:text(o.funding_source),resources_needed:(o.resources_needed||[]).map(text)});
-  return {confirm,text,notice,follow,participants,propose,ballot,decorate,refresh,deadline,details,setOpen:fn=>open=fn};
+  return {show,confirm,text,notice,follow,participants,propose,ballot,decorate,refresh,deadline,details,setOpen:fn=>open=fn};
 };

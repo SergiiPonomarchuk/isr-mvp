@@ -221,6 +221,7 @@ function rounds({db, audit, clock, requireAdoption, memberTopics, fields, check,
               delete state[owners][uid];
             }
             const decision = summarize(state).management;
+            if(record.add && state.sourceId===topicId && topicId.startsWith('follow-'))state.joinClosed=true;
             if (decision.action === action) {
               if (!data.confirm) return {confirm: action, share: decision.share[action]};
               transition(state, action, now);

@@ -2,7 +2,7 @@
 (async()=>{
   document.documentElement.hidden=false;
   const $=id=>document.getElementById(id);
-  const origin='http://127.0.0.1:5078';
+  const origin='http://127.0.0.1:5088';
   const status=msg=>{$('sandbox-status').textContent=msg;};
   const load=src=>new Promise((resolve,reject)=>{
     const script=document.createElement('script');
@@ -15,7 +15,7 @@
     if(location.origin!==origin || location.search || window.firebase || document.body.dataset.mode!=='sandbox-reader'
       || document.body.dataset.project!=='demo-isr-sandbox') throw Error();
     let observe;
-    const changes=new BroadcastChannel('sandbox-stage6a');
+    const changes=new BroadcastChannel('sandbox-stage6b');
     const auth={
       currentUser:null,
       async onAuthStateChanged(fn){
@@ -128,6 +128,9 @@
       }
       const task=['topicId','operationId','taskId','revision'];
       const permitted={
+        checkIndependent:['title','description','context','city'],
+        createIndependent:['title','description','context','city','draftId','reviewed'],
+        findIndependent:['term'],joinIndependent:['topicId','operationId'],
         saveProfile:['group','source','revision','operationId','values'],
         todo:['topicId'],addTask:['topicId','operationId','assignee','deadline','step'],
         assignTask:[...task,'assignee'],progressTask:[...task,'progress','results'],

@@ -1,6 +1,6 @@
 # Proposed migration to one ISR interface
 
-**Status — Stage 6A approved after Stage 5. Later stages await approval.**
+**Status — Stage 6B approved after Stage 6A. Later stages await approval.**
 
 Read the [integration audit](D2-prototype-integration-audit.md) for the evidence and source locations. The goal is one application experience implemented from the original UI, with separate deployments and databases. Only the sandbox is in scope. This plan preserves the original prototype as the reference for layout, interactions and established calculations. It does not create an empty normal environment or migrate any data between projects.
 
@@ -584,3 +584,56 @@ Values cancellation, save, reset, stale versions, duplicate operation IDs,
 unauthorized fields and unchanged imported records passed on 18089.
 Node passed 484 with seven skips. Python ran 439 with four skips and
 no failures. The persistent preview was checked without adopting.
+
+## Stage 6B plan
+
+The author approved independent issue creation and joining after PR162.
+Keep Check and Create in the original form. Use deterministic offline
+matching on fictional locations and approved synthetic profile fields.
+Use shared relevance and ISR utilities. Label preview scores as test
+scores and keep imported embeddings separate. Bind the checked inputs
+and candidate scores to a short-lived server draft and the current
+adoption. Recheck duplicate titles at publication. Offer explicitly
+eligible visitors a join path while the new discussion is open and
+before any support is recorded. Store new work only in the sandbox.
+Keep the existing follow-up path. Test against a disposable emulator.
+
+### Stage 6B review
+
+Use http://127.0.0.1:5088/ with the same sandbox-only server command.
+Open Chat → Start new topic. Enter a title, description and fictional
+city, then click Check. Review the proposed public and any related
+titles before Create. An identical normalized title already in the
+archive or sandbox is blocked. Use Find existing issues to search
+the latest 50 independent issues by title. An eligible outside member
+can join an open discussion and see it in Chat. Create follow-up
+still uses an existing public.
+
+The deterministic matching fixture screens eligible sandbox profiles
+using 70% geographic proximity and 30% text overlap. Work and skill
+text supplies the test expertise signal. It uses the shared ISR
+normalization with 60% relevance, 20% expertise and 20% constant
+Contribution. The creator is included and up to 23 other candidates
+at or above 0.15 relevance are selected. Joiners meet that threshold
+and the public can grow to 48. Joining recalculates normalized weights
+while the discussion is open and stops permanently at the first
+recorded support. This bound keeps the preview transactions small.
+The scores test the workflow. The MR1 analyzer, vector matching, real
+provider interpretation and relative cohorts still require their own
+evaluation. Imported issue and profile embeddings remain outside the
+fixture. Descriptions of earlier independent issues are visible in
+search to adopted visitors while joining is open.
+
+The twenty-minute draft binds exact checked inputs, score rows, visitor
+and adoption. Create rechecks duplicates, score inputs for selected
+profiles and the lease in its transaction. Same-draft replay returns
+the original issue. New issues reuse sandbox rounds and existing
+discussion, proposal, voting and task flows.
+
+### Stage 6B status log
+
+2026-12-20 — PR162 merged at 245d2f7. The sandbox transaction and
+Chrome tests passed for independent Check, Create and Join, including
+input invalidation, unsafe state refusal, duplicate checks, membership
+and discussion handoff. The new fixture creates test profiles only on
+the disposable 18089 emulator. Run independent.test.js last.

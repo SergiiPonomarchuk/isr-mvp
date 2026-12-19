@@ -1,3 +1,10 @@
+## Create and join independent sandbox issues
+
+Use Check and Create in the original interface, with an offline public
+preview, a lease-bound draft and duplicate title checks. Find and join
+open independent discussions. Keep follow-ups available and close
+joining when voting support begins.
+
 ## Restore sandbox Profile and Values editing
 
 Use the original Profile cards and Values text editor with private,
