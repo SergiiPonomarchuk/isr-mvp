@@ -93,9 +93,10 @@ async function dashboard(ctx, tx, uid) {
   }
   for (const entry of entries) {
     const last=latest.get(entry.id).docs[0]?.data();
-    if (last && !last.removed && last.timestamp > (entry.last_message_timestamp || '')) {
+    if (last && last.timestamp > (entry.last_message_timestamp || '')) {
       entry.last_message_timestamp=last.timestamp;
-      entry.last_message_text=last.text;
+      entry.last_message_text=last.removed?'[Removed]':last.text;
+      entry.activity=latest.get(entry.id).docs[0].id;
       entry.last_message_sender_uid=last.uid;
       delete entry.last_message_sender_name;
     }
@@ -113,23 +114,28 @@ async function dashboard(ctx, tx, uid) {
 }
 
 async function detail(ctx,tx,actor,binding,data) {
-  const {db,check,memberTopics,threads}=ctx;
+  const {db,check,threads}=ctx;
   const {topicId:id,kind,after}=data;
-  const allowed=await memberTopics(tx,binding.profileId);
   const round=(await tx.get(db.collection('sandboxRounds').doc(id))).data();
   const source=round?.sourceId || id;
-  check(allowed.has(source) && (!round || Object.hasOwn(round.weights,binding.profileId)) &&
+  // Check this source's membership directly, without enumerating all the
+  // profile's other publics on every message page.
+  const mc=(await tx.get(db.collection('microcommunities').where('issue_id','==',source).limit(1))).docs[0];
+  check(mc && String(mc.get('microcommunity_id'))===mc.id &&
+    (!round || Object.hasOwn(round.weights,binding.profileId)) &&
     (id===source || id.startsWith('follow-')),'permission-denied','Not your public.');
+  const members=db.collection('microcommunity_members').where('microcommunity_id','==',mc.get('microcommunity_id'));
+  const own=await tx.get(members.where('user_id','in',[binding.profileId,Number(binding.profileId)]).limit(1));
+  check(!own.empty,'permission-denied','Not your public.');
   let collection;
   if (kind==='public') {
-    const mc=(await tx.get(db.collection('microcommunities').where('issue_id','==',source).limit(1))).docs[0];
-    check(mc,'not-found','Public unavailable.');
-    collection=db.collection('microcommunity_members').where('microcommunity_id','==',mc.get('microcommunity_id'));
+    collection=members;
   } else if (kind==='seed') {
     if (source!==id) return {rows:[],next:null};
     collection=db.collection('discussions').doc(id).collection('messages');
   } else collection=db.collection('sandboxThreads').doc(id).collection('posts');
   let query=kind==='public' ? collection.orderBy(FieldPath.documentId()) :
+    kind==='latest' ? collection.orderBy('timestamp','desc').orderBy(FieldPath.documentId(),'desc') :
     collection.orderBy('timestamp').orderBy(FieldPath.documentId());
   if (after) {
     const ref=kind==='public' ? db.collection('microcommunity_members').doc(after) : collection.doc(after);
@@ -142,21 +148,25 @@ async function detail(ctx,tx,actor,binding,data) {
   const docs=page.docs.slice(0,PAGE);
   const next=page.size>PAGE ? docs.at(-1).id : null;
   if (kind==='public') return {rows:docs.map(d=>member(d.data())),next};
-  const overlay=kind==='seed' ? await threads.seedReactions(tx,actor,binding,id,docs) : [];
+  const overlay=kind==='seed' ? await threads.seedReactions(tx,actor,binding,id,docs)
+    : await threads.summarize(tx,actor,binding,docs);
+  const [disc,issue,closure]=await tx.getAll(db.collection('discussions').doc(source),
+    db.collection('issues').doc(source),db.collection('sandboxThreads').doc(id));
+  const writable=round ? !!round.followUp && round.phase==='chat' &&
+    !isExpired(round.ends,todayIn(undefined,new Date(ctx.clock()))) :
+    disc.exists && !disc.get('sandboxPreview') && activeChat(disc.data(),issue.data(),closure.exists,ctx.clock());
   const authors=[...new Set(docs.map(d=>String(d.get('uid'))).filter(x=>/^\d+$/.test(x)))];
   const people=await getAll(tx,authors.map(x=>db.collection('users').doc(x)),'displayName');
   const names=new Map(people.filter(d=>d.exists).map(d=>[d.id,d.get('displayName')]));
-  return {rows:docs.map((d,i)=>{
+  return {writable,rows:docs.map((d,i)=>{
     const m=d.data(), seed=kind==='seed', prefix=seed?'seed-':'post-';
     const parent=m.parentID==null ? null : String(m.parentID);
-    const counts={};
-    if (!seed) for(const mark of m.marks || []) counts[mark.type]=(counts[mark.type]||0)+1;
+
     return {id:prefix+d.id,uid:String(m.uid),author:names.get(String(m.uid)),timestamp:m.timestamp,
       parentID:parent && (seed ? prefix+parent : parent.startsWith('seed-') ? parent : prefix+parent),
       text:m.removed ? '[Removed]' : m.text,removed:Boolean(m.removed),
       historical:seed ? (m.marks || []).map(v=>typeof v==='string'? v : pick(v,'uid reaction mark type')) : [],
-      reactions:seed ? overlay[i].filter(x=>x.count).map(x=>pick(x,'type count')) :
-        Object.entries(counts).map(([type,count])=>({type,count}))};
+      reactions:overlay[i].filter(x=>x.count).map(x=>pick(x,'type count selected canUndo'))};
   }),next};
 }
 
@@ -167,7 +177,7 @@ function readers(ctx) {
     const home=command==='dashboard';
     fields(data,home ? ['command','leaseId'] : ['command','leaseId','topicId','kind'],home ? [] : ['after']);
     check(matches(leaseId,UUID) && (home || command==='detail' && matches(topicId,ID)
-      && ['public','seed','posts'].includes(kind) && (after===undefined || matches(after,ID))),
+      && ['public','seed','posts','latest'].includes(kind) && (after===undefined || matches(after,ID))),
     'invalid-argument','Invalid read.');
     return db.runTransaction(async tx=>{
       const {binding}=await requireAdoption(tx,actor,data);

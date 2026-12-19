@@ -177,7 +177,7 @@ function participation({db, audit, clock, authorize, fields, check, matches, ID,
     return {removed: true};
   }
 
-  return {handle, remove, seedReactions};
+  return {handle, remove, seedReactions, summarize};
 }
 
 module.exports = {participation, activeChat};

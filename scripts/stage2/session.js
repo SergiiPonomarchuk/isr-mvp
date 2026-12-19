@@ -2,7 +2,7 @@
 (async()=>{
   document.documentElement.hidden=false;
   const $=id=>document.getElementById(id);
-  const origin='http://127.0.0.1:5038';
+  const origin='http://127.0.0.1:5048';
   const status=msg=>{$('sandbox-status').textContent=msg;};
   const load=src=>new Promise((resolve,reject)=>{
     const script=document.createElement('script');
@@ -15,7 +15,7 @@
     if(location.origin!==origin || location.search || window.firebase || document.body.dataset.mode!=='sandbox-reader'
       || document.body.dataset.project!=='demo-isr-sandbox') throw Error();
     let observe;
-    const changes=new BroadcastChannel('sandbox-stage2');
+    const changes=new BroadcastChannel('sandbox-stage3');
     const auth={
       currentUser:null,
       async onAuthStateChanged(fn){
@@ -35,7 +35,26 @@
     }
     changes.onmessage=()=>reset();
     let frame, epoch=0, expiry, renewal, adoption;
+    let watching;
+    function unwatch(){watching?.abort();watching=null;}
+    async function watch(topicId,version){
+      unwatch();
+      if(!topicId || document.hidden || !adoption)return;
+      const controller=watching=new AbortController();
+      try {
+        while(watching===controller && !document.hidden){
+          const result=await request({command:'watch',topicId,version,leaseId:adoption.leaseId},controller.signal);
+          if(result.changed){
+            if(watching===controller)focus();
+            return;
+          }
+        }
+      } catch {
+        // The next focus, action or manual refresh re-establishes a dropped watch.
+      }
+    }
     function clear(){
+      unwatch();
       epoch++;
       frame?.remove();
       frame=adoption=null;
@@ -48,10 +67,10 @@
       location.replace('/');
     }
 
-    async function request(data) {
+    async function request(data,signal) {
       const user=auth.currentUser, started=epoch;
       const res=await fetch('/reader',{method:'POST',headers:{'Content-Type':'application/json','X-Sandbox-View':user?.uid||''},
-        body:JSON.stringify(data),redirect:'error',credentials:'same-origin'});
+        body:JSON.stringify(data),signal,redirect:'error',credentials:'same-origin'});
       if(res.status===401) reset();
       if(!res.ok) throw Error(res.status===409?'Adoption unavailable.':'Sandbox request refused.');
       const value=await res.json();
@@ -63,6 +82,8 @@
       clearTimeout(expiry);
       expiry=setTimeout(reset,Math.max(0,Math.min(auth.currentUser.until,adoption.expiresAt)-Date.now()));
     };
+    const focus=()=>{if(frame && !document.hidden) frame.contentWindow.postMessage({event:'refresh'},'*');};
+    window.addEventListener('focus',focus);
     async function check(renew) {
       if(!adoption) return;
       try {
@@ -70,19 +91,21 @@
         if(!binding || binding.leaseId!==adoption.leaseId || binding.expiresAt<=Date.now()) return reset();
         adoption.expiresAt=binding.expiresAt;
         arm();
-        if(frame && !document.hidden) frame.hidden=false;
+        if(frame && !document.hidden){frame.hidden=false;if(!renew)focus();}
       } catch {reset();}
     }
     document.addEventListener('visibilitychange',()=>{
       if(!frame) return;
-      if(document.hidden) frame.hidden=true;
+      if(document.hidden){unwatch();frame.hidden=true;}
       else check(false);
     });
     window.addEventListener('pagehide',clear);
     window.addEventListener('pageshow',e=>{if(e.persisted) reset();});
     window.addEventListener('message',async e=>{
       if(!frame || e.source!==frame.contentWindow || e.origin!=='null' || !adoption) return;
-      const {command,topicId,kind,after,seq}=e.data || {};
+      const {command,seq}=e.data || {};
+      if(command==='watch') return watch(e.data.topicId,e.data.version);
+      if(command==='reload') return reset();
       if(command==='release'||command==='logout'){
         const leaseId=adoption.leaseId;
         clear();
@@ -94,12 +117,22 @@
         }
         return;
       }
-      if(command!=='dashboard' && command!=='detail') return;
+      const permitted={
+        dashboard:[],detail:['topicId','kind','after'],post:['topicId','operationId','text','parentID'],
+        react:['topicId','operationId','messageId','type','add'],audit:['filter','value','after'],
+        remove:['id'],closeThread:['operationId','topicId']
+      };
+      if(!Object.hasOwn(permitted,command))return;
+      const fields=Object.fromEntries(permitted[command].map(k=>[k,e.data[k]]));
       const current=frame;
       try {
-        const result=await scoped(command,command==='detail'?{topicId,kind,after}:{});
+        const result=await scoped(command,fields);
         if(frame===current && Date.now()<adoption.expiresAt) e.source.postMessage({seq,result},'*');
       } catch {
+        if(frame===current && command!=='dashboard' && command!=='detail'){
+          e.source.postMessage({seq,result:{refused:true}},'*');
+          return;
+        }
         if(frame===current){
           clear();
           $('discussion-panel').hidden=true;

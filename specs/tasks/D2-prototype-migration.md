@@ -1,6 +1,6 @@
 # Proposed migration to one ISR interface
 
-**Status — Stage 2 approved after the Stage 1 review. Later stages await approval.**
+**Status — Stage 3 approved after the Stage 2 review. Later stages await approval.**
 
 Read the [integration audit](D2-prototype-integration-audit.md) for the evidence and source locations. The goal is one application experience implemented from the original UI, with separate deployments and databases. Only the sandbox is in scope. This plan preserves the original prototype as the reference for layout, interactions and established calculations. It does not create an empty normal environment or migrate any data between projects.
 
@@ -255,3 +255,117 @@ against the persistent sandbox without reserving any profile. No external
 sign-in, provider requests, deployment, normal access or imported writes.
 Google sign-in and real-user attribution remain deferred for this preview.
 Stage 3 is outside this change.
+
+## Stage 3 plan and review
+
+The author approved Stage 3 after PR157 and PR158. Work on the isolated
+preview branch only. Keep the existing 5018 and 5038 previews available.
+Serve the next local package on 5048. Reuse the temporary test visitor,
+the sandbox lease checks, discussion transactions and original controls.
+Authorize moderator sessions from the local machine outside the web UI.
+Preserve imported parents and marks. Refresh on demand, on return and
+after actions. Measure a two-session exchange before considering polling.
+Test in a disposable emulator with before/after seed comparisons. No
+normal database, deployment, real Google identity or voting/task changes.
+
+### Local discussion preview
+
+Run the Stage 2 launch commands from this branch with the same isolated
+demo project and Firestore emulator. The evolving package remains under
+`scripts/stage2` and now serves http://127.0.0.1:5048/. Earlier instructions
+for 5038 and read-only operation describe PR158. No deploy or changes to
+the existing 5018, 5028 or 5038 processes are required.
+
+1. Choose **Enter as test visitor**, search for **1016** and adopt. In a
+   separate browser context use **8418**. Both belong to discussion 188
+   in the baseline. Pick an open shared discussion from Chat.
+2. Use the original message input and Send, Reply, Cancel reply, React
+   and message sorting controls. The first imported message remains the
+   description. Use **More imported messages** or **Earlier sandbox
+   messages** for older pages. Unavailable parents keep a reference.
+   Original marks and sandbox reactions are separate. A visitor can
+   withdraw only their own reactions. Two distinct reactions per profile
+   per message is the limit. Removed messages keep their replies.
+3. The user menu provides **Release profile**, **Sign out** and **Visitor
+   reference**. These are temporary local identities. No real Google
+   identity, external sign-in, paid calls or new Firebase rules are used.
+   Use the existing launch prerequisites and Stage 2 tests on an empty
+   disposable emulator. Run `node scripts/stage2/race.js` followed by
+   `node scripts/stage2/discussion.test.js` last. The latter closes a
+   test discussion on the disposable copy only.
+
+### Moderation
+
+Visitor sessions start without moderator rights. The machine owner can
+choose one local test session by the 24-character reference in the user
+menu. In PowerShell from the feature checkout run the following with
+that reference. Reload the page after granting or revoking.
+
+```powershell
+$reference = Read-Host 'Visitor reference'
+node scripts/stage2/moderator.js grant $reference
+
+# Later, to revoke the role
+node scripts/stage2/moderator.js revoke $reference
+```
+
+The owner approval file lives outside the served package under the
+Windows user's local app data. Its lifetime cannot exceed eight hours
+or the session lifetime. This assumes a trusted local Windows user.
+There is no web role-grant command. The existing Google test owner on
+5018 is separate. Never expose this preview to external users.
+
+In **Moderation**, search by profile ID, visitor reference or sandbox
+account ID. Review a page and confirm removal of a particular visitor
+message, reply or reaction. Imported records cannot be selected for
+removal. Ordinary users receive no audit identifiers or visitor names of
+other users. **Close discussion** requires a second confirmation and
+creates a separate closure document for an open imported chat. Follow-ups
+remain subject to their existing governance rules. Closed history stays
+available through Issue history. Proposals, voting, tasks, profile editing
+and Values changes are outside this stage.
+
+### Refresh and preservation
+
+- The browser never connects to Firestore. The parent checks its visitor
+  session and supplies the lease. The original frame holds per-topic drafts
+  and read cursors only in memory for the current adoption. Existing history
+  starts read. A later unseen latest post contributes one unread indicator,
+  not an exact count of every intervening message. Reload starts a new
+  in-memory view. Release, exit and lease failure dispose of the frame.
+- Refresh after actions, on focus and with Refresh or Refresh messages.
+  Visible open chats additionally use a same-server change signal after an
+  authorized read. A request waits up to 25 seconds without database polling.
+  The reply is a change flag only. A change triggers a fresh authorized
+  read of loaded pages. Leaving the thread, hiding the page or ending the
+  session stops the watch. Changes from other processes (including 5018)
+  need a focus or manual refresh. Browser refresh requests use a generation
+  counter to ignore stale pages. A retry of an uncertain mutation reuses
+  its operation ID. No automatic replay of uncertain writes.
+- Test measurements count documents returned by transaction reads, including
+  missing point lookups. They are neither billing estimates nor performance
+  guarantees. On two simultaneous local sessions, checking membership for
+  one public instead of enumerating every membership reduced a two-request
+  explicit refresh from 502 to 90 documents (468 to 388 ms). For three
+  loaded pages on focus, reads fell from 167 to 107 (875 to 879 ms).
+  This motivated change signals instead of periodic full reads.
+
+### Stage 3 status log
+
+2026-12-19 — PR157 merged at d692db0 and PR158 at 957cb8c. Implemented
+Stage 3 in the separate preview. The two-browser test used 1016 and
+8418 in Visitor intercom names (188). Rebuilt a 688-document disposable
+sample from the existing sandbox. Exercised the lease race, duplicate
+send, reply to a seed and a visitor, two-mark limit, withdrawal,
+replacement visitor, stale/expired access, markup safety, draft and
+scroll preservation across refresh, moderator removal, surviving reply
+and manual closure. Verified the original discussion and 26 message
+paths, contents and update times before and after. The final automatic
+delivery took 1,050 ms from Send including commit in this local run.
+The persistent preview returned both available profiles without adoption
+or a message. No normal access, external authentication, provider calls
+or deployments. The clean Node run passed 481 with seven skipped.
+Python ran 439 with four skipped and no failures. Earlier concurrent
+and reused-copy runs hit a worker timeout and an experiment file
+limit respectively. No test or quota thresholds changed.
+Stage 4 remains outside this approval.

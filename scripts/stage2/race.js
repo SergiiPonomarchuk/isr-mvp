@@ -1,0 +1,60 @@
+'use strict';
+// Run only on the disposable three-profile projection. Exercise server
+// transactions independently of the browser and the local role control.
+const assert=require('node:assert/strict');
+const {randomUUID}=require('node:crypto');
+const {getFirestore}=require('firebase-admin/firestore');
+const {initializeApp}=require('firebase-admin/app');
+const {PROJECT,makeSandbox,LEASE_MS}=require('../../functions/sandbox/operations');
+const {readers}=require('./read');
+assert.equal(process.env.GCLOUD_PROJECT,PROJECT);
+assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18089');
+const db=getFirestore(initializeApp({projectId:PROJECT}));
+const actor=()=>({uid:randomUUID(),token:{name:'Visitor',aud:PROJECT,
+  iss:'https://securetoken.google.com/'+PROJECT,firebase:{sign_in_provider:'google.com'}}});
+async function run(){
+  let now=Date.now();
+  const call=makeSandbox(db,()=>now,readers);
+  const topicId='190',profileId='1016',a=actor(),b=actor(),owner=actor();
+  owner.token.sandboxModerator=true;
+  const adopt=u=>call(u,{command:'adopt',profileId});
+  const pair=await Promise.allSettled([adopt(a),adopt(b)]);
+  assert.equal(pair.filter(r=>r.status==='fulfilled').length,1);
+  const [first,second]=pair[0].status==='fulfilled'?[a,b]:[b,a];
+  const {leaseId}=pair.find(r=>r.status==='fulfilled').value;
+  const detail=(who,id,kind)=>call(who,{command:'detail',topicId,leaseId:id,kind});
+  const seed=(await detail(first,leaseId,'seed')).rows[0];
+  const original=db.collection('discussions').doc(topicId).collection('messages').doc(seed.id.slice(5));
+  const before=await original.get();
+  const post={command:'post',leaseId,topicId,text:'Disposable message',operationId:randomUUID(),parentID:seed.id};
+  const results=await Promise.all([call(first,post),call(first,post)]);
+  assert.equal(results[0].id,results[1].id);
+  await assert.rejects(call(first,{...post,text:'Different'}),{code:'already-exists'});
+  const react={command:'react',leaseId,topicId,messageId:seed.id,type:'good',add:true,operationId:randomUUID()};
+  const reaction=await call(first,react);
+  await call(first,{...react,type:'funny',operationId:randomUUID()});
+  await assert.rejects(call(first,{...react,type:'fool',operationId:randomUUID()}),{code:'invalid-argument'});
+  const records={command:'audit',filter:'profileId',value:profileId};
+  await assert.rejects(call(first,records),{code:'permission-denied'});
+  await assert.rejects(call(first,{command:'remove',id:reaction.id}),{code:'permission-denied'});
+  await assert.rejects(call(first,{command:'closeThread',topicId,leaseId,operationId:randomUUID()}),{code:'permission-denied'});
+  await call(first,{command:'release',leaseId});
+  const next=(await adopt(second)).leaseId;
+  await assert.rejects(call(first,{...post,operationId:randomUUID()}),{code:'failed-precondition'});
+  await assert.rejects(call(second,{...react,leaseId:next,operationId:randomUUID(),add:false}),{code:'permission-denied'});
+  const copy=await detail(second,next,'seed');
+  assert(!copy.rows[0].reactions.some(m=>m.canUndo));
+  assert.deepEqual(copy.rows[0].historical,seed.historical);
+  assert(!JSON.stringify(copy).includes(first.uid));
+  assert(!(JSON.stringify(await detail(second,next,'latest')).includes(first.uid)));
+  const audit=await call(owner,records);
+  assert(audit.records.some(r=>r.id===reaction.id && r.accountUid===first.uid));
+  assert((await call(owner,{command:'remove',id:reaction.id})).removed);
+  assert(!(await call(owner,{command:'remove',id:reaction.id})).removed);
+  assert.equal((await original.get()).updateTime.isEqual(before.updateTime),true);
+  now+=LEASE_MS+1;
+  await assert.rejects(call(second,{...post,leaseId:next,operationId:randomUUID()}),{code:'failed-precondition'});
+  await call(second,{command:'release',leaseId:next});
+  console.log('Passed adoption race, duplicate post, seed reply, mark limits, private attribution, replacement, expiry and moderator checks.');
+}
+run().catch(e=>{console.error(e.code,e.stack?.slice(0,350));process.exitCode=1;});

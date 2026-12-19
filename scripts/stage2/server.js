@@ -5,8 +5,9 @@ const http=require('node:http');
 const {randomUUID}=require('node:crypto');
 const {assets,root}=require('../stage1/server');
 const {makeSandbox,PROJECT}=require('../../functions/sandbox/operations');
+const {approved}=require('./moderator');
 const {readers}=require('./read');
-const origin='http://127.0.0.1:5038';
+const origin='http://127.0.0.1:5048';
 const local=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 function replace(text,from,to) {
   if(!text.includes(from)) throw Error('Review changed prototype boundary '+from);
@@ -18,13 +19,13 @@ function bundle() {
     .replace('Simulate Google sign-in','Enter as test visitor')
     .replace('Offline preview','Connecting to the local sandbox…')
     .replace('Stage 1 · Read-only sample profiles. No accounts or data are changed.',
-      'Read-only dashboard · Temporary test visitor · 30-minute renewable adoption')
+      'Sandbox discussions · Temporary test visitor · 30-minute renewable adoption')
     .replace('<script src="/fixture.js"></script>','')
     .replace('<script src="/picker.js"></script>',
       '<script src="/session.js"></script>');
   files.set('/',home);
   files.set('/session.js',local('session.js'));
-  files.set('/sandbox-mode.js',fs.readFileSync(path.join(root,'sandbox/sandbox-mode.js'),'utf8').replaceAll('5018','5038'));
+  files.set('/sandbox-mode.js',fs.readFileSync(path.join(root,'sandbox/sandbox-mode.js'),'utf8').replaceAll('5018','5048'));
   const picker=files.get('/picker.js');
   files.set('/picker.js',picker.slice(picker.indexOf("'use strict';"))
     .replace('const {auth, call} = stage;', 'const {auth, call} = window.readerSession;')
@@ -38,8 +39,10 @@ function bundle() {
   };
   const common=shared('  function notice()', '  async function call(')+
     shared('  const storage =','  const session =')+shared('  function collection(', '  if (dashboard)');
+  files.set('/discussion.js',local('discussion.js'));
+  files.set('/styles.css',files.get('/styles.css')+'\n'+local('discussion.css'));
   const frame=files.get('/dashboard').replace('sandbox-fixture','sandbox-reader')
-    .replace('src="/fixture.js"','src="/frame.js"');
+    .replace('src="/fixture.js"','src="/discussion.js"></script><script src="/frame.js"');
   files.set('/frame',frame);
   files.delete('/dashboard');
   files.delete('/fixture.js');
@@ -61,16 +64,22 @@ function bundle() {
     "else { formattedHtml = '<p>No stored Values description.</p>'; }");
   main=replace(main,'window.loggedInUserValues = window.currentUserValues;',
     'window.loggedInUserValues = window.currentUserValues = taxonomy;');
+  main=replace(main,'bindDiscussionInteractionHandlers(topicId, modalBody, db, currentUserId);',
+    'stage.chat.bind(topicId, modalBody, renderDiscussionMessages, renderReactionMenu, messageAuthorScores);');
+  main=replace(main,'const rawMessages = currentMessagesRaw;', 'const rawMessages = currentMessagesRaw.filter(m=>m.id.startsWith("seed-"));');
+  main=replace(main,'db.collection("discussions").orderBy("created_at", "desc").onSnapshot(async snapshot => {',
+    'stage.subscribe(db.collection("discussions").orderBy("created_at", "desc"), async snapshot => {');
   files.set('/main.js',main.replaceAll(' onclick="event.stopPropagation();"',''));
   return files;
 }
-const allowed=new Set(['profiles','adopt','session','release','renew','dashboard','detail']);
-function server(db) {
+const allowed=new Set(['watch','profiles','adopt','session','release','renew','dashboard','detail','post','react','closeThread','audit','remove']);
+function server(db, isModerator=approved) {
   // Disposable preview identities, in the same synthetic auth shape as
   // verify_sandbox_journey.js. No client-supplied identity or moderator role.
   const visitors=new Map();
+  const signals=require('./signals').signals();
   const maxAge=8*3600*1000;
-  const cookie='isr_stage2';
+  const cookie='isr_stage3';
   function remember(res,id){
     res.setHeader('Set-Cookie',cookie+'='+id+'; HttpOnly; SameSite=Strict; Path=/reader'+(id?'':'; Max-Age=0'));
   }
@@ -111,8 +120,8 @@ function server(db) {
       let visitor=visitors.get(key);
       if(data?.command==='enter' && !visitor){
         const id=randomUUID();
-        const uid='stage2-'+randomUUID();
-        visitor={until:now+maxAge,view:randomUUID(),auth:{uid,token:{name:'Local test visitor',aud:PROJECT,
+        const uid='stage3-'+randomUUID();
+        visitor={topics:new Map(),ref:randomUUID().replaceAll('-','').slice(0,24),until:now+maxAge,view:randomUUID(),auth:{uid,token:{name:'Local test visitor',aud:PROJECT,
           iss:'https://securetoken.google.com/'+PROJECT,firebase:{sign_in_provider:'google.com'}}}};
         visitors.set(id,visitor);
         remember(res,id);
@@ -127,16 +136,60 @@ function server(db) {
         return end(200,'{}');
       }
       if(!allowed.has(data?.command)) return end(403);
-      const {auth}=visitor;
-      const result=await call(auth,data);
-      if(['dashboard','detail'].includes(data.command)) {
+      const moderator=isModerator(visitor.ref);
+      const auth={uid:visitor.auth.uid,token:{...visitor.auth.token,sandboxModerator:moderator,
+        name:'Local visitor '+visitor.ref}};
+      if(data.command==='watch'){
+        const pending=signals.wait(res,visitor,data,now);
+        if(!pending)return end(403);
+        const changed=await pending;
+        if(res.destroyed)return;
+        if(visitors.get(key)!==visitor || visitor.until<=Date.now())return end(401);
+        if(changed){
+          const {adoption}=await call(auth,{command:'session'});
+          if(!adoption || adoption.leaseId!==data.leaseId)return end(401);
+        }
+        return end(200,JSON.stringify({changed}));
+      }
+      const version=signals.version(data.topicId);
+      let topic=data.topicId;
+      const manager=['audit','remove','closeThread'].includes(data.command);
+      if(manager && !moderator) return end(403);
+      let result;
+      if(data.command==='audit'||data.command==='remove'){
         const {adoption}=await call(auth,{command:'session'});
-        if(adoption?.leaseId!==data.leaseId) return end(409);
+        if(!adoption || adoption.leaseId!==data.leaseId) return end(409);
+        const {leaseId,...query}=data;
+        if(query.command==='remove'){
+          if(!/^[a-f0-9]{64}$/.test(query.id)) return end(403);
+          const doc=await db.collection('sandboxActivity').doc(query.id).get();
+          topic=doc.get('topicId');
+          if(!['thread.post','thread.reply','thread.reaction'].includes(doc.get('kind')))return end(403);
+        }
+        result=await call(auth,query);
+        if(query.command==='audit'){
+          result.records=result.records.filter(r=>['thread.post','thread.reply','thread.reaction'].includes(r.kind))
+            .map(({id,kind,profileId,topicId,type,content,removedAt,timestamp,displayName})=>
+              ({id,kind,profileId,topicId,type,content,removed:!!removedAt,timestamp,
+                visitor:/^Local visitor [a-f0-9]{24}$/.test(displayName)?displayName:'Earlier sandbox visitor'}));
+        }
+      }else result=await call(auth,data);
+      if(data.command==='release')visitor.topics.clear();
+      if(['post','react','closeThread'].includes(data.command) || result.removed)signals.change(topic);
+      if(data.command==='dashboard') Object.assign(result,{moderator,visitor:visitor.ref});
+      if(['dashboard','detail','audit'].includes(data.command)) {
+        const {adoption}=await call(auth,{command:'session'});
+        if(!adoption || adoption.leaseId!==data.leaseId) return end(401);
+        if(data.command==='detail' && data.kind==='latest' && !data.after){
+          visitor.topics.set(topic,{leaseId:adoption.leaseId,expiresAt:adoption.expiresAt});
+          result.version=version;
+        }
       }
       if(visitors.get(key)!==visitor || visitor.until<=Date.now()) return end(401);
       end(200,JSON.stringify(result));
     } catch(err) {
-      end(err.code==='already-exists'?409:403,JSON.stringify({error:'Sandbox request refused.'}));
+      const stopped=err.code==='failed-precondition' && /adopt|lease/i.test(err.message);
+      end(stopped?401:err.code==='already-exists'?409:403,JSON.stringify({error:'Sandbox request refused.'}));
     }
   });
 }
@@ -144,6 +197,6 @@ if(require.main===module) {
   if(process.env.GCLOUD_PROJECT!==PROJECT || process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8089') throw Error('Only the isolated sandbox emulator is allowed.');
   const app=require('firebase-admin/app').initializeApp({projectId:PROJECT},PROJECT);
   const db=require('firebase-admin/firestore').getFirestore(app);
-  server(db).listen(5038,'127.0.0.1',()=>console.log(origin));
+  server(db).listen(5048,'127.0.0.1',()=>console.log(origin));
 }
 module.exports={server,bundle};

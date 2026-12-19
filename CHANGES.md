@@ -1,3 +1,11 @@
+## Restore sandbox discussion participation in the original UI
+
+Enable messages, replies, reactions, scoped moderator review and manual
+closure through the existing sandbox operations. Add local notifications
+and refresh controls. Preserve the original archive and keep normal mode
+isolated. The new local preview uses port 5048 and temporary test visitors.
+See [the review guide](specs/tasks/D2-prototype-migration.md#local-discussion-preview).
+
 ## Connect the original dashboard to the isolated sandbox reader
 
 Use temporary local visitors for Stage 2. Keep the existing lease and
