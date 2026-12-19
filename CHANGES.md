@@ -1,3 +1,11 @@
+## Restore the original To Do workflow in the sandbox
+
+Create tasks once from approved winning steps. Keep manual creation for
+label-only winners. Restore assignment, progress, results, completion,
+reopening, cancellation, restoration, subtasks and discussion on the
+original task cards. Keep historic issues and frozen votes unchanged.
+See [the Stage 5 guide](specs/tasks/D2-prototype-migration.md#local-to-do-preview).
+
 ## Connect sandbox proposals and votes in the original interface
 
 Create follow-ups in an existing public, propose options with resources

@@ -163,7 +163,7 @@ window.sandboxGovernance=({byId,send,button,element,refreshHome,view,home,chat,w
       if(propose)propose.textContent='Create follow-up';
       return;
     }
-    for(const toggle of modal.querySelectorAll('.voting-discussion-toggle-btn,.tasks-discussion-toggle-btn,.tasks-options-toggle-btn')){
+    for(const toggle of modal.querySelectorAll('.voting-discussion-toggle-btn,.tasks-discussion-toggle-btn,.tasks-other-options-toggle-btn')){
       toggle.dataset.decision='1';
       toggle.disabled=false;
     }
@@ -176,7 +176,6 @@ window.sandboxGovernance=({byId,send,button,element,refreshHome,view,home,chat,w
     if(e.result){
       panel.append(element('strong','Frozen winner · '+e.options[e.result.winner].label));
       line('ISR turnout '+pct(e.result.share)+' · Closed '+new Date(e.result.at).toLocaleString());
-      if(!e.tasks.length)line('No tasks created. Proposed steps are in Details and history.');
     }else{
       const start=e.phase==='chat';
       const action=start?'start voting':'finish voting';
@@ -217,5 +216,5 @@ window.sandboxGovernance=({byId,send,button,element,refreshHome,view,home,chat,w
   // ISROptions escapes its own arguments. Undo the frame transport encoding once.
   const details=o=>ISROptions.optionDetailsHtml({...o,budget:text(o.budget),
     funding_source:text(o.funding_source),resources_needed:(o.resources_needed||[]).map(text)});
-  return {text,notice,follow,participants,propose,ballot,decorate,refresh,deadline,details,setOpen:fn=>open=fn};
+  return {confirm,text,notice,follow,participants,propose,ballot,decorate,refresh,deadline,details,setOpen:fn=>open=fn};
 };

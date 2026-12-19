@@ -33,7 +33,7 @@ function action(row) {
     vector_data:vector(row.vector_data)};
 }
 const task = row=>({...pick(row,'id step in_charge_uid in_charge_name deadline status progress results revision completedAt updatedAt'),
-  subtasks:list(row.subtasks,'id step status deadline in_charge_uid')});
+  subtasks:list(Array.isArray(row.subtasks)?row.subtasks.filter(item=>!item?.removedAt):row.subtasks,'id step status deadline in_charge_uid')});
 const member = row=>pick(row,'user_id displayName microcommunity_id relevance_score expertise_score contribution_score '+
   'isr_score D_score G_score S_score X_score');
 const getAll = (tx,refs,mask)=>refs.length ? tx.getAll(...refs,...(mask ? [{fieldMask:mask.split(' ')}] : [])) : [];

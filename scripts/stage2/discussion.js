@@ -277,7 +277,7 @@ window.sandboxDiscussion=({watch,send,element,button,byId,visitor,view,uid,seen,
   }
   function review(){
     if(!visitor().moderator)return;
-    const box=dialog('Discussion moderation');
+    const box=dialog('Discussion and task moderation');
     const filter=element('select','');
     for(const [k,label] of [['profileId','Profile ID'],['displayName','Visitor reference'],['accountUid','Account ID']]){
       const option=element('option',label);
@@ -314,7 +314,7 @@ window.sandboxDiscussion=({watch,send,element,button,byId,visitor,view,uid,seen,
       }
       next=result.next;
       more.hidden=!next;
-      if(!output.children.length && !next)output.textContent='No matching discussion activity.';
+      if(!output.children.length && !next)output.textContent='No matching discussion or task activity.';
     }
     more.hidden=true;
     box.append(filter,value,button('Find activity',()=>search()),button('Done',()=>box.close()),output,more);
