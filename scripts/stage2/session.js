@@ -2,7 +2,7 @@
 (async()=>{
   document.documentElement.hidden=false;
   const $=id=>document.getElementById(id);
-  const origin='http://127.0.0.1:5068';
+  const origin='http://127.0.0.1:5078';
   const status=msg=>{$('sandbox-status').textContent=msg;};
   const load=src=>new Promise((resolve,reject)=>{
     const script=document.createElement('script');
@@ -15,7 +15,7 @@
     if(location.origin!==origin || location.search || window.firebase || document.body.dataset.mode!=='sandbox-reader'
       || document.body.dataset.project!=='demo-isr-sandbox') throw Error();
     let observe;
-    const changes=new BroadcastChannel('sandbox-stage5');
+    const changes=new BroadcastChannel('sandbox-stage6a');
     const auth={
       currentUser:null,
       async onAuthStateChanged(fn){
@@ -105,6 +105,14 @@
       if(!frame || e.source!==frame.contentWindow || e.origin!=='null' || !adoption) return;
       const {command,seq}=e.data || {};
       if(command==='watch') return watch(e.data.topicId,e.data.version);
+      if(command==='edited'){
+        unwatch();
+        const next=frame.cloneNode(false);
+        next.src='/frame#'+(e.data.group==='values'?'values':'profile');
+        frame.replaceWith(next);
+        frame=next;
+        return;
+      }
       if(command==='reload') return reset();
       if(command==='release'||command==='logout'){
         const leaseId=adoption.leaseId;
@@ -120,6 +128,7 @@
       }
       const task=['topicId','operationId','taskId','revision'];
       const permitted={
+        saveProfile:['group','source','revision','operationId','values'],
         todo:['topicId'],addTask:['topicId','operationId','assignee','deadline','step'],
         assignTask:[...task,'assignee'],progressTask:[...task,'progress','results'],
         completeTask:[...task,'results'],reopenTask:task,editTask:[...task,'change'],

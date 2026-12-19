@@ -1,3 +1,10 @@
+## Restore sandbox Profile and Values editing
+
+Use the original Profile cards and Values text editor with private,
+versioned changes and per-section restoration. Preserve imported data,
+synthetic identity and historical vectors. See the Stage 6A plan in
+specs/tasks/D2-prototype-migration.md.
+
 ## Restore the original To Do workflow in the sandbox
 
 Create tasks once from approved winning steps. Keep manual creation for

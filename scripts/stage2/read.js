@@ -22,7 +22,7 @@ const vector = raw => {
 function profile(row) {
   const taxonomy = vector(row.values_taxonomy);
   return {...pick(row,'uid firstName lastName displayName birthDate gender nationality values_description'),
-    post:list(row.post,'job department place'),skills:list(row.skills,'name type educationLevel specialization time'),
+    socialRelations:list(row.socialRelations,'type relative tie'),post:list(row.post,'job department place'),skills:list(row.skills,'name type educationLevel specialization time'),
     geography:list(row.geography,'type place'),features:(row.features || []).filter(x=>typeof x==='string'),
     values_taxonomy:taxonomy, taxonomyVersion:pick(row.values_taxonomy,'version').version ?? null,
     known:taxonomy ? Object.values(taxonomy.items).flat().filter(Number.isFinite).length : null};
@@ -123,7 +123,8 @@ async function dashboard(ctx, tx, uid, actor) {
   }
   const actors=[...new Set([...grouped,...flat].flatMap(a=>a.marks.map(m=>String(m.uid))))].filter(x=>/^\d+$/.test(x));
   const names=await getAll(tx,actors.map(id=>db.collection('users').doc(id)),'displayName');
-  return {profile:profile(self.data()),entries,grouped,flat,
+  const overlay=await tx.get(db.collection('sandboxProfileEdits').doc(uid));
+  return {profile:require('./profile').snapshot(self,overlay,profile),entries,grouped,flat,
     names:Object.fromEntries(names.filter(d=>d.exists).map(d=>[d.id,d.get('displayName')]))};
 }
 
@@ -189,6 +190,7 @@ function readers(ctx) {
   return (actor,data)=>{
     const {command,leaseId,topicId,kind,after}=data;
     const {db,check,fields,matches,ID,UUID,requireAdoption,clock}=ctx;
+    if(command==='saveProfile')return require('./profile').save(ctx,actor,data,profile);
     const home=command==='dashboard';
     fields(data,home ? ['command','leaseId'] : ['command','leaseId','topicId','kind'],home ? [] : ['after']);
     check(matches(leaseId,UUID) && (home || command==='detail' && matches(topicId,ID)
