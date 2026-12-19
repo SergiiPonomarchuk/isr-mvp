@@ -1,6 +1,6 @@
 # Proposed migration to one ISR interface
 
-**Status — Stage 4 approved after the Stage 3 review. Later stages await approval.**
+**Status — Stage 5 approved after the Stage 4 review. Later stages await approval.**
 
 Read the [integration audit](D2-prototype-integration-audit.md) for the evidence and source locations. The goal is one application experience implemented from the original UI, with separate deployments and databases. Only the sandbox is in scope. This plan preserves the original prototype as the reference for layout, interactions and established calculations. It does not create an empty normal environment or migrate any data between projects.
 
@@ -439,3 +439,109 @@ active rounds for 8418 after releasing 1016. The clean repository run
 passed with 481 Node passes and 7 skips, and 439 Python tests including
 4 skips. The persistent preview check ended without adoption.
 Stage 5 requires separate approval.
+
+## Stage 5 plan
+
+The author approved the complete original To Do workflow after PR160.
+Keep archived issues and tasks read-only. Generate stable task documents
+once from each winning structured step at sandbox approval, including
+deadline approval. Allow manual steps only for winners without a plan.
+Use the original cards with the existing adopted-member commands for
+assignment, progress, completion and reopening. Extend the protected
+task transaction for subtasks, results, cancellation, restoration, comments,
+replies and reactions. Retain dependent history and private attribution.
+Verify the lifecycle with different visitors in a disposable emulator
+before serving the new localhost preview on 5068. No normal-mode,
+provider, identity or deployment changes.
+
+## Local To Do preview
+
+Use http://127.0.0.1:5068/ for the entire workflow, including voting.
+Earlier previews run earlier code. Start this build with
+`node scripts/stage2/server.js`, `GCLOUD_PROJECT=demo-isr-sandbox` and
+`FIRESTORE_EMULATOR_HOST=127.0.0.1:8089`. Use local test visitors.
+Normal mode, public login and deployed services stay disconnected.
+
+### Try it with two profiles
+
+At the initial read-only check there were 76 untouched sandbox voting
+rounds and no approved sandbox boards. The To Do filter needs an approved
+sandbox round. Leave it off to start. Historic tasks remain read-only.
+No individual profile reached 30% of the ISR pool in any of the 194
+original publics. In Smoking zone relocation (#92), 591 held 22.75%
+and 4682 held 12.95%. Their combined share meets the threshold.
+Use separate browser sessions or release one adoption before switching.
+The following actions create actual sandbox activity.
+
+1. Adopt 591. Open Chat, start a new topic and choose #92 as its
+   existing public. Propose an option with a cost, funding source and
+   at least one step assigned to 591. Support starting voting.
+2. Adopt 4682. Refresh and open that follow-up in Chat. Support starting
+   voting and confirm. Vote for the structured proposal. Have 591 vote
+   for it too. The voting and management shares are separate.
+3. Once turnout is sufficient and the leader is unique, both profiles
+   support finishing. Confirm the transition. Open To Do to see each
+   winning step. Save progress as 591, transfer to 4682, then complete
+   and reopen it as 4682. For manual task creation instead, finish a
+   sandbox vote with a label-only winner.
+4. Use Break down for a subtask, including a public member and optional
+   date. Use the comment bubble to discuss a task or subtask. Use the
+   checkboxes for completion and reopening. Results are editable by
+   the responsible profile on completion. Refresh tasks discards
+   pending edits only after confirmation.
+
+### Storage and permissions
+
+- Public confirmation and deadline approval both create the winning
+  tasks in the same transaction as the frozen result. Identity depends
+  on the round, winner and step position. Equal step text is allowed.
+  Tasks start pending at zero. A member may add manual tasks only when
+  the winning option has no structured steps. The board sits below
+  `sandboxRounds/{round}/tasks`. No browser writes to original issues.
+- The responsible profile may transfer unfinished work, report 0–99%
+  progress, complete at 100%, save results, reopen, cancel or restore.
+  Reopening and restoration reset progress to zero and retain notes.
+  A parent assignee controls subtask creation and removal. Each subtask
+  assignee controls their own completion, reopening and results. Removal
+  hides a subtask and retains its history. A canceled task blocks changes
+  to its subtasks until restoration. No task operation recalculates ISR,
+  restarts voting or modifies the winner.
+- A task revision covers its children. Stale or unauthorized changes
+  fail. All visitor edits use the active adoption, fixed public,
+  server-validated targets, operation digest and private audit record.
+  Display names come from the synthetic profiles. Moderators can
+  redact individual comments or remove the precise reaction, preserving
+  independent replies. The role grants no task ownership. Reactions are
+  limited to two types per profile and target. A new visitor cannot
+  withdraw another visitor's mark.
+- The preview uses existing task markup and per-board change signals.
+  A remote change leaves an unsaved draft visible and prompts for a
+  refresh. The current in-document task tree bounds notes and comments
+  to 2,000 characters, replies to 32 levels and tree edits to under
+  750,000 serialized bytes. A larger workload would need pagination
+  and separate comment storage.
+
+### Stage 5 status log
+
+2026-12-19 — Merged PR159 at 1f64787 and PR160 at 433c7c1. Stage 5
+runs on the same isolated project with a separate preview session.
+For reproduction use the Stage 4 disposable rehearsal on 18089 with
+5068 free. Run the membership, browser, race and discussion checks,
+then governance-checks.js, governance.test.js, task-checks.js and
+tasks.test.js in scripts/stage2 in that order. The last two scripts
+need the synthetic public created by governance-checks.js. The tests
+refuse the persistent emulator. Stage 6 remains outside this approval.
+
+Two simultaneous approvals first exposed a lock timeout in the local
+Firestore emulator. The preview now queues task and voting requests by
+round within one process. Each queued operation still checks its lease,
+public and permissions in its own transaction. Separate processes rely
+on the database guards. Two consecutive transaction runs passed after
+this change. The browser test also confirmed that remote changes leave
+an unsaved note visible until the visitor confirms refresh. The moderator
+test targets the parent by ID and checks that its child survives.
+
+All eight checks passed in order on a new 688-document disposable copy.
+The repository suites passed with 484 Node passes and 7 skips, and
+439 Python tests including 4 skips. The persistent 5068 picker check
+confirmed both example profiles available and ended without adoption.

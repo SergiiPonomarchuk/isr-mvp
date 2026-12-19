@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-  const origin='http://127.0.0.1:5058';
+  const origin='http://127.0.0.1:5068';
   if(parent===window || location.origin!==origin || location.search ||
     document.body.dataset.mode!=='sandbox-reader' || document.body.dataset.project!=='demo-isr-sandbox') return;
   const body=document.body;
@@ -72,6 +72,9 @@
     const voting=entry.phase==='voting';
     if(shared.last_message_text) shared.last_message_text=element('span',shared.last_message_text).textContent;
     data.discussions[id]={...shared,status:voting?'Voting':entry.phase==='chat'?null:'approved'};
+    if(entry.origin==='sandbox' && entry.result){
+      shared.options=entry.options.map(o=>({...o,author_name:o.author_name||'Not recorded'}));
+    }
     if(entry.phase!=='chat') data.issues[id]={...shared,status:voting?'in_process':'tasks',
       winning_option_index:entry.result?.winner??null,votes:entry.selected==null ? {} : {[uid]:entry.selected}};
     data.microcommunities[id]={issue_id:id,microcommunity_id:id,member_count:m.count};
@@ -151,7 +154,7 @@
         panel.append(item);
       }
     });
-    link('Refresh',()=>govern.refresh());
+    link('Refresh',()=>refresh());
     link('Visitor reference',()=>chat.reference());
     if(home.moderator) link('Moderation',()=>chat.review());
     link('Release profile',()=>parent.postMessage({command:'release'},origin));
@@ -244,7 +247,7 @@
     addHistory();
     for(const label of document.querySelectorAll('.dashboard-section-label')) label.append(' · Example');
     const nav=document.querySelector('.navbar');
-    const badge=button('Refresh',()=>govern.refresh());
+    const badge=button('Refresh',()=>refresh());
     badge.id='sandbox-refresh';
     badge.title='Refresh sandbox dashboard';
     badge.style.cssText='margin-left:12px;font-size:11px;color:#546c89;text-align:center';
@@ -271,6 +274,7 @@
     },true);
     new MutationObserver(()=>{
       chat.dismiss();
+      tasks.dismiss();
       modal.querySelectorAll(writes.join(',')).forEach(el=>{if(!el.disabled && !el.closest('[data-chat-compose],[data-decision]')) el.disabled=true;});
       if(current && current.rows.public && modal.dataset.activeTopicId===current.id &&
         modal.dataset.topicDetailOpen==='1' && modal.querySelector('.topic-detail-title') && !byId('reader-provenance')){
@@ -292,7 +296,7 @@
         modal.prepend(text);
       }
     }).observe(modal,{subtree:true,childList:true,attributes:true,attributeFilter:['data-active-topic-id','data-topic-detail-open']});
-    new MutationObserver(()=>chat.dismiss()).observe(byId('section-modal-overlay'),{attributes:true,attributeFilter:['class']});
+    new MutationObserver(()=>{chat.dismiss();tasks.dismiss();}).observe(byId('section-modal-overlay'),{attributes:true,attributeFilter:['class']});
     document.documentElement.hidden=false;
   }
   async function refreshHome(){
@@ -313,8 +317,11 @@
   const govern=window.sandboxGovernance({byId,send,button,element,refreshHome,view:()=>current,
     home:()=>home,chat,watch:(topicId,version)=>parent.postMessage({command:'watch',topicId,version},origin)});
   window.addEventListener('message',e=>{
-    if(e.origin===origin && e.source===parent && e.data?.event==='refresh' && home) govern.refresh();
+    if(e.origin===origin && e.source===parent && e.data?.event==='refresh' && home) refresh();
   });
-  window.stage={govern,chat,subscribe,reader:{firestore,functions:block},session,preferences,leave,block,open,start,pending,actions,
+  const tasks=window.sandboxTasks({byId,send,button,element,view:()=>current,uid:()=>uid,govern,refreshHome,summary:info,
+    watch:(topicId,version)=>parent.postMessage({command:'watch',topicId,version},origin)});
+  function refresh(){if(!tasks.refresh())govern.refresh();}
+  window.stage={tasks,govern,chat,subscribe,reader:{firestore,functions:block},session,preferences,leave,block,open,start,pending,actions,
     members:()=>current?.entry.members??current?.entry.member.count??'—'};
 })();

@@ -2,6 +2,7 @@
 
 const {createHash} = require('node:crypto');
 const lifecycle = require('../lifecycle');
+const {createWinningTasks} = require('./task-tree');
 const {validateOption, LIMITS} = require('../../prototype/js/options');
 
 const digest = text => createHash('sha256').update(text).digest('hex');
@@ -130,6 +131,7 @@ function rounds({db, audit, clock, requireAdoption, memberTopics, fields, check,
             optionCount: state.options.length, votes: state.ballots, isrByUid: state.weights}, today(now));
           if (deadline.action) {
             transition(state, deadline.action, now, deadline);
+            createWinningTasks(tx,ref,state);
             state.revision++;
             check(binding.expiresAt > clock(), 'failed-precondition', 'The adoption has ended.');
             tx.set(ref, state);
@@ -222,6 +224,7 @@ function rounds({db, audit, clock, requireAdoption, memberTopics, fields, check,
             if (decision.action === action) {
               if (!data.confirm) return {confirm: action, share: decision.share[action]};
               transition(state, action, now);
+              createWinningTasks(tx,target,state);
             }
           }
         }
