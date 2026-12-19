@@ -7,7 +7,7 @@ const {assets,root}=require('../stage1/server');
 const {makeSandbox,PROJECT}=require('../../functions/sandbox/operations');
 const {approved}=require('./moderator');
 const {readers}=require('./read');
-const origin='http://127.0.0.1:5048';
+const origin='http://127.0.0.1:5058';
 const local=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 function replace(text,from,to) {
   if(!text.includes(from)) throw Error('Review changed prototype boundary '+from);
@@ -19,13 +19,13 @@ function bundle() {
     .replace('Simulate Google sign-in','Enter as test visitor')
     .replace('Offline preview','Connecting to the local sandbox…')
     .replace('Stage 1 · Read-only sample profiles. No accounts or data are changed.',
-      'Sandbox discussions · Temporary test visitor · 30-minute renewable adoption')
+      'Sandbox discussions and voting · Temporary test visitor · 30-minute renewable adoption')
     .replace('<script src="/fixture.js"></script>','')
     .replace('<script src="/picker.js"></script>',
       '<script src="/session.js"></script>');
   files.set('/',home);
   files.set('/session.js',local('session.js'));
-  files.set('/sandbox-mode.js',fs.readFileSync(path.join(root,'sandbox/sandbox-mode.js'),'utf8').replaceAll('5018','5048'));
+  files.set('/sandbox-mode.js',fs.readFileSync(path.join(root,'sandbox/sandbox-mode.js'),'utf8').replaceAll('5018','5058'));
   const picker=files.get('/picker.js');
   files.set('/picker.js',picker.slice(picker.indexOf("'use strict';"))
     .replace('const {auth, call} = stage;', 'const {auth, call} = window.readerSession;')
@@ -39,10 +39,11 @@ function bundle() {
   };
   const common=shared('  function notice()', '  async function call(')+
     shared('  const storage =','  const session =')+shared('  function collection(', '  if (dashboard)');
+  files.set('/governance.js',local('governance.js'));
   files.set('/discussion.js',local('discussion.js'));
-  files.set('/styles.css',files.get('/styles.css')+'\n'+local('discussion.css'));
+  files.set('/styles.css',files.get('/styles.css')+'\n'+local('discussion.css')+'\n'+local('governance.css'));
   const frame=files.get('/dashboard').replace('sandbox-fixture','sandbox-reader')
-    .replace('src="/fixture.js"','src="/discussion.js"></script><script src="/frame.js"');
+    .replace('src="/fixture.js"','src="/discussion.js"></script><script src="/governance.js"></script><script src="/frame.js"');
   files.set('/frame',frame);
   files.delete('/dashboard');
   files.delete('/fixture.js');
@@ -69,17 +70,19 @@ function bundle() {
   main=replace(main,'const rawMessages = currentMessagesRaw;', 'const rawMessages = currentMessagesRaw.filter(m=>m.id.startsWith("seed-"));');
   main=replace(main,'db.collection("discussions").orderBy("created_at", "desc").onSnapshot(async snapshot => {',
     'stage.subscribe(db.collection("discussions").orderBy("created_at", "desc"), async snapshot => {');
+  main=require('./governance-bindings')(main,replace);
   files.set('/main.js',main.replaceAll(' onclick="event.stopPropagation();"',''));
   return files;
 }
-const allowed=new Set(['watch','profiles','adopt','session','release','renew','dashboard','detail','post','react','closeThread','audit','remove']);
+const governance=new Set(['createFollowUp','propose','support','ballot','round']);
+const allowed=new Set([...governance,'watch','profiles','adopt','session','release','renew','dashboard','detail','post','react','closeThread','audit','remove']);
 function server(db, isModerator=approved) {
   // Disposable preview identities, in the same synthetic auth shape as
   // verify_sandbox_journey.js. No client-supplied identity or moderator role.
   const visitors=new Map();
   const signals=require('./signals').signals();
   const maxAge=8*3600*1000;
-  const cookie='isr_stage3';
+  const cookie='isr_stage4';
   function remember(res,id){
     res.setHeader('Set-Cookie',cookie+'='+id+'; HttpOnly; SameSite=Strict; Path=/reader'+(id?'':'; Max-Age=0'));
   }
@@ -111,7 +114,7 @@ function server(db, isModerator=approved) {
       req.setEncoding('utf8');
       for await(const chunk of req) {
         raw+=chunk;
-        if(raw.length>4096) return end(413);
+        if(raw.length>65536) return end(413);
       }
       const data=JSON.parse(raw);
       const now=Date.now();
@@ -120,7 +123,7 @@ function server(db, isModerator=approved) {
       let visitor=visitors.get(key);
       if(data?.command==='enter' && !visitor){
         const id=randomUUID();
-        const uid='stage3-'+randomUUID();
+        const uid='stage4-'+randomUUID();
         visitor={topics:new Map(),ref:randomUUID().replaceAll('-','').slice(0,24),until:now+maxAge,view:randomUUID(),auth:{uid,token:{name:'Local test visitor',aud:PROJECT,
           iss:'https://securetoken.google.com/'+PROJECT,firebase:{sign_in_provider:'google.com'}}}};
         visitors.set(id,visitor);
@@ -151,6 +154,13 @@ function server(db, isModerator=approved) {
         }
         return end(200,JSON.stringify({changed}));
       }
+      if(data.command==='propose' && !data.proposal)return end(403);
+      if(data.command==='createFollowUp' && data.options?.length!==0)return end(403);
+      if(data.command==='support' && data.confirm){
+        const pending=visitor.pending?.get(data.operationId);
+        if(!pending || pending.topic!==data.topicId || pending.revision!==data.revision ||
+          pending.lease!==data.leaseId || pending.until<now) return end(409);
+      }
       const version=signals.version(data.topicId);
       let topic=data.topicId;
       const manager=['audit','remove','closeThread'].includes(data.command);
@@ -174,13 +184,26 @@ function server(db, isModerator=approved) {
                 visitor:/^Local visitor [a-f0-9]{24}$/.test(displayName)?displayName:'Earlier sandbox visitor'}));
         }
       }else result=await call(auth,data);
-      if(data.command==='release')visitor.topics.clear();
+      if(data.command==='support' && result.confirm){
+        visitor.pending ??= new Map();
+        for(const [key,value] of visitor.pending)if(value.until<now)visitor.pending.delete(key);
+        visitor.pending.set(data.operationId,{topic,revision:data.revision,lease:data.leaseId,until:now+120000});
+      }
+      if(data.command==='release'){visitor.topics.clear();visitor.pending?.clear();}
+      if(governance.has(data.command) && data.command!=='round' && !result.confirm)signals.change(topic);
       if(['post','react','closeThread'].includes(data.command) || result.removed)signals.change(topic);
-      if(data.command==='dashboard') Object.assign(result,{moderator,visitor:visitor.ref});
+      if(data.command==='dashboard'){
+        // Apply the existing deadline rule only to expired sandbox follow-ups.
+        const due=result.entries.filter(e=>e.origin==='sandbox' && e.id.startsWith('follow-') &&
+          ['chat','voting'].includes(e.phase) && e.expired);
+        for(const e of due) await call(auth,{command:'round',topicId:e.id,leaseId:data.leaseId});
+        if(due.length) result=await call(auth,data);
+        Object.assign(result,{moderator,visitor:visitor.ref});
+      }
       if(['dashboard','detail','audit'].includes(data.command)) {
         const {adoption}=await call(auth,{command:'session'});
         if(!adoption || adoption.leaseId!==data.leaseId) return end(401);
-        if(data.command==='detail' && data.kind==='latest' && !data.after){
+        if(data.command==='detail' && ['latest','posts'].includes(data.kind) && !data.after){
           visitor.topics.set(topic,{leaseId:adoption.leaseId,expiresAt:adoption.expiresAt});
           result.version=version;
         }
@@ -197,6 +220,6 @@ if(require.main===module) {
   if(process.env.GCLOUD_PROJECT!==PROJECT || process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8089') throw Error('Only the isolated sandbox emulator is allowed.');
   const app=require('firebase-admin/app').initializeApp({projectId:PROJECT},PROJECT);
   const db=require('firebase-admin/firestore').getFirestore(app);
-  server(db).listen(5048,'127.0.0.1',()=>console.log(origin));
+  server(db).listen(5058,'127.0.0.1',()=>console.log(origin));
 }
 module.exports={server,bundle};
