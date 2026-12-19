@@ -4,7 +4,8 @@ const {createHash} = require('node:crypto');
 const {isDate} = require('../lifecycle');
 
 const hash = s => createHash('sha256').update(s).digest('hex');
-const commands = ['todo', 'addTask', 'assignTask', 'progressTask', 'completeTask', 'reopenTask'];
+const {steps,publicTask,editTree}=require('./task-tree');
+const commands = ['todo', 'addTask', 'assignTask', 'progressTask', 'completeTask', 'reopenTask','editTask'];
 
 // Called after the lease, revision, action and assignee checks.
 function taskChanges(task, data, timestamp) {
@@ -34,17 +35,17 @@ function todo({db, authorize, audit, clock, fields, check, matches, ID, UUID, PR
     const members = profiles.filter(doc => doc.get('sandboxEligible') === true && state.weights[doc.id] > 0)
       .map(doc => ({id: doc.id, name: doc.get('displayName')}))
       .sort((a, b) => a.name.localeCompare(b.name));
-    const tasks = docs.docs.map(doc => {
-      const {step, in_charge_uid, deadline, status, progress, results, revision, completedAt, updatedAt} = doc.data();
-      return {id: doc.id, step, in_charge_uid, deadline, status, progress, results, revision, completedAt, updatedAt};
-    });
-    return {members, tasks};
+    const names=new Map(members.map(m=>[m.id,m.name]));
+    const tasks=docs.docs.map(doc=>publicTask(doc,names));
+    if(steps(state).length)tasks.sort((a,b)=>a.position-b.position);
+    return {members,tasks,manual:!steps(state).length};
   }
 
   async function handle(actor, data) {
     const {command, topicId, leaseId, operationId, taskId, assignee} = data;
     const adding = command === 'addTask';
     const reading = command === 'todo';
+    const editing = command==='editTask';
     const assigning = command === 'assignTask';
     valid(matches(topicId, ID) && matches(leaseId, UUID) && commands.includes(command));
     const keys = ['command', 'topicId', 'leaseId'];
@@ -55,6 +56,7 @@ function todo({db, authorize, audit, clock, fields, check, matches, ID, UUID, PR
         keys.push('taskId', 'revision');
         valid(matches(taskId, /^[a-f0-9]{64}$/) && Number.isSafeInteger(data.revision) && data.revision >= 0);
       }
+      if (editing) keys.push("change");
       if (adding || assigning) {
         keys.push('assignee');
         valid(matches(assignee, PROFILE));
@@ -79,7 +81,11 @@ function todo({db, authorize, audit, clock, fields, check, matches, ID, UUID, PR
       const winner = state.result?.winner;
       check(state.phase === 'approved' && Number.isInteger(winner) && winner >= 0 && winner < state.options.length,
         'failed-precondition', 'Tasks require an approved sandbox result.');
-      if (reading) return board(tx, state, ref);
+      if (reading) {
+        const result=await board(tx,state,ref);
+        check(binding.expiresAt>clock(),'failed-precondition','The adoption has ended.');
+        return result;
+      }
 
       const id = hash(actor.uid + '\0' + operationId);
       const digest = hash(JSON.stringify(Object.keys(data).sort().map(k => [k, data[k]])));
@@ -91,10 +97,11 @@ function todo({db, authorize, audit, clock, fields, check, matches, ID, UUID, PR
           'already-exists', 'Operation already used.');
         return {taskId: target.id};
       }
-      if (adding || assigning) {
-        valid(state.members.includes(assignee) && state.weights[assignee] > 0
-          && (await tx.get(db.collection('users').doc(assignee))).get('sandboxEligible') === true);
+      async function eligible(id){
+        valid(matches(id,PROFILE) && state.members.includes(id) && state.weights[id]>0 &&
+          (await tx.get(db.collection('users').doc(id))).get('sandboxEligible')===true);
       }
+      if(adding || assigning)await eligible(assignee);
 
       const uid = binding.profileId;
       const timestamp = new Date(clock()).toISOString();
@@ -102,6 +109,7 @@ function todo({db, authorize, audit, clock, fields, check, matches, ID, UUID, PR
         accountUid: actor.uid, displayName: actor.name, profileId: uid, targetPath: target.path,
         taskId: target.id, winner};
       if (adding) {
+        check(!steps(state).length,'failed-precondition','The winning steps already define this board.');
         const task = {step: data.step.trim(), deadline: data.deadline, in_charge_uid: assignee,
           revision: 0, progress: 0, results: '', status: 'pending', createdAt: timestamp,
           updatedAt: timestamp, completedAt: null};
@@ -110,14 +118,20 @@ function todo({db, authorize, audit, clock, fields, check, matches, ID, UUID, PR
       } else {
         const task = (await tx.get(target)).data();
         check(task, 'not-found', 'Unknown task.');
-        deny(task.in_charge_uid === uid);
         check(task.revision === data.revision, 'aborted', 'This task changed. Refresh before continuing.');
-        const reopening = command === 'reopenTask';
-        check((task.status === 'done') === reopening, 'failed-precondition', 'Refresh to check task status.');
-        if (assigning) valid(assignee !== uid);
-        const changes = taskChanges(task, data, timestamp);
-        tx.update(target, changes);
-        event.changes = changes;
+        if(editing){
+          await editTree({tx,audit,task,event,data,check,fields,eligible,actor});
+          tx.set(target,task);
+        }else{
+          deny(task.in_charge_uid === uid);
+          const reopening = command === 'reopenTask';
+          check(task.status!=='canceled' && (task.status === 'done') === reopening,
+            'failed-precondition', 'Refresh to check task status.');
+          if (assigning) valid(assignee !== uid);
+          const changes = taskChanges(task, data, timestamp);
+          tx.update(target, changes);
+          event.changes = changes;
+        }
       }
       check(binding.expiresAt > clock(), 'failed-precondition', 'The adoption has ended.');
       tx.create(receipt, event);

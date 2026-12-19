@@ -6,6 +6,7 @@ const {HttpsError} = require('firebase-functions/v2/https');
 const {filters, profileIndex} = require('./profile-filter');
 const {todo, commands: taskCommands} = require('./todo');
 const {rounds} = require('./rounds');
+const {redactTask} = require('./task-tree');
 const {participation, activeChat} = require('./participation');
 const lifecycle = require('../lifecycle');
 const {phaseOf} = lifecycle;
@@ -322,6 +323,9 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
     check(matches(data.id, /^[a-f0-9]{64}$/), 'invalid-argument', 'Invalid operation ID.');
     return db.runTransaction(async tx => {
       const record = (await tx.get(audit.doc(data.id))).data();
+      if (['task.comment','task.reaction'].includes(record?.kind)) {
+        return redactTask(tx,actor,data.id,record,{db,audit,clock,check});
+      }
       if (record?.kind?.startsWith('thread.')) return threads.remove(tx, actor, data.id, record);
       check(record?.kind === 'message.create' && matches(record.topicId, ID),
         'not-found', 'No visitor message for that operation.');
@@ -358,15 +362,32 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
     });
   }
 
-  // Only the separate read-only UI preview supplies this adapter.
+  // The local emulator can time out when two read/write transactions
+  // upgrade locks on the same round. Serialize just that round in this
+  // process. Every request still runs its own authorization, revision
+  // and receipt checks inside Firestore, including queued duplicates.
+  const pendingRounds = new Map();
+  async function inRound(topic, run) {
+    check(matches(topic, ID), 'invalid-argument', 'Invalid topic.');
+    const previous = pendingRounds.get(topic) || Promise.resolve();
+    const active = previous.then(run, run);
+    pendingRounds.set(topic, active);
+    try {
+      return await active;
+    } finally {
+      if (pendingRounds.get(topic) === active) pendingRounds.delete(topic);
+    }
+  }
+
+  // Only the separate UI preview supplies this adapter.
   const read = previewReaders?.({db, clock, fields, check, matches, ID, UUID, requireAdoption, memberTopics, threads});
   return async (auth, data) => {
     const actor = actorFrom(auth);
     const command = data?.command;
     if (read && (command === 'dashboard' || command === 'detail')) return read(actor, data);
-    if (taskCommands.includes(command)) return tasks(actor, data);
+    if (taskCommands.includes(command)) return inRound(data.topicId, () => tasks(actor, data));
     if (['createFollowUp', 'round', 'propose', 'support', 'ballot'].includes(command)) {
-      return decisions.handle(actor, data);
+      return inRound(data.topicId, () => decisions.handle(actor, data));
     }
     if (['thread', 'post', 'react', 'closeThread'].includes(command)) return threads.handle(actor, data);
     if (command === 'audit' || command === 'remove') return moderate(actor, data);

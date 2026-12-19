@@ -2,7 +2,7 @@
 (async()=>{
   document.documentElement.hidden=false;
   const $=id=>document.getElementById(id);
-  const origin='http://127.0.0.1:5058';
+  const origin='http://127.0.0.1:5068';
   const status=msg=>{$('sandbox-status').textContent=msg;};
   const load=src=>new Promise((resolve,reject)=>{
     const script=document.createElement('script');
@@ -15,7 +15,7 @@
     if(location.origin!==origin || location.search || window.firebase || document.body.dataset.mode!=='sandbox-reader'
       || document.body.dataset.project!=='demo-isr-sandbox') throw Error();
     let observe;
-    const changes=new BroadcastChannel('sandbox-stage4');
+    const changes=new BroadcastChannel('sandbox-stage5');
     const auth={
       currentUser:null,
       async onAuthStateChanged(fn){
@@ -118,7 +118,11 @@
         }
         return;
       }
+      const task=['topicId','operationId','taskId','revision'];
       const permitted={
+        todo:['topicId'],addTask:['topicId','operationId','assignee','deadline','step'],
+        assignTask:[...task,'assignee'],progressTask:[...task,'progress','results'],
+        completeTask:[...task,'results'],reopenTask:task,editTask:[...task,'change'],
         createFollowUp:['topicId','operationId','title','description','location','options'],
         propose:['topicId','operationId','revision','proposal'],round:['topicId'],
         support:['topicId','operationId','revision','confirm'],ballot:['topicId','operationId','revision','choice'],
