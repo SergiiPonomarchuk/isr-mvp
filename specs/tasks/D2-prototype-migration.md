@@ -1,6 +1,6 @@
 # Proposed migration to one ISR interface
 
-**Status — Stage 3 approved after the Stage 2 review. Later stages await approval.**
+**Status — Stage 4 approved after the Stage 3 review. Later stages await approval.**
 
 Read the [integration audit](D2-prototype-integration-audit.md) for the evidence and source locations. The goal is one application experience implemented from the original UI, with separate deployments and databases. Only the sandbox is in scope. This plan preserves the original prototype as the reference for layout, interactions and established calculations. It does not create an empty normal environment or migrate any data between projects.
 
@@ -369,3 +369,73 @@ Python ran 439 with four skipped and no failures. Earlier concurrent
 and reused-copy runs hit a worker timeout and an experiment file
 limit respectively. No test or quota thresholds changed.
 Stage 4 remains outside this approval.
+
+## Stage 4 plan
+
+The author approved Stage 4 on top of PR159. Reuse the existing protected
+follow-up, ballot and start/finish support commands, the original proposal
+form and the shared 30% rules. Store structured proposals only with sandbox
+rounds. Verify each assignee against the fixed public and resolve synthetic
+names on the server. Preserve old label-only choices. Keep imported decisions
+and manual discussion closure separate. Do not enable other management
+actions, automatic task creation or public sign-in. Test on a disposable
+sandbox, then serve a separate local preview on 5058.
+
+## Local proposal and voting preview
+
+Run `node scripts/stage2/server.js` with `GCLOUD_PROJECT=demo-isr-sandbox`
+and `FIRESTORE_EMULATOR_HOST=127.0.0.1:8089`. The current checkout serves
+http://127.0.0.1:5058/ and requires the isolated persistent emulator.
+The earlier ports refer to earlier builds. Use a temporary test visitor.
+Stage 4 has its own session. Release any prior adoption before switching
+previews to use the same profile. There is no Google login here.
+
+- In Chat choose **Start new topic** and select an existing public, or
+  **Create follow-up** from an imported discussion. Pick Bilim or Andim.
+  The new issue keeps the source public's fixed membership and ISR weights.
+  The source and its history remain unchanged. Only a moderator can close
+  the imported chat. Follow-ups use the existing sandbox deadline rules.
+- Use **Propose option** on the follow-up. Enter a name, cost, funding
+  source, resources as needed and at least one step with a leader. The
+  server resolves names, checks the fixed public, validates the shared
+  option fields and stores proposal details by index alongside stable
+  labels. Each round allows 20 options, each option up to 20 resources
+  and 20 steps, and each step up to 500 characters. Existing choices
+  without structured details remain valid.
+- Management support is separate from turnout. At least one option is
+  necessary to start. Finishing requires at least 30% ISR turnout and a
+  unique leader. Both actions require 30% management support. Below that
+  threshold support can be withdrawn. Crossing it opens a confirmation.
+  Cancelling leaves that change uncommitted. The preview binds the
+  confirmation to the same visitor, lease, operation, topic and revision
+  for two minutes. Any intervening change requires a fresh decision.
+- In Voting choose an option and confirm. The existing sandbox rounds
+  use manual finish. A replacement visitor cannot change another
+  visitor's recorded choice. The original imported vote and the sandbox
+  round can share an ID. Only the separate sandbox round accepts ballots.
+  The winning option appears in To Do and Issue history. No automatic
+  task creation, reassignment or task edits are enabled in this stage.
+- Keep the Stage 3 refresh and moderation rules. Refresh after switching
+  previews or changing data in another process. The local preview records
+  the adopted profile and a temporary visitor reference.
+  No new management actions, provider calls, normal-mode connections,
+  rule changes or deployments are part of this work.
+
+### Stage 4 status log
+
+2026-12-19 — Implemented on top of PR159. The Stage 4 browser test uses
+a separate seeded ballot and a three-member synthetic public weighted
+3, 3 and 4. Only the disposable emulator on 18089 accepts test writes.
+After making a fresh sample, run the Stage 3 checks in order, followed
+by `node scripts/stage2/governance-checks.js` and
+`node scripts/stage2/governance.test.js` with the preview port free.
+The latter checks an archival issue's update time as well as the
+follow-up source, cancellation of both confirmations, the original
+proposal form, resource display, assigned step and frozen winner.
+The fresh 688-document rehearsal passed. The mobile release check
+caught a stale picker while switching profiles. Keep that picker hidden
+until the fresh session arrives. The rerun verified the expected 40
+active rounds for 8418 after releasing 1016. The clean repository run
+passed with 481 Node passes and 7 skips, and 439 Python tests including
+4 skips. The persistent preview check ended without adoption.
+Stage 5 requires separate approval.

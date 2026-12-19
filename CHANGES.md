@@ -1,3 +1,11 @@
+## Connect sandbox proposals and votes in the original interface
+
+Create follow-ups in an existing public, propose options with resources
+and assigned steps, cast ballots and confirm a transition at 30% ISR
+support. Keep turnout separate from support. Show the frozen winner in
+To Do. Preserve imported history and the existing manual rounds.
+See [the Stage 4 guide](specs/tasks/D2-prototype-migration.md#local-proposal-and-voting-preview).
+
 ## Restore sandbox discussion participation in the original UI
 
 Enable messages, replies, reactions, scoped moderator review and manual

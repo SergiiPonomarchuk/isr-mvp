@@ -2,7 +2,7 @@
 (async()=>{
   document.documentElement.hidden=false;
   const $=id=>document.getElementById(id);
-  const origin='http://127.0.0.1:5048';
+  const origin='http://127.0.0.1:5058';
   const status=msg=>{$('sandbox-status').textContent=msg;};
   const load=src=>new Promise((resolve,reject)=>{
     const script=document.createElement('script');
@@ -15,7 +15,7 @@
     if(location.origin!==origin || location.search || window.firebase || document.body.dataset.mode!=='sandbox-reader'
       || document.body.dataset.project!=='demo-isr-sandbox') throw Error();
     let observe;
-    const changes=new BroadcastChannel('sandbox-stage3');
+    const changes=new BroadcastChannel('sandbox-stage4');
     const auth={
       currentUser:null,
       async onAuthStateChanged(fn){
@@ -53,17 +53,17 @@
         // The next focus, action or manual refresh re-establishes a dropped watch.
       }
     }
-    function clear(){
+    function clear(showPicker=true){
       unwatch();
       epoch++;
       frame?.remove();
       frame=adoption=null;
       clearTimeout(expiry);
       clearInterval(renewal);
-      document.querySelector('main').hidden=false;
+      document.querySelector('main').hidden=!showPicker;
     }
     function reset(){
-      clear();
+      clear(false);
       location.replace('/');
     }
 
@@ -108,7 +108,8 @@
       if(command==='reload') return reset();
       if(command==='release'||command==='logout'){
         const leaseId=adoption.leaseId;
-        clear();
+        // Do not expose the previous picker while the session is being released.
+        clear(false);
         try {await request({command:'release',leaseId});}
         catch {status('Could not release. The adoption expires automatically.');}
         finally {
@@ -118,6 +119,9 @@
         return;
       }
       const permitted={
+        createFollowUp:['topicId','operationId','title','description','location','options'],
+        propose:['topicId','operationId','revision','proposal'],round:['topicId'],
+        support:['topicId','operationId','revision','confirm'],ballot:['topicId','operationId','revision','choice'],
         dashboard:[],detail:['topicId','kind','after'],post:['topicId','operationId','text','parentID'],
         react:['topicId','operationId','messageId','type','add'],audit:['filter','value','after'],
         remove:['id'],closeThread:['operationId','topicId']

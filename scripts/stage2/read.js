@@ -39,7 +39,7 @@ const member = row=>pick(row,'user_id displayName microcommunity_id relevance_sc
 const getAll = (tx,refs,mask)=>refs.length ? tx.getAll(...refs,...(mask ? [{fieldMask:mask.split(' ')}] : [])) : [];
 const PAGE = 25;
 
-async function dashboard(ctx, tx, uid) {
+async function dashboard(ctx, tx, uid, actor) {
   const {db,clock,memberTopics} = ctx;
   const idList = [...await memberTopics(tx,uid)];
   const docs = (name,mask)=>getAll(tx,idList.map(id=>db.collection(name).doc(id)),mask);
@@ -74,13 +74,27 @@ async function dashboard(ctx, tx, uid) {
     const raw=doc.data(), m=byTopic.get(raw.sourceId);
     if (!m || !Object.hasOwn(raw.weights,uid) || !idList.includes(raw.sourceId)) continue;
     const {followUp,...summary}=view(raw,uid);
+    const mayChange=async key=>{
+      const ref=raw[key]?.[uid];
+      if(!ref)return true;
+      const receipt=await tx.get(db.collection('sandboxActivity').doc(ref));
+      return receipt.get('accountUid')===actor.uid && receipt.get('topicId')===doc.id && receipt.get('profileId')===uid;
+    };
+    const canVote=await mayChange('ballotOwners');
+    const canSupport=await mayChange('supportOwners');
     const eligible=raw.phase==='voting' && !isExpired(raw.ends,todayIn(undefined,new Date(clock())));
     const originalItem=entries.find(e=>e.origin==='imported' && e.id===raw.sourceId);
     const tasks=raw.phase==='approved' ? (await tx.get(doc.ref.collection('tasks').orderBy('createdAt')))
       .docs.map(d=>({...task(d.data()),id:d.id})) : [];
     entries.push({...summary,origin:'sandbox',id:doc.id,sourceId:raw.sourceId,member:m,eligible,
       creator_uid:followUp?.author??originalItem?.creator_uid,description:followUp?.description??originalItem?.description,
-      created_at:raw.createdAt,options:raw.options.map((label,i)=>({label,score:summary.scores[i]})),tasks});
+      location:followUp?.location,expired:isExpired(raw.ends,todayIn(undefined,new Date(clock()))),canVote,canSupport,created_at:raw.createdAt,
+      options:raw.options.map((label,i)=>{
+        const opt=raw.proposals?.[i];
+        return {label,score:summary.scores[i],...pick(opt,'author_uid author_name budget funding_source'),
+          resources_needed:(opt?.resources_needed||[]).filter(r=>typeof r==='string'),
+          description:list(opt?.description,'step in_charge_uid in_charge_name')};
+      }),tasks});
   }
   const latest = new Map();
   const topicIds=[...new Set(entries.map(e=>e.id))];
@@ -147,7 +161,8 @@ async function detail(ctx,tx,actor,binding,data) {
   const page=await tx.get(query.limit(PAGE+1));
   const docs=page.docs.slice(0,PAGE);
   const next=page.size>PAGE ? docs.at(-1).id : null;
-  if (kind==='public') return {rows:docs.map(d=>member(d.data())),next};
+  if (kind==='public') return {rows:docs.map(d=>({...member(d.data()),
+    assignable:!!round?.followUp && Object.hasOwn(round.weights,String(d.get('user_id')))})),next};
   const overlay=kind==='seed' ? await threads.seedReactions(tx,actor,binding,id,docs)
     : await threads.summarize(tx,actor,binding,docs);
   const [disc,issue,closure]=await tx.getAll(db.collection('discussions').doc(source),
@@ -181,7 +196,7 @@ function readers(ctx) {
     'invalid-argument','Invalid read.');
     return db.runTransaction(async tx=>{
       const {binding}=await requireAdoption(tx,actor,data);
-      const result=home ? await dashboard(ctx,tx,binding.profileId) : await detail(ctx,tx,actor,binding,data);
+      const result=home ? await dashboard(ctx,tx,binding.profileId,actor) : await detail(ctx,tx,actor,binding,data);
       check(binding.expiresAt>clock(),'failed-precondition','Lease expired.');
       return result;
     },{readOnly:true});

@@ -1,0 +1,15 @@
+#decision-panel {
+  border:1px solid var(--border); border-radius:12px; padding:14px 16px;
+  margin:12px 0; font-size:.91rem; overflow-wrap:anywhere;
+}
+#decision-panel p {margin:5px 0; color:var(--text-muted)}
+#decision-panel button {margin:6px 0; padding:8px 12px}
+#decision-panel button:disabled {opacity:.55;cursor:default}
+#decision-note {color:#984614;white-space:pre-line}
+.decision-dialog label {display:block;margin:14px 0;font-weight:600}
+.decision-dialog form :is(input,textarea,select) {
+  box-sizing:border-box; display:block; width:100%; max-width:100%;
+  margin:5px 0; font:inherit; font-weight:400; padding:10px;
+  color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:8px;
+}
+.decision-dialog textarea {min-height:100px;resize:vertical}

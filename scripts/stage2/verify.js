@@ -5,12 +5,12 @@ const {getFirestore}=require('firebase-admin/firestore');
 const {initializeApp}=require('firebase-admin/app');
 const {PROJECT}=require('../../functions/sandbox/operations');
 const {server}=require('./server');
-const origin='http://127.0.0.1:5048';
+const origin='http://127.0.0.1:5058';
 assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18089');
 assert.equal(process.env.GCLOUD_PROJECT,PROJECT);
 const db=getFirestore(initializeApp({projectId:PROJECT}));
 async function test(){
-  const site=server(db).listen(5048,'127.0.0.1');
+  const site=server(db).listen(5058,'127.0.0.1');
   const browser=await chromium.launch({executablePath:process.env.STAGE_CHROME});
   try{
     const send=(headers,data)=>fetch(origin+'/reader',{method:'POST',headers:{'content-type':'application/json',...headers},body:JSON.stringify(data)});
@@ -40,7 +40,7 @@ async function test(){
       await p.click('#adopt');
       const f=p.frameLocator('#reader');
       await f.locator('#menu-button').waitFor();
-      await p.waitForTimeout(800);
+      await f.locator('.summary-link').filter({hasText:'Active votes: 4 · Pending: 4'}).waitFor();
       assert.deepEqual(await f.locator('.summary-link').allTextContents(),
         ['Discussions: 6','Active votes: 4 · Pending: 4','To Do: 1']);
       assert(!/undefined|NaN/.test(await f.locator('body').innerText()));
@@ -91,7 +91,7 @@ async function test(){
       await p.selectOption('#profiles','8418');
       await p.click('#adopt');
       await f.locator('#menu-button').waitFor();
-      await p.waitForTimeout(650);
+      await f.locator('.summary-link').filter({hasText:'Active votes: 40 · Pending: 40'}).waitFor();
       assert.match((await f.locator('.summary-link').allTextContents())[1],/Active votes: 40/);
       if(process.env.STAGE_SHOTS)await p.screenshot({path:process.env.STAGE_SHOTS+'/mobile.png'});
       await f.locator('#menu-button').click();
