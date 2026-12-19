@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-  const origin='http://127.0.0.1:5068';
+  const origin='http://127.0.0.1:5078';
   if(parent===window || location.origin!==origin || location.search ||
     document.body.dataset.mode!=='sandbox-reader' || document.body.dataset.project!=='demo-isr-sandbox') return;
   const body=document.body;
@@ -255,6 +255,7 @@
     byId('logout-link').textContent='Sign out';
     byId('menu-button').title='Sandbox · Release profile or sign out';
     const modal=byId('section-modal-body');
+    const editor=window.sandboxEdit({modal,home,element,button,send,origin,govern});
     const writes=['.topic-send-btn','.deadline-vote-btn','.voting-vote-btn','.task-status-checkbox',
       '.subtask-status-checkbox','#values-save-btn','#values-edit-btn','#values-explain-btn',
       '#values-ai-send-btn','#section-modal-body input[type=file]','#section-modal-body textarea',
@@ -273,6 +274,7 @@
       if(e.target.closest(writes.join(','))){e.preventDefault();e.stopImmediatePropagation();notice();}
     },true);
     new MutationObserver(()=>{
+      editor();
       chat.dismiss();
       tasks.dismiss();
       modal.querySelectorAll(writes.join(',')).forEach(el=>{if(!el.disabled && !el.closest('[data-chat-compose],[data-decision]')) el.disabled=true;});
@@ -298,6 +300,10 @@
     }).observe(modal,{subtree:true,childList:true,attributes:true,attributeFilter:['data-active-topic-id','data-topic-detail-open']});
     new MutationObserver(()=>{chat.dismiss();tasks.dismiss();}).observe(byId('section-modal-overlay'),{attributes:true,attributeFilter:['class']});
     document.documentElement.hidden=false;
+    if(['#profile','#values'].includes(location.hash)){
+      const ready=()=>{if(byId('section-profile').querySelector('button'))openSectionModal(location.hash.slice(1));else setTimeout(ready,100);};
+      ready();
+    }
   }
   async function refreshHome(){
     const run=++refreshing;

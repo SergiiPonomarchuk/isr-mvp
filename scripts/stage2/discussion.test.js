@@ -11,7 +11,7 @@ const {server}=require('./server');
 assert.equal(process.env.GCLOUD_PROJECT,PROJECT);
 assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18089');
 const db=getFirestore(initializeApp({projectId:PROJECT}));
-const origin='http://127.0.0.1:5068';
+const origin='http://127.0.0.1:5078';
 const topic='188';
 const history=db.collection('discussions').doc(topic);
 const thread=db.collection('sandboxThreads').doc(topic);
@@ -66,7 +66,7 @@ async function run(){
   const before=await original();
   assert.equal(before.length,27);
   const grants=new Set();
-  const site=server(measured,id=>grants.has(id)).listen(5068,'127.0.0.1');
+  const site=server(measured,id=>grants.has(id)).listen(5078,'127.0.0.1');
   const browser=await chromium.launch({executablePath:process.env.STAGE_CHROME});
   const label='Sample '+randomUUID().slice(0,8);
   try{
@@ -161,7 +161,7 @@ async function run(){
     site.close();
     for(const id of ['1016','8418']){
       const l=await db.collection('sandboxProfileLeases').doc(id).get();
-      if(l.exists && l.get('uid').startsWith('stage5-')){
+      if(l.exists && l.get('uid').startsWith('stage6a-')){
         await db.collection('sandboxAdoptions').doc(l.get('uid')).delete();
         await l.ref.delete();
       }

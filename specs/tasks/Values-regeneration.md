@@ -275,3 +275,17 @@ the arms, elapsed times, usage, raw and restored validity and scores.
 Report limitations of blinding, since response styles may differ. This is
 simulated review only. Do not promote results or modify bulk data.
 Full suites passed (481 Node passes, seven skipped, 439 Python tests run with four skipped). Installed after backup and offline verification on December 18. Queued once at zero verified balance. No pilot requests at installation. Blinded simulated review scheduled separately.
+
+### Offline review of the 61 holds on December 19
+
+Read the first 61 held bulk31_profiles rows in insertion order from a
+read-only snapshot. Replay saved evidence with bulk.recover, then try
+PR153 repair on copies of failed quotes. Of 83 invalid domains, 78
+failed quotations. UID 340 domain 2 had an invalid review ID, 527
+domain 2 an invalid or repeated item, and 385 domain 2, 433 domain 8
+and 539 domain 2 had invalid coverage. Four uncertain operations and
+two exhausted 503 retries overlap with these profile holds. Seven
+domains recovered mechanically. Only 396, 438 and 458 assembled in
+memory. Keep them held pending semantic verification. Preserve all
+other holds and unknown outcomes. No retries, promotions or ledger
+changes. Keep the existing Free-only worker independent.

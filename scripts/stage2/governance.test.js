@@ -10,12 +10,12 @@ const {server}=require('./server');
 assert.equal(process.env.GCLOUD_PROJECT,PROJECT);
 assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18089');
 const db=getFirestore(initializeApp({projectId:PROJECT}));
-const origin='http://127.0.0.1:5068';
+const origin='http://127.0.0.1:5078';
 async function run(){
   const source=db.collection('discussions').doc('stage4-public');
   const before=await source.get();
   assert(before.exists,'Run governance-checks.js first');
-  const site=server(db).listen(5068,'127.0.0.1');
+  const site=server(db).listen(5078,'127.0.0.1');
   const browser=await chromium.launch({executablePath:process.env.STAGE_CHROME});
   const page=await browser.newPage({viewport:{width:1366,height:890}});
   const errors=[];
@@ -111,7 +111,7 @@ async function run(){
     await browser.close();
     site.close();
     const l=await db.collection('sandboxProfileLeases').doc('1016').get();
-    if(l.exists && l.get('uid').startsWith('stage5-')){
+    if(l.exists && l.get('uid').startsWith('stage6a-')){
       await db.collection('sandboxAdoptions').doc(l.get('uid')).delete();
       await l.ref.delete();
     }

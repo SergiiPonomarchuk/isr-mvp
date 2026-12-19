@@ -1,6 +1,6 @@
 # Proposed migration to one ISR interface
 
-**Status — Stage 5 approved after the Stage 4 review. Later stages await approval.**
+**Status — Stage 6A approved after Stage 5. Later stages await approval.**
 
 Read the [integration audit](D2-prototype-integration-audit.md) for the evidence and source locations. The goal is one application experience implemented from the original UI, with separate deployments and databases. Only the sandbox is in scope. This plan preserves the original prototype as the reference for layout, interactions and established calculations. It does not create an empty normal environment or migrate any data between projects.
 
@@ -545,3 +545,42 @@ All eight checks passed in order on a new 688-document disposable copy.
 The repository suites passed with 484 Node passes and 7 skips, and
 439 Python tests including 4 skips. The persistent 5068 picker check
 confirmed both example profiles available and ended without adoption.
+
+## Stage 6A plan
+
+Use the original Profile cards and Values editor in the isolated preview.
+Save only allowlisted self fields under a separate versioned profile
+overlay. Keep source identity, actual connections, coordinates, public
+membership, attribution, imported narratives and scores intact. Permit
+section reset. Reject stale revisions and source drift. Display score
+coverage in canonical order and mark the imported vector as historical
+after narrative edits. Test on 18089 before serving 5078.
+
+### Stage 6A review
+
+Open http://127.0.0.1:5078/ with the Stage 5 server command.
+Use Profile → Change for demographics, fictional anchor labels, relationship
+descriptions, work and skills, or features. These are profile annotations.
+The original identity, picker, public membership, maps, scoring and
+actual relationship graph do not change. Use Values → Edit to revise
+the narrative. Restore imported data one section at a time. Edits persist
+for the adopted profile across visitors. A source timestamp and revision
+guard against stale writes. Each edit retains its previous section and
+private visitor attribution. A changed source holds edits for review.
+
+The vector display refers to the import. The ten domain lengths in order
+are 18, 17, 8, 18, 6, 6, 21, 18, 6 and 27. Missing domains retain null
+slots. A shape check cannot authenticate the order within a legacy array
+without item IDs. Unknown versions remain unspecified. The editor never
+creates scores or submits provider requests.
+
+### Stage 6A status log
+
+2026-12-19 — PR161 merged at abebc5c. Test with profile-checks.js
+and profile.test.js under scripts/stage2 against the disposable 18089
+sample. Use port 5078 only for this build.
+The access checks and desktop/mobile regression passed. Profile edits,
+Values cancellation, save, reset, stale versions, duplicate operation IDs,
+unauthorized fields and unchanged imported records passed on 18089.
+Node passed 484 with seven skips. Python ran 439 with four skips and
+no failures. The persistent preview was checked without adopting.
