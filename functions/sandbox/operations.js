@@ -12,7 +12,7 @@ const lifecycle = require('../lifecycle');
 const {phaseOf} = lifecycle;
 const {messageData, messagePreview} = require('../../prototype/js/discussion-message');
 
-const PROJECT = 'demo-isr-sandbox';
+const {PROJECT}=require('./join-cutoff');
 const ORIGIN = 'http://127.0.0.1:5018';
 const LEASE_MS = 30 * 60 * 1000;
 const ID = /^[a-zA-Z0-9_-]{1,128}$/;
@@ -384,7 +384,22 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
   return async (auth, data) => {
     const actor = actorFrom(auth);
     const command = data?.command;
-    if (read && ['checkIndependent','createIndependent','findIndependent','joinIndependent'].includes(command)){
+    if (read && command==='joinMr1') {
+      fields(data,['command','leaseId','topicId']);
+      check(matches(data.topicId,ID) && matches(data.leaseId,UUID),'invalid-argument','Invalid Join request.');
+      return inRound(data.topicId,async()=>{
+        try {
+          return await require('../join-issue').joinIssue(db,{issueId:data.topicId},new Date(clock()),{
+            actor,clock,authorize:async tx=>(await requireAdoption(tx,actor,data)).binding
+          });
+        } catch(error) {
+          if(error.status===403)throw new HttpsError('permission-denied',error.message);
+          if(error.status)throw new HttpsError('failed-precondition',error.message);
+          throw error;
+        }
+      });
+    }
+    if (read && ['checkIndependent' ,'createIndependent','findIndependent','joinIndependent'].includes(command)){
       return command==='joinIndependent' ? inRound(data.topicId,()=>read(actor,data)) : read(actor,data);
     }
     if (read && (command === 'dashboard' || command === 'detail' || command === 'saveProfile')) return read(actor, data);

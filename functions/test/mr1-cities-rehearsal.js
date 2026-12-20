@@ -8,13 +8,15 @@ const Engine=require('../mr1-engine');
 const Review=require('../context-review');
 const Multi=require('../multi-reference');
 const {joinIssue}=require('../join-issue');
+const {makeSandbox,PROJECT}=require('../sandbox/operations');
 const {getFirestore,GeoPoint}=require('firebase-admin/firestore');
 const {initializeApp}=require('firebase-admin/app');
-const projectId='demo-isr-mr1-cities';
+const projectId=PROJECT;
 assert.equal(process.env.GCLOUD_PROJECT,projectId);
-assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18092');
+assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18093');
 const db=getFirestore(initializeApp({projectId}));
 const basis=i=>Array.from({length:AI.EMBED_DIMS},(_,j)=>+(i===j));
+const sandbox=makeSandbox(db,Date.now,()=>()=>{});
 const stamp='2026-12-20T12:00:00.000Z';
 const testCases=[
   {city:'Bilim',title:'Repair the footbridge deck',description:'Wear on the neighborhood footbridge deck affects nearby walkers.',
@@ -37,11 +39,12 @@ async function seed(example,base){
     const near=index<2;
     const links=index===0?[{type:'parent',relative:id(3),tie:.3},{type:'cousin',relative:id(4)}]:
       index===2?[{type:'parent',relative:id(6)}]:[];
-    const skilled=index===4;
+    const skilled=index>=4 && index<=6;
+    const profileVector=index===0?example.vector:basis(2);
     batch.create(ref('users',uid),{uid:Number(uid),displayName:'Synthetic profile '+uid,
-      birthDate:'1970-01-01',skills:skilled?[{id:'work',type:'work experience',time:4}]:[],
+      birthDate:'1970-01-01',sandboxEligible:true,skills:skilled?[{id:'work',type:'work experience',time:4}]:[],
       geography:near?[{type:'home',geo:example.point}]:[],socialRelations:links});
-    batch.create(ref('user_vectors',uid),{profile_vector:index===0?example.vector:basis(2),
+    batch.create(ref('user_vectors',uid),{profile_vector:profileVector,
       embedding_model:AI.EMBED_MODEL,embedding_dims:AI.EMBED_DIMS,embedding_template:AI.EMBED_TEMPLATE_VERSION,
       experience_vectors:skilled?{work:example.vector}:{}});
   }
@@ -82,7 +85,40 @@ async function rehearse(example,base){
     text_sha256:crypto.createHash('sha256').update(example.title+'. '+example.description).digest('hex')};
   for(const m of members)writes.create(ref('microcommunity_members',key+'_'+m.user_id),{...m,microcommunity_id:key});
   await writes.commit();
-  const join=(uid)=>joinIssue(db,{issueId:key,submitterId:uid},stamp);
+  const supportRef=ref('sandboxRounds',key);
+  await supportRef.create({sourceId:key,phase:'chat',ends:issue.ends,joinClosed:false,support:{},
+    members:Object.keys(before),weights:before,revision:0});
+  const auth={uid:crypto.randomUUID(),token:{name:'Local fixture',aud:PROJECT,
+    iss:'https://securetoken.google.com/'+PROJECT,firebase:{sign_in_provider:'google.com'}}};
+  const as=async uid=>{
+    const lease=(await sandbox(auth,{command:'adopt',profileId:uid})).leaseId;
+    return (command,extra={})=>sandbox(auth,{command,leaseId:lease,...extra});
+  };
+  let visitor=await as(id(5));
+  const join=()=>visitor('joinMr1',{topicId:key});
+  await assert.rejects(joinIssue(db,{issueId:key,submitterId:id(5)},stamp),/authorized sandbox/);
+  // These two profiles acquired compatible new evidence after publication.
+  for(const [uid,relevance] of [[id(6),.10],[id(7),.20]]){
+    const cosine=relevance/example.S;
+    await ref('user_vectors',uid).update({
+      profile_vector:basis(2).map((v,j)=>v*Math.sqrt(1-cosine**2)+cosine*example.vector[j])
+    });
+  }
+  const inputs=[];
+  for(const uid of [id(5),id(6),id(7)]){
+    const person=(await ref('users',uid).get()).data();
+    const vectors=(await ref('user_vectors',uid).get()).data();
+    const candidate=Engine.joining(person,vectors,issue,bundle,members.map(data=>({data})));
+    inputs.push({uid,R:candidate.relevance_score,E:candidate.expertise_score});
+  }
+  assert.deepEqual(inputs.map(r=>[r.R,r.E]),[[0,5],[.1,5],[.2,5]]);
+  const policies=Object.fromEntries([
+    ['allowZero',r=>r.R>=0],['positive',r=>r.R>0],['threshold',r=>r.R>=.15]
+  ].map(([name,allows])=>{
+    const accepted=inputs.filter(allows);
+    return [name,{accepted:accepted.map(r=>r.uid),
+      weights:expected({...raw,...Object.fromEntries(accepted.map(r=>[r.uid,r]))})}];
+  }));
   await assert.rejects(join(id(5)),/vector is unavailable/);
   await vectorRef.create(embedding);
   const person=ref('user_vectors',id(5));
@@ -90,12 +126,22 @@ async function rehearse(example,base){
   await assert.rejects(join(id(5)),/needs complete current embeddings/);
   await person.update({embedding_template:AI.EMBED_TEMPLATE_VERSION});
   assert.deepEqual((await issueRef.get()).get('isr_scores'),before);
-  // Legacy MR1 Join checks the phase and deadline. Sandbox support state
-  // lives on a different record and must be checked by its own adapter.
-  const supportRef=ref('sandboxRounds',key);
-  await supportRef.create({phase:'chat',joinClosed:true,support:{[id(1)]:'start_voting'}});
-  const supportBefore=(await supportRef.get()).data();
-  assert.equal((await join(id(5))).members_count,5);
+  for(const blocked of [
+    {joinClosed:false,support:{[id(1)]:'start_voting'}},
+    {joinClosed:true,support:{}},
+    {joinClosed:false,support:{},phase:'voting'},
+    {joinClosed:false,support:{},phase:'chat',ends:'2000-01-01'}
+  ]){
+    await supportRef.update(blocked);
+    const snapshot=(await supportRef.get()).data();
+    await assert.rejects(join(),/Joining closed/);
+    assert.deepEqual((await issueRef.get()).get('isr_scores'),before);
+    assert.deepEqual((await supportRef.get()).data(),snapshot);
+    assert.equal((await publicRef.get()).get('member_count'),4);
+    assert.equal((await db.collection('membership_events').where('issue_id','==',key).get()).size,0);
+  }
+  await supportRef.update({joinClosed:false,support:{},phase:'chat',ends:issue.ends});
+  assert.equal((await join()).members_count,5);
   const after=expected({...raw,[id(5)]:{R:0,E:5}});
   const joinedMember=(await ref('microcommunity_members',key+'_'+id(5)).get()).data();
   assert.equal(joinedMember.direct_relevance,0);
@@ -104,15 +150,22 @@ async function rehearse(example,base){
   assert.deepEqual((await issueRef.get()).get('isr_scores'),after);
   assert.deepEqual((await discRef.get()).get('isr_scores'),after);
   assert.equal((await publicRef.get()).get('member_count'),5);
-  assert.deepEqual((await supportRef.get()).data(),supportBefore);
-  assert.equal((await join(id(5))).already_member,true);
+  assert.deepEqual((await supportRef.get()).get('weights'),after);
+  assert.deepEqual((await supportRef.get()).get('members'),Object.keys(after));
+  assert.equal((await supportRef.get()).get('revision'),1);
+  await supportRef.update({joinClosed:true});
+  assert.equal((await join()).already_member,true);
   assert.equal((await db.collection('membership_events').where('issue_id','==',key).get()).size,1);
   assert.deepEqual((await issueRef.get()).get('isr_scores'),after);
+  await visitor('release');
+  await assert.rejects(join(),/adopt/i);
+  visitor=await as(id(7));
   await issueRef.update({status:'in_process'});
-  await assert.rejects(join(id(7)),/during discussion/);
+  await assert.rejects(join(),/during discussion/);
+  await visitor('release');
   assert.deepEqual((await issueRef.get()).get('isr_scores'),after);
   console.log(JSON.stringify({city:example.city,selected:members.map(m=>[m.user_id,m.cohort,m.relevance_score]),
-    excluded:ids.slice(4),before,after,totalBefore:Object.values(before).reduce((a,b)=>a+b,0),
+    policies,excluded:ids.slice(4),before,after,totalBefore:Object.values(before).reduce((a,b)=>a+b,0),
     totalAfter:Object.values(after).reduce((a,b)=>a+b,0),joiner:id(5)}));
   // Isolate the next population. Only fixtures owned by this demo are removed.
   for(const uid of ids){await ref('users',uid).delete();await ref('user_vectors',uid).delete();}

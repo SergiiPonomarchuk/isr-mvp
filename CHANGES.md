@@ -1,3 +1,9 @@
+## Enforce the sandbox MR1 Join cutoff
+
+Check the authoritative round within the membership transaction. Update
+membership and ISR weights across the round and public together.
+Document the effects of three explicit-join relevance rules.
+
 ## Rehearse MR1 matching and joining for Bilim and Andim
 
 Verify candidate cohorts, stored ISR weights and explicit Join using

@@ -91,3 +91,59 @@ round. Any future adapter must enforce the sandbox cutoff in the same
 transaction and define explicit eligibility. The scoring engine permits
 a joiner with zero relevance. Keep the Stage 6B fixture active until the
 integration decisions are made. Both rehearsals used zero provider calls.
+
+### Transaction cutoff and explicit-join comparison
+
+Apply the sandbox cutoff and normalization in the same transaction as
+MR1 membership. Read the authoritative sandbox round and require an open
+discussion before its first recorded voting support. Preserve the legacy
+normal-mode path. Compare zero, positive and threshold relevance rules
+offline using identical candidate evidence; report the policy decision.
+
+### Sandbox cutoff result
+
+PR164 merged at 271ca0e. The sandbox MR1 command takes identity from
+the current adoption and reads the authoritative sandbox round inside
+the Join transaction. Active support, a latched cutoff after withdrawal,
+a voting phase, or an expired discussion reject new membership. The
+transaction updates the round's weights, members and revision together
+with the member documents, issue, discussion and public. Repeat Join
+for an existing member is read-only. The Stage 6B independent-issue
+path uses the same cutoff predicate. Its browser continues to use the
+fixture matcher. The MR1 command is available to the sandbox server
+adapter for the rehearsal. No browser route or normal-mode behavior
+changed.
+
+Reproduce with the same script on a fresh 127.0.0.1:18093 Firestore
+emulator with the project set to demo-isr-sandbox. Keep the persistent
+sandbox separate. The test checks current leases, raw endpoint
+refusal for the sandbox project, missing and incompatible vectors,
+active and withdrawn support, expired discussion, voting, replay,
+and matching ISR across all transactional projections. Zero provider
+calls.
+
+For the rule comparison, keep four incumbents per city and consider
+three explicit candidates, each with expertise 5 and relevance
+0, 0.10 or 0.20. The latter two acquire new matching evidence
+after issue publication. The following ISR values use the existing
+mean normalization, 60/25/15 aggregation and 3-decimal storage.
+A dash indicates an excluded candidate.
+
+| City | Rule | ISR for R=0 | ISR for R=0.10 | ISR for R=0.20 | Leading incumbent ISR |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Bilim | Allow zero | 0.611 | 0.940 | 1.269 | 2.713 |
+| Bilim | R > 0 | — | 0.968 | 1.250 | 2.375 |
+| Bilim | R ≥ 0.15 | — | — | 1.355 | 2.204 |
+| Andim | Allow zero | 0.611 | 0.895 | 1.180 | 2.378 |
+| Andim | R > 0 | — | 0.930 | 1.174 | 2.088 |
+| Andim | R ≥ 0.15 | — | — | 1.281 | 1.925 |
+
+The zero-relevance candidate receives 8.73% of the seven-member
+pool. With only that candidate added, the share is 16.88%.
+A positive-only rule can admit a candidate with very weak evidence.
+The 0.15 floor also excludes the 0.10 candidate and admits the 0.20
+candidate with 27.10% in Bilim and 25.61% in Andim. Recommend applying
+the existing 0.15 sandbox floor to explicit MR1 joins using effective
+relevance before rounding. This leaves initial cohort B membership
+under its existing directed-relative rules. The rehearsal models the
+eligibility choices without changing the MR1 eligibility policy.
