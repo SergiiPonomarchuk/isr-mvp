@@ -39,3 +39,55 @@ Source limits verified from https://firebase.google.com/docs/firestore/quotas on
 - Agent provider requests/texts/tokens:0/0/0. Production writes/deploys/rules/secret access:0. Emulator and provider doubles only. No docs/ files or public reference library were edited.
 
 - Draft PR #41: https://github.com/SergiiPonomarchuk/isr-mvp/pull/41. Implementation c30ee9f passed push and PR Node/Python CI. Author visual review is accepted. The next attention gate is explicit author merge approval. Real-model quality and full-population performance/capacity validation still precede deployment; no merge, provider call or deployment is authorized by visual acceptance.
+
+## Offline Bilim and Andim validation
+
+Run the existing MR1 population engine and explicit Join transaction on
+two small synthetic publics. Pin reviewed contexts and controlled vector
+inputs. Compare selection and normalized weights with an independent
+calculation, then test replay, closed discussion and missing or
+incompatible vectors. Run with a fresh loopback emulator and a dedicated
+demo project. Keep the sandbox preview and Free worker separate.
+### City rehearsal results
+
+PR163 merged at a393476. The fixture uses one reviewed building
+reference per city, two orthogonal issue vectors, and eight synthetic
+profiles per case. Run functions/test/mr1-cities-rehearsal.js on an
+empty Firestore emulator at 127.0.0.1:18092 with GCLOUD_PROJECT set
+to demo-isr-mr1-cities and FIRESTORE_EMULATOR_HOST set to that address.
+The fixture validates supplied scoring inputs. It does not evaluate
+analyzer quality, reference retrieval, or the representativeness of
+the imported population.
+
+| City and profile | Initial selection | Relevance | ISR before | ISR after |
+| --- | --- | ---: | ---: | ---: |
+| Bilim 101 | Direct A | 0.750 | 2.246 | 2.597 |
+| Bilim 102 | Direct A | 0.150 | 0.769 | 0.750 |
+| Bilim 103 | Relative B | 0.075 | 0.585 | 0.520 |
+| Bilim 104 | Relative B | 0.000 | 0.400 | 0.289 |
+| Bilim 105 | Explicit join | 0.000 | | 0.844 |
+| Andim 201 | Direct A | 0.750 | 1.932 | 2.204 |
+| Andim 202 | Direct A | 0.350 | 1.115 | 1.183 |
+| Andim 203 | Relative B | 0.075 | 0.553 | 0.480 |
+| Andim 204 | Relative B | 0.000 | 0.400 | 0.289 |
+| Andim 205 | Explicit join | 0.000 | | 0.844 |
+
+The relative receives 0.25 × 0.30 = 0.075 social relevance. A
+zero-tie cousin joins B with zero relevance. The relative's own
+linked profile and the other unmatched profiles were excluded.
+Bilim demonstrates the inclusive 0.15 direct threshold. Each
+explicit joiner has expertise 5, compared with 1 for incumbents.
+Independently normalize relevance and expertise by the public means
+and apply the 60/25/15 aggregation. The leading member's share falls
+from 56.15% to 51.94% in Bilim and 48.30% to 44.08% in Andim,
+even as their absolute weight increases. Raw scores do not change.
+The joiner receives 16.88% in each enlarged public.
+
+Missing issue vectors, incompatible profile embeddings and voting-phase
+joins were refused. Repeated Join kept a single membership event and
+identical weights. The legacy MR1 Join still accepted a join during
+discussion with voting support already present on the separate sandbox
+round. Any future adapter must enforce the sandbox cutoff in the same
+transaction and define explicit eligibility. The scoring engine permits
+a joiner with zero relevance. Keep the Stage 6B fixture active until the
+integration decisions are made. Both rehearsals used zero provider calls.
