@@ -10,12 +10,12 @@ const {server}=require('./server');
 assert.equal(process.env.GCLOUD_PROJECT,PROJECT);
 assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18089');
 const db=getFirestore(initializeApp({projectId:PROJECT}));
-const origin='http://127.0.0.1:5078';
+const origin='http://127.0.0.1:5088';
 async function run(){
   const source=db.collection('discussions').doc('stage4-public');
   const before=await source.get();
   assert(before.exists,'Run governance-checks.js first');
-  const site=server(db).listen(5078,'127.0.0.1');
+  const site=server(db).listen(5088,'127.0.0.1');
   const browser=await chromium.launch({executablePath:process.env.STAGE_CHROME});
   const page=await browser.newPage({viewport:{width:1366,height:890}});
   const errors=[];
@@ -55,6 +55,7 @@ async function run(){
     await page.keyboard.press('Escape');
     await f.locator('.dash-card[data-section=chat]').click();
     await get('#chat-new-topic-btn').click();
+    await press('Create follow-up');
     await f.locator('#follow-source').selectOption('stage4-public');
     const title='Lighting review '+randomUUID().slice(0,6);
     await f.locator('#follow-title').fill(title);
@@ -111,7 +112,7 @@ async function run(){
     await browser.close();
     site.close();
     const l=await db.collection('sandboxProfileLeases').doc('1016').get();
-    if(l.exists && l.get('uid').startsWith('stage6a-')){
+    if(l.exists && l.get('uid').startsWith('stage6b-')){
       await db.collection('sandboxAdoptions').doc(l.get('uid')).delete();
       await l.ref.delete();
     }

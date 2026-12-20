@@ -1,0 +1,115 @@
+'use strict';
+window.sandboxIssues=({byId,send,button,element,govern})=>{
+  function open(render,back){
+    const modal=byId('section-modal-body');
+    const source=modal.innerHTML;
+    modal.innerHTML=render();
+    modal.__sourceViewHtml=source;
+    modal.__restoreView=back;
+    const card=modal.querySelector('.topic-detail-card')||modal.firstElementChild;
+    card.dataset.decision='1';
+    const get=s=>card.querySelector(s);
+    const title=get('.topic-new-title-input'),description=get('.topic-form-textarea');
+    const check=get('#create-check-btn'),create=get('#create-submit-btn');
+    const place=element('select','');
+    for(const city of ['Bilim','Andim'])place.add(new Option(city,city));
+    const label=element('label','Fictional city ');
+    label.append(place);
+    const context=element('textarea','');
+    context.placeholder='Who is affected? Where does this occur?';
+    const contextLabel=element('label','Additional context ');
+    contextLabel.append(context);
+    const status=element('p','Test matching uses geography and profile text.');
+    status.setAttribute('role','status');
+    const panel=get('#similar-issues-panel');
+    panel.hidden=false;
+    panel.before(label,contextLabel,status);
+    const actions=get('.topic-detail-actions-left');
+    actions.append(button('Find existing issues',()=>search(title.value.trim())),
+      button('Create follow-up',()=>govern.follow()));
+    get('.topic-back-btn').onclick=()=>back();
+    for(const key of ['geo','deadline'])get('#create-meta-'+key).hidden=true;
+    const list=get('#create-members-list');
+    const memberBlock=get('#create-results-members-block');
+    memberBlock.firstElementChild.textContent='Public preview';
+    const input=()=>({title:title.value.trim(),description:description.value.trim(),context:context.value.trim(),city:place.value});
+    let checked,serial=0,review;
+    function invalidate(){
+      serial++;
+      check.disabled=false;
+      create.disabled=true;
+      checked=null;
+      memberBlock.style.display='none';
+      panel.replaceChildren();
+      get('#create-val-microcommunity').textContent='0 members';
+    }
+    function row(brief){
+      const line=element('p',brief.title+(brief.city?' · '+brief.city:''));
+      if(brief.isMember&&['chat','voting','approved'].includes(brief.phase))
+        line.append(button('Open',()=>govern.show(brief.id)));
+      if(brief.mayJoin)line.append(button('Join',async ev=>{
+        const b=ev.target;
+        b.disabled=true;
+        const response=await send('joinIndependent',{topicId:brief.id,operationId:crypto.randomUUID()});
+        if(response.topicId)return govern.show(response.topicId);
+        status.textContent='Could not join. Check whether the discussion and adoption are still open.';
+      }));
+      return line;
+    }
+    async function search(term,preserve=false){
+      if(!preserve)invalidate();
+      const order=serial;
+      const result=await send('findIndependent',{term});
+      if(order!==serial||!card.isConnected)return;
+      if(!preserve)panel.replaceChildren();
+      panel.append(element('h4','Independent issues'));
+      if(!result.rows?.length)panel.append(element('p','No matching independent discussions available.'));
+      else for(const brief of result.rows)panel.append(row(brief));
+    }
+    for(const control of [title,description,context,place])control.addEventListener('input',invalidate);
+    check.onclick=async()=>{
+      invalidate();
+      if(!input().title||!input().description){status.textContent='Enter a title and description.';return;}
+      const order=serial;
+      check.disabled=true;
+      status.textContent='Checking the sandbox public…';
+      const request=input();
+      const result=await send('checkIndependent',request);
+      if(order!==serial||!card.isConnected)return;
+      check.disabled=false;
+      if(result.refused){status.textContent='Check failed. Verify your adoption and try again.';return;}
+      if(result.related.length){
+        panel.append(element('h4','Related titles'));
+        result.related.forEach(brief=>panel.append(row(brief)));
+      }
+      if(result.duplicate){
+        status.textContent='An issue already uses this title. Look for the existing discussion.';
+        await search(request.title,true);
+        return;
+      }
+      review=element('input','');
+      review.type='checkbox';
+      review.checked=!result.related.length;
+      if(result.related.length){
+        const label=element('label','I reviewed the related titles and this issue is distinct.');
+        label.prepend(review);
+        panel.append(label);
+      }
+      status.textContent='Test scores · '+result.eligibleCount+' sandbox profiles screened';
+      checked=result.draftId;
+      list.replaceChildren(...result.rows.map(r=>element('p',r.name+' · R '+r.R.toFixed(2)+' · ISR '+r.weight.toFixed(2))));
+      memberBlock.style.display='block';
+      get('#create-val-microcommunity').textContent=result.rows.length+' members';
+      create.disabled=!review.checked;
+      review.onchange=()=>{create.disabled=!review.checked;};
+    };
+    create.onclick=async()=>{
+      if(!checked||!review.checked)return;
+      create.disabled=true;
+      const result=await send('createIndependent',{...input(),draftId:checked,reviewed:review.checked});
+      if(result.topicId)return govern.show(result.topicId);
+      status.textContent='Create refused. Check again to refresh the draft and duplicate check.';
+    };
+  }
+  return {open};
+};

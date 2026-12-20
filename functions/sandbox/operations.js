@@ -384,6 +384,9 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
   return async (auth, data) => {
     const actor = actorFrom(auth);
     const command = data?.command;
+    if (read && ['checkIndependent','createIndependent','findIndependent','joinIndependent'].includes(command)){
+      return command==='joinIndependent' ? inRound(data.topicId,()=>read(actor,data)) : read(actor,data);
+    }
     if (read && (command === 'dashboard' || command === 'detail' || command === 'saveProfile')) return read(actor, data);
     if (taskCommands.includes(command)) return inRound(data.topicId, () => tasks(actor, data));
     if (['createFollowUp', 'round', 'propose', 'support', 'ballot'].includes(command)) {

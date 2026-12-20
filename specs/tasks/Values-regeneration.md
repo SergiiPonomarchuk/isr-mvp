@@ -289,3 +289,14 @@ domains recovered mechanically. Only 396, 438 and 458 assembled in
 memory. Keep them held pending semantic verification. Preserve all
 other holds and unknown outcomes. No retries, promotions or ledger
 changes. Keep the existing Free-only worker independent.
+
+### Semantic review of the recovered spans
+
+December 20. The repaired 5.2.1.b spans for 396, 438 and 458
+describe potential for change and support for rehabilitation.
+They do not independently demonstrate successful change through
+community practice. The 458 span also fails to establish that
+relationship healing takes priority over resentment for 5.2.1.c.
+Keep all three holds. Use these distinctions when reviewing future
+evidence and keep abstention available. No new provider request,
+import, promotion or worker change.

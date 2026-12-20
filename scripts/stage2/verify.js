@@ -5,12 +5,12 @@ const {getFirestore}=require('firebase-admin/firestore');
 const {initializeApp}=require('firebase-admin/app');
 const {PROJECT}=require('../../functions/sandbox/operations');
 const {server}=require('./server');
-const origin='http://127.0.0.1:5078';
+const origin='http://127.0.0.1:5088';
 assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18089');
 assert.equal(process.env.GCLOUD_PROJECT,PROJECT);
 const db=getFirestore(initializeApp({projectId:PROJECT}));
 async function test(){
-  const site=server(db).listen(5078,'127.0.0.1');
+  const site=server(db).listen(5088,'127.0.0.1');
   const browser=await chromium.launch({executablePath:process.env.STAGE_CHROME});
   try{
     const send=(headers,data)=>fetch(origin+'/reader',{method:'POST',headers:{'content-type':'application/json',...headers},body:JSON.stringify(data)});
@@ -88,6 +88,8 @@ async function test(){
       await f.getByText('Release profile',{exact:true}).click();
       await p.locator('#profiles').waitFor();
       await p.setViewportSize({width:390,height:844});
+      await p.fill('#search','8418');
+      await p.waitForFunction(()=>Array.from(document.querySelectorAll('#profiles option')).map(x=>x.value).join() === '8418');
       await p.selectOption('#profiles','8418');
       await p.click('#adopt');
       await f.locator('#menu-button').waitFor();

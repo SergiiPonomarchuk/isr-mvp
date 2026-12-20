@@ -10,7 +10,7 @@ module.exports=function bind(main,replace){
   }
   // Re-read issues on a snapshot refresh even when membership IDs did not change.
   main=replace(main,'if (key === memberIssueIdsKey) return;','memberIssueDocs.clear();');
-  main=replace(main,'renderChatCreateView(modalBody.innerHTML, sourceTitle);','stage.govern.follow();');
+  main=replace(main,'renderChatCreateView(modalBody.innerHTML, sourceTitle);','stage.issues.open(renderChatCreate,restoreTopicListView);');
   block('function showDeadlineModal() {','function refreshOpenModal() {',
     'function showDeadlineModal(){ stage.govern.deadline(topicId); }');
   block('const proposalNotice = text =>','const proposalModalOverlay =', 'const proposalNotice = stage.govern.notice;');
