@@ -1,7 +1,7 @@
 'use strict';
+const {openForJoin}=require('../../functions/sandbox/join-cutoff');
 const Similar=require('../../functions/similar-issues');
 const ISR=require('../../functions/isr');
-const Life=require('../../functions/lifecycle');
 const {nearestAnchor}=require('../../functions/geo');
 const {newRound}=require('../../functions/sandbox/rounds');
 const {randomUUID}=require('node:crypto');
@@ -54,11 +54,10 @@ function issues(ctx){
   const discs=db.collection('discussions');
   const briefs=db.collection('sandboxIndependentIssues');
   const audit=db.collection('sandboxActivity');
-  const today=()=>Life.todayIn(undefined,new Date(clock()));
   const titleKey=title=>Similar.titleKey(title);
   const valid=(ok,msg='Invalid issue request.')=>check(ok,'invalid-argument',msg);
   const eligible=(doc,uid)=>doc.get('sandboxEligible')===true&&String(doc.get('uid'))===uid;
-  const live=round=>round?.phase==='chat' && !Life.isExpired(round.ends,today()) && !round.joinClosed && !Object.keys(round.support).length;
+  const live=round=>openForJoin(round,clock());
   const conflict=(entries,title)=>entries.some(row=>titleKey(row.get('topic'))===titleKey(title));
   const titles=discs.select('topic');
   const scoreFor=(doc,input)=>match(doc.data(),input);

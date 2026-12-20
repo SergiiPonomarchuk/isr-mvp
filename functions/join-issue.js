@@ -7,6 +7,7 @@ const { nearestAnchor, gScore } = require("./geo");
 const { vector, currentVector } = require("./similar-issues");
 const { aggregateValues } = require("./public-values");
 const MR1Review=require("./context-review"), MR1Engine=require("./mr1-engine"), MR1Service=require("./mr1-service");
+const {PROJECT,openForJoin}=require("./sandbox/join-cutoff");
 const r3 = x => Math.round(Number(x) * 1000) / 1000;
 function fail(message, status = 409) { throw Object.assign(new Error(message), { status }); }
 function socialScore(relations, uid) {
@@ -41,13 +42,18 @@ function joiningMember(user, vectors, issue, issueVector, creator) {
     experience_expertise: r3(exp), expertise_score: r3(eduPart + exp), expertise_source: "issue_vector",
     contribution_score: 0, accepted_rejected: null, membership_source: "explicit_join" };
 }
-async function joinIssue(db, input, timestamp) {
-  const uid = String(input.submitterId || "");
+async function joinIssue(db, input, timestamp, sandbox) {
+  const sandboxProject=db.projectId===PROJECT;
+  if (sandboxProject !== !!sandbox) fail("Use the authorized sandbox Join path.", 403);
+  const requestedUid = String(input.submitterId || "");
   const issueId = String(input.issueId || "");
-  if (!/^\d+$/.test(uid) || !issueId || issueId.includes("/")) fail("Select a valid profile and issue.", 400);
+  if ((!sandbox && !/^\d+$/.test(requestedUid)) || !issueId || issueId.includes("/")) fail("Select a valid profile and issue.", 400);
   const issueRef = db.collection("issues").doc(issueId);
   const discussionRef = db.collection("discussions").doc(issueId);
   return db.runTransaction(async tx => {
+    const binding = sandbox ? await sandbox.authorize(tx) : null;
+    const uid = sandbox ? binding?.profileId : requestedUid;
+    if (typeof uid!=="string" || !/^\d+$/.test(uid)) fail("Adopt this profile first.",403);
     const issueSnap = await tx.get(issueRef), discSnap = await tx.get(discussionRef);
     if (!issueSnap.exists || !discSnap.exists) fail("The issue is unavailable.", 404);
     const issue = issueSnap.data(), disc = discSnap.data();
@@ -61,6 +67,17 @@ async function joinIssue(db, input, timestamp) {
     if (existing.some(m => String(m.data.user_id) === uid)) return { success: true, issue_id: issueId, already_member: true };
     if (Lifecycle.phaseOf(disc, issue) !== "chat" || /^(closed|archived|completed|cancelled|canceled)$/.test(issue.status || "")) fail("Joining is available during discussion. Open the issue to view its current state.");
     if (Lifecycle.isDate(issue.ends) && Lifecycle.isExpired(issue.ends, Lifecycle.todayIn(Lifecycle.TIME_ZONE))) fail("The issue's discussion deadline has passed.");
+    const roundRef=sandbox ? db.collection("sandboxRounds").doc(issueId) : null;
+    const roundState=roundRef ? (await tx.get(roundRef)).data() : null;
+    if (roundRef) {
+      const round=roundState;
+      if (!openForJoin(round,sandbox.clock())) fail("Joining closed when voting support began or the discussion ended.");
+      if (!MR1Review.supported(issue.scoring_version) || round.sourceId!==issueId || !Number.isSafeInteger(round.revision) ||
+        round.members?.length!==existing.length ||
+        !existing.every(m=>round.members.includes(String(m.data.user_id)) && round.weights?.[String(m.data.user_id)]===m.data.isr_score)) {
+        fail("The sandbox scoring round does not match its membership.");
+      }
+    }
     const userSnap = await tx.get(db.collection("users").doc(uid));
     const vectorsSnap = await tx.get(db.collection("user_vectors").doc(uid));
     const issueVectorSnap = await tx.get(db.collection("issue_vectors").doc(issueId));
@@ -69,6 +86,7 @@ async function joinIssue(db, input, timestamp) {
     if (mr1 && MR1Review.hash(issue.mr1_model) !== issue.mr1_model_hash) fail("The issue scoring model changed.");
     const creator = mr1 ? null : await tx.get(db.collection("users").doc(String(issue.submitter_id || disc.creator_uid)));
     if (!userSnap.exists || !issueVectorSnap.exists) fail("The profile or issue vector is unavailable.");
+    if (sandbox && userSnap.get("sandboxEligible")!==true) fail("Profile unavailable.",403);
     const embedding = issueVectorSnap.data();
     if (!currentVector(embedding, issue)) fail("This issue needs a current issue vector before joining.");
     const member = mr1 ? MR1Engine.joining(userSnap.data(), vectorsSnap.exists ? vectorsSnap.data() : null, issue, issue.mr1_model, existing)
@@ -93,14 +111,26 @@ async function joinIssue(db, input, timestamp) {
     const mcUpdate = { member_count: members.length, values_taxonomy: aggregateValues(taxonomies) };
     const eventRef = db.collection("membership_events").doc(`${issueId}_${uid}`);
     const event = { issue_id: issueId, microcommunity_id: mc.id, user_id: uid, type: "explicit_join", created_at: mr1 ? new Date() : timestamp };
+    if (sandbox) {
+      event.accountUid=sandbox.actor.uid;
+      event.displayName=sandbox.actor.name;
+      event.leaseId=binding.leaseId;
+    }
+    const roundPatch=roundRef ? {members:Object.keys(isr),weights:isr,revision:roundState.revision+1} : null;
     if (mr1) {
       const previous = new Map(existing.map(m => [m.ref.path, m.data]));
       MR1Service.capacity(db, [
         ...staged.map(([ref, fields, created]) => [ref, created ? fields : {...previous.get(ref.path), ...fields}]),
         [issueRef, {...issue, relevance_scores: relevance, isr_scores: isr}],
         [discussionRef, {...disc, relevance_scores: relevance, isr_scores: isr, participants: Object.keys(isr)}],
-        [mc.ref, {...mc.data(), ...mcUpdate}], [eventRef, event]
+        [mc.ref, {...mc.data(), ...mcUpdate}], [eventRef, event],
+        ...(roundRef ? [[roundRef,{...roundState,...roundPatch}]] : [])
       ]);
+    }
+    if (sandbox && binding.expiresAt<=sandbox.clock()) fail("Adoption ended.",403);
+    if (roundRef) {
+      if (!openForJoin(roundState,sandbox.clock())) fail("Joining closed before this change completed.");
+      tx.update(roundRef,roundPatch);
     }
     for (const [ref, data, created] of staged) { if (created) tx.create(ref, data); else tx.update(ref, data); }
     tx.update(issueRef, { relevance_scores: relevance, isr_scores: isr });
