@@ -1,3 +1,9 @@
+## Rehearse MR1 matching and joining for Bilim and Andim
+
+Verify candidate cohorts, stored ISR weights and explicit Join using
+controlled synthetic vectors in a disposable Firestore emulator.
+Record the differences between the MR1 and sandbox joining rules.
+
 ## Create and join independent sandbox issues
 
 Use Check and Create in the original interface, with an offline public
