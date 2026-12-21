@@ -92,6 +92,12 @@ async function run(){
   assert.deepEqual((await source.get()).data(),frozen);
   await performer('reopenTask',{...evidenceArgs,revision:1,operationId:randomUUID()});
   assert.equal((await preview('Ramp design')).draft.contribution,false);
+  const incumbent=db.doc('users/2');
+  const original=(await incumbent.get()).get('values_taxonomy');
+  await incumbent.update({'values_taxonomy.items.d1':Array(18).fill(10)});
+  await assert.rejects(outsider('joinMr1',{topicId}),reject('failed-precondition'));
+  assert.deepEqual((await future.get()).data(),assessed);
+  await incumbent.update({values_taxonomy:original});
   const join=await outsider('joinMr1',{topicId});
   assert.equal(join.members_count,3);
   const after=(await future.get()).data();

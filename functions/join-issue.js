@@ -104,7 +104,7 @@ async function joinIssue(db, input, timestamp, sandbox) {
     const prior=contributionRef ? (await tx.get(contributionRef)).data() : null;
     const contribution=prior ? await contributionService.apply(db,tx,issueId,
       members.map(m=>({uid:String(m.data.user_id),R:m.data.relevance_score,E:m.data.expertise_score})),
-      {w_relevance:issue.w_relevance,w_expertise:issue.w_expertise,w_contribution:issue.w_contribution},prior.cutoff,prior) : null;
+      {w_relevance:issue.w_relevance,w_expertise:issue.w_expertise,w_contribution:issue.w_contribution},prior.cutoff,prior,uid) : null;
     const relevance = {}, isr = {};
     const staged=[];
     members.forEach((m, i) => {

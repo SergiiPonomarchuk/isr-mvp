@@ -699,3 +699,10 @@ task removed it from subsequent calculations and preserved the
 pinned case. Reproduce with scripts/stage2/contribution.test.js,
 a fresh demo-isr-sandbox emulator on 18104, and the existing
 Playwright Chrome path. No provider calls or production access.
+
+A read-only publication-size check for the 4,585-member Andim case
+initially exceeded the emulator message limit. Pinning the same incumbent
+Values with one canonical digest reduced the fixture snapshot to 646
+bytes and passed the capacity check. An incumbent vector change makes
+Join fail before it changes any membership or weight. No full-roster
+Contribution publication was committed to the persistent sandbox.

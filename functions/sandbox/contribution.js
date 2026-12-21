@@ -95,7 +95,7 @@ function score(snapshot,rows,weights,values){
     C:row.C,weight:Math.round(row.voting_weight*1000)/1000}]));
 }
 
-async function apply(db,tx,topicId,rows,weights,cutoff,prior=null){
+async function apply(db,tx,topicId,rows,weights,cutoff,prior=null,joiningUid=null){
   if(db.projectId!==PROJECT)throw Error('Sandbox Contribution requires isolated project.');
   if(prior && (prior.version!==C.ITEM_VERSION || prior.rubricHash!==rubricHash || prior.topicId!==topicId)){
     throw Object.assign(Error('Contribution snapshot policy differs.'),{status:409});
@@ -104,10 +104,14 @@ async function apply(db,tx,topicId,rows,weights,cutoff,prior=null){
   if(!accepted.length)return null;
   const values=await memberValues(db,tx,rows);
   const hashes=Object.fromEntries(Object.entries(values).map(([id,v])=>[id,hash(v)]));
-  if(prior && Object.entries(prior.valuesHashes).some(([uid,digest])=>hashes[uid]!==digest)){
-    throw Object.assign(Error('Member Values changed after publication.'),{status:409});
+  if(prior){
+    const { [joiningUid]:joiningHash, ...incumbents }=hashes;
+    if(!joiningHash || hash(incumbents)!==prior.valuesHash){
+      throw Object.assign(Error('Member Values changed after publication.'),{status:409});
+    }
   }
-  const snapshot={topicId,cutoff:prior?.cutoff??cutoff,version:C.ITEM_VERSION,rubricHash,reviews:accepted,valuesHashes:hashes};
+  const snapshot={topicId,cutoff:prior?.cutoff??cutoff,version:C.ITEM_VERSION,
+    rubricHash,reviews:accepted,valuesHash:hash(hashes)};
   return {snapshot,scores:score(snapshot,rows,weights,values)};
 }
 
