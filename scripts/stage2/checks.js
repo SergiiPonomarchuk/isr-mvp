@@ -30,6 +30,7 @@ async function run(){
   await assert.rejects(call(b,{command:'dashboard',leaseId:lease.leaseId}),{code:'failed-precondition'});
   now+=LEASE_MS+1;
   await assert.rejects(call(a,{command:'dashboard',leaseId:lease.leaseId}),{code:'failed-precondition'});
+  await extra.delete();
   const large=await call(a,{command:'adopt',profileId:'8418'});
   const l=await call(a,{command:'dashboard',leaseId:large.leaseId});
   assert.equal(l.entries.filter(e=>e.origin==='imported').length,104);

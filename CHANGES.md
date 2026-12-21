@@ -1,3 +1,9 @@
+## Connect the sandbox issue interface to offline MR1
+
+Use the MR1 population and Join code behind the original Check,
+Create and Join controls. Supply isolated offline fixtures, keep the
+voting-support cutoff and preserve earlier sandbox rounds.
+
 ## Enforce the sandbox MR1 Join cutoff
 
 Check the authoritative round within the membership transaction. Update

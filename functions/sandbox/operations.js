@@ -399,7 +399,7 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
         }
       });
     }
-    if (read && ['checkIndependent' ,'createIndependent','findIndependent','joinIndependent'].includes(command)){
+    if (read && ['checkMr1','createMr1','checkIndependent','createIndependent','findIndependent','joinIndependent'].includes(command)){
       return command==='joinIndependent' ? inRound(data.topicId,()=>read(actor,data)) : read(actor,data);
     }
     if (read && (command === 'dashboard' || command === 'detail' || command === 'saveProfile')) return read(actor, data);

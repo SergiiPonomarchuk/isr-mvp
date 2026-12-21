@@ -191,7 +191,7 @@ function readers(ctx) {
   return (actor,data)=>{
     const {command,leaseId,topicId,kind,after}=data;
     const {db,check,fields,matches,ID,UUID,requireAdoption,clock}=ctx;
-    if(['checkIndependent','createIndependent','findIndependent','joinIndependent'].includes(command))return independent(actor,data);
+    if(['checkMr1','createMr1','checkIndependent','createIndependent','findIndependent','joinIndependent'].includes(command))return independent(actor,data);
     if(command==='saveProfile')return require('./profile').save(ctx,actor,data,profile);
     const home=command==='dashboard';
     fields(data,home ? ['command','leaseId'] : ['command','leaseId','topicId','kind'],home ? [] : ['after']);

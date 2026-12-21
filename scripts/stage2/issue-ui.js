@@ -19,7 +19,7 @@ window.sandboxIssues=({byId,send,button,element,govern})=>{
     context.placeholder='Who is affected? Where does this occur?';
     const contextLabel=element('label','Additional context ');
     contextLabel.append(context);
-    const status=element('p','Test matching uses geography and profile text.');
+    const status=element('p','MR1 preview with offline test context and vectors.');
     status.setAttribute('role','status');
     const panel=get('#similar-issues-panel');
     panel.hidden=false;
@@ -50,8 +50,9 @@ window.sandboxIssues=({byId,send,button,element,govern})=>{
       if(brief.mayJoin)line.append(button('Join',async ev=>{
         const b=ev.target;
         b.disabled=true;
-        const response=await send('joinIndependent',{topicId:brief.id,operationId:crypto.randomUUID()});
-        if(response.topicId)return govern.show(response.topicId);
+        const response=brief.mr1 ? await send('joinMr1',{topicId:brief.id})
+          : await send('joinIndependent',{topicId:brief.id,operationId:crypto.randomUUID()});
+        if(response.topicId||response.issue_id)return govern.show(response.topicId||response.issue_id);
         status.textContent='Could not join. Check whether the discussion and adoption are still open.';
       }));
       return line;
@@ -74,10 +75,11 @@ window.sandboxIssues=({byId,send,button,element,govern})=>{
       check.disabled=true;
       status.textContent='Checking the sandbox public…';
       const request=input();
-      const result=await send('checkIndependent',request);
+      const result=await send('checkMr1',request);
       if(order!==serial||!card.isConnected)return;
       check.disabled=false;
       if(result.refused){status.textContent='Check failed. Verify your adoption and try again.';return;}
+      if(result.unavailable){status.textContent=result.unavailable;return;}
       if(result.related.length){
         panel.append(element('h4','Related titles'));
         result.related.forEach(brief=>panel.append(row(brief)));
@@ -95,20 +97,26 @@ window.sandboxIssues=({byId,send,button,element,govern})=>{
         label.prepend(review);
         panel.append(label);
       }
-      status.textContent='Test scores · '+result.eligibleCount+' sandbox profiles screened';
+      status.textContent='Offline MR1 · '+result.eligibleCount+' screened · '+result.cohortCounts.direct+' directly affected · '+result.cohortCounts.relative+' relatives';
       checked=result.draftId;
-      list.replaceChildren(...result.rows.map(r=>element('p',r.name+' · R '+r.R.toFixed(2)+' · ISR '+r.weight.toFixed(2))));
+      list.replaceChildren(...result.rows.map(r=>element('p',r.name+' · '+(r.cohort==='A'?'Direct':'Relative')+' · R '+r.R.toFixed(2)+' · ISR '+r.weight.toFixed(2))));
       memberBlock.style.display='block';
-      get('#create-val-microcommunity').textContent=result.rows.length+' members';
+      get('#create-val-microcommunity').textContent=result.memberCount+' members';
       create.disabled=!review.checked;
       review.onchange=()=>{create.disabled=!review.checked;};
     };
     create.onclick=async()=>{
       if(!checked||!review.checked)return;
       create.disabled=true;
-      const result=await send('createIndependent',{...input(),draftId:checked,reviewed:review.checked});
-      if(result.topicId)return govern.show(result.topicId);
-      status.textContent='Create refused. Check again to refresh the draft and duplicate check.';
+      const request=input();
+      const result=await send('createMr1',{...request,draftId:checked,reviewed:review.checked});
+      if(result.topicId){
+        if(result.isMember)return govern.show(result.topicId);
+        await search(request.title);
+        status.textContent='Issue created. Your profile was outside the initial public. You can join explicitly.';
+        return;
+      }
+      status.textContent=result.unavailable||'Create refused. Check again to refresh the draft and duplicate check.';
     };
   }
   return {open};

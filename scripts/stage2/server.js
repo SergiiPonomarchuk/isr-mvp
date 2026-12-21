@@ -7,7 +7,7 @@ const {assets,root}=require('../stage1/server');
 const {makeSandbox,PROJECT}=require('../../functions/sandbox/operations');
 const {approved}=require('./moderator');
 const {readers}=require('./read');
-const origin='http://127.0.0.1:5088';
+const origin='http://127.0.0.1:5098';
 const local=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 function replace(text,from,to) {
   if(!text.includes(from)) throw Error('Review changed prototype boundary '+from);
@@ -25,7 +25,7 @@ function bundle() {
       '<script src="/session.js"></script>');
   files.set('/',home);
   files.set('/session.js',local('session.js'));
-  files.set('/sandbox-mode.js',fs.readFileSync(path.join(root,'sandbox/sandbox-mode.js'),'utf8').replaceAll('5018','5088'));
+  files.set('/sandbox-mode.js',fs.readFileSync(path.join(root,'sandbox/sandbox-mode.js'),'utf8').replaceAll('5018','5098'));
   const picker=files.get('/picker.js');
   files.set('/picker.js',picker.slice(picker.indexOf("'use strict';"))
     .replace('const {auth, call} = stage;', 'const {auth, call} = window.readerSession;')
@@ -87,14 +87,14 @@ function bundle() {
 const governance=new Set(['createFollowUp','propose','support','ballot','round']);
 const taskCommands=require('../../functions/sandbox/todo').commands;
 const removable=['thread.post','thread.reply','thread.reaction','task.comment','task.reaction'];
-const allowed=new Set([...governance,...taskCommands,'saveProfile','checkIndependent','createIndependent','findIndependent','joinIndependent','watch','profiles','adopt','session','release','renew','dashboard','detail','post','react','closeThread','audit','remove']);
+const allowed=new Set([...governance,...taskCommands,'saveProfile','checkMr1','createMr1','findIndependent','joinIndependent','joinMr1','watch','profiles','adopt','session','release','renew','dashboard','detail','post','react','closeThread','audit','remove']);
 function server(db, isModerator=approved) {
   // Disposable preview identities, in the same synthetic auth shape as
   // verify_sandbox_journey.js. No client-supplied identity or moderator role.
   const visitors=new Map();
   const signals=require('./signals').signals();
   const maxAge=8*3600*1000;
-  const cookie='isr_stage6b';
+  const cookie='isr_stage6b-mr1';
   function remember(res,id){
     res.setHeader('Set-Cookie',cookie+'='+id+'; HttpOnly; SameSite=Strict; Path=/reader'+(id?'':'; Max-Age=0'));
   }
@@ -135,7 +135,7 @@ function server(db, isModerator=approved) {
       let visitor=visitors.get(key);
       if(data?.command==='enter' && !visitor){
         const id=randomUUID();
-        const uid='stage6b-'+randomUUID();
+        const uid='stage6b-mr1-'+randomUUID();
         visitor={topics:new Map(),ref:randomUUID().replaceAll('-','').slice(0,24),until:now+maxAge,view:randomUUID(),auth:{uid,token:{name:'Local test visitor',aud:PROJECT,
           iss:'https://securetoken.google.com/'+PROJECT,firebase:{sign_in_provider:'google.com'}}}};
         visitors.set(id,visitor);
@@ -203,7 +203,7 @@ function server(db, isModerator=approved) {
       }
       if(data.command==='release'){visitor.topics.clear();visitor.pending?.clear();}
       if(governance.has(data.command) && data.command!=='round' && !result.confirm)signals.change(topic);
-      if(data.command==='joinIndependent')signals.change(topic);
+      if(['joinIndependent','joinMr1'].includes(data.command))signals.change(topic);
       if(taskCommands.includes(data.command) && data.command!=='todo')signals.change(topic);
       if(['post','react','closeThread'].includes(data.command) || result.removed)signals.change(topic);
       if(data.command==='dashboard'){
@@ -234,6 +234,6 @@ if(require.main===module) {
   if(process.env.GCLOUD_PROJECT!==PROJECT || process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8089') throw Error('Only the isolated sandbox emulator is allowed.');
   const app=require('firebase-admin/app').initializeApp({projectId:PROJECT},PROJECT);
   const db=require('firebase-admin/firestore').getFirestore(app);
-  server(db).listen(5088,'127.0.0.1',()=>console.log(origin));
+  server(db).listen(5098,'127.0.0.1',()=>console.log(origin));
 }
 module.exports={server,bundle};
