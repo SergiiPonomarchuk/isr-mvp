@@ -637,3 +637,72 @@ Chrome tests passed for independent Check, Create and Join, including
 input invalidation, unsafe state refusal, duplicate checks, membership
 and discussion handoff. The new fixture creates test profiles only on
 the disposable 18089 emulator. Run independent.test.js last.
+
+## Stage 6C plan
+
+Bind moderator assessments to trusted sandbox completion receipts, source
+task evidence and a terminal source board. Use the canonical 145-item
+rubric and reviewed numeric inputs. Keep imported action history and
+unreviewed actions outside the scoring path. Use the existing item
+alignment, Force, marks and voting normalization for newly created MR1
+publics. Pin their reviewed inputs and original member Values for Join.
+Test eligibility, signed weights, corrections and frozen votes offline.
+
+### Stage 6C review
+
+PR166 merged at 1f31d68. In the isolated preview on 5108, adopt a
+member of the source public with its existing moderator role and use
+Review Contribution on a completed top-level To Do item. The source
+board must have reached a decision and all its tasks must be complete
+or canceled. The server checks the completion receipt and the reviewed
+task source. The moderator records affected items, observed effects,
+and the evidence for time, relevant practice and Result. The selector
+uses all 145 canonical item IDs. A reviewer can explicitly leave items
+unknown. Completion by itself never produces a score.
+
+Approvals are attributed and retained as immutable audit records.
+New calculations select only the current approval for each task.
+Reopening the source board or changing its reviewed evidence excludes
+it from future calculations until the source and review are current
+again. The assessment treats separate subtasks as evidence of the
+parent action to avoid double counting. Imported actions are available
+for historical display under their existing rules.
+
+New MR1 publics use applicable reviewed task actions with the
+145-item method, Force, eligible marks and the signed Contribution
+normalization. Imported profile Values are relevance-weighted by known
+item slots. Missing or incompatible vectors contribute unknown slots.
+No context activation is inferred from task titles. Where source
+context is unavailable the existing missing-context path applies.
+With no reviewed source history the previous matching weights apply.
+Under assessed weighting, no applicable item evidence gives zero
+Contribution. Signed ISR is clipped at zero for voting.
+
+Check and Create bind the reviewed history and member Values.
+An existing public retains the same reviewed history on Join and
+recomputes against its enlarged public. A changed incumbent Values
+vector is refused on that Join so a saved public cannot silently
+change meaning. Default MR1 Join remains available before the
+voting-support cutoff. Imported rounds, fixed-weight follow-ups, and
+past ballots and outcomes are preserved.
+
+### Stage 6C status log
+
+The isolated rehearsal on 18104 exercised review from the original
+To Do interface, the canonical selector, source verification,
+unauthorized and stale review rejection, and saved signed weights.
+An approved positive task changed the acting member's weight to
+1.00 against 0.85 for its peer. The corresponding negative fixture
+changed it to 0.70 in the next public. An open-public Join recomputed
+the pinned positive case to 1.33, 1.15 and 0.25. Reopening the source
+task removed it from subsequent calculations and preserved the
+pinned case. Reproduce with scripts/stage2/contribution.test.js,
+a fresh demo-isr-sandbox emulator on 18104, and the existing
+Playwright Chrome path. No provider calls or production access.
+
+A read-only publication-size check for the 4,585-member Andim case
+initially exceeded the emulator message limit. Pinning the same incumbent
+Values with one canonical digest reduced the fixture snapshot to 646
+bytes and passed the capacity check. An incumbent vector change makes
+Join fail before it changes any membership or weight. No full-roster
+Contribution publication was committed to the persistent sandbox.

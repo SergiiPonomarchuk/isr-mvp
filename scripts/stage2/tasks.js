@@ -1,7 +1,7 @@
 'use strict';
 // The original renderer uses indexes. Only send stable IDs and the revision
 // from the specific board that rendered the control.
-window.sandboxTasks=({byId,send,button,element,view,uid,govern,refreshHome,watch,summary})=>{
+window.sandboxTasks=({byId,send,button,element,view,uid,govern,refreshHome,watch,summary,contribution,moderator})=>{
   let current;
   const live=s=>s && s===current && s.state===view() && s.list.isConnected &&
     byId('section-modal-overlay').classList.contains('active');
@@ -161,6 +161,7 @@ window.sandboxTasks=({byId,send,button,element,view,uid,govern,refreshHome,watch
     row.append(element('strong',canceled?'Canceled':done?'Completed · '+new Date(t.completedAt).toLocaleString():
       t.progress+'% complete'));
     card.firstElementChild.after(row);
+    if(done && moderator())row.append(button('Review Contribution',()=>contribution.review(s.id,t.id)));
     const progress=input('number','Progress percentage');
     progress.min=0;progress.max=99;progress.required=true;progress.value=t.progress;
     const result=input('text','Progress note',2000);

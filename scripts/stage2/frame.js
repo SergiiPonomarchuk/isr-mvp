@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-  const origin='http://127.0.0.1:5098';
+  const origin='http://127.0.0.1:5108';
   if(parent===window || location.origin!==origin || location.search ||
     document.body.dataset.mode!=='sandbox-reader' || document.body.dataset.project!=='demo-isr-sandbox') return;
   const body=document.body;
@@ -325,7 +325,8 @@
   window.addEventListener('message',e=>{
     if(e.origin===origin && e.source===parent && e.data?.event==='refresh' && home) refresh();
   });
-  const tasks=window.sandboxTasks({byId,send,button,element,view:()=>current,uid:()=>uid,govern,refreshHome,summary:info,
+  const contribution=window.sandboxContribution({send,button,element,govern});
+  const tasks=window.sandboxTasks({byId,send,button,element,view:()=>current,uid:()=>uid,govern,refreshHome,summary:info,contribution,moderator:()=>home.moderator,
     watch:(topicId,version)=>parent.postMessage({command:'watch',topicId,version},origin)});
   function refresh(){if(!tasks.refresh())govern.refresh();}
   const issues=window.sandboxIssues({byId,send,button,element,govern});

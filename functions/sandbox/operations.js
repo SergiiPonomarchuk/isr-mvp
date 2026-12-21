@@ -380,10 +380,12 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
   }
 
   // Only the separate UI preview supplies this adapter.
+  const contribution=require('./contribution').handler({db,clock,fields,check,requireAdoption,memberTopics,matches,UUID,ID});
   const read = previewReaders?.({db, clock, fields, check, matches, ID, UUID, requireAdoption, memberTopics, threads});
   return async (auth, data) => {
     const actor = actorFrom(auth);
     const command = data?.command;
+    if (read && ['contributionEvidence','reviewContribution'].includes(command))return contribution(actor,data);
     if (read && command==='joinMr1') {
       fields(data,['command','leaseId','topicId']);
       check(matches(data.topicId,ID) && matches(data.leaseId,UUID),'invalid-argument','Invalid Join request.');

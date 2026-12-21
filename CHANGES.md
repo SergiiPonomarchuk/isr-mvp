@@ -1,3 +1,9 @@
+## Use reviewed sandbox task Contribution in future MR1 weights
+
+Add moderator review of completed source evidence in the original
+To Do interface. Use the canonical item alignment and pin reviewed
+history through Join without changing earlier outcomes.
+
 ## Connect the sandbox issue interface to offline MR1
 
 Use the MR1 population and Join code behind the original Check,
