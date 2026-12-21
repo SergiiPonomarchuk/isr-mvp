@@ -79,7 +79,10 @@ async function joinIssue(db, input, timestamp, sandbox) {
       }
     }
     const userSnap = await tx.get(db.collection("users").doc(uid));
-    const vectorsSnap = await tx.get(db.collection("user_vectors").doc(uid));
+    const space=issue.mr1_model?.embedding_space;
+    const offline=space ? require("./sandbox/mr1-offline") : null;
+    if (offline && (!sandbox || space!==offline.SPACE)) fail("Unsupported sandbox embedding space.");
+    const vectorsSnap = offline ? null : await tx.get(db.collection("user_vectors").doc(uid));
     const issueVectorSnap = await tx.get(db.collection("issue_vectors").doc(issueId));
     const mr1 = MR1Review.supported(issue.scoring_version);
     if (issue.scoring_version && !mr1) fail("This issue uses an unsupported scoring version.");
@@ -88,8 +91,8 @@ async function joinIssue(db, input, timestamp, sandbox) {
     if (!userSnap.exists || !issueVectorSnap.exists) fail("The profile or issue vector is unavailable.");
     if (sandbox && userSnap.get("sandboxEligible")!==true) fail("Profile unavailable.",403);
     const embedding = issueVectorSnap.data();
-    if (!currentVector(embedding, issue)) fail("This issue needs a current issue vector before joining.");
-    const member = mr1 ? MR1Engine.joining(userSnap.data(), vectorsSnap.exists ? vectorsSnap.data() : null, issue, issue.mr1_model, existing)
+    if (!(offline ? offline.current(embedding, issue) : currentVector(embedding, issue))) fail("This issue needs a current issue vector before joining.");
+    const member = mr1 ? MR1Engine.joining(userSnap.data(), offline ? offline.vectors(userSnap.data()) : vectorsSnap.exists ? vectorsSnap.data() : null, issue, issue.mr1_model, existing)
       : joiningMember(userSnap.data(), vectorsSnap.exists ? vectorsSnap.data() : null, issue, vector(embedding.vector), creator.exists ? creator.data() : {});
     const ref = db.collection("microcommunity_members").doc(`${mc.id}_${uid}`);
     const members = [...existing, { ref, data: member }];
@@ -104,8 +107,12 @@ async function joinIssue(db, input, timestamp, sandbox) {
         normalized_contribution: r3(b.C_norm), contribution_source: b.contribution_source, isr_score: r3(b.isr), calculated_at: mr1 ? new Date() : timestamp };
       relevance[String(m.data.user_id)] = r3(m.data.relevance_score);
       isr[String(m.data.user_id)] = fields.isr_score;
-      if (m === members[members.length - 1]) staged.push([m.ref, { ...member, ...fields, microcommunity_id: mc.id },true]);
-      else staged.push([m.ref, fields,false]);
+      if (m === members[members.length - 1]) {
+        const row=offline ? {...offline.storedMember(member),isr_score:fields.isr_score,
+          membership_source:member.membership_source,microcommunity_id:mc.id}
+          : {...member,...fields,microcommunity_id:mc.id};
+        staged.push([m.ref,row,true]);
+      } else staged.push([m.ref,offline?{isr_score:fields.isr_score}:fields,false]);
     });
     const taxonomies = users.filter(s => s.exists && s.data().values_taxonomy).map(s => ({ relevance: relevance[s.id], taxonomy: s.data().values_taxonomy }));
     const mcUpdate = { member_count: members.length, values_taxonomy: aggregateValues(taxonomies) };
@@ -120,12 +127,12 @@ async function joinIssue(db, input, timestamp, sandbox) {
     if (mr1) {
       const previous = new Map(existing.map(m => [m.ref.path, m.data]));
       MR1Service.capacity(db, [
-        ...staged.map(([ref, fields, created]) => [ref, created ? fields : {...previous.get(ref.path), ...fields}]),
+        ...staged.map(([ref, fields, created]) => [ref, created || offline ? fields : {...previous.get(ref.path), ...fields}]),
         [issueRef, {...issue, relevance_scores: relevance, isr_scores: isr}],
         [discussionRef, {...disc, relevance_scores: relevance, isr_scores: isr, participants: Object.keys(isr)}],
         [mc.ref, {...mc.data(), ...mcUpdate}], [eventRef, event],
         ...(roundRef ? [[roundRef,{...roundState,...roundPatch}]] : [])
-      ]);
+      ],offline?.MAX_COMMIT_BYTES);
     }
     if (sandbox && binding.expiresAt<=sandbox.clock()) fail("Adoption ended.",403);
     if (roundRef) {

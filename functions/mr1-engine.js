@@ -21,14 +21,14 @@ function eligibleLinks(user,diagnostics={ignored_untyped_links:0}){
  }
  return result;
 }
-function checkVectors(data){
+function checkVectors(data,space){
  const p=vector(data&&data.profile_vector);
- if(!data || data.embedding_model!==AI.EMBED_MODEL || data.embedding_dims!==AI.EMBED_DIMS || data.embedding_template!==AI.EMBED_TEMPLATE_VERSION || p.length!==AI.EMBED_DIMS || !p.every(Number.isFinite))error("A profile needs complete current embeddings before this public can be calculated.");
+ if(!data || data.embedding_model!==(space||AI.EMBED_MODEL) || data.embedding_dims!==AI.EMBED_DIMS || data.embedding_template!==(space||AI.EMBED_TEMPLATE_VERSION) || p.length!==AI.EMBED_DIMS || !p.every(Number.isFinite))error("A profile needs complete current embeddings before this public can be calculated.");
  return p;
 }
 function evaluate(user,vectors,bundle,location,registeredAt){
  require("./cbc-policy").validate(bundle);
- const p=checkVectors(vectors),uid=String(user.uid),age=ISR.ageInYears(user.birthDate,registeredAt),out={};
+ const p=checkVectors(vectors,bundle.embedding_space),uid=String(user.uid),age=ISR.ageInYears(user.birthDate,registeredAt),out={};
  const near=nearestAnchor(user.geography,location);
  const g=near?gScore(near.distance,bundle.model.mu,bundle.model.sigma):0;
  const cache=new Map();
@@ -59,22 +59,27 @@ function pack(row,user,aspects,sourceLinks,version){
   expertise_source:"mr1_aspects",contribution_score:0,accepted_rejected:null,scoring_version:version,
   mr1_evidence:aspects.aspects,social_links:sourceLinks||{}};
 }
-async function population(db,bundle,location,registeredAt){
- const snapshots=await db.collection("users").select("uid","displayName","birthDate","skills","geography","socialRelations","features","post").get();
+async function population(db,bundle,location,registeredAt,tx){
+ const offline=bundle.embedding_space ? require("./sandbox/mr1-offline") : null;
+ if(offline && (db.projectId!==require("./sandbox/join-cutoff").PROJECT || bundle.embedding_space!==offline.SPACE))
+  error("The offline scoring model is available only in the sandbox.");
+ const query=offline ? db.collection("users").where("sandboxEligible","==",true).select(...offline.fields)
+  : db.collection("users").select("uid","displayName","birthDate","skills","geography","socialRelations","features","post");
+ const snapshots=tx ? await tx.get(query) : await query.get();
  const users=snapshots.docs.map(d=>({id:d.id,data:d.data()})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
  const people=[],userById=new Map(),scored=new Map(),outgoing={},relationship_diagnostics={ignored_untyped_links:0};
  const digest=require("crypto").createHash("sha256");
  digest.update(registeredAt.slice(0,10));
  for(let i=0;i<users.length;i+=75){
-  const chunk=users.slice(i,i+75),docs=await db.getAll(...chunk.map(u=>db.collection("user_vectors").doc(u.id)),{fieldMask:["profile_vector","experience_vectors","embedding_model","embedding_dims","embedding_template"]});
+  const chunk=users.slice(i,i+75),docs=offline?null:await db.getAll(...chunk.map(u=>db.collection("user_vectors").doc(u.id)),{fieldMask:["profile_vector","experience_vectors","embedding_model","embedding_dims","embedding_template"]});
   for(let j=0;j<chunk.length;j++){
    const u=chunk[j].data;
    // Keep the deliberately incomplete nonparticipant profile, but never invent a score for a participant.
    if(!/^\d+$/.test(chunk[j].id))continue;
    if(!Array.isArray(u.skills))error("A participant profile has incomplete skill metadata.");
    if(String(u.uid)!==chunk[j].id)error("Profile/document identifiers disagree.");
-   const vectors=docs[j].exists?docs[j].data():null;
-   digest.update(Review.hash({user:u,vectors}));
+   const vectors=offline ? offline.vectors(u) : docs[j].exists?docs[j].data():null;
+   digest.update(Review.hash(offline ? {user:u,space:offline.SPACE} : {user:u,vectors}));
    const score=evaluate(u,vectors,bundle,location,registeredAt);people.push(score);scored.set(score.uid,score);userById.set(score.uid,u);outgoing[score.uid]=eligibleLinks(u,relationship_diagnostics);
   }
  }

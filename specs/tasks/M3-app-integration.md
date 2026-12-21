@@ -147,3 +147,64 @@ the existing 0.15 sandbox floor to explicit MR1 joins using effective
 relevance before rounding. This leaves initial cohort B membership
 under its existing directed-relative rules. The rehearsal models the
 eligibility choices without changing the MR1 eligibility policy.
+
+### Sandbox MR1 integration plan
+
+Use the original sandbox Check, Create and Join controls. Supply
+deterministic, versioned offline context and vectors to MR1, using
+the same isolated representation for issues, profiles and skills.
+Keep existing sandbox issues readable under their saved scoring method.
+Check and publish the MR1 cohorts and scores with a lease-bound draft.
+Recheck the population before publication and commit the issue, round
+and public together. Use the existing MR1 Join transaction and sandbox
+support cutoff. Rehearse both cities in a disposable emulator with no
+provider traffic. Keep the normal project and Values worker separate.
+
+### Sandbox MR1 integration result
+
+PR165 merged at 685f2b6. The browser's Check and Create controls
+use the offline MR1 path. Search routes new MR1 issues to the
+authenticated MR1 Join command and old sandbox issues to their original
+Join path. Original follow-ups and imported records retain their saved
+scoring. A creator outside the matched public can explicitly join under
+the same rule as another visitor.
+
+The offline fixture uses one reviewed reference, a 40 m full geographic
+radius and 45 m spread, 70% geography, 15% text similarity and 15%
+social relevance. It uses 60/25/15 ISR aggregation. Local vectors
+come from the issue text and synthetic profile and skill text in a
+versioned space. It never compares these values with imported Gemini
+vectors. The model coefficients and context are fixed test inputs.
+Live analysis, reference retrieval and real embedding quality still
+need their own validation. The browser labels this as offline MR1.
+
+Create rechecks the input, owner, lease, date, related titles and the
+population within the transaction. It publishes the scored members,
+issue model, issue vector, discussion and round together. The MR1
+cohort rules select the initial public. The 25 rows in the preview
+show only a sample of that public. Explicit Join keeps the default
+MR1 eligibility, including zero relevance. The sandbox round closes
+joining at first recorded voting support.
+
+Use the isolated server on 127.0.0.1:5098 and select Chat, Start new topic.
+In a disposable 18089 copy, run scripts/stage2/independent.test.js
+after the other stage checks. It exercises both cities, changed inputs,
+duplicate titles, stale population, draft ownership, zero-relevance
+Join, replay, cutoff and the original browser controls.
+
+On the full imported roster, read-only Check and capacity analysis
+screened 9,150 profiles per city. Bilim's footbridge fixture selected
+41 direct members and 168 relatives. Andim's library fixture selected
+1,013 direct members and 3,572 relatives. Andim uses the imported
+coarse fictional anchor at 47.5, 7.5. The size reflects its shared
+anchor and synthetic relationships.
+
+The first large rehearsal hit the local emulator's 4 MiB gRPC limit.
+The sandbox now stores compact member records with per-aspect evidence,
+raw scores and frozen links, and checks the encoded commit against that
+limit before publication. Shared policy metadata remains on the issue
+and public. An Andim-sized disposable test published 4,585 members in
+one transaction and joined a 4,586th. Reproduce with a fresh empty
+demo-isr-sandbox emulator on 18094 and scripts/stage2/mr1-capacity.js.
+No persistent test issues or provider calls were made. Values
+regeneration kept its Free-only configuration.

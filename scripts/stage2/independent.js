@@ -1,5 +1,6 @@
 'use strict';
 const {openForJoin}=require('../../functions/sandbox/join-cutoff');
+const MR1=require('./mr1-matching');
 const Similar=require('../../functions/similar-issues');
 const ISR=require('../../functions/isr');
 const {nearestAnchor}=require('../../functions/geo');
@@ -7,6 +8,7 @@ const {newRound}=require('../../functions/sandbox/rounds');
 const {randomUUID}=require('node:crypto');
 
 const cities={Bilim:[47.594,7.614],Andim:[47.559,7.588]};
+const mr1Cities={...cities,Andim:[47.5,7.5]};
 const limit=24;
 const version='sandbox-matching-fixture-v1';
 const aggregation={w_relevance:.6,w_expertise:.2,w_contribution:.2};
@@ -63,15 +65,45 @@ function issues(ctx){
   const scoreFor=(doc,input)=>match(doc.data(),input);
   const signature=row=>Similar.hash([row.uid,row.name,row.R,row.E,row.G,row.S]);
 
+  function relatedTitles(docs,title){
+    return docs.filter(doc=>Similar.overlap(title,doc.get('topic'))>=Similar.TEXT_THRESHOLD)
+      .slice(0,5).map(doc=>({id:doc.id,title:doc.get('topic')}));
+  }
+
   async function preview(actor,data){
     const input=normalizeInput(data,check);
     const {binding}=await db.runTransaction(tx=>requireAdoption(tx,actor,data),{readOnly:true});
+    if(data.command==='checkMr1'){
+      const prior=await titles.get();
+      const related=relatedTitles(prior.docs,input.title);
+      const duplicate=conflict(prior.docs,input.title);
+      if(duplicate)return {duplicate,draftId:null,related};
+      const stamp=new Date(clock()).toISOString();
+      let scoring;
+      try{scoring=await MR1.score(db,input,mr1Cities[input.city],stamp);}
+      catch(error){
+        if(error.status===409)return {unavailable:'Offline MR1 could not form a public from the available data.'};
+        throw error;
+      }
+      const draftRef=drafts.doc(randomUUID());
+      await db.runTransaction(async tx=>{
+        const active=await requireAdoption(tx,actor,data);
+        check(active.binding.profileId===binding.profileId,'permission-denied','Adoption changed.');
+        const user=await tx.get(db.collection('users').doc(binding.profileId));
+        valid(eligible(user,binding.profileId),'Profile unavailable.');
+        tx.create(draftRef,{actor:actor.uid,lease:data.leaseId,uid:binding.profileId,input,related,
+          version:MR1.version,stamp,bundle:scoring.bundle,populationHash:scoring.population.population_hash,
+          expires:clock()+20*60*1000});
+      });
+      return {duplicate:false,draftId:draftRef.id,related,rows:scoring.rows.slice(0,25),
+        memberCount:scoring.rows.length,eligibleCount:scoring.population.population_count,
+        cohortCounts:{direct:scoring.population.A,relative:scoring.population.B},version:MR1.version};
+    }
     const [people,prior]=await Promise.all([
       db.collection('users').where('sandboxEligible','==',true).select(...profileFields).get(),
       titles.get()
     ]);
-    const related=prior.docs.filter(doc=>Similar.overlap(input.title,doc.get('topic'))>=Similar.TEXT_THRESHOLD)
-      .slice(0,5).map(doc=>({id:doc.id,title:doc.get('topic')}));
+    const related=relatedTitles(prior.docs,input.title);
     const all=people.docs.filter(doc=>eligible(doc,doc.id));
     const self=all.find(doc=>doc.id===binding.profileId);
     valid(self,'Profile unavailable.');
@@ -94,6 +126,7 @@ function issues(ctx){
   async function create(actor,data){
     const input=normalizeInput(data,check);
     valid(matches(data.draftId,UUID)&&typeof data.reviewed==='boolean');
+    const isMr1=data.command==='createMr1';
     const draftRef=drafts.doc(data.draftId);
     const id='follow-'+Similar.hash(['independent',data.draftId]);
     return db.runTransaction(async tx=>{
@@ -101,13 +134,40 @@ function issues(ctx){
       const draft=(await tx.get(draftRef)).data();
       check(draft?.actor===actor.uid && draft.lease===data.leaseId && draft.uid===binding.profileId,
         'permission-denied','Check the issue under this adoption.');
-      check(Similar.hash(input)===Similar.hash(normalizeInput(draft.input,check))&&draft.version===version,'aborted','Check again after changes.');
-      if(draft.published)return {topicId:id};
+      check(Similar.hash(input)===Similar.hash(normalizeInput(draft.input,check))&&draft.version===(isMr1?MR1.version:version),'aborted','Check again after changes.');
+      if(draft.published)return {topicId:id,isMember:draft.creatorMember??true};
       check(draft.expires>clock() && (!draft.related.length||data.reviewed),'failed-precondition','Check or review related issues.');
       const registry=db.collection('sandboxIssueTitles').doc(Similar.hash(titleKey(input.title)));
       const existing=await tx.get(registry);
       const current=await tx.get(titles);
       check(!existing.exists&&!conflict(current.docs,input.title),'already-exists','An issue already uses this title.');
+      if(isMr1){
+        const relatedKey=rows=>Similar.hash(rows.map(row=>[row.id,row.title]));
+        check(relatedKey(relatedTitles(current.docs,input.title))===relatedKey(draft.related),
+          'aborted','Related issues changed. Run Check again.');
+        const now=clock();
+        const stamp=new Date(now).toISOString();
+        check(stamp.slice(0,10)===draft.stamp.slice(0,10),'aborted','The scoring day changed. Run Check again.');
+        const point=mr1Cities[input.city];
+        const scoring=await MR1.score(db,input,point,stamp,draft.bundle,tx);
+        check(scoring.population.population_hash===draft.populationHash,'aborted','The population changed. Run Check again.');
+        const weights=Object.fromEntries(scoring.rows.map(row=>[row.uid,row.weight]));
+        const round=newRound(id,weights,input.title,[],now,{author:binding.profileId,
+          description:input.description,location:input.city});
+        const creatorMember=Object.hasOwn(weights,binding.profileId);
+        const writes=MR1.planPublication(db,{id,input,point,round,scoring,author:binding.profileId});
+        writes.push([rounds.doc(id),round],
+          [briefs.doc(id),{input,version:MR1.version,createdAt:round.createdAt}],
+          [registry,{topicId:id}],
+          [audit.doc(Similar.hash(['independent',data.draftId])),{kind:'issue.create',topicId:id,
+            profileId:binding.profileId,accountUid:actor.uid,displayName:actor.name,
+            timestamp:round.createdAt,version:MR1.version}]);
+        MR1.capacity(db,[...writes,[draftRef,{...draft,published:true,creatorMember}]]);
+        check(binding.expiresAt>clock(),'failed-precondition','The adoption ended.');
+        for(const [ref,row] of writes)tx.create(ref,row);
+        tx.update(draftRef,{published:true,creatorMember});
+        return {topicId:id,isMember:creatorMember};
+      }
       const checks=await tx.getAll(...draft.rows.map(row=>db.collection('users').doc(row.uid)),{fieldMask:profileFields});
       check(checks.every((doc,i)=>eligible(doc,draft.rows[i].uid)&&
         signature(scoreFor(doc,input))===signature(draft.rows[i])),
@@ -137,7 +197,7 @@ function issues(ctx){
       const user=await tx.get(db.collection('users').doc(binding.profileId));
       valid(eligible(user,binding.profileId),'Profile unavailable.');
       const docs=await tx.get(briefs.orderBy('createdAt','desc').limit(50));
-      const visible=docs.docs.filter(doc=>doc.get('version')===version && (!data.term ||
+      const visible=docs.docs.filter(doc=>[version,MR1.version].includes(doc.get('version')) && (!data.term ||
         Similar.normalize(doc.get('input').title).includes(Similar.normalize(data.term))));
       const source=visible.length?await tx.getAll(...visible.map(doc=>rounds.doc(doc.id))):[];
       return {rows:visible.flatMap((doc,i)=>{
@@ -146,8 +206,10 @@ function issues(ctx){
         const {title,city,description}=doc.get('input');
         const isMember=round.members.includes(binding.profileId);
         if(!isMember&&!live(round))return [];
-        return [{id:doc.id,title,city,description,phase:round.phase,isMember,
-          mayJoin:!isMember&&live(round)&&round.members.length<2*limit&&scoreFor(user,doc.get('input')).R>=.15}];
+        const mr1=doc.get('version')===MR1.version;
+        const meetsRule=mr1 || (round.members.length<2*limit&&scoreFor(user,doc.get('input')).R>=.15);
+        return [{id:doc.id,title,city,description,phase:round.phase,isMember,mr1,
+          mayJoin:!isMember&&live(round)&&meetsRule}];
       })};
     },{readOnly:true});
   }
@@ -201,9 +263,12 @@ function issues(ctx){
       return join(actor,data);
     }
     keys.push('title','description','context','city');
-    if(data.command==='checkIndependent'){fields(data,keys);return preview(actor,data);}
+    if(['checkIndependent','checkMr1'].includes(data.command)){fields(data,keys);return preview(actor,data);}
     fields(data,[...keys,'draftId','reviewed']);
-    return create(actor,data);
+    return create(actor,data).catch(error=>{
+      if(error.status===413)return {unavailable:'This public exceeds the sandbox emulator publication limit.'};
+      throw error;
+    });
   };
 }
 module.exports={issues,match,weighted};

@@ -67,7 +67,7 @@ function storageSize(v){
  return 32+Object.entries(v).reduce((n,[k,x])=>n+Buffer.byteLength(k)+1+storageSize(x),0);
 }
 let proto;
-function capacity(db,writes){
+function capacity(db,writes,maxCommitBytes=10*1024*1024){
  if(!proto)proto=require("google-gax").protobuf.Root.fromJSON(require("@google-cloud/firestore/build/protos/v1.json"));
  const document=proto.lookupType("google.firestore.v1.Document"),commit=proto.lookupType("google.firestore.v1.CommitRequest");
  const database=`projects/${db.projectId}/databases/(default)`,encoded=[];
@@ -77,7 +77,7 @@ function capacity(db,writes){
   if(stored>=1048576-128 || document.encode(doc).finish().length>=1048576-128)Engine.error("This public exceeds a document storage limit; nothing was published.",413);
   encoded.push({update:doc,currentDocument:{exists:false}});
  }
- if(commit.encode({database,writes:encoded}).finish().length>10*1024*1024-32768)Engine.error("This public exceeds atomic publication capacity; nothing was published.",413);
+ if(commit.encode({database,writes:encoded}).finish().length>maxCommitBytes-32768)Engine.error("This public exceeds atomic publication capacity; nothing was published.",413);
 }
 function requireCurrentDraft(draft,input){
  if(draft.scoring_version!==Review.VERSION || draft.mr1_model?.version!==Review.VERSION)Engine.error("The scoring policy changed; run Check again.");
