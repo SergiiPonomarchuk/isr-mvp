@@ -10,8 +10,8 @@ const today = ms => lifecycle.todayIn(undefined, new Date(ms));
 const validLabel = label => typeof label === 'string' && label.trim().length && label.length <= 300;
 
 function newRound(sourceId, weights, title, options, now, followUp = null) {
-  if (!weights || !Object.keys(weights).length || Object.entries(weights).some(([id, w]) =>
-    !/^[1-9]\d{0,8}$/.test(id) || !Number.isFinite(w) || w <= 0)) throw Error('Invalid public weights');
+  if (!weights || !Object.values(weights).some(w=>w>0) || Object.entries(weights).some(([id, w]) =>
+    !/^[1-9]\d{0,8}$/.test(id) || !Number.isFinite(w) || w < 0)) throw Error('Invalid public weights');
   return {sourceId, weights, members: Object.keys(weights), title, options, followUp, phase: followUp ? 'chat' : 'voting',
     createdAt: new Date(now).toISOString(), ends: followUp ? lifecycle.chatDeadline(null, today(now)) : null,
     ballots: {}, support: {}, revision: 0, result: null};
@@ -81,7 +81,7 @@ function rounds({db, audit, clock, requireAdoption, memberTopics, fields, check,
     const ref = collection.doc(data.topicId);
     const state = (await tx.get(ref)).data();
     deny(state && topics.has(state.sourceId) && Object.hasOwn(state.weights, uid)
-      && state.members.includes(uid) && Number.isFinite(state.weights[uid]) && state.weights[uid] > 0);
+      && state.members.includes(uid) && Number.isFinite(state.weights[uid]) && state.weights[uid] >= 0);
     return {binding, ref, state};
   }
 
@@ -194,6 +194,7 @@ function rounds({db, audit, clock, requireAdoption, memberTopics, fields, check,
             state.proposals[record.index] = details;
           }
         } else {
+          deny(state.weights[uid]>0);
           const voting = command === 'ballot';
           const owners = voting ? 'ballotOwners' : 'supportOwners';
           state[owners] ??= {};

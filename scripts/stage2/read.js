@@ -80,8 +80,8 @@ async function dashboard(ctx, tx, uid, actor) {
       const receipt=await tx.get(db.collection('sandboxActivity').doc(ref));
       return receipt.get('accountUid')===actor.uid && receipt.get('topicId')===doc.id && receipt.get('profileId')===uid;
     };
-    const canVote=await mayChange('ballotOwners');
-    const canSupport=await mayChange('supportOwners');
+    const canVote=raw.weights[uid]>0 && await mayChange('ballotOwners');
+    const canSupport=raw.weights[uid]>0 && await mayChange('supportOwners');
     const eligible=raw.phase==='voting' && !isExpired(raw.ends,todayIn(undefined,new Date(clock())));
     const originalItem=entries.find(e=>e.origin==='imported' && e.id===raw.sourceId);
     const tasks=raw.phase==='approved' ? (await tx.get(doc.ref.collection('tasks').orderBy('createdAt')))

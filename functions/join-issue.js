@@ -99,20 +99,32 @@ async function joinIssue(db, input, timestamp, sandbox) {
     const userRefs = members.map(m => db.collection("users").doc(String(m.data.user_id)));
     const users = await tx.getAll(...userRefs, { fieldMask: ["uid", "values_taxonomy"] });
     const breakdown = ISR.isrForPublic(members.map(m => ({ uid: String(m.data.user_id), R: m.data.relevance_score, E: m.data.expertise_score })), issue);
+    const contributionService=offline ? require('./sandbox/contribution') : null;
+    const contributionRef=contributionService ? db.collection(contributionService.snapshots).doc(issueId) : null;
+    const prior=contributionRef ? (await tx.get(contributionRef)).data() : null;
+    const contribution=prior ? await contributionService.apply(db,tx,issueId,
+      members.map(m=>({uid:String(m.data.user_id),R:m.data.relevance_score,E:m.data.expertise_score})),
+      {w_relevance:issue.w_relevance,w_expertise:issue.w_expertise,w_contribution:issue.w_contribution},prior.cutoff,prior) : null;
     const relevance = {}, isr = {};
     const staged=[];
     members.forEach((m, i) => {
       const b = breakdown[i];
       const fields = { normalized_relevance: r3(b.R_norm), normalized_experience: r3(b.E_norm),
         normalized_contribution: r3(b.C_norm), contribution_source: b.contribution_source, isr_score: r3(b.isr), calculated_at: mr1 ? new Date() : timestamp };
+      const assessed=contribution?.scores[String(m.data.user_id)];
+      if(assessed){
+        fields.isr_score=assessed.weight;
+        fields.contribution_score=assessed.C;
+      }
       relevance[String(m.data.user_id)] = r3(m.data.relevance_score);
       isr[String(m.data.user_id)] = fields.isr_score;
       if (m === members[members.length - 1]) {
         const row=offline ? {...offline.storedMember(member),isr_score:fields.isr_score,
-          membership_source:member.membership_source,microcommunity_id:mc.id}
+          membership_source:member.membership_source,microcommunity_id:mc.id,
+          ...(assessed?{contribution_score:assessed.C}:{})}
           : {...member,...fields,microcommunity_id:mc.id};
         staged.push([m.ref,row,true]);
-      } else staged.push([m.ref,offline?{isr_score:fields.isr_score}:fields,false]);
+      } else staged.push([m.ref,offline?{isr_score:fields.isr_score,...(assessed?{contribution_score:assessed.C}:{})}:fields,false]);
     });
     const taxonomies = users.filter(s => s.exists && s.data().values_taxonomy).map(s => ({ relevance: relevance[s.id], taxonomy: s.data().values_taxonomy }));
     const mcUpdate = { member_count: members.length, values_taxonomy: aggregateValues(taxonomies) };
@@ -131,7 +143,8 @@ async function joinIssue(db, input, timestamp, sandbox) {
         [issueRef, {...issue, relevance_scores: relevance, isr_scores: isr}],
         [discussionRef, {...disc, relevance_scores: relevance, isr_scores: isr, participants: Object.keys(isr)}],
         [mc.ref, {...mc.data(), ...mcUpdate}], [eventRef, event],
-        ...(roundRef ? [[roundRef,{...roundState,...roundPatch}]] : [])
+        ...(roundRef ? [[roundRef,{...roundState,...roundPatch}]] : []),
+        ...(contribution ? [[contributionRef,contribution.snapshot]] : [])
       ],offline?.MAX_COMMIT_BYTES);
     }
     if (sandbox && binding.expiresAt<=sandbox.clock()) fail("Adoption ended.",403);
@@ -139,6 +152,7 @@ async function joinIssue(db, input, timestamp, sandbox) {
       if (!openForJoin(roundState,sandbox.clock())) fail("Joining closed before this change completed.");
       tx.update(roundRef,roundPatch);
     }
+    if(contribution)tx.set(contributionRef,contribution.snapshot);
     for (const [ref, data, created] of staged) { if (created) tx.create(ref, data); else tx.update(ref, data); }
     tx.update(issueRef, { relevance_scores: relevance, isr_scores: isr });
     tx.update(discussionRef, { relevance_scores: relevance, isr_scores: isr, participants: Object.keys(isr) });
