@@ -1,3 +1,8 @@
+## Rehearse sandbox recovery and fallback
+
+Restore and verify the complete local checkpoint in a disposable
+database. Preserve post-checkpoint edits across the preview switch.
+
 ## Record the local sandbox cutover
 
 Pin the accepted preview as the local primary. Retain the previous

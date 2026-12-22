@@ -1,6 +1,6 @@
 # Proposed migration to one ISR interface
 
-**Status — Stage 7 accepted. Local sandbox cutover complete.**
+**Status — Stage 7 accepted. Local cutover and sandbox recovery rehearsed.**
 
 Read the [integration audit](D2-prototype-integration-audit.md) for the evidence and source locations. The goal is one application experience implemented from the original UI, with separate deployments and databases. Only the sandbox is in scope. This plan preserves the original prototype as the reference for layout, interactions and established calculations. It does not create an empty normal environment or migrate any data between projects.
 
@@ -943,3 +943,54 @@ fingerprints for all adoptions, leases and sandbox rounds were equal
 before and after the smoke check. To roll back the UI, return to 5118
 and keep the same datastore. No provider calls, normal-mode connections,
 or changes to the Free Values task were made.
+
+## Sandbox recovery rehearsal
+
+The author approved restoring the drive A checkpoint into a disposable
+sandbox and testing UI fallback after later edits. The source is
+`A:/BackUp/isr-mvp/local-sandbox/42e8189/checkpoint`. All eight original
+checkpoint file hashes matched the cutover manifest.
+
+The emulator's native loader exhausted a 2 GiB Java heap during lazy
+initialization. The successful attempt restarted only the disposable
+emulator on loopback 18124, with an empty `demo-isr-sandbox` database
+and the isolated sandbox rules. The recovery script streamed the
+original export through the emulator's native entity decoder and
+converted each record to its typed Firestore representation. It sent
+binary create-only writes in batches of at most 48 records or 4 MiB of
+document payload, then read each batch back from the disposable
+database and compared every path and typed field. Firestore assigned
+new metadata timestamps to the restored copies.
+
+All **25,033** records matched, including the **24,953** imported
+documents and the sandbox records present at the checkpoint. A
+separate read verified the 12 root collections and collection groups
+against the checkpoint inventory before making any test edits.
+Typed read-back proof SHA-256
+`dddb980e508c71924cc8781f6b5624ff05404e0e8ff9c475d9150a5f8af7a5f1`.
+
+Copies of the accepted primary and fallback packages ran on ports
+15128 and 15138 against the same restored database. The rehearsal
+used their actual HTTP endpoints after browser automation encountered
+profile-modal timing issues. An adopted profile received a demographic
+edit and a Values text edit. The fallback initially refused to adopt
+the already leased profile. After releasing it, the test adopted from
+the fallback and then returned to the primary. Both previews read
+both later edits at revision 2. Both audit receipts, the imported
+profile, existing leases, all 76 rounds, and two overlays from earlier
+test attempts retained their versions through the switch.
+
+To repeat the restore, start a fresh disposable Firestore emulator at
+127.0.0.1:18124 for `demo-isr-sandbox`, verify the original manifest,
+and run `scripts/stage7/recovery/CompareCheckpoint.java` with Java 17
+and the Firestore emulator JAR on the class path. Pass the checkpoint
+directory and `--create-only`. Run the collection inventory checks
+before opening the scratch previews. Run
+`scripts/stage7/recovery/fallback.js` with the same project and
+emulator environment and both scratch previews listening. Aggregate
+receipts are in `A:/BackUp/isr-mvp/local-sandbox/recovery-4d23854`.
+
+The disposable ports closed. The persistent sandbox retained its
+running process and both existing previews responded. Values remained
+Free-only, normal mode stayed isolated, and the rehearsal made no
+provider calls.
