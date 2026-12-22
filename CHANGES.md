@@ -1,3 +1,9 @@
+## Add targeted sandbox moderation and restricted export
+
+Filter visitor activity, preview corrections and export redacted
+metadata. Preserve replies, later edits, frozen results and the
+original audit receipts.
+
 ## Use reviewed sandbox task Contribution in future MR1 weights
 
 Add moderator review of completed source evidence in the original

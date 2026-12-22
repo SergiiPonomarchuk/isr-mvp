@@ -10,7 +10,7 @@ const {server}=require('./server');
 assert.equal(process.env.GCLOUD_PROJECT,PROJECT);
 assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18089');
 const db=getFirestore(initializeApp({projectId:PROJECT}));
-const origin='http://127.0.0.1:5108';
+const origin='http://127.0.0.1:5118';
 const {makeSandbox}=require('../../functions/sandbox/operations');
 const {readers}=require('./read');
 const call=makeSandbox(db,Date.now,readers);
@@ -129,7 +129,7 @@ async function run(){
       console.log(input.city+' MR1 Check, publish, zero-relevance Join, atomic weights, cutoff and replay passed.');
     }
   }finally{await actor('release');await outsider('release');}
-  const site=server(db).listen(5108,'127.0.0.1');
+  const site=server(db).listen(5118,'127.0.0.1');
   const browser=await chromium.launch({executablePath:process.env.STAGE_CHROME});
   try{
     const page=await browser.newPage();
@@ -182,7 +182,7 @@ async function run(){
     await browser.close();site.close();
     for(const id of ['1016','8418']){
     const lease=await db.doc('sandboxProfileLeases/'+id).get();
-    if(lease.exists&&lease.get('uid').startsWith('stage6c-')){
+    if(lease.exists&&lease.get('uid').startsWith('stage6d-')){
       await db.doc('sandboxAdoptions/'+lease.get('uid')).delete();
       await lease.ref.delete();
     }

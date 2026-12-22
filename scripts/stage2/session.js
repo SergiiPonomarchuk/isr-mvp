@@ -2,7 +2,7 @@
 (async()=>{
   document.documentElement.hidden=false;
   const $=id=>document.getElementById(id);
-  const origin='http://127.0.0.1:5108';
+  const origin='http://127.0.0.1:5118';
   const status=msg=>{$('sandbox-status').textContent=msg;};
   const load=src=>new Promise((resolve,reject)=>{
     const script=document.createElement('script');
@@ -15,7 +15,7 @@
     if(location.origin!==origin || location.search || window.firebase || document.body.dataset.mode!=='sandbox-reader'
       || document.body.dataset.project!=='demo-isr-sandbox') throw Error();
     let observe;
-    const changes=new BroadcastChannel('sandbox-stage6c');
+    const changes=new BroadcastChannel('sandbox-stage6d');
     const auth={
       currentUser:null,
       async onAuthStateChanged(fn){
@@ -141,15 +141,26 @@
         propose:['topicId','operationId','revision','proposal'],round:['topicId'],
         support:['topicId','operationId','revision','confirm'],ballot:['topicId','operationId','revision','choice'],
         dashboard:[],detail:['topicId','kind','after'],post:['topicId','operationId','text','parentID'],
-        react:['topicId','operationId','messageId','type','add'],audit:['filter','value','after'],
-        remove:['id'],closeThread:['operationId','topicId']
+        react:['topicId','operationId','messageId','type','add'],
+        moderationAudit:['filter','after'],exportAudit:['filter'],previewCorrection:['id'],
+        applyCorrection:['id','preview','reason','operationId'],closeThread:['operationId','topicId']
       };
       if(!Object.hasOwn(permitted,command))return;
       const fields=Object.fromEntries(permitted[command].map(k=>[k,e.data[k]]));
       const current=frame;
       try {
         const result=await scoped(command,fields);
-        if(frame===current && Date.now()<adoption.expiresAt) e.source.postMessage({seq,result},'*');
+        if(frame===current && Date.now()<adoption.expiresAt){
+          if(command==='exportAudit'&&result.report){
+            const url=URL.createObjectURL(new Blob([JSON.stringify(result.report,null,2)],{type:'application/json'}));
+            const link=document.createElement('a');
+            link.href=url;
+            link.download='sandbox-moderation.json';
+            link.click();
+            setTimeout(()=>URL.revokeObjectURL(url),1000);
+            e.source.postMessage({seq,result:{exported:true}},'*');
+          }else e.source.postMessage({seq,result},'*');
+        }
       } catch {
         if(frame===current && command!=='dashboard' && command!=='detail'){
           e.source.postMessage({seq,result:{refused:true}},'*');

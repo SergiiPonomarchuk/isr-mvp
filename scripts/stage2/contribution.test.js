@@ -116,8 +116,8 @@ async function run(){
   await performer('release');await moderator('release');await outsider('release');
   const {server}=require('./server');
   const {chromium}=require('playwright');
-  const origin='http://127.0.0.1:5108';
-  const site=server(db,()=>true).listen(5108,'127.0.0.1');
+  const origin='http://127.0.0.1:5118';
+  const site=server(db,()=>true).listen(5118,'127.0.0.1');
   const browser=await chromium.launch({executablePath:process.env.STAGE_CHROME});
   try{
     const page=await browser.newPage();
