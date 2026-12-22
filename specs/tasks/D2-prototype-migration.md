@@ -706,3 +706,69 @@ Values with one canonical digest reduced the fixture snapshot to 646
 bytes and passed the capacity check. An incumbent vector change makes
 Join fail before it changes any membership or weight. No full-roster
 Contribution publication was committed to the persistent sandbox.
+
+## Stage 6D plan for approval
+
+Extend the existing moderator dialog with date range, action type,
+visitor reference and profile filters. Show the source, target and
+current correction status. Page by timestamp and receipt ID. An
+explicit export uses the selected range and omits account keys and
+private assessment evidence. Both paths require a moderator session.
+
+Preview each correction and require a reason. Recheck the target,
+revision and dependencies inside the transaction. Retain the original
+operation and add a new attributed receipt. Duplicate or stale
+confirmations must leave later work intact.
+
+- Preserve replies when hiding posts or comments. Remove only the
+  selected reaction. Retain source content privately for new reversible
+  hides. Older destructive redactions may be irrecoverable.
+- Restore a Profile or Values section only if the selected edit is
+  still current and the source revision matches. Flag later edits for
+  review instead of overwriting them.
+- Withdraw a Contribution assessment from future scoring while
+  preserving its attribution and the histories pinned to existing
+  publics.
+- Show dependencies for issues, votes, assignments and completions.
+  Keep frozen results and dependent actions intact.
+
+Reset here means targeted correction of visitor activity. A full
+sandbox reset, deletion of audit records and retention periods require
+separate decisions. Imported history is preserved.
+
+Test authorization, redacted exports, date boundaries, pagination,
+replay, stale requests, surviving replies, and preservation of later
+edits and frozen results. Use two visitors and a moderator on a
+disposable isolated emulator. Stage 6D awaits implementation approval.
+
+### Stage 6D implementation
+
+PR167 merged at 675680e. Use the isolated preview at
+http://127.0.0.1:5118/ and sign in with an authorized local moderator
+session. The Moderation dialog filters by inclusive UTC dates, action
+family, visitor reference and synthetic profile. It orders records by
+timestamp and receipt ID. The JSON export uses the selected filters
+and is metadata-only. Exports exceeding 500 matching entries or the
+bounded scan require a narrower filter.
+
+Preview a receipt and supply a reason before applying a correction.
+The server checks the moderator session, exact target and revision in
+the transaction. New hides retain a private reversible copy and write
+a separate correction receipt. Older destructive removals with no
+backup remain irreversible. Profile and Values correction affects
+only the current section and requires a matching source revision.
+Contribution withdrawal affects future scoring. Existing pinned history,
+imported records, later edits, dependent replies and frozen results
+remain intact. Issue, task and voting operations show explanatory
+dependency status without automatic reversal.
+
+The disposable 18114 rehearsal verifies moderator authorization,
+same-timestamp pagination, date boundaries, restricted export,
+visitor and profile filters, reversible messages and task comments,
+preserved replies, refusal to replace a later reaction or Values
+edit, and future-only assessment withdrawal. The browser downloads
+the filtered JSON and verifies its contents. Run
+scripts/stage2/moderation.test.js on a fresh, empty demo-isr-sandbox
+emulator with the existing Chrome and Playwright setup.
+
+No provider calls, scheduled worker changes or normal-mode writes.

@@ -277,47 +277,101 @@ window.sandboxDiscussion=({watch,send,element,button,byId,visitor,view,uid,seen,
   }
   function review(){
     if(!visitor().moderator)return;
-    const box=dialog('Discussion and task moderation');
-    const filter=element('select','');
-    for(const [k,label] of [['profileId','Profile ID'],['displayName','Visitor reference'],['accountUid','Account ID']]){
-      const option=element('option',label);
-      option.value=k;
-      filter.append(option);
+    const box=dialog('Sandbox moderation');
+    function field(name,type,value){
+      const label=element('label',name+' ');
+      const input=element('input','');
+      input.type=type;
+      input.value=value;
+      label.style.display='block';
+      label.append(input);
+      box.append(label);
+      return input;
     }
-    const value=element('input','');
-    value.value=uid();
-    value.setAttribute('aria-label','Audit filter');
+    const utc=ms=>new Date(ms).toISOString().slice(0,10);
+    const from=field('UTC from','date',utc(Date.now()-6*86400000));
+    const to=field('UTC through','date',utc(Date.now()));
+    const profile=field('Profile ID','text',uid());
+    const visitorRef=field('Visitor reference','text','');
+    const kind=element('select','');
+    for(const name of ['', 'discussion','task','voting','profile','contribution','issue','correction'])
+      kind.add(new Option(name||'All actions',name));
+    const kindLabel=element('label','Action type ');
+    kindLabel.append(kind);
+    box.append(kindLabel);
     const output=element('div','');
+    const note=element('p','');
+    note.setAttribute('role','status');
     const more=button('More',()=>search(true));
-    let next, query;
+    const filters=()=>({from:from.value,to:to.value,profile:profile.value.trim(),
+      visitor:visitorRef.value.trim().toLowerCase(),kind:kind.value});
+    let next,query;
+    async function preview(entry,host){
+      host.replaceChildren();
+      const detail=await send('previewCorrection',{id:entry.id});
+      if(!host.isConnected)return;
+      if(detail.refused){host.append(element('p','Preview unavailable.'));return;}
+      host.append(element('p',detail.message));
+      if(detail.content)host.append(element('p',detail.content));
+      if(detail.phase)host.append(element('p','Round phase · '+detail.phase));
+      for(const line of detail.dependencies)host.append(element('p',line));
+      if(!detail.action)return;
+      const why=element('textarea','');
+      why.setAttribute('aria-label','Correction reason');
+      why.maxLength=500;
+      const label=element('label','Correction reason ');
+      label.append(why);
+      const confirm=button('Confirm correction',async()=>{
+        if(!why.value.trim()){
+          why.focus();
+          return;
+        }
+        confirm.disabled=true;
+        const updated=await send('applyCorrection',{id:entry.id,preview:detail.preview,
+          operationId:crypto.randomUUID(),reason:why.value.trim()});
+        if(updated.status){
+          note.textContent='Correction recorded.';
+          host.parentElement.querySelector('[data-correction-status]').textContent=updated.status;
+          host.replaceChildren();
+          await refresh();
+        }else {
+          host.replaceChildren(element('p','Nothing changed. Preview the current target again.'));
+        }
+      });
+      host.append(label,confirm);
+    }
     async function search(append=false){
       const order=++reviewing;
-      if(!append){
-        output.replaceChildren();
-        query={filter:filter.value,value:(filter.value==='displayName'?'Local visitor ':'')+value.value.trim()};
-      }
+      if(!append){output.replaceChildren();query=filters();}
       more.hidden=true;
-      const result=await send('audit',{...query,...(append?{after:next}:{})});
+      note.textContent='';
+      const result=await send('moderationAudit',{filter:query,...(append?{after:next}:{})});
       if(!box.open||order!==reviewing)return;
-      if(result.refused){output.textContent='Access denied.';return;}
-      for(const r of result.records){
+      if(result.refused){note.textContent='Search refused. Check dates, filters and moderator access.';return;}
+      for(const entry of result.entries){
         const row=element('article','');
-        row.append(element('small',r.timestamp+' · #'+r.profileId+' · '+r.visitor),
-          element('p',r.kind+' · '+r.topicId+' · '+(r.type||'')+' '+(r.content||'')));
-        if(!r.removed)row.append(button('Remove',()=>confirmAction('Remove this visitor action?',async()=>{
-          const result=await send('remove',{id:r.id});
-          if(result.removed){row.textContent='Removed';await refresh();}
-          else row.append(element('p','No change. Refresh the audit.'));
-        })));
-        else row.append(element('small','Removed'));
+        const heading=element('p',[entry.kind,entry.topicId,entry.taskId,entry.group].filter(Boolean).join(' · '));
+        const state=element('span',entry.status);
+        state.dataset.correctionStatus='1';
+        const detail=element('div','');
+        row.append(element('small',[entry.timestamp,entry.profileId?'#'+entry.profileId:'',entry.visitor].filter(Boolean).join(' · ')),
+          heading,state,button('Preview correction',()=>preview(entry,detail)),detail);
         output.append(row);
       }
       next=result.next;
       more.hidden=!next;
-      if(!output.children.length && !next)output.textContent='No matching discussion or task activity.';
+      if(!output.children.length&&!next)note.textContent='No matching activity.';
     }
+    const download=button('Export filtered activity',async()=>{
+      download.disabled=true;
+      const result=await send('exportAudit',{filter:filters()});
+      if(!box.open)return;
+      download.disabled=false;
+      note.textContent=result.exported?'Redacted export downloaded.':result.tooBroad?
+        'Narrow the date range or filters to export.':'Export refused. Check moderator access and filters.';
+    });
     more.hidden=true;
-    box.append(filter,value,button('Find activity',()=>search()),button('Done',()=>box.close()),output,more);
+    box.append(button('Find activity',()=>search()),download,button('Done',()=>box.close()),note,output,more);
   }
   return {bind,dismiss,refresh:schedule,reference,review};
 };

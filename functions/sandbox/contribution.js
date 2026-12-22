@@ -60,6 +60,7 @@ async function reviewedHistory(db,tx,cutoff){
   const accepted=[];
   for(const doc of docs){
     const review=doc.data();
+    if(review.withdrawnAt)continue;
     if(review.version!==C.ITEM_VERSION || review.rubricHash!==rubricHash)continue;
     if(review.knownAt>cutoff || review.completedAt>cutoff)continue;
     if(!boards.has(review.topicId)){

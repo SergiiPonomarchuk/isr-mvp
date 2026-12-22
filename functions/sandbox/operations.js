@@ -386,6 +386,7 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
     const actor = actorFrom(auth);
     const command = data?.command;
     if (read && ['contributionEvidence','reviewContribution'].includes(command))return contribution(actor,data);
+    if (read && ['moderationAudit','exportAudit','previewCorrection','applyCorrection'].includes(command))return read(actor,data);
     if (read && command==='joinMr1') {
       fields(data,['command','leaseId','topicId']);
       check(matches(data.topicId,ID) && matches(data.leaseId,UUID),'invalid-argument','Invalid Join request.');

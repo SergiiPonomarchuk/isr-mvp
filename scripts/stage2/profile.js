@@ -9,8 +9,9 @@ const fieldsByGroup={
   features:{features:[]},values:{values_description:null}
 };
 const lengths=[18,17,8,18,6,6,21,18,6,27];
+const sourceVersion=doc=>doc.updateTime.toDate().toISOString()+'-'+doc.updateTime.nanoseconds;
 function snapshot(doc,overlay,profile){
-  const source=doc.updateTime.toDate().toISOString()+'-'+doc.updateTime.nanoseconds;
+  const source=sourceVersion(doc);
   const base=profile(doc.data());
   const saved=overlay.data();
   const stale=!!saved && saved.source!==source;
@@ -78,11 +79,12 @@ async function save(ctx,actor,data,profile){
     if(values===null)delete sections[group];
     else sections[group]=values;
     check(binding.expiresAt>clock(),'failed-precondition','Lease ended.');
-    tx.set(ref,{revision:revision+1,source,sections});
+    tx.set(ref,{revision:revision+1,source,sections,
+      sectionRevisions:{...old.get('sectionRevisions'),[group]:revision+1}});
     tx.create(receipt,{kind:'profile.'+(values===null?'restore':'save'),group,source,
       revision:revision+1,previous,values,digest,operationId,profileId:uid,accountUid:actor.uid,
       displayName:actor.name,leaseId,timestamp:new Date(clock()).toISOString(),targetPath:ref.path});
     return {saved:true};
   });
 }
-module.exports={snapshot,save,fieldsByGroup};
+module.exports={snapshot,save,fieldsByGroup,sourceVersion};

@@ -187,10 +187,12 @@ async function detail(ctx,tx,actor,binding,data) {
 }
 
 function readers(ctx) {
+  const moderator=require('./moderation').moderation(ctx);
   const independent=require('./independent').issues(ctx);
   return (actor,data)=>{
     const {command,leaseId,topicId,kind,after}=data;
     const {db,check,fields,matches,ID,UUID,requireAdoption,clock}=ctx;
+    if(['moderationAudit','exportAudit','previewCorrection','applyCorrection'].includes(command))return moderator(actor,data);
     if(['checkMr1','createMr1','checkIndependent','createIndependent','findIndependent','joinIndependent'].includes(command))return independent(actor,data);
     if(command==='saveProfile')return require('./profile').save(ctx,actor,data,profile);
     const home=command==='dashboard';

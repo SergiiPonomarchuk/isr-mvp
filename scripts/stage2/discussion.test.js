@@ -11,7 +11,7 @@ const {server}=require('./server');
 assert.equal(process.env.GCLOUD_PROJECT,PROJECT);
 assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18089');
 const db=getFirestore(initializeApp({projectId:PROJECT}));
-const origin='http://127.0.0.1:5108';
+const origin='http://127.0.0.1:5118';
 const topic='188';
 const history=db.collection('discussions').doc(topic);
 const thread=db.collection('sandboxThreads').doc(topic);
@@ -66,7 +66,7 @@ async function run(){
   const before=await original();
   assert.equal(before.length,27);
   const grants=new Set();
-  const site=server(measured,id=>grants.has(id)).listen(5108,'127.0.0.1');
+  const site=server(measured,id=>grants.has(id)).listen(5118,'127.0.0.1');
   const browser=await chromium.launch({executablePath:process.env.STAGE_CHROME});
   const label='Sample '+randomUUID().slice(0,8);
   try{
@@ -136,11 +136,22 @@ async function run(){
     await b.page.keyboard.press('Escape');
     await b.page.keyboard.press('Escape');
     await b.menu('Moderation');
-    await b.f.getByLabel('Audit filter').fill('1016');
+    await b.f.getByLabel('Profile ID').fill('1016');
     await b.btn('Find activity').click();
-    await b.f.locator('dialog article').filter({hasText:label}).getByText('Remove',{exact:true}).click();
-    await b.btn('Confirm').click();
-    await b.f.locator('dialog article').getByText('Removed',{exact:true}).first().waitFor();
+    const candidates=b.f.locator('dialog article').filter({hasText:'thread.reply'});
+    await candidates.first().waitFor();
+    let corrected=false;
+    for(const row of await candidates.all()){
+      await row.getByRole('button',{name:'Preview correction'}).click();
+      await row.getByLabel('Correction reason').waitFor();
+      if(!(await row.innerText()).includes(label))continue;
+      await row.getByLabel('Correction reason').fill('Fixture moderator test');
+      await row.getByRole('button',{name:'Confirm correction'}).click();
+      await row.getByText('hidden',{exact:true}).waitFor();
+      corrected=true;
+      break;
+    }
+    assert(corrected);
     await b.btn('Done').click();
     await a.card('[Removed]').first().waitFor();
     assert(!(await a.get('#reader-provenance').textContent()).includes(label));
@@ -161,7 +172,7 @@ async function run(){
     site.close();
     for(const id of ['1016','8418']){
       const l=await db.collection('sandboxProfileLeases').doc(id).get();
-      if(l.exists && l.get('uid').startsWith('stage6c-')){
+      if(l.exists && l.get('uid').startsWith('stage6d-')){
         await db.collection('sandboxAdoptions').doc(l.get('uid')).delete();
         await l.ref.delete();
       }
