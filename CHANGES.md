@@ -1,3 +1,9 @@
+## Plan the integrated sandbox acceptance rehearsal
+
+Record the post-PR168 read-only preflight and specify the browser
+journey, disposable Auth and Functions transport, and full seed
+integrity checks for Stage 7.
+
 ## Add targeted sandbox moderation and restricted export
 
 Filter visitor activity, preview corrections and export redacted

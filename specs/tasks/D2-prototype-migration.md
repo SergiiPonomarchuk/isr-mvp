@@ -1,6 +1,6 @@
 # Proposed migration to one ISR interface
 
-**Status — Stage 6B approved after Stage 6A. Later stages await approval.**
+**Status — Stage 6D merged. Stage 7 acceptance rehearsal planned.**
 
 Read the [integration audit](D2-prototype-integration-audit.md) for the evidence and source locations. The goal is one application experience implemented from the original UI, with separate deployments and databases. Only the sandbox is in scope. This plan preserves the original prototype as the reference for layout, interactions and established calculations. It does not create an empty normal environment or migrate any data between projects.
 
@@ -772,3 +772,59 @@ scripts/stage2/moderation.test.js on a fresh, empty demo-isr-sandbox
 emulator with the existing Chrome and Playwright setup.
 
 No provider calls, scheduled worker changes or normal-mode writes.
+
+## Stage 7 acceptance plan
+
+PR168 merged at 9f81a95. The read-only preflight confirmed 9,150
+eligible profiles on the isolated sandbox Firestore emulator and HTTP
+200 from both the Stage 1 reference and Stage 6D integrated preview.
+The checks did not exercise sign-in or visitor actions.
+
+1. Run one integrated Chromium journey from the original interface.
+   Use two disposable synthetic visitors and one local moderator.
+   Cover profile search and adoption, discussion and replies, a
+   reaction, both 30 percent voting transitions, the frozen result,
+   task assignment and completion, reviewed Contribution, one
+   targeted correction, and release. Keep the already verified
+   behavior of independent issue creation and MR1 Join as regression
+   checks. Verify one durable operation for each deliberate duplicate
+   submission attempt.
+2. Run a separate transport test with actual Firebase Auth and
+   Functions emulators and disposable Firestore. The integrated
+   preview uses local synthetic sessions. The existing callable has
+   fixed origin and emulator guards for the persistent ports.
+   Create a temporary, untracked copy of just the sandbox Functions
+   package and config. Substitute the exact disposable loopback ports
+   in that copy and leave the tracked guards strict. Use project
+   demo-isr-sandbox, Auth 19109, Functions 15019, Firestore 18089,
+   test origin 15018, hub 14419 and logging 14519. Admit calls only
+   from the test origin. Prove authentication, denial without a token
+   or with the wrong origin, lease checks, and a representative
+   authenticated read and write. Use fictional test identities and no
+   real Google OAuth. Report transport results separately from the
+   integrated browser session.
+3. Reuse the Stage 1 desktop and mobile reference fixtures and
+   capture matching integrated states at the same viewports. Inspect
+   structure, key interactions, layout and overflow. Measure first
+   usable dashboard time, same-topic refresh latency, and requests
+   and document reads for the rehearsed actions. Record the baseline
+   and integrated measurements with identical fixture and timing
+   definitions wherever the paths are comparable.
+4. Read all 24,953 seed paths from the local persistent sandbox in
+   aggregate-only before and after checks. Compare path, update time,
+   and canonical typed data, and cross-check original typed digests
+   against the import manifest. Verify exact seed equality across
+   the rehearsal, no unexpected connection attempts, and zero
+   duplicate durable operations. Keep visitor additions outside the
+   seed comparison. Investigate any mismatch before marking the
+   rehearsal complete.
+5. Run the complete Node and Python suites. Stop the disposable
+   processes and retain aggregate results and synthetic screenshots.
+   Present the evidence for acceptance before changing the active
+   preview or retiring a screen.
+
+The 5118 preview and persistent sandbox remain available during the
+rehearsal. Keep all browser writes on disposable Firestore, make no
+provider calls, and leave the Free Values worker and normal mode
+outside the rehearsal. Stage 7 rehearsal implementation awaits
+approval of this concrete setup.
