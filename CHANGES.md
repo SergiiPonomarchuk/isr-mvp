@@ -1,3 +1,8 @@
+## Record the guided Bilim sandbox walkthrough
+
+Verify saved profile and Values text in the original interface,
+then compare later public weights around a reviewed Contribution.
+
 ## Rehearse sandbox recovery and fallback
 
 Restore and verify the complete local checkpoint in a disposable

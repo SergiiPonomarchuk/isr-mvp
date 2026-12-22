@@ -1,6 +1,6 @@
 # Proposed migration to one ISR interface
 
-**Status — Stage 7 accepted. Local cutover and sandbox recovery rehearsed.**
+**Status — Stage 7 accepted. Local cutover, recovery and the guided Bilim walkthrough verified.**
 
 Read the [integration audit](D2-prototype-integration-audit.md) for the evidence and source locations. The goal is one application experience implemented from the original UI, with separate deployments and databases. Only the sandbox is in scope. This plan preserves the original prototype as the reference for layout, interactions and established calculations. It does not create an empty normal environment or migrate any data between projects.
 
@@ -994,3 +994,58 @@ The disposable ports closed. The persistent sandbox retained its
 running process and both existing previews responded. Values remained
 Free-only, normal mode stayed isolated, and the rehearsal made no
 provider calls.
+
+## Guided Bilim demonstration
+
+The author approved a browser walkthrough on a disposable sandbox.
+The Stage 7 test projection was read from the sandbox and copied to
+loopback Firestore 18089. The accepted UI served on loopback 15118.
+The three demo profiles received fixed Bilim anchors, controlled Values
+items, and empty skill and social-link lists in the disposable fixture.
+The persistent sandbox served only the read-only source projection.
+
+In the original interface, profile 1016 saved a demographic edit and
+a Values description. Both were visible after reloading and reopening
+the relevant panels. The overlay reached revision 2 and had two
+attributed save receipts. The copied source profile stayed at its
+original version for this walkthrough. The Values screen labeled the
+stored vector as predating the new description.
+
+The group discussed the Bilim walkway lighting proposal, started and
+finished weighted voting, and assigned the winning option's task.
+The frozen winner was **Light the path**, with 30.0% turnout in the
+fixture. Profile 8418 completed the lamp repair and handoff. The
+moderator recorded a simulated two-hour repair, half of the agreed
+hazards resolved, and +40 each on `3.1.1.a` (prevention of bodily
+harm) and `3.2.1.b` (clear roles and responsibilities).
+
+Check ran twice for **Bilim library entrance evening access**, before
+and after that review. The draft input, local model, population digest,
+membership and relevance matched. The reviewed draft was published,
+and its stored weights and pinned review matched the reviewed Check.
+The earlier round retained its exact document version and winner.
+
+| Demo profile | ISR weight before | ISR weight after | Voting share before | Voting share after |
+| --- | ---: | ---: | ---: | ---: |
+| 1, moderator | 1.107 | 0.957 | 36.90% | 35.95% |
+| 1016, proposer and voter | 1.107 | 0.957 | 36.90% | 35.95% |
+| 8418, task assignee | 0.786 | 0.748 | 26.20% | 28.10% |
+
+The pre-review Check used a constant neutral Contribution term of 1
+per member. The published review gave the assignee raw Contribution
+1, normalized to 0.75 across the three members. The other profiles
+had raw Contribution 0. With Contribution weighted at 0.15, the
+assignee's absolute ISR weight fell by approximately 0.038 and the
+other weights fell by 0.150 each. The assignee's share therefore
+rose by 1.90 percentage points. The Check screen marks the reviewed
+history and shows each ISR weight. The table records the stored
+three-decimal weights and their shares.
+
+To replay, prepare the Stage 7 disposable package and sample, run
+`governance-checks.js`, then run
+`node scripts/stage7/journey.js --bilim-demo`. The local screenshots
+and aggregate proof are under
+`A:/BackUp/isr-mvp/local-sandbox/bilim-demo-f97fcf3`. The browser
+rehearsal passed and made zero unexpected requests. The disposable
+ports closed, Values remained Free-only, normal mode stayed isolated,
+and the walkthrough made no provider calls.

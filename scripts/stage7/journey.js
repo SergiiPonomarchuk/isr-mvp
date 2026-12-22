@@ -7,6 +7,7 @@ const {chromium} = require('playwright');
 const {initializeApp, deleteApp} = require('firebase-admin/app');
 const {getFirestore} = require('firebase-admin/firestore');
 const {server} = require('../stage2/server');
+const demo = process.argv.includes('--bilim-demo') ? require('./bilim-demo') : null;
 
 const projectId = 'demo-isr-sandbox';
 const origin = 'http://127.0.0.1:15118';
@@ -161,14 +162,18 @@ async function compareMatchedDashboards(browser) {
 }
 
 async function run() {
+  if (demo) await demo.prepare(db);
   const site = server(measuredDb, ref => grants.has(ref)).listen(15118, '127.0.0.1');
   await once(site, 'listening');
   const browser = await chromium.launch({executablePath: process.env.STAGE_CHROME});
   try {
     if (process.argv.includes('--matched-dashboard')) return await compareMatchedDashboards(browser);
-    await baseline(browser, desktop);
-    await baseline(browser, mobile);
+    if (!demo) {
+      await baseline(browser, desktop);
+      await baseline(browser, mobile);
+    }
     const a = await visitor(browser, '1016', desktop);
+    if (demo) await demo.profileSaves(db, a, shot);
     await shot(a.page, 'integrated-dashboard-1366');
     const b = await visitor(browser, '8418', mobile);
     await shot(b.page, 'integrated-dashboard-390');
@@ -177,7 +182,7 @@ async function run() {
     await a.get('#chat-new-topic-btn').click();
     await a.button('Create follow-up').click();
     await a.frame.locator('#follow-source').selectOption('stage4-public');
-    await a.frame.locator('#follow-title').fill('Stage 7 Bilim lighting');
+    await a.frame.locator('#follow-title').fill(demo ? 'Bilim walkway lighting' : 'Stage 7 Bilim lighting');
     await a.frame.locator('#follow-description').fill('Check visibility along the path.');
     await a.button('Create discussion').click();
     await a.get('#round-support:disabled').waitFor();
@@ -224,7 +229,7 @@ async function run() {
     for (const [field, value] of Object.entries({title: 'Light the path', budget: '100', funding: 'Parks'})) {
       await a.frame.locator('#proposal-' + field + '-input').fill(value);
     }
-    await a.frame.locator('#step-desc-input').fill('Check the wiring');
+    await a.frame.locator('#step-desc-input').fill(demo ? 'Repair a walkway lamp and assign weekly checks' : 'Check the wiring');
     await a.frame.locator('#step-leader-select').selectOption('8418');
     await a.frame.locator('#add-step-btn').click();
     await a.frame.locator('#proposal-submit-btn').click();
@@ -237,7 +242,8 @@ async function run() {
     await a.get('#round-support').click();
     await a.decision('Confirm');
     await a.get('#decision-panel').filter({hasText: 'Frozen winner'}).waitFor();
-    const frozen = (await round.get()).get('result');
+    const frozenSource = await round.get();
+    const frozen = frozenSource.get('result');
     assert.equal(frozen.winner, 0);
     assert.deepEqual((await round.get()).get('ballots'), {'1016': 0});
     await shot(a.page, 'integrated-frozen');
@@ -246,7 +252,7 @@ async function run() {
     await b.open('tasks', topic);
     const task = b.get('.task-item-card').first();
     await task.locator('[type=number]').fill('70');
-    await task.locator('[placeholder="Progress note"]').fill('Wiring inspected');
+    await task.locator('[placeholder="Progress note"]').fill(demo ? 'Lamp repaired, tested at dusk, and maintenance owner assigned' : 'Wiring inspected');
     await b.button('Save progress').click();
     await b.get('.task-item-card[data-revision="1"]').waitFor();
     await task.locator('.task-status-checkbox').click();
@@ -254,27 +260,41 @@ async function run() {
     assert.match(await b.get('.task-tools').innerText(), /1 of 1 tasks complete/);
     await shot(b.page, 'integrated-completed-mobile');
 
+    const control = demo ? await demo.check(a, shot, false) : null;
     await m.page.reload();
     await m.open('tasks', topic);
     await m.button('Review Contribution').click();
     const box = m.frame.locator('.contribution-dialog');
-    await box.getByPlaceholder('Observed outcome, affected people and basis for the measurements')
-      .fill('Fictional acceptance case with a documented affected area.');
-    for (let i = 0; i < 5; i++) await box.locator('input').nth(i).fill('1');
-    await m.button('Add effect').click();
-    assert.equal(await box.getByLabel('Taxonomy item').locator('option').count(), 146);
-    await box.getByLabel('Taxonomy item').selectOption('1.1.1.a');
-    await box.getByLabel('Signed effect').selectOption('40');
-    await box.getByPlaceholder('How the observed action supports this item and score')
-      .fill('Fictional evidence supports the recorded effect.');
+    if (demo) {
+      await demo.review(m, box);
+    } else {
+      await box.getByPlaceholder('Observed outcome, affected people and basis for the measurements')
+        .fill('Fictional acceptance case with a documented affected area.');
+      for (let i = 0; i < 5; i++) await box.locator('input').nth(i).fill('1');
+      await m.button('Add effect').click();
+      assert.equal(await box.getByLabel('Taxonomy item').locator('option').count(), 146);
+      await box.getByLabel('Taxonomy item').selectOption('1.1.1.a');
+      await box.getByLabel('Signed effect').selectOption('40');
+      await box.getByPlaceholder('How the observed action supports this item and score')
+        .fill('Fictional evidence supports the recorded effect.');
+    }
     await m.button('Approve assessment').click();
     await m.frame.getByText('Assessment approved for future publics.', {exact: true}).waitFor();
     await shot(m.page, 'integrated-reviewed');
     assert.deepEqual((await round.get()).get('result'), frozen);
     assert.equal((await db.collection('sandboxContributionReviews').get()).size, 1);
 
+    if (demo) {
+      const after = await demo.check(a, shot, true);
+      await demo.publish(db, a, control, after, frozenSource);
+    }
     for (const visitor of [a, b, m]) {
-      await visitor.close();
+      if (demo) {
+        await visitor.page.reload();
+        await visitor.frame.locator('.summary-link').first().waitFor();
+      } else {
+        await visitor.close();
+      }
       await visitor.menu('Release profile');
       await visitor.page.locator('#profiles').waitFor();
       assert.equal(await visitor.page.locator('#reader').count(), 0);
