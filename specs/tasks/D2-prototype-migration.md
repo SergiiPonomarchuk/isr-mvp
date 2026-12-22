@@ -1,6 +1,6 @@
 # Proposed migration to one ISR interface
 
-**Status — Stage 6D merged. Stage 7 acceptance rehearsal planned.**
+**Status — Stage 7 rehearsal passed. Author acceptance pending.**
 
 Read the [integration audit](D2-prototype-integration-audit.md) for the evidence and source locations. The goal is one application experience implemented from the original UI, with separate deployments and databases. Only the sandbox is in scope. This plan preserves the original prototype as the reference for layout, interactions and established calculations. It does not create an empty normal environment or migrate any data between projects.
 
@@ -828,3 +828,79 @@ rehearsal. Keep all browser writes on disposable Firestore, make no
 provider calls, and leave the Free Values worker and normal mode
 outside the rehearsal. Stage 7 rehearsal implementation awaits
 approval of this concrete setup.
+
+### Stage 7 rehearsal results
+
+PR169 merged at `9bc9937`. The author approved the disposable rehearsal.
+The integrated browser ran on loopback 15118 with Firestore 18089.
+Two local visitors and a third moderator adopted synthetic profiles.
+The original interface passed the discussion, reply, reaction, both
+30% voting transitions, task assignment and completion, 145-item
+Contribution review, correction and release checks. A deliberate
+double-click created one durable post. The moderation correction
+preserved its reply. Task completion and Contribution review preserved
+the frozen voting result. Independent creation and MR1 Join also passed
+on the Bilim and Andim fixtures. The browser recorded zero unexpected
+origins.
+
+The separate Firebase Auth and Functions rehearsal passed on 19109
+and 15019. Missing authentication and wrong origin were rejected.
+An emulator token authorized profile lookup and adoption. A stale
+lease could not release the adoption, and the current lease did.
+The temporary package used local port substitutions, required code
+dependencies and dummy credentials. The tracked callable and its
+strict guards stayed unchanged.
+
+Desktop and mobile captures retained the original dashboard layout
+without horizontal overflow. The integrated dashboard adds Refresh
+and labels mock guidance and readiness as examples. A matched control
+read the same 25 Stage 1 fixture rows through both editions. Stage 1
+shows its legacy voting fixture as active. The integrated view counts
+active sandbox rounds, and this matched control seeded imported
+history without one.
+
+| Adopt click to visible summary | Stage 1 fixture | Integrated with matched fixture |
+| --- | ---: | ---: |
+| Desktop 1366 × 900 | 823 ms | 999 ms |
+| Mobile 390 × 844 | 517 ms | 528 ms |
+
+The integrated matched case issued two POSTs and returned 38
+transaction documents per view. In the full journey the sampled
+desktop and mobile summaries took 1,006 and 1,079 ms. The compose
+and send to visible remote message took 924 ms across eight POSTs and
+288 observed transaction documents. These are spot measurements.
+Transaction counts include point lookups and background requests in
+the observation window. Stage 1 has no networked thread refresh.
+
+The reproducible checks are in `scripts/stage7`. Run `verify_seed.py`
+with the pinned archive and explicit sandbox project and Firestore
+8089 before and after, supplying the before report to `--compare`.
+For the browser check copy the Stage 1 and Stage 2 assets and their
+tracked dependencies to a scratch package, retain the reference on
+5028 and substitute 15118 for 5118 in the scratch Stage 2 files.
+Use a fresh 18089 instance. Run `sample.js --create-test-sample`
+and `governance-checks.js` before `journey.js`, then
+`independent.test.js`. For the matched dashboard, run
+`journey.js --matched-dashboard` against a separate empty 18089
+instance. For the transport check use the exact disposable ports
+above and the scratch Functions package with the sandbox callable
+and its transitive dependencies. Run `transport.js` from
+`firebase emulators:exec` with the sandbox project. The runnable
+checks refuse an unexpected project or Firestore target.
+
+Both read-only scans verified all 24,953 imported documents against
+the pinned archive. Zero were missing or different. The before and
+after aggregate of the exact path, creation time, update time and
+canonical typed contents was identical.
+SHA-256 `474922dc06a121f2bc5fe492d024969740e2a7195d87d63fa6a5be7b531b3303`.
+Visitor additions were outside this check. All disposable test ports
+were closed after the rehearsal.
+
+The fresh checkout Node suite passed 484 tests with seven skipped.
+Python ran 439 tests with four skipped. The first local Node run hit
+a timed session expiry. Reusing that test checkout exhausted an E1
+fixture quota. The clean rerun used fresh test state.
+
+No provider calls or normal-mode connections were made. The Free
+Values task was left in place. Keep the active preview and existing
+screens available until author acceptance.

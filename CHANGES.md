@@ -1,3 +1,8 @@
+## Record the integrated sandbox acceptance rehearsal
+
+Verify workflow and browser parity, exercise emulator callable transport,
+and compare the full imported seed with the pinned archive.
+
 ## Plan the integrated sandbox acceptance rehearsal
 
 Record the post-PR168 read-only preflight and specify the browser
