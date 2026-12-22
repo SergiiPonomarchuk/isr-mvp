@@ -1,3 +1,8 @@
+## Record the local sandbox cutover
+
+Pin the accepted preview as the local primary. Retain the previous
+preview and verify a Firestore-only checkpoint on drive A.
+
 ## Record the integrated sandbox acceptance rehearsal
 
 Verify workflow and browser parity, exercise emulator callable transport,

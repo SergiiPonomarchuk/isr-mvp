@@ -1,6 +1,6 @@
 # Proposed migration to one ISR interface
 
-**Status — Stage 7 rehearsal passed. Author acceptance pending.**
+**Status — Stage 7 accepted. Local sandbox cutover complete.**
 
 Read the [integration audit](D2-prototype-integration-audit.md) for the evidence and source locations. The goal is one application experience implemented from the original UI, with separate deployments and databases. Only the sandbox is in scope. This plan preserves the original prototype as the reference for layout, interactions and established calculations. It does not create an empty normal environment or migrate any data between projects.
 
@@ -904,3 +904,42 @@ fixture quota. The clean rerun used fresh test state.
 No provider calls or normal-mode connections were made. The Free
 Values task was left in place. Keep the active preview and existing
 screens available until author acceptance.
+
+## Local sandbox cutover
+
+The author accepted Stage 7 and authorized the local cutover. PR170
+merged at `42e8189`.
+
+Use http://127.0.0.1:5128/ as the primary local sandbox. The previous
+integrated preview remains available at http://127.0.0.1:5118/ and the
+legacy preview at http://127.0.0.1:5018/. The primary runs the accepted
+package from `A:/BackUp/isr-mvp/local-sandbox/42e8189/app` with only a
+local port and cookie-name substitution. The previous 5118 package is
+retained in the sibling `fallback-5118` directory. Each package has
+`start-local-sandbox.ps1` for local restart when its port is free.
+
+The primary uses sandbox project `demo-isr-sandbox` and the already
+running Firestore on `127.0.0.1:8089`. The cutover did not restart or
+restore that datastore. The fallback and primary sign in independently.
+Existing adoptions can continue in their previous preview and retain the
+same lease. Switching previews never clears an existing lease.
+
+The Firestore-only checkpoint is in the release directory under
+`checkpoint`. Its export includes 25,033 documents across 12 paths or
+collection groups, including the 24,953 imported documents, 76 sandbox
+rounds, two adoption records and two profile leases. The emulator's
+native streaming reader decoded every record, checked the sandbox
+project and unique paths, and matched all collection counts with the
+running sandbox. The eight-file SHA-256 manifest is
+`checkpoint-hashes.json`. The backup was verified offline without a
+test restore because another full emulator would put pressure on host
+memory. It is a checkpoint for recovery, never a source to overwrite
+later sandbox edits during UI rollback.
+
+Read-only desktop and mobile smoke checks passed for the primary.
+The prior preview answered independently when both cookies were present.
+The original and fallback endpoints answered, and the revision
+fingerprints for all adoptions, leases and sandbox rounds were equal
+before and after the smoke check. To roll back the UI, return to 5118
+and keep the same datastore. No provider calls, normal-mode connections,
+or changes to the Free Values task were made.
