@@ -674,7 +674,9 @@ normalization. Imported profile Values are relevance-weighted by known
 item slots. Missing or incompatible vectors contribute unknown slots.
 No context activation is inferred from task titles. Where source
 context is unavailable the existing missing-context path applies.
-With no reviewed source history the previous matching weights apply.
+Stage 6C originally used the previous matching weights without reviewed
+source history. The signed baseline amendment supersedes that default
+for newly published sandbox MR1 publics.
 Under assessed weighting, no applicable item evidence gives zero
 Contribution. Signed ISR is clipped at zero for voting.
 
@@ -685,6 +687,30 @@ vector is refused on that Join so a saved public cannot silently
 change meaning. Default MR1 Join remains available before the
 voting-support cutoff. Imported rounds, fixed-weight follow-ups, and
 past ballots and outcomes are preserved.
+
+### Signed baseline amendment
+
+The author approved signed Contribution from the first Check for new
+sandbox MR1 publics after the Bilim comparison in PR173. With empty
+reviewed history, every raw and normalized Contribution is zero.
+Check and Create use the same signed computation and bind a snapshot
+even when its review list is empty. An unpublished draft with the old
+neutral baseline requires a new Check. Existing publics without a
+Contribution snapshot retain the previous Join path. A new public
+with an empty pinned review list keeps it on Join. This change does
+not migrate published publics, touch the voting thresholds or alter
+a frozen result.
+
+The disposable integration test published an empty-history public with
+weights 0.85 and 0.85. A later approval raised the assignee to 1.00 in
+a new public while leaving the other weight at 0.85. The negative
+review and its withdrawal produced 0.70 and 0.85 for the assignee in
+separate new Checks. Join kept the empty pinned history on the new
+public, and an older fixture without a snapshot used the legacy
+weights on Join. A stale neutral draft required a new Check. Signed
+empty-history fixtures passed support and turnout checks below, at
+and above 30%. Existing reviewed publications and the earlier frozen
+result retained their weights. The rehearsal made no provider calls.
 
 ### Stage 6C status log
 

@@ -102,7 +102,6 @@ async function apply(db,tx,topicId,rows,weights,cutoff,prior=null,joiningUid=nul
     throw Object.assign(Error('Contribution snapshot policy differs.'),{status:409});
   }
   const accepted=prior?.reviews??await reviewedHistory(db,tx,cutoff);
-  if(!accepted.length)return null;
   const values=await memberValues(db,tx,rows);
   const hashes=Object.fromEntries(Object.entries(values).map(([id,v])=>[id,hash(v)]));
   if(prior){

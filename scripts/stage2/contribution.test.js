@@ -5,7 +5,9 @@ const {randomUUID}=require('node:crypto');
 const {initializeApp}=require('firebase-admin/app');
 const {getFirestore}=require('firebase-admin/firestore');
 const {makeSandbox,PROJECT}=require('../../functions/sandbox/operations');
-const {newRound}=require('../../functions/sandbox/rounds');
+const {newRound,summarize}=require('../../functions/sandbox/rounds');
+const {aggregate}=require('../../functions/contribution-voting');
+const {ITEM_VERSION}=require('../../functions/contribution-offline');
 const {WIDTHS}=require('../../functions/contribution-items');
 const {readers}=require('./read');
 
@@ -46,7 +48,27 @@ async function fixture(){
   await writer.commit();
 }
 
+function emptyHistoryThresholds(){
+  for(const percent of [29,30,31]){
+    const board=aggregate([
+      {uid:'1',R:percent/100,E:percent/100,C:0},
+      {uid:'2',R:(100-percent)/100,E:(100-percent)/100,C:0}
+    ],{w_relevance:.6,w_expertise:.25,w_contribution:.15},ITEM_VERSION);
+    const weights=Object.fromEntries(board.members.map(row=>[row.uid,Math.round(row.voting_weight*1000)/1000]));
+    const round=newRound(id,weights,'Threshold fixture',['Plan'],Date.now(),{author:'1'});
+    round.support={'1':'start_voting'};
+    assert.equal(summarize(round).management.action,percent>=30?'start_voting':null);
+    round.phase='voting';
+    round.support={'1':'finish_voting'};
+    round.ballots={'1':0};
+    const {management,outcome}=summarize(round);
+    assert.equal(management.action,percent>=30?'finish_voting':null);
+    assert.equal(outcome.result,percent>=30?'todo':'cancel');
+  }
+}
+
 async function run(){
+  emptyHistoryThresholds();
   await fixture();
   const performer=await actor('1'),moderator=await actor('2',true),outsider=await actor('3');
   const frozen=(await source.get()).data();
@@ -64,6 +86,27 @@ async function run(){
   }
   const pending=await preview('Pending evidence');
   assert.equal(pending.draft.contribution,false);
+  assert.deepEqual(pending.draft.rows.map(row=>row.weight),[.85,.85]);
+  const stale=db.doc('sandboxIssueDrafts/'+pending.draft.draftId);
+  await stale.update({contributionHash:null});
+  await assert.rejects(performer('createMr1',pending.payload),reject('aborted'));
+  const empty=await preview('Pending evidence');
+  const {topicId:emptyId}=await performer('createMr1',empty.payload);
+  const emptyRound=db.doc('sandboxRounds/'+emptyId);
+  const emptySnapshot=db.doc('sandboxContributionSnapshots/'+emptyId);
+  assert.deepEqual((await emptyRound.get()).get('weights'),{'1':.85,'2':.85});
+  assert.deepEqual((await emptySnapshot.get()).get('reviews'),[]);
+  assert.equal((await db.doc('microcommunity_members/'+emptyId+'_1').get()).get('contribution_score'),0);
+  const legacy=await preview('Town market shelter');
+  const {topicId:legacyId}=await performer('createMr1',legacy.payload);
+  const legacySnapshot=db.doc('sandboxContributionSnapshots/'+legacyId);
+  const legacyRound=db.doc('sandboxRounds/'+legacyId);
+  const legacyStore=db.batch();
+  legacyStore.delete(legacySnapshot);
+  legacyStore.update(legacyRound,{weights:{'1':1,'2':1}});
+  legacyStore.update(db.doc('issues/'+legacyId),{isr_scores:{'1':1,'2':1}});
+  for(const uid of ['1','2'])legacyStore.update(db.doc('microcommunity_members/'+legacyId+'_'+uid),{isr_score:1});
+  await legacyStore.commit();
   const assessment={...evidenceArgs,sourceHash:evidence.sourceHash,operationId:randomUUID(),
     effects:[{item:'1.1.1.a',score:40,reason:'Residents could act on the options described.'},
       {item:'1.1.1.b',score:40,reason:'Materials let residents decline the work.'}],
@@ -81,6 +124,13 @@ async function run(){
   const future=db.doc('sandboxRounds/'+topicId);
   const assessed=(await future.get()).data();
   assert.deepEqual(assessed.weights,{'1':1,'2':.85});
+  await outsider('joinMr1',{topicId:emptyId});
+  assert.deepEqual((await emptyRound.get()).get('weights'),{'1':1.15,'2':1.15,'3':.25});
+  assert.deepEqual((await emptySnapshot.get()).get('reviews'),[]);
+  assert.equal((await db.doc('microcommunity_members/'+emptyId+'_3').get()).get('contribution_score'),0);
+  await outsider('joinMr1',{topicId:legacyId});
+  assert.deepEqual((await legacyRound.get()).get('weights'),{'1':1.3,'2':1.3,'3':.4});
+  assert.equal((await legacySnapshot.get()).exists,false);
   const corrected={...assessment,operationId:randomUUID(),effects:assessment.effects.map(x=>({...x,score:-40})),
     evidence:'Synthetic adverse-outcome control with the same operands.'};
   await moderator('reviewContribution',corrected);
@@ -90,6 +140,18 @@ async function run(){
   assert.deepEqual((await db.doc('sandboxRounds/'+next.topicId).get()).get('weights'),{'1':.7,'2':.85});
   assert.deepEqual((await future.get()).data(),assessed);
   assert.deepEqual((await source.get()).data(),frozen);
+  const reviewEvents=await db.collection('sandboxActivity').where('kind','==','contribution.review').get();
+  const event=reviewEvents.docs.find(doc=>doc.get('review.effects')[0].score<0);
+  assert(event);
+  const correction=await moderator('previewCorrection',{id:event.id});
+  assert.equal((await moderator('applyCorrection',{id:event.id,preview:correction.preview,
+    operationId:randomUUID(),reason:'Withdraw the synthetic negative control'})).status,'withdrawn');
+  const withdrawn=await preview('Playground entry');
+  assert.equal(withdrawn.draft.contribution,false);
+  assert.deepEqual(withdrawn.draft.rows.map(row=>row.weight),[.85,.85]);
+  assert.deepEqual((await db.doc('sandboxRounds/'+next.topicId).get()).get('weights'),{'1':.7,'2':.85});
+  await moderator('reviewContribution',{...corrected,operationId:randomUUID()});
+  assert.equal((await preview('Community hall')).draft.contribution,true);
   await performer('reopenTask',{...evidenceArgs,revision:1,operationId:randomUUID()});
   assert.equal((await preview('Ramp design')).draft.contribution,false);
   const incumbent=db.doc('users/2');
