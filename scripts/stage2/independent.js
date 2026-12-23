@@ -93,7 +93,7 @@ function issues(ctx){
       const basis=scoring.population.members.map(m=>({uid:m.user_id,R:m.relevance_score,E:m.expertise_score}));
       const contribution=await db.runTransaction(tx=>Contribution.apply(db,tx,topicId,basis,
         flat(scoring.bundle.model),stamp),{readOnly:true});
-      if(contribution)scoring.rows=scoring.rows.map(row=>({...row,weight:contribution.scores[row.uid].weight}));
+      scoring.rows=scoring.rows.map(row=>({...row,weight:contribution.scores[row.uid].weight}));
 
       await db.runTransaction(async tx=>{
         const active=await requireAdoption(tx,actor,data);
@@ -102,13 +102,13 @@ function issues(ctx){
         valid(eligible(user,binding.profileId),'Profile unavailable.');
         tx.create(draftRef,{actor:actor.uid,lease:data.leaseId,uid:binding.profileId,input,related,
           version:MR1.version,stamp,bundle:scoring.bundle,populationHash:scoring.population.population_hash,
-          contributionHash:contribution?hash(contribution.snapshot):null,
+          contributionHash:hash(contribution.snapshot),
           expires:clock()+20*60*1000});
       });
       return {duplicate:false,draftId:draftRef.id,related,rows:scoring.rows.slice(0,25),
         memberCount:scoring.rows.length,eligibleCount:scoring.population.population_count,
         cohortCounts:{direct:scoring.population.A,relative:scoring.population.B},version:MR1.version,
-        contribution:!!contribution};
+        contribution:contribution.snapshot.reviews.length>0};
     }
     const [people,prior]=await Promise.all([
       db.collection('users').where('sandboxEligible','==',true).select(...profileFields).get(),
@@ -164,19 +164,17 @@ function issues(ctx){
         check(scoring.population.population_hash===draft.populationHash,'aborted','The population changed. Run Check again.');
         const basis=scoring.population.members.map(m=>({uid:m.user_id,R:m.relevance_score,E:m.expertise_score}));
         const contribution=await Contribution.apply(db,tx,id,basis,flat(scoring.bundle.model),draft.stamp);
-        check((contribution?hash(contribution.snapshot):null)===draft.contributionHash,
+        check(hash(contribution.snapshot)===draft.contributionHash,
           'aborted','Contribution or Values changed. Run Check again.');
-        if(contribution){
-          scoring.rows=scoring.rows.map(row=>({...row,weight:contribution.scores[row.uid].weight}));
-          scoring.population.members=scoring.population.members.map(m=>({...m,
-            isr_score:contribution.scores[m.user_id].weight,contribution_score:contribution.scores[m.user_id].C}));
-        }
+        scoring.rows=scoring.rows.map(row=>({...row,weight:contribution.scores[row.uid].weight}));
+        scoring.population.members=scoring.population.members.map(m=>({...m,
+          isr_score:contribution.scores[m.user_id].weight,contribution_score:contribution.scores[m.user_id].C}));
         const weights=Object.fromEntries(scoring.rows.map(row=>[row.uid,row.weight]));
         const round=newRound(id,weights,input.title,[],now,{author:binding.profileId,
           description:input.description,location:input.city});
         const creatorMember=Object.hasOwn(weights,binding.profileId);
         const writes=MR1.planPublication(db,{id,input,point,round,scoring,author:binding.profileId});
-        if(contribution)writes.push([db.collection(Contribution.snapshots).doc(id),contribution.snapshot]);
+        writes.push([db.collection(Contribution.snapshots).doc(id),contribution.snapshot]);
         writes.push([rounds.doc(id),round],
           [briefs.doc(id),{input,version:MR1.version,createdAt:round.createdAt}],
           [registry,{topicId:id}],

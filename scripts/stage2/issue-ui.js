@@ -97,7 +97,7 @@ window.sandboxIssues=({byId,send,button,element,govern})=>{
         label.prepend(review);
         panel.append(label);
       }
-      status.textContent='Offline MR1 · '+result.eligibleCount+' screened · '+result.cohortCounts.direct+' directly affected · '+result.cohortCounts.relative+' relatives'+(result.contribution?' · Reviewed Contribution included':'');
+      status.textContent='Offline MR1 · '+result.eligibleCount+' screened · '+result.cohortCounts.direct+' directly affected · '+result.cohortCounts.relative+' relatives'+(result.contribution?' · Reviewed Contribution included':' · Contribution 0 (no reviewed history)');
       checked=result.draftId;
       list.replaceChildren(...result.rows.map(r=>element('p',r.name+' · '+(r.cohort==='A'?'Direct':'Relative')+' · R '+r.R.toFixed(2)+' · ISR '+r.weight.toFixed(2))));
       memberBlock.style.display='block';

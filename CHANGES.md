@@ -1,3 +1,9 @@
+## Start new sandbox MR1 publics with signed Contribution
+
+Use zero Contribution for empty reviewed history and pin that history
+from Check through Create and Join. Preserve the scoring path for
+previously published publics.
+
 ## Rehearse sandbox recovery and fallback
 
 Restore and verify the complete local checkpoint in a disposable
