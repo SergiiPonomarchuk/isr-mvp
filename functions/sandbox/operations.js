@@ -424,9 +424,11 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
     }
     if (command === 'profiles') {
       fields(data, ['command'], ['after', 'search', 'membersOnly', 'votingOnly', 'todoOnly',
-        'gender', 'ageMin', 'ageMax', 'profession', 'geo']);
+        'gender', 'ageMin', 'ageMax', 'profession', 'geo', 'issueTitle']);
       check((data.after === undefined || matches(data.after, PROFILE))
         && (data.search === undefined || (typeof data.search === 'string' && data.search.length <= 100))
+        && (data.issueTitle === undefined || (typeof data.issueTitle === 'string' &&
+          data.issueTitle.trim().length > 0 && data.issueTitle.length <= 300))
         && (data.todoOnly === undefined || typeof data.todoOnly === 'boolean')
         && (data.votingOnly === undefined || typeof data.votingOnly === 'boolean')
         && (data.membersOnly === undefined || typeof data.membersOnly === 'boolean'),
@@ -449,14 +451,22 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
           for (const id of doc.get('members')) if (!Object.hasOwn(doc.get('ballots'), id)) voters.add(id);
         }
       }
+      let issueMembers = null;
+      if (data.issueTitle) {
+        const today = lifecycle.todayIn(undefined, new Date(clock()));
+        const rounds = await db.collection('sandboxRounds').where('title','==',data.issueTitle.trim())
+          .where('phase','in',['chat','voting']).select('members','ends').get();
+        const open = rounds.docs.filter(doc=>!lifecycle.isExpired(doc.get('ends'),today));
+        if (open.length !== 1) return {profiles: [], next: null, issueMatch: false};
+        issueMembers = new Set(open[0].get('members'));
+      }
       let approved = null;
       if (data.todoOnly) {
         const finished = await db.collection('sandboxRounds').where('phase', '==', 'approved').select('members').get();
         approved = new Set(finished.docs.flatMap(row => row.get('members')));
-        if (!approved.size) return {profiles: [], next: null};
       }
       const eligible = id => (!members || members.has(id)) && (!voters || voters.has(id))
-        && (!approved || approved.has(id));
+        && (!approved || approved.has(id)) && (!issueMembers || issueMembers.has(id));
       const results = [];
       if (match) {
         const index = await profileIndex(db, users, clock);
@@ -468,7 +478,19 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
           if (refs.length === 21) break;
         }
         if (refs.length) results.push(...await db.getAll(...refs, {fieldMask: ['displayName']}));
-      } else {
+      } else if (issueMembers) {
+        const ids = [...issueMembers].sort().filter(id=>eligible(id) && (!data.after || id>data.after) &&
+          (!PROFILE.test(term) || id===term));
+        for (let i=0; i<ids.length && results.length<21; i+=25) {
+          const docs = await db.getAll(...ids.slice(i,i+25).map(id=>users.doc(id)),
+            {fieldMask:['sandboxEligible','displayName']});
+          for (const doc of docs) {
+            const name = doc.get('displayName');
+            if (doc.get('sandboxEligible')===true && typeof name==='string' &&
+                (!term || doc.id===term || name.toLowerCase().includes(term))) results.push(doc);
+          }
+        }
+      } else if (!approved || approved.size) {
         const size = term ? 500 : members || voters || approved ? 350 : 21;
         while (results.length < 21) {
           const chunk = await query.limit(size).get();
@@ -488,7 +510,8 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
       const now = clock();
       return {profiles: page.map((doc, index) => ({
         id: doc.id, displayName: doc.get('displayName'), available: !(locks[index].get('expiresAt') > now)
-      })), next: results.length > page.length ? page.at(-1).id : null};
+      })), next: results.length > page.length ? page.at(-1).id : null,
+      ...(issueMembers ? {issueMatch:true} : {})};
     }
     if (command === 'session') {
       fields(data, ['command']);

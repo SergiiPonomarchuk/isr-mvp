@@ -20,6 +20,10 @@ function bundle() {
     .replace('Offline preview','Connecting to the local sandbox…')
     .replace('Stage 1 · Read-only sample profiles. No accounts or data are changed.',
       'Sandbox discussions, voting and tasks · Temporary test visitor · 30-minute renewable adoption')
+    .replace('<label><input type="checkbox" id="members-only">',
+      '<label for="issue-title">Find profiles in an open sandbox issue</label>'+
+      '<input type="search" id="issue-title" maxlength="300" autocomplete="off" placeholder="Exact issue title">'+
+      '<label><input type="checkbox" id="members-only">')
     .replace('<script src="/fixture.js"></script>','')
     .replace('<script src="/picker.js"></script>',
       '<script src="/session.js"></script>');
@@ -62,6 +66,14 @@ function bundle() {
   let main=files.get('/main.js');
   main=replace(main,"document.addEventListener('DOMContentLoaded', initApp);",'stage.start(initApp);');
   main=main.replace(/\/\/ ~30% are unread[\s\S]*?initializedNew = true;/,'readCounts[tid] = total; initializedNew = true;');
+  for(const [name,keys] of [
+    ['formatRelevanceWeights',['w_demographic','w_geographic','w_semantic','w_social']],
+    ['formatIsrWeights',['w_relevance','w_expertise','w_contribution']]
+  ]) {
+    const start='function '+name+'(docData) {';
+    main=replace(main,start,start+'\n    if (!'+JSON.stringify(keys)+
+      '.every(key => Number.isFinite(docData[key]))) return "";');
+  }
   main=replace(main,'const actions = data.records || [];','const actions = stage.actions(listContainer);');
   main=replace(main,"    let currentDiscData = null;",
     '    if (!(await stage.open(topicId, modalBody))) return;\n    let currentDiscData = null;');

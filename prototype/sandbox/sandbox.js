@@ -463,6 +463,7 @@
     if (!after) {
       filter = {search: $('search').value.trim(), membersOnly: $('members-only').checked,
         votingOnly: $('voting-only').checked, todoOnly: $('todo-only').checked};
+      if ($('issue-title')?.value.trim()) filter.issueTitle = $('issue-title').value.trim();
       if ($('gender').value) filter.gender = $('gender').value;
       if ($('profession').value.trim()) filter.profession = $('profession').value.trim();
       if ($('age-min').value) filter.ageMin = $('age-min').valueAsNumber;
@@ -485,7 +486,12 @@
       return option;
     }));
     if (!result.profiles.length) $('profiles').add(new Option('No matching profiles', ''));
-    $('profile-hint').textContent = result.profiles.length ? '' : filter.todoOnly
+    $('profile-hint').textContent = result.issueMatch === false
+      ? 'Enter the exact title of a single open sandbox discussion or vote.'
+      : result.issueMatch === true ? (result.profiles.length
+        ? 'These profiles are already members of this issue’s public.'
+        : 'No profiles in this public match the other filters.')
+      : result.profiles.length ? '' : filter.todoOnly
       ? 'ToDo becomes available when a sandbox vote has a winner. Try clearing a filter.'
       : 'Try a different name, ID or filter.';
     $('adopt').disabled = !result.profiles.some(profile => profile.available);

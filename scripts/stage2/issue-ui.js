@@ -30,6 +30,8 @@ window.sandboxIssues=({byId,send,button,element,govern})=>{
     get('.topic-back-btn').onclick=()=>back();
     for(const key of ['geo','deadline'])get('#create-meta-'+key).hidden=true;
     const list=get('#create-members-list');
+    const relevanceWeights=get('#create-tiny-relevance'),isrWeights=get('#create-tiny-isr');
+    const legend=weights=>Object.entries(weights).map(([key,value])=>key+Math.round(value*100)).join(' ');
     const memberBlock=get('#create-results-members-block');
     memberBlock.firstElementChild.textContent='Public preview';
     const input=()=>({title:title.value.trim(),description:description.value.trim(),context:context.value.trim(),city:place.value});
@@ -41,6 +43,7 @@ window.sandboxIssues=({byId,send,button,element,govern})=>{
       checked=null;
       memberBlock.style.display='none';
       panel.replaceChildren();
+      relevanceWeights.textContent=isrWeights.textContent='';
       get('#create-val-microcommunity').textContent='0 members';
     }
     function row(brief){
@@ -98,6 +101,8 @@ window.sandboxIssues=({byId,send,button,element,govern})=>{
         panel.append(label);
       }
       status.textContent='Offline MR1 · '+result.eligibleCount+' screened · '+result.cohortCounts.direct+' directly affected · '+result.cohortCounts.relative+' relatives'+(result.contribution?' · Reviewed Contribution included':' · Contribution 0 (no reviewed history)');
+      relevanceWeights.textContent=legend(result.scoring.relevance);
+      isrWeights.textContent=legend(result.scoring.aggregation);
       checked=result.draftId;
       list.replaceChildren(...result.rows.map(r=>element('p',r.name+' · '+(r.cohort==='A'?'Direct':'Relative')+' · R '+r.R.toFixed(2)+' · ISR '+r.weight.toFixed(2))));
       memberBlock.style.display='block';

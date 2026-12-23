@@ -1,3 +1,9 @@
+## Clarify sandbox scoring and issue adoption
+
+Show the saved MR1 scoring weights and explain how reviewed Contribution
+changes the published weight in the ad-hoc public. Let visitors filter
+available profiles by the exact title of an open sandbox round.
+
 ## Start new sandbox MR1 publics with signed Contribution
 
 Use zero Contribution for empty reviewed history and pin that history
