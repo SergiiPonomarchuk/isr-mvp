@@ -108,7 +108,7 @@ function issues(ctx){
       return {duplicate:false,draftId:draftRef.id,related,rows:scoring.rows.slice(0,25),
         memberCount:scoring.rows.length,eligibleCount:scoring.population.population_count,
         cohortCounts:{direct:scoring.population.A,relative:scoring.population.B},version:MR1.version,
-        contribution:contribution.snapshot.reviews.length>0};
+        scoring:scoring.bundle.model,contribution:contribution.snapshot.reviews.length>0};
     }
     const [people,prior]=await Promise.all([
       db.collection('users').where('sandboxEligible','==',true).select(...profileFields).get(),

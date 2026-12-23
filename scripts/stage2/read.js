@@ -38,6 +38,40 @@ const member = row=>pick(row,'user_id displayName microcommunity_id relevance_sc
   'isr_score D_score G_score S_score X_score');
 const getAll = (tx,refs,mask)=>refs.length ? tx.getAll(...refs,...(mask ? [{fieldMask:mask.split(' ')}] : [])) : [];
 const PAGE = 25;
+const scoringFields = 'w_relevance w_expertise w_contribution w_demographic w_geographic w_semantic w_social';
+
+async function contributionChanges(db, tx, id, round, members, docs) {
+  const changes = new Map();
+  if (!round || round.sourceId !== id) return changes;
+  const {snapshots} = require('../../functions/sandbox/contribution');
+  const [snapshot, issue] = await tx.getAll(db.collection(snapshots).doc(id),
+    db.collection('issues').doc(id), {fieldMask:['version','reviews',...scoringFields.split(' ')]});
+  const reviews = snapshot.get('reviews');
+  if (!Array.isArray(reviews) || !reviews.length) return changes;
+  const weights = pick(issue.data(), scoringFields);
+  if (!['w_relevance','w_expertise','w_contribution'].every(key=>Number.isFinite(weights[key]))) return changes;
+  const records = await tx.get(members.select('user_id','relevance_score','expertise_score','contribution_score'));
+  const byUid = new Map(records.docs.map(doc=>[String(doc.get('user_id')),doc]));
+  const inputs = round.members.map(uid=>({uid,R:byUid.get(uid)?.get('relevance_score'),
+    E:byUid.get(uid)?.get('expertise_score'),C:byUid.get(uid)?.get('contribution_score')}));
+  if (inputs.some(row=>![row.R,row.E,row.C].every(Number.isFinite))) return changes;
+  const {aggregate} = require('../../functions/contribution-voting');
+  const version = snapshot.get('version');
+  const published = aggregate(inputs,weights,version).members;
+  const roundWeight = value=>Math.round(value*1000)/1000;
+  if (!published.every(row=>roundWeight(row.voting_weight)===round.weights[row.uid])) return changes;
+  const without = aggregate(inputs.map(row=>({...row,C:0})),weights,version).members;
+  const baseline = new Map(without.map(row=>[row.uid,roundWeight(row.voting_weight)]));
+  const reviewedByProfile = new Map();
+  for (const review of reviews) reviewedByProfile.set(review.profileId,(reviewedByProfile.get(review.profileId)||0)+1);
+  for (const doc of docs) {
+    const uid = String(doc.get('user_id'));
+    const before = baseline.get(uid), after = round.weights[uid];
+    const reviewed = reviewedByProfile.get(uid)||0;
+    if (before!==undefined && (before!==after || reviewed)) changes.set(uid,{before,after,reviewed});
+  }
+  return changes;
+}
 
 async function dashboard(ctx, tx, uid, actor) {
   const {db,clock,memberTopics} = ctx;
@@ -46,8 +80,8 @@ async function dashboard(ctx, tx, uid, actor) {
   const [self, members, original, issues, closures, rounds, actions] = await Promise.all([
     tx.get(db.collection('users').doc(uid)),
     tx.get(db.collection('microcommunity_members').where('user_id','in',[uid,Number(uid)])),
-    docs('discussions','topic creator_uid created_at status ends independentSandbox last_message_timestamp last_message_text last_message_sender_uid last_message_sender_name message_count'),
-    docs('issues','title submitter_id status ends options tasks votes description created_at'),
+    docs('discussions','topic creator_uid created_at status ends independentSandbox last_message_timestamp last_message_text last_message_sender_uid last_message_sender_name message_count '+scoringFields),
+    docs('issues','title submitter_id status ends options tasks votes description created_at '+scoringFields),
     docs('sandboxThreads','closedAt'),
     tx.get(db.collection('sandboxRounds').where('members','array-contains',uid)),
     tx.get(db.collection('actions').where('uid','in',[uid,Number(uid)]))
@@ -58,6 +92,7 @@ async function dashboard(ctx, tx, uid, actor) {
     'issue_id member_count');
   const byTopic=new Map(publics.map((p,i)=>[String(p.get('issue_id')),{...memberRows[i],count:p.get('member_count')}]));
   const entries=[];
+  const scoringById=new Map(issues.map((d,i)=>[d.id,{...pick(original[i].data(),scoringFields),...pick(d.data(),scoringFields)}]));
   for (const [i,d] of original.entries()) {
     if (!d.exists || !byTopic.has(d.id) || d.get('independentSandbox')===true) continue;
     const issue=issues[i].data(), disc=d.data();
@@ -65,7 +100,7 @@ async function dashboard(ctx, tx, uid, actor) {
     const open=activeChat(disc,issue,closures[i].exists,clock());
     entries.push({id:d.id,sourceId:d.id,origin:'imported',member:byTopic.get(d.id),
       phase:phase==='chat' && !open ? 'closed' : phase,closed:closures[i].exists,
-      title:disc.topic || issue?.title || d.id,...pick(disc,'creator_uid created_at ends message_count '+
+      title:disc.topic || issue?.title || d.id,...scoringById.get(d.id),...pick(disc,'creator_uid created_at ends message_count '+
         'last_message_text last_message_timestamp last_message_sender_uid last_message_sender_name'),
       ...pick(issue,'description submitter_id'),options:list(issue?.options,'label score description budget'),
       selection:issue?.votes?.[uid] ?? null,tasks:(issue?.tasks || []).map(task)});
@@ -86,7 +121,7 @@ async function dashboard(ctx, tx, uid, actor) {
     const originalItem=entries.find(e=>e.origin==='imported' && e.id===raw.sourceId);
     const tasks=raw.phase==='approved' ? (await tx.get(doc.ref.collection('tasks').orderBy('createdAt')))
       .docs.map(d=>({...task(d.data()),id:d.id})) : [];
-    entries.push({...summary,origin:'sandbox',id:doc.id,sourceId:raw.sourceId,member:m,eligible,
+    entries.push({...summary,...(doc.id===raw.sourceId ? scoringById.get(doc.id) : {}),origin:'sandbox',id:doc.id,sourceId:raw.sourceId,member:m,eligible,
       creator_uid:followUp?.author??originalItem?.creator_uid,description:followUp?.description??originalItem?.description,
       location:followUp?.location,expired:isExpired(raw.ends,todayIn(undefined,new Date(clock()))),canVote,canSupport,created_at:raw.createdAt,
       options:raw.options.map((label,i)=>{
@@ -162,8 +197,15 @@ async function detail(ctx,tx,actor,binding,data) {
   const page=await tx.get(query.limit(PAGE+1));
   const docs=page.docs.slice(0,PAGE);
   const next=page.size>PAGE ? docs.at(-1).id : null;
-  if (kind==='public') return {rows:docs.map(d=>({...member(d.data()),
-    assignable:!!round?.followUp && Object.hasOwn(round.weights,String(d.get('user_id')))})),next};
+  if (kind==='public') {
+    const changes=await contributionChanges(db,tx,id,round,members,docs);
+    return {rows:docs.map(d=>{
+      const uid=String(d.get('user_id'));
+      const change=changes.get(uid);
+      return {...member(d.data()),assignable:!!round?.followUp && Object.hasOwn(round.weights,uid),
+        ...(change ? {contributionChange:change} : {})};
+    }),next};
+  }
   const overlay=kind==='seed' ? await threads.seedReactions(tx,actor,binding,id,docs)
     : await threads.summarize(tx,actor,binding,docs);
   const [disc,issue,closure]=await tx.getAll(db.collection('discussions').doc(source),

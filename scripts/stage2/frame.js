@@ -213,6 +213,11 @@
         if(kind==='public'){
           section.append(element('p',row.displayName+' · R '+(row.relevance_score??'—')+' · E '+
             (row.expertise_score??'—')+' · C '+(row.contribution_score??'—')+' · ISR '+(row.isr_score??'—')));
+          const change=row.contributionChange;
+          if(change) section.append(element('p',
+            (change.reviewed ? change.reviewed+' reviewed '+(change.reviewed===1?'task':'tasks') : 'Reviewed Contribution in this public')+
+            ' · ISR weight with Contribution zero '+change.before.toFixed(3)+
+            ' → published '+change.after.toFixed(3)));
         }else{
           const original=row.historical.map(m=>typeof m==='string'?m:m.mark||m.reaction||m.type).join(', ');
           const overlay=row.reactions.map(m=>m.type+' '+m.count).join(', ');

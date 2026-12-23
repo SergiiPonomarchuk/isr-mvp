@@ -23,7 +23,7 @@ async function actor(uid,moderator=false){
   const auth={uid:randomUUID(),token:{name:'Fixture visitor',aud:PROJECT,iss:'https://securetoken.google.com/'+PROJECT,
     sandboxModerator:moderator,firebase:{sign_in_provider:'google.com'}}};
   const {leaseId}=await call(auth,{command:'adopt',profileId:uid});
-  return (command,fields={})=>call(auth,{command,leaseId,...fields});
+  return (command,fields={})=>call(auth,{command,...(command==="profiles" ? {} : {leaseId}),...fields});
 }
 async function fixture(){
   assert.equal((await db.listCollections()).length,0,'Use a fresh disposable emulator.');
@@ -124,6 +124,21 @@ async function run(){
   const future=db.doc('sandboxRounds/'+topicId);
   const assessed=(await future.get()).data();
   assert.deepEqual(assessed.weights,{'1':1,'2':.85});
+  const publicPage=await performer('detail',{topicId,kind:'public'});
+  assert.deepEqual(publicPage.rows.find(row=>row.user_id==='1').contributionChange,
+    {before:.85,after:1,reviewed:1});
+  assert(!publicPage.rows.find(row=>row.user_id==='2').contributionChange);
+  assert(!JSON.stringify(publicPage).includes(assessment.evidence));
+  await assert.rejects(outsider('detail',{topicId,kind:'public'}),reject('permission-denied'));
+  for(const id of [emptyId,legacyId]) {
+    const {rows}=await performer('detail',{topicId:id,kind:'public'});
+    assert(rows.every(row=>!row.contributionChange));
+  }
+  const dashboard=await performer('dashboard');
+  const entry=dashboard.entries.find(row=>row.id===topicId);
+  assert.deepEqual([entry.w_relevance,entry.w_expertise,entry.w_contribution],[.6,.25,.15]);
+  assert.deepEqual([entry.w_demographic,entry.w_geographic,entry.w_semantic,entry.w_social],[0,.7,.15,.15]);
+
   await outsider('joinMr1',{topicId:emptyId});
   assert.deepEqual((await emptyRound.get()).get('weights'),{'1':1.15,'2':1.15,'3':.25});
   assert.deepEqual((await emptySnapshot.get()).get('reviews'),[]);
@@ -131,6 +146,12 @@ async function run(){
   await outsider('joinMr1',{topicId:legacyId});
   assert.deepEqual((await legacyRound.get()).get('weights'),{'1':1.3,'2':1.3,'3':.4});
   assert.equal((await legacySnapshot.get()).exists,false);
+  const choices=await performer('profiles',{issueTitle:'Footbridge access'});
+  assert(choices.issueMatch);
+  assert.deepEqual(choices.profiles.map(row=>row.id),['1','2']);
+  assert.deepEqual((await performer('profiles',{issueTitle:'Footbridge access',search:'3'})).profiles,[]);
+  assert.deepEqual(await performer('profiles',{issueTitle:'Unknown issue'}),
+    {profiles:[],next:null,issueMatch:false});
   const corrected={...assessment,operationId:randomUUID(),effects:assessment.effects.map(x=>({...x,score:-40})),
     evidence:'Synthetic adverse-outcome control with the same operands.'};
   await moderator('reviewContribution',corrected);
@@ -164,6 +185,10 @@ async function run(){
   assert.equal(join.members_count,3);
   const after=(await future.get()).data();
   assert.deepEqual(after.weights,{'1':1.33,'2':1.15,'3':.25});
+  const joinedPage=await performer('detail',{topicId,kind:'public'});
+  assert.deepEqual(joinedPage.rows.find(row=>row.user_id==='1').contributionChange,
+    {before:1.15,after:1.33,reviewed:1});
+
   assert(Math.abs((await db.doc('microcommunity_members/'+topicId+'_1').get()).get('contribution_score')-2)<1e-12);
   assert.deepEqual((await source.get()).data(),frozen);
   await performer('propose',{topicId,operationId:randomUUID(),revision:1,label:'Plan'});

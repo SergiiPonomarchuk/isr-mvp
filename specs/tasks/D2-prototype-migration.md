@@ -1020,3 +1020,40 @@ The disposable ports closed. The persistent sandbox retained its
 running process and both existing previews responded. Values remained
 Free-only, normal mode stayed isolated, and the rehearsal made no
 provider calls.
+
+
+## First-time Bilim visitor follow-up
+
+The author approved three changes after the visitor rehearsal. Use the
+weights recorded for the displayed issue in the scoring legend, including
+the relevance breakdown. If a view lacks a recorded breakdown, omit
+that legend. Show the offline MR1 settings on Check as well as on the
+published issue.
+
+For a signed Contribution public, compare its published member weights
+with the same roster, scores, and settings with all Contribution scores
+set to zero. Show a reviewed-task count and the difference where it is
+relevant. Check that the saved scores reproduce the published weights
+before explaining them. Keep review text and reviewer details out of
+the public view. This comparison is a read-only explanation.
+
+The adoption picker accepts the exact title of one open sandbox round.
+It shows only profiles already in its public and keeps the existing
+filters and lease checks. A closed round or a title shared by multiple
+open rounds does not resolve. This is a member lookup and does not
+change MR1 matching or Join eligibility.
+
+### Status log
+
+The approved changes are implemented on the visitor-cues branch. The
+sandbox reader uses the stored coefficients and the pinned review
+snapshot. No data migration, provider access, or normal-mode changes
+are required.
+
+Verified on 2026-12-23 with a disposable sandbox emulator and Chrome:
+the adoption results matched the open public, the saved legends rendered
+as R60 E25 C15 and D0 G70 S15 X15, and the reviewed negative example
+showed 0.850 with Contribution set to zero and 0.700 published. The
+API also verified a positive change, recalculation after Join, and
+read access restricted to members. The standard suites passed
+(484 Node tests and 435 Python tests, with 7 and 4 skipped).
