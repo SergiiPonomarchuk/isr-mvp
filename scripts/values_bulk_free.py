@@ -18,6 +18,7 @@ import regenerate_values as regen
 
 MODEL = "gemini-3.1-flash-lite"
 PREFIX = "bulk31-v1/"
+TIMEOUT_COOLDOWN = 15 * 60
 SCOPE = "f1b074b54bb5e93079acb596346bbb9f225843cadb068ef52269c7de7f4d1519"
 LEDGER = pilot.BASE / "values-regeneration/progress.sqlite"
 
@@ -80,11 +81,17 @@ def assemble(source, labels, scores):
     return regen.finalize(2, source, result, source["meta"]["gl_cs"], explicit_nulls=True)
 
 
+def request_timed_out(error):
+    return (isinstance(error, TimeoutError)
+            or getattr(error, "winerror", None) in {121, 10060}
+            or str(error) in {"provider HTTP 408", "provider HTTP 504"})
+
+
 def isolated_failure(error):
-    return (isinstance(error, (TimeoutError, ConnectionError, http.client.IncompleteRead,
+    return (isinstance(error, (ConnectionError, http.client.IncompleteRead,
                                json.JSONDecodeError, UnicodeDecodeError))
             or (isinstance(error, ValueError) and str(error) in {
-                "provider HTTP 500", "provider HTTP 502", "provider HTTP 504",
+                "provider HTTP 500", "provider HTTP 502",
                 "response size", "incomplete response",
             }))
 
@@ -106,6 +113,14 @@ def failure_category(error):
 
 
 def uncertainty_limit(db, day):
+    if db.execute("select 1 from sqlite_master where type='table' and name='bulk31_timeouts'").fetchone():
+        finished = db.execute("select max(finished) from bulk31_timeouts").fetchone()[0]
+        if finished is not None:
+            resume_at = finished + TIMEOUT_COOLDOWN
+            if time.time() < resume_at:
+                return "Cooling down after request timeout"
+            if day.checked_at is None or day.checked_at < resume_at:
+                return "Refresh Free quota after timeout cooldown"
     # Ignore service rejections between failures. Successful responses reset the streak.
     recent = db.execute("select state,sent from attempts where uid like ? and sent>=? "
                         "order by sent desc,rowid desc limit 2", (PREFIX + "%", day.start)).fetchall()
@@ -191,6 +206,16 @@ def run(db, sources, labels, limit, cap, key, *, request_day=None, report=None):
                         reply, metadata = regen.generate(MODEL, key, body)
                     except Exception as error:
                         reason = str(error)
+                        if request_day and request_timed_out(error):
+                            with db:
+                                quarantine(db, uid, findings, identity, "timeout")
+                                db.execute("update attempts set state='timeout' where uid=? and stage=2", (identity,))
+                                db.execute("create table if not exists bulk31_timeouts("
+                                           "attempt text primary key, finished real not null)")
+                                db.execute("insert into bulk31_timeouts values(?,?)", (identity, time.time()))
+                            if report:
+                                report("Request failure " + failure_category(error))
+                            return "Cooling down after request timeout"
                         state = "http503" if reason == "provider HTTP 503" else "uncertain"
                         if reason == "provider HTTP 429":
                             state = "quota"
@@ -198,7 +223,7 @@ def run(db, sources, labels, limit, cap, key, *, request_day=None, report=None):
                                        and not isinstance(error, ssl.SSLError))
                         isolate = request_day and state == "uncertain" and (
                             isolated_failure(error) or transient_network(error)
-                            or interrupted or reason == "provider HTTP 408")
+                            or interrupted)
                         with db:
                             if isolate:
                                 quarantine(db, uid, findings, identity, state)

@@ -1,3 +1,7 @@
+## Resume scheduled Values generation after a timeout
+
+Charge the timed-out domain once and hold its profile for review. Resume other profiles after 15 minutes and a fresh Free quota check.
+
 ## Clarify sandbox scoring and issue adoption
 
 Show the saved MR1 scoring weights and explain how reviewed Contribution

@@ -90,7 +90,7 @@ class BulkTests(unittest.TestCase):
 
     def scheduled(self, count=3):
         sources = {str(i): self.source for i in range(1, count+1)}
-        day = RequestDay(2000000000, 2000086400, 500)
+        day = RequestDay(2000000000, 2000086400, 500, checked_at=self.clock)
         bulk.run(self.db, sources, self.labels, 500, 500, "fixture", request_day=day)
 
     def test_scheduled_isolates_uncertain_retry_and_moves_on(self):
@@ -104,6 +104,9 @@ class BulkTests(unittest.TestCase):
 
         with patch.object(bulk.regen, "generate", side_effect=generate) as send:
             self.scheduled(2)
+            self.scheduled(2)
+            self.assertEqual(send.call_count, 2)
+            self.advance(900)
             self.scheduled(2)
             self.assertEqual(send.call_count, 4)
         rows = self.db.execute("select uid,state,vector,findings from bulk31_profiles order by uid").fetchall()
@@ -123,7 +126,7 @@ class BulkTests(unittest.TestCase):
                          ("uncertain",))
 
     def test_scheduled_streak_stops_across_invocations(self):
-        with patch.object(bulk.regen, "generate", side_effect=TimeoutError()) as send:
+        with patch.object(bulk.regen, "generate", side_effect=ConnectionResetError()) as send:
             self.scheduled()
             self.scheduled()
             self.assertEqual(send.call_count, 2)
@@ -132,6 +135,60 @@ class BulkTests(unittest.TestCase):
             bulk.run(self.db, {"3": self.source}, self.labels, 500, 500, "fixture",
                      request_day=RequestDay(self.clock, self.clock + 86400, 500))
             self.assertEqual(send.call_count, 2)
+
+    def test_timeout_charges_once_holds_profile_and_requires_post_cooldown_check(self):
+        sources = {"1": self.source, "2": self.source}
+        start = self.clock
+        stale = RequestDay(start, start + 100, 500, checked_at=start)
+
+        def tick(day):
+            return bulk.run(self.db, sources, self.labels, 500, 500, "fixture", request_day=day)
+
+        def timeout(*args):
+            self.advance(120)
+            raise TimeoutError()
+
+        with patch.object(bulk.regen, "generate", side_effect=timeout) as send:
+            self.assertIn("Cooling down", tick(stale))
+            send.assert_called_once()
+        self.assertEqual(self.db.execute("select state,vector from bulk31_profiles").fetchall(),
+                         [("needs_review", None)])
+        self.assertEqual(self.db.execute("select uid,state from attempts").fetchall(),
+                         [("bulk31-v1/1/1", "timeout")])
+        self.assertEqual(stale.remaining(self.db, start + 1), 499)
+        # Midnight passed during the timed-out request. The hold spans the new day.
+        def new_day(cap):
+            return RequestDay(stale.end, stale.end + 86400, cap, checked_at=self.clock)
+        with patch.object(bulk.regen, "generate", side_effect=self.generate) as send:
+            self.advance(899)
+            early = new_day(500)
+            self.assertIn("Cooling down", tick(early))
+            self.advance(1)
+            self.assertIn("Refresh Free quota", tick(early))
+            self.assertIn("Refresh Free quota", tick(stale))
+            tick(new_day(0))
+            send.assert_not_called()
+            tick(new_day(500))
+            self.assertEqual(send.call_count, 2)
+        self.assertEqual(self.db.execute("select uid,state from bulk31_profiles order by uid").fetchall(),
+                         [("1", "needs_review"), ("2", "candidate")])
+        self.assertEqual(self.db.execute("select count(*) from attempts").fetchone()[0], 3)
+
+    def test_five_classified_timeouts_do_not_stop_the_day(self):
+        windows_timeout = OSError()
+        windows_timeout.winerror = 10060
+        errors = [TimeoutError(), ValueError("provider HTTP 408"), ValueError("provider HTTP 504"),
+                  windows_timeout, TimeoutError()]
+        with patch.object(bulk.regen, "generate", side_effect=errors) as send:
+            for _ in errors:
+                self.scheduled(6)
+                self.advance(901)
+            self.assertEqual(send.call_count, 5)
+        with patch.object(bulk.regen, "generate", side_effect=self.generate) as send:
+            self.scheduled(6)
+            self.assertEqual(send.call_count, 2)
+        self.assertEqual(self.db.execute("select count(*) from attempts where state='timeout'").fetchone()[0], 5)
+        self.assertEqual(self.db.execute("select count(*) from bulk31_profiles where state='needs_review'").fetchone()[0], 5)
 
     def test_five_interspersed_failures_stop_for_day(self):
         def generate(*args):
@@ -197,7 +254,7 @@ class BulkTests(unittest.TestCase):
                          ("needs_review",))
 
     def test_recovery_after_transient_streak(self):
-        for error in (TimeoutError(), ValueError("provider HTTP 503")):
+        for error in (ConnectionResetError(), ValueError("provider HTTP 503")):
             with self.subTest(error=type(error).__name__):
                 for table in ("attempts", "bulk31_profiles", "evidence_replies"):
                     self.db.execute("delete from " + table)

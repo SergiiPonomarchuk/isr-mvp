@@ -44,6 +44,7 @@ class PacificQuotaTests(unittest.TestCase):
         usage = lambda token, start, stop: data
         window = project_window(command, lambda: checked_at, 10000, usage)
         self.assertEqual(window.cap, 488)
+        self.assertEqual(window.checked_at, checked_at)
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)
         db.executescript("""
