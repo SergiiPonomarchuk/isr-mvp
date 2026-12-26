@@ -53,6 +53,7 @@ def verified_limits(command, max_body_bytes):
 
 
 def project_window(command, now, max_body_bytes, read_usage=None, *, ledger=None, report=None):
+    check_started = now()
     cap = verified_limits(command, max_body_bytes)
     stamp = now()
     start, end = day_bounds(stamp)
@@ -94,7 +95,7 @@ def project_window(command, now, max_body_bytes, read_usage=None, *, ledger=None
         matched = 0
     if report:
         report(f"Free limit {cap} project {math.ceil(requests)} matched {matched}")
-    return RequestDay(day.start, day.end, day.cap, matched)
+    return RequestDay(day.start, day.end, day.cap, matched, checked_at=check_started)
 
 
 def match_saved(db, start, stamp, successes):

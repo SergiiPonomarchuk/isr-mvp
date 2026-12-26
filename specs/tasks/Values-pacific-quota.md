@@ -82,3 +82,25 @@ There were 11 additional candidates and eight additional holds. Offline replay
 matched all 69 candidates except for regenerated timestamps. Of 47 held
 profiles, 40 had a source quotation failure. UID 504 remains held with no
 vector. SQLite quick_check passed. Automatic quarter-hour checks remain active.
+
+## Approved scheduled timeout recovery
+
+A scheduled domain request that times out consumes its existing reservation.
+In one ledger transaction, mark it as a timeout, hold its profile for review
+without a vector, and record the time the failure was observed. End the run.
+After the existing 15-minute cooldown, a new scheduled Free project check
+must verify billing and available quota before work continues on another
+profile. The cooldown survives a restart and Pacific midnight. Known timeouts
+are excluded from the five-uncertain daily cutoff. Historical unclassified
+reservations and other existing failure policies retain their handling.
+The project allowance stays at $0 and at most 500 requests per Pacific day.
+Test with simulated time, mock responses and isolated SQLite data.
+
+### Offline verification
+
+The simulated provider timed out on five separate profiles in one day. Each
+kept its reservation and review hold. The sixth profile completed after the
+cooldown and quota recheck. The fixtures also covered an expired preflight,
+zero available quota, a timeout across Pacific midnight and a timeout on a
+503 retry. Python ran 441 tests with four skips. Node passed 484 with seven
+skips. The installed Windows job was left on its previous version.
