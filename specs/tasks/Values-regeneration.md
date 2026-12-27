@@ -300,3 +300,7 @@ relationship healing takes priority over resentment for 5.2.1.c.
 Keep all three holds. Use these distinctions when reviewing future
 evidence and keep abstention available. No new provider request,
 import, promotion or worker change.
+
+### Protocol v1.1 specification
+
+[Values Vectorization Protocol v1.1](../../docs/ISR_Values_Vectorization_Protocol_v1_1.md) defines twelve steps for a fresh profile. The worked example passed offline checks of its item evidence, vector schema and metadata round trip. All 1,024 domain masks matched the expected step order, item counts and neutral conflict positions. The installed bulk job still uses previously evaluated first-stage data.

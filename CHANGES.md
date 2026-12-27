@@ -1,3 +1,7 @@
+## Define Values Vectorization Protocol v1.1
+
+[Protocol v1.1](docs/ISR_Values_Vectorization_Protocol_v1_1.md) separates domain assessment, ten conditional item steps and final conflict, context and evidence checks for Gemini Free.
+
 ## Preserve paired Values pilot timeout handling
 
 Use the shared timeout classifier so an interrupted paired pilot stops without retry.
