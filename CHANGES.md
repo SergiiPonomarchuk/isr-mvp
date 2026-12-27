@@ -1,6 +1,6 @@
 ## Define Values Vectorization Protocol v1.1
 
-[Protocol v1.1](docs/ISR_Values_Vectorization_Protocol_v1_1.md) separates domain assessment, ten conditional item steps and final conflict, context and evidence checks for Gemini Free.
+[Protocol v1.1](docs/ISR_Values_Vectorization_Protocol_v1_1.md) defines self-contained, sequential assessment with a checked prompt at each handoff and a matching explanation for every evaluated number.
 
 ## Preserve paired Values pilot timeout handling
 

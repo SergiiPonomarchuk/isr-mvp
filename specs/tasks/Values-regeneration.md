@@ -303,4 +303,4 @@ import, promotion or worker change.
 
 ### Protocol v1.1 specification
 
-[Values Vectorization Protocol v1.1](../../docs/ISR_Values_Vectorization_Protocol_v1_1.md) defines twelve steps for a fresh profile. The worked example passed offline checks of its item evidence, vector schema and metadata round trip. All 1,024 domain masks matched the expected step order, item counts and neutral conflict positions. The installed bulk job still uses previously evaluated first-stage data.
+[Values Vectorization Protocol v1.1](../../docs/ISR_Values_Vectorization_Protocol_v1_1.md) defines twelve steps for a fresh profile. The revised standalone protocol carries prior results forward, checks every handoff and includes a parallel explanations block. Its JSON uses version 1.1. The existing storage adapter accepts version 1.0 and requires a separate update before any import. The installed runner continues its previous workflow.
