@@ -104,3 +104,5 @@ cooldown and quota recheck. The fixtures also covered an expired preflight,
 zero available quota, a timeout across Pacific midnight and a timeout on a
 503 retry. Python ran 441 tests with four skips. Node passed 484 with seven
 skips. The installed Windows job was left on its previous version.
+
+- Follow-up to PR176. The paired pilot now uses the shared timeout classifier, preserving its incomplete, no-retry outcome. The existing masked-provider regression test covers the failure in main CI.
