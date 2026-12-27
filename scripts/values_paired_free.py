@@ -86,8 +86,8 @@ def run_once(root, db, sources, labels, day, key, log):
             with db:
                 db.execute("update attempts set state=? where uid=? and stage=2", (state, identity))
             log("Paired pilot stopped " + category)
-            if (state == "quota" or bulk.isolated_failure(error) or bulk.transient_network(error)
-                    or category in ("provider HTTP 408", "provider HTTP 503")):
+            if (state == "quota" or bulk.request_timed_out(error) or bulk.isolated_failure(error)
+                    or bulk.transient_network(error) or category == "provider HTTP 503"):
                 return "Paired pilot incomplete, no retry"
             raise SystemExit("Pilot authorization or unexpected failure") from None
         elapsed = round((time.time() - start) * 1000)

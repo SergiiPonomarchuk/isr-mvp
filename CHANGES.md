@@ -1,3 +1,7 @@
+## Preserve paired Values pilot timeout handling
+
+Use the shared timeout classifier so an interrupted paired pilot stops without retry.
+
 ## Resume scheduled Values generation after a timeout
 
 Charge the timed-out domain once and hold its profile for review. Resume other profiles after 15 minutes and a fresh Free quota check.
