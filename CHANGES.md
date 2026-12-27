@@ -1,3 +1,7 @@
+## Define Values Vectorization Protocol v1.1
+
+[Protocol v1.1](docs/ISR_Values_Vectorization_Protocol_v1_1.md) defines self-contained, sequential assessment with a checked prompt at each handoff and a matching explanation for every evaluated number.
+
 ## Preserve paired Values pilot timeout handling
 
 Use the shared timeout classifier so an interrupted paired pilot stops without retry.

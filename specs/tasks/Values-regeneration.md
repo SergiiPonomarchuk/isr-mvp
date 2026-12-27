@@ -300,3 +300,7 @@ relationship healing takes priority over resentment for 5.2.1.c.
 Keep all three holds. Use these distinctions when reviewing future
 evidence and keep abstention available. No new provider request,
 import, promotion or worker change.
+
+### Protocol v1.1 specification
+
+[Values Vectorization Protocol v1.1](../../docs/ISR_Values_Vectorization_Protocol_v1_1.md) defines twelve steps for a fresh profile. The revised standalone protocol carries prior results forward, checks every handoff and includes a parallel explanations block. Its JSON uses version 1.1. The existing storage adapter accepts version 1.0 and requires a separate update before any import. The installed runner continues its previous workflow.
