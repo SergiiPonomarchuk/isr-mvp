@@ -59,24 +59,23 @@ Allocate these top-level fields at Step 1.
 - `core_values.domains` holds ten domain scores. `core_values.items` holds ten arrays of widths **18, 17, 8, 18, 6, 6, 21, 18, 6, 27**.
 - `conflict_resolution` holds 36 weights in CR_01–CR_36 order.
 - `contextual_shifts` has exactly four keys, `work`, `family`, `private` and `crisis`. Each holds ten signed shifts in D1–D10 order.
-- `explanations` mirrors every assessed or calculated numeric position as defined below.
+- `explanations` mirrors every assessed numeric position as defined below.
 
 Initialize unfinished numeric positions and their explanations to JSON `null`. The prompt carries a separate progress record so an unfinished position cannot be mistaken for a checked null. Use `pending`, `passed` or `skipped_no_grounding` for each of the twelve step numbers. Only item steps may be skipped.
 
 ### Explanations
 
-For every evaluated or calculated number at path *P*, put a short explanation at `explanations.P` **in the same step**. Use the same keys, array lengths and order. Keep each explanation in the vector through final delivery.
+For every evaluated number at path *P*, put a short explanation at `explanations.P` **in the same step**. Use the same keys, array lengths and order. Keep each explanation in the vector through final delivery.
 
 | Number | Matching explanation |
 |---|---|
 | `meta.gl_cs[d][0]` and `[1]` | Two strings, one for the amount of evidence and one for certainty, even for a null domain |
-| `meta.overall_grounding`, `meta.overall_confidence` | How each mean was calculated |
 | `core_values.domains[d]` | Why this priority has the assigned intensity |
 | `core_values.items[d][i]` | What supports the proposition and the strength of the score |
 | `conflict_resolution[c]` | Which alternative wins and why, or why the weight is neutral |
 | `contextual_shifts[context][d]` | Why emphasis changes, stays the same or defaults to zero |
 
-Each non-null assessment or aggregate requires a nonblank string of **1–128 Unicode code points** after JSON decoding, counting spaces and punctuation. Reject overly long explanations for correction. A quotation can be longer and belongs in the evidence record. Identifiers, timestamps, the version, the checksum, the configured threshold and step numbers are administrative fields, outside the assessed numbers.
+Each non-null assessment requires a nonblank string of **1–128 Unicode code points** after JSON decoding, counting spaces and punctuation. Reject overly long explanations for correction. A quotation can be longer and belongs in the evidence record. Identifiers, timestamps, the version, the checksum, the configured threshold and step numbers are administrative fields, outside the assessed numbers.
 
 - A score of **0** needs an explanation and counts as an active domain when it is a domain score. A null score requires a matching JSON `null` explanation.
 - A neutral weight of **50** and a shift of **0** always need explanations, including when set by a rule.
@@ -158,7 +157,7 @@ scored domain. Use an empty quote for absence. Leave the item decisions,
 conflict weights and contextual shifts for their own steps.
 ```
 
-The host validates the ten entries, copies the values and explanations to their matching positions, calculates both means and supplies their explanations. Mark all skipped groups at once. Check the result under §6. Choose the first active item step, or Step 12 if every domain is null.
+The host validates the ten entries, copies the values and explanations to their matching positions, calculates both means and stores them only in `meta`. The only field under `explanations.meta` is `gl_cs`. Mark all skipped groups at once. Check the result under §6. Choose the first active item step, or Step 12 if every domain is null.
 
 ## 4. Steps 2–11 — One domain at a time
 
@@ -337,9 +336,7 @@ Step 6 scores `5.1.1.b`, `5.1.1.c` and `5.2.1.a`. The narrative advocates change
           ["No mention of D8.", "No basis for estimating this priority."],
           ["No mention of D9.", "No basis for estimating this priority."],
           ["No mention of D10.", "No basis for estimating this priority."]
-        ],
-        "overall_grounding": "Mean of nine 10s and one 35 across all ten domains.",
-        "overall_confidence": "Mean of nine 10s and one 95 across all ten domains."
+        ]
       },
       "core_values": {
         "domains": [
@@ -479,9 +476,7 @@ Step 6 scores `5.1.1.b`, `5.1.1.c` and `5.2.1.a`. The narrative advocates change
         ["No mention of D8.", "No basis for estimating this priority."],
         ["No mention of D9.", "No basis for estimating this priority."],
         ["No mention of D10.", "No basis for estimating this priority."]
-      ],
-      "overall_grounding": "Mean of nine 10s and one 35 across all ten domains.",
-      "overall_confidence": "Mean of nine 10s and one 95 across all ten domains."
+      ]
     },
     "core_values": {
       "domains": [
