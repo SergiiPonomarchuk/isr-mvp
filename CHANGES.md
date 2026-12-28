@@ -1,3 +1,7 @@
+## Stage 3A external testing readiness
+
+[Audit and proposed plan](specs/tasks/D2-external-testing-readiness.md) for the local Bilim sandbox after PR179. Identifies identity, moderator access, vote ownership, packaging, resource and recovery gates. No runtime or infrastructure changes.
+
 ## Bilim issue form
 
 Additional context now sits below its label and matches Issue Description on wide and narrow screens. The city selector follows the same form layout.
