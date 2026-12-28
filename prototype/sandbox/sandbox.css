@@ -133,6 +133,11 @@ body {
 #profile-hint { grid-row: 3; grid-column: 1 / -1; color: #475569; }
 #profile-hint:empty { display:none; }
 #profiles { min-width: 0; }
+#profiles[size="6"] { padding: 0; overflow-y: auto; }
+#profile-count { font-variant-numeric: tabular-nums; }
+@media (min-width: 48.001rem) {
+  #profile-picker:has(#profile-count) #bilim-map { cursor: crosshair; }
+}
 .geo-controls { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: .75rem; margin: .5rem 0; }
 .geo-controls label { white-space: nowrap; }
 #radius { width: 100%; min-width: 0; padding: 0; accent-color: #12605c; cursor: pointer; }

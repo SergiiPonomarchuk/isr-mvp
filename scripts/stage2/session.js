@@ -175,6 +175,7 @@
       }
     });
     window.readerSession={auth,async call(data){
+      if(data.command==='profiles')data={...data,directory:true};
       const value=await request(data);
       const selected=data.command==='session'?value.adoption:data.command==='adopt'?value:null;
       if(!selected) return {data:value};

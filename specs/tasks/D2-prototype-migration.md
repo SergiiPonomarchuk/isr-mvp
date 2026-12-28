@@ -1057,3 +1057,33 @@ showed 0.850 with Contribution set to zero and 0.700 published. The
 API also verified a positive change, recalculation after Join, and
 read access restricted to members. The standard suites passed
 (484 Node tests and 435 Python tests, with 7 and 4 skipped).
+
+## Guided sandbox test and adoption improvements
+
+Use the integrated local sandbox only. Desktop means the existing layout wider
+than 48rem. A map click activates the geographic filter and selects its center.
+Show six rows on desktop and retain the compact selector on narrow screens.
+Replace manual pagination with the entire matching synthetic directory and
+count only unleased profiles. Keep the transaction lease check authoritative.
+Present name, ID, age and occupation from the same imported identity index used
+for filtering. Return no home coordinates. Keep the paginated API for other clients.
+Display age beside the effective birth date and resolve relatives by synthetic ID
+in the Profile view without rewriting editable IDs. Use completed years in the
+existing application time zone. Exercise the journey on a disposable fixture.
+
+### Status log
+
+2026-12-28. The integrated directory used all 9,150 imported profiles in
+a read-only browser check. One active lease was excluded from the available
+count. A desktop map click enabled Geo, positioned the center at the click
+and filtered the results. Narrow screens retained a single-row selector.
+Verified the Profile modal with an explicit synthetic relative in a disposable
+copy. The picker and related people use imported identity fields. The current
+profile's own age reflects any saved date edit.
+
+The three-visitor disposable rehearsal verified Profile and Values saves,
+messages, moderation, the 30% vote, automatic task creation, completion
+and review. For the same later issue and three members, the assignee's weight
+rose from 0.636 to 0.748 and share from 24.94% to 28.10%. The earlier winner
+was frozen. No normal database access or model requests. Node passed 484 with
+7 skipped plus two additional directory tests. Python ran 441 with 4 skipped.

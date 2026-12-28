@@ -37,6 +37,8 @@ function attributes(profile, today) {
   const anchors = Array.isArray(profile.geography) ? profile.geography : [];
   const home = anchors.find(a => a?.type === 'home')?.geo;
   return {
+    displayName: typeof profile.displayName === 'string' ? profile.displayName : '',
+    professions: jobs.map(post => post?.job).filter(job => typeof job === 'string' && job.trim()),
     name: typeof profile.displayName === 'string' ? profile.displayName.toLowerCase() : '',
     age: isDate(dob) && dob <= today ? ageInYears(dob, today) : null,
     gender: profile.gender,
