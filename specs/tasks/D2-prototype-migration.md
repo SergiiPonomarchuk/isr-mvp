@@ -1071,6 +1071,10 @@ Display age beside the effective birth date and resolve relatives by synthetic I
 in the Profile view without rewriting editable IDs. Use completed years in the
 existing application time zone. Exercise the journey on a disposable fixture.
 
+In the sandbox new issue modal, put Additional context below its label, aligned
+with the full width and styling of Issue Description. Preserve separate inputs,
+the MR1 request and preview invalidation on edits. Verify wide and narrow layouts.
+
 ### Status log
 
 2026-12-28. The integrated directory used all 9,150 imported profiles in
@@ -1087,3 +1091,12 @@ and review. For the same later issue and three members, the assignee's weight
 rose from 0.636 to 0.748 and share from 24.94% to 28.10%. The earlier winner
 was frozen. No normal database access or model requests. Node passed 484 with
 7 skipped plus two additional directory tests. Python ran 441 with 4 skipped.
+
+2026-12-28 issue form follow-up. The sandbox now reuses the description
+textarea styling and grid for Additional context, with associated labels
+for both the city and context controls. Chrome measured both textareas at
+286 px on a 390 px screen and 672 px on a 1366 px screen, with a 6 px
+label gap. Changing either field invalidated the previous MR1 check.
+Bilim and Andim checks, creation, Join and discussion handoff passed.
+A second three-visitor rehearsal reproduced the same weights and frozen vote.
+The two running preview sessions were left intact pending restart.

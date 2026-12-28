@@ -13,17 +13,25 @@ window.sandboxIssues=({byId,send,button,element,govern})=>{
     const check=get('#create-check-btn'),create=get('#create-submit-btn');
     const place=element('select','');
     for(const city of ['Bilim','Andim'])place.add(new Option(city,city));
-    const label=element('label','Fictional city ');
-    label.append(place);
-    const context=element('textarea','');
+    const context=description.cloneNode(false);
     context.placeholder='Who is affected? Where does this occur?';
-    const contextLabel=element('label','Additional context ');
-    contextLabel.append(context);
+    const grid=description.closest('.topic-form-grid');
+    function addField(caption,id,control){
+      const field=element('div','');
+      field.className='topic-form-field';
+      const label=element('label',caption);
+      control.id=id;
+      label.htmlFor=id;
+      field.append(label,control);
+      grid.append(field);
+    }
+    addField('Fictional city','sandbox-issue-city',place);
+    addField('Additional context','sandbox-issue-context',context);
     const status=element('p','MR1 preview with offline test context and vectors.');
     status.setAttribute('role','status');
     const panel=get('#similar-issues-panel');
     panel.hidden=false;
-    panel.before(label,contextLabel,status);
+    panel.before(status);
     const actions=get('.topic-detail-actions-left');
     actions.append(button('Find existing issues',()=>search(title.value.trim())),
       button('Create follow-up',()=>govern.follow()));
