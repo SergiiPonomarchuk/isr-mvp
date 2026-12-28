@@ -10,7 +10,7 @@ SHA-256 is computed over the file bytes. MANIFEST.md itself is not listed.
 | `EMBEDDINGS.md` | 5,147 | 39 | lines | `65a9370d7d8a54d2b00dd33725b0da2f75b2dcc200c755c499c87859e87c12bc` | this session |
 | `IMPLEMENTATION_FACTS.md` | 22,927 | 207 | lines | `33f78644216d08a0f96bdbaa9c21a37d731ba5b5103c6611278af9db781e91ef` | this session; corrected 2026-10-12 (commit 60a9c1c, lines 87 and 127) |
 | `PLAN.md` | 6,077 | 80 | lines | `ff1f273b06809c1e0441efb4de7a901da433c2e152b0e3348d9e0ddb2986aca1` | earlier session (not regenerated) |
-| `SCHEMA.md` | 551,364 | 21,791 | lines | `849f08ecf650a266a2382b96adecfd46185ea8dd847b517baec890d9d44d49e2` | earlier session (not regenerated) |
+| `SCHEMA.md` | 551,364 | 21,791 | lines | `5eea1cb4a9e2fbb93e046cb1fa9646f5e0df9197c296abd9c3d7fa60c5da0564` | 118 synthetic in-law examples corrected. Original JSONL archive checksums retained. |
 | `actions_000.jsonl` | 3,535,833 | 1,188 | JSONL records | `1ba658f7ac4d99bb39976f44dae79db1074fd238536d32afc8a0ff9f18d5f9b9` | this session; live Firestore |
 | `discussions_000.jsonl` | 455,363 | 190 | JSONL records | `cd2d86ea7b701aec63c986095a953e24867a79ddb146372df96ca9e1bdf292b0` | earlier session; SUPERSEDED by discussions_full (local db/discussions.json snapshot: 190 threads / 1,503 msgs) |
 | `discussions_full_000.jsonl` | 688,830 | 192 | JSONL records | `61a1b4db0ff5214b6cfdc66b2afa278ffc364bed22811ddc7dee2a909c89bb80` | this session; live Firestore discussions + messages subcollection |

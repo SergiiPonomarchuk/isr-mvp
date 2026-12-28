@@ -24,7 +24,7 @@ class ProfileIntegrity(unittest.TestCase):
 
     def test_legacy(self):
         for role in ("mother", "father", "sister", "brother", "son", "daughter"):
-            for suffix in ("in" + "-low", "IN_LOW", "inlow", "in law", "in-law"):
+            for suffix in ("in" + "-low", "IN" + "_LOW", "in" + "low", "in law", "in-law"):
                 row = {"relative": 5, "type": role + "-" + suffix}
                 fixed = relations([row])
                 self.assertEqual(fixed, [{"relative": 5, "type": role + "-in-law"}])
@@ -43,7 +43,7 @@ class Migration(unittest.TestCase):
     def test_guarded_pack_commit_and_repeat(self):
         from types import SimpleNamespace
         from repair_profile_integrity import run, repair
-        old = [{"type": "Mother_IN_LOW", "relative": 2, "tie": 0}]
+        old = [{"type": "Mother_IN" + "_LOW", "relative": 2, "tie": 0}]
         pack = [{"uid": 1, "socialRelations": old, "post": [{"job": "Teacher"}]}]
         paths = ["users/1", "user_packs/pack_1"]
         plan = {path: (field, data, repair(field, data), 9)

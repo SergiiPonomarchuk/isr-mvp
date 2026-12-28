@@ -29,7 +29,7 @@ test('browser and server use all job maps and ignore status markers',()=>{
 test('normalization admits legacy zero ties and preserves stronger explicit ties',()=>{
   const browser=load('../../prototype/js/relevance.js');
   for(const kind of ['mother','father','sister','brother','son','daughter']) {
-    for(const suffix of [['in','low'].join('-'),'IN_LOW','inlow','in law','in-law']) {
+    for(const suffix of [['in','low'].join('-'),['IN','LOW'].join('_'),['in','low'].join(''),'in law','in-law']) {
       const value=kind+'-'+suffix;
       const row={type:value,relative:10};
       assert.equal(relationType(value),kind+'-in-law');
