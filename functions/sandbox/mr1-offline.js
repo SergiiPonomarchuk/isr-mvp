@@ -1,4 +1,6 @@
 'use strict';
+const {jobRows}=require('../profile-data');
+
 
 const {createHash}=require('node:crypto');
 const AI=require('../ai-config');
@@ -23,7 +25,7 @@ function skillText(skill){
 }
 
 function vectors(user){
-  const work=(user.post||[]).flatMap(item=>[item.job,item.department]);
+  const work=jobRows(user.post).flatMap(item=>[item.job,item.department]);
   const skills=(user.skills||[]).map(skillText);
   const profile=[...work,...skills,...(user.features||[])].filter(Boolean).join(' ');
   return {embedding_model:SPACE,embedding_dims:AI.EMBED_DIMS,embedding_template:SPACE,

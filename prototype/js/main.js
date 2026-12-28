@@ -1001,7 +1001,7 @@ function initLoginPage() {
           }
           if (gender && user.gender !== gender) return;
           
-          const jobs = (user.post || []).map(p => (p.job || "").toLowerCase());
+          const jobs = profileJobRows(user.post).map(p => p.job.toLowerCase());
           if (jobVal && !jobs.some(j => j.includes(jobVal))) return;
           
           let age = null;
@@ -1027,7 +1027,7 @@ function initLoginPage() {
           const card = document.createElement('div');
           card.className = 'profile-result-card';
           
-          const primaryJob = user.post && user.post[0] ? user.post[0].job : 'Not specified';
+          const primaryJob = profileJobRows(user.post)[0]?.job || 'Not specified';
           const ageText = user.age !== null ? `${user.age} y/o` : '';
           const metaText = [user.gender, ageText, primaryJob].filter(Boolean).join(' · ');
           
@@ -5613,7 +5613,7 @@ function initTopicDetailViews() {
         }
       }
       if (criteria.employmentStatus && criteria.employmentStatus !== "any") {
-        const isEmployed = Array.isArray(user.post) && user.post.length > 0;
+        const isEmployed = profileJobRows(user.post).length > 0;
         if (criteria.employmentStatus === "employed" && !isEmployed) return 0.0;
         if (criteria.employmentStatus === "unemployed" && isEmployed) return 0.0;
       }
@@ -9141,7 +9141,7 @@ function initMainPage() {
         }).join('');
 
         const socialLines = (user.socialRelations || []).map(s => {
-          return `<li><strong>${s.type ? s.type.toUpperCase() : 'RELATIVE'}</strong>: User ID ${s.relative} ${s.tie ? '(Tie: ' + s.tie + ')' : ''}</li>`;
+          return `<li><strong>${s.type ? profileRelationType(s.type).toUpperCase() : 'RELATIVE'}</strong>: User ID ${s.relative} ${s.tie ? '(Tie: ' + s.tie + ')' : ''}</li>`;
         }).join('');
 
         const featureLines = (user.features || []).map(f => `<li>${f}</li>`).join('');
@@ -9153,7 +9153,7 @@ function initMainPage() {
           return `<li><strong>${s.type ? s.type.toUpperCase() : 'SKILL'}</strong>: ${s.name || ''} ${s.educationLevel ? '· Level: ' + s.educationLevel : ''} ${s.specialization ? '· Specialization: ' + s.specialization : ''}</li>`;
         }).join('');
 
-        const postLines = (user.post || []).map(p => {
+        const postLines = profileJobRows(user.post).map(p => {
           return `<li><strong>JOB</strong>: ${p.job || ''} · Place: ${p.place || ''} · Department: ${p.department || ''} · Salary: ${p.salary || ''}</li>`;
         }).join('');
 

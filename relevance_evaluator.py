@@ -1,3 +1,4 @@
+from scripts.profile_data import job_rows
 import math
 import numpy as np
 
@@ -156,7 +157,7 @@ def evaluate_demographic_rules(user, criteria, now_year=None):
                 return fail
     emp = criteria.get('employmentStatus')
     if emp and emp != 'any':
-        employed = isinstance(user.get('post'), list) and len(user.get('post')) > 0
+        employed = bool(job_rows(user.get('post')))
         if emp == 'employed' and not employed:
             return fail
         if emp == 'unemployed' and employed:
@@ -212,7 +213,7 @@ def evaluate_demographics(user, topic, category, criteria=None):
         
     # 2. Governance
     if 'governance' in category_lower:
-        is_employed = len(user.get('post', [])) > 0
+        is_employed = bool(job_rows(user.get('post')))
         return 1.0 if is_employed else 0.8
         
     # 3. Social events / Hobbies
@@ -229,7 +230,7 @@ def evaluate_demographics(user, topic, category, criteria=None):
         
     # 4. Utilities / EV charging
     if 'utilities' in category_lower and ('ev' in topic_lower or 'charger' in topic_lower):
-        user_job = [str(p.get('job') or '').lower() for p in user.get('post', [])]
+        user_job = [str(p.get('job') or '').lower() for p in job_rows(user.get('post'))]
         is_tech_or_transport = any(
             any(k in j for k in ['driver', 'electric', 'tech', 'engineer', 'logistics'])
             for j in user_job

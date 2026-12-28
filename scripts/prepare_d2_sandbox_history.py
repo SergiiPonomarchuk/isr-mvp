@@ -1,4 +1,5 @@
 """Prepare a count-and-digest manifest for the sandbox history import. Offline only."""
+from profile_data import relations
 import argparse
 from collections import Counter, defaultdict
 import hashlib
@@ -134,6 +135,8 @@ def prepare(archive, roster_file, destination, *, visit=None):
                         (users if bucket == "users" else vectors).add(key)
                     if bucket == "users":
                         data["sandboxEligible"] = True
+                        if "socialRelations" in data:
+                            data["socialRelations"] = relations(data["socialRelations"])
                     relation_count += check_actors(bucket, data, roster)
                     if bucket == "discussions__messages":
                         parents.add("/".join(parts[:-2]))

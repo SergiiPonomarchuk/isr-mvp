@@ -1,4 +1,6 @@
 'use strict';
+const {jobRows}=require('../profile-data');
+
 
 const {FieldPath} = require('firebase-admin/firestore');
 const {ageInYears} = require('../isr');
@@ -33,7 +35,7 @@ function filters(data, check) {
 
 function attributes(profile, today) {
   const dob = typeof profile.birthDate === 'string' ? profile.birthDate.slice(0, 10) : '';
-  const jobs = Array.isArray(profile.post) ? profile.post : [];
+  const jobs = jobRows(profile.post);
   const anchors = Array.isArray(profile.geography) ? profile.geography : [];
   const home = anchors.find(a => a?.type === 'home')?.geo;
   return {

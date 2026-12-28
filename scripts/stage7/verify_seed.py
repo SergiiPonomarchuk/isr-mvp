@@ -10,6 +10,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rehearse_d2_sandbox_history import COUNT, PIN, ROOT, SandboxEmulator
 import prepare_d2_sandbox_history as preflight
+from profile_data import relation_type
 import restore_firestore as recovery
 
 
@@ -45,7 +46,17 @@ def verify(archive):
                     missing[bucket] += 1
                     continue
                 actual = recovery.digest(doc.get("fields", {}))
-                if actual != expected[path]:
+                comparable = actual
+                if bucket == "users" and actual != expected[path]:
+                    # Legacy checkpoints keep the original typed bytes and version receipt.
+                    # Only a known in-law spelling may differ from the new seed projection.
+                    items = doc["fields"].get("socialRelations", {}).get("arrayValue", {}).get("values", [])
+                    for item in items:
+                        label = item.get("mapValue", {}).get("fields", {}).get("type", {})
+                        if "stringValue" in label:
+                            label["stringValue"] = relation_type(label["stringValue"])
+                    comparable = recovery.digest(doc["fields"])
+                if comparable != expected[path]:
                     mismatch[bucket] += 1
                 receipts[path] = [doc["createTime"], doc["updateTime"], actual.hex()]
             recovery.require(not pending, "Incomplete read-only batch.")

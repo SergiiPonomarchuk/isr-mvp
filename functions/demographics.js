@@ -1,3 +1,5 @@
+
+const {jobRows} = require('./profile-data');
 /**
  * Demographic relevance (D), task A3 (author decisions 2026-11-05).
  *
@@ -100,9 +102,9 @@ function evaluateDemographics(user, criteria, nowYear = new Date().getFullYear()
     }
   }
 
-  // 2. Employment check (as built)
+  // 2. Employment check across all current roles
   if (criteria.employmentStatus && criteria.employmentStatus !== "any") {
-    const isEmployed = Array.isArray(user && user.post) && user.post.length > 0;
+    const isEmployed = jobRows(user?.post).length > 0;
     if (criteria.employmentStatus === "employed" && !isEmployed) return fail;
     if (criteria.employmentStatus === "unemployed" && isEmployed) return fail;
   }

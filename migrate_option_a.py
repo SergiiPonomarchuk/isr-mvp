@@ -1,3 +1,4 @@
+from scripts.profile_data import relations
 import os
 import argparse
 from google.cloud import firestore
@@ -92,7 +93,7 @@ def migrate(project_id, credentials_path=None):
                 "post": data.get("post", []),
                 "skills": data.get("skills", []),
                 "geography": data.get("geography", []),
-                "socialRelations": data.get("socialRelations", []),
+                "socialRelations": relations(data.get("socialRelations", [])),
                 "features": data.get("features", [])
             }
             packed_users.append(meta)

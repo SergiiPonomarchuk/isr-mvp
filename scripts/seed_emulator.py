@@ -14,6 +14,7 @@ Usage (PowerShell):
 """
 from __future__ import annotations
 
+from profile_data import relations
 import argparse
 import glob
 import json
@@ -85,7 +86,7 @@ def main(argv=None):
         uid = p["uid"]
         doc = {k: p[k] for k in USER_FIELDS if k in p}
         doc["displayName"] = p.get("displayName") or f"User {uid}"
-        doc["socialRelations"] = p.get("social relations", [])
+        doc["socialRelations"] = relations(p.get("social relations", []))
         w.set(db.collection("users").document(str(uid)), convert(doc, firestore))
         n += 1
     counts["users"] = n

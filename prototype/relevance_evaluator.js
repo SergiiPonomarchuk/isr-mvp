@@ -1,3 +1,9 @@
+function profileJobRows(post) {
+  if (!Array.isArray(post)) return [];
+  return post.filter(row => typeof row?.job === 'string' && row.job.trim()
+    && !/^(child|toddler|student|retired|unemployed)$/i.test(row.job.trim()));
+}
+
 /**
  * ISR Relevance Evaluator
  * Based on ISR (Inclusive Systemic Representation) documentation.
@@ -58,7 +64,7 @@ function evaluateDemographics(user, topic, category) {
 
   // Governance category
   if (categoryLower.includes('governance')) {
-    const isEmployed = Array.isArray(user.post) && user.post.length > 0;
+    const isEmployed = profileJobRows(user.post).length > 0;
     return isEmployed ? 1.0 : 0.8;
   }
 
@@ -76,7 +82,7 @@ function evaluateDemographics(user, topic, category) {
 
   // Utilities / EV charging
   if (categoryLower.includes('utilities') && (topicLower.includes('ev') || topicLower.includes('charger'))) {
-    const userJob = (user.post || []).map(p => (p.job || '').toLowerCase());
+    const userJob = profileJobRows(user.post).map(p => p.job.toLowerCase());
     const isTechOrTransport = userJob.some(j =>
       j.includes('driver') || j.includes('electric') || j.includes('tech') || j.includes('engineer') || j.includes('logistics')
     );

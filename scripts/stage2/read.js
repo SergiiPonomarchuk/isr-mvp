@@ -1,4 +1,6 @@
 'use strict';
+const {relations}=require('../../functions/profile-data');
+
 
 const {FieldPath} = require('firebase-admin/firestore');
 const {view} = require('../../functions/sandbox/rounds');
@@ -22,7 +24,7 @@ const vector = raw => {
 function profile(row) {
   const taxonomy = vector(row.values_taxonomy);
   return {...pick(row,'uid firstName lastName displayName birthDate gender nationality values_description'),
-    socialRelations:list(row.socialRelations,'type relative tie'),post:list(row.post,'job department place'),skills:list(row.skills,'name type educationLevel specialization time'),
+    socialRelations:relations(list(row.socialRelations,'type relative tie')),post:list(row.post,'job department place'),skills:list(row.skills,'name type educationLevel specialization time'),
     geography:list(row.geography,'type place'),features:(row.features || []).filter(x=>typeof x==='string'),
     values_taxonomy:taxonomy, taxonomyVersion:pick(row.values_taxonomy,'version').version ?? null,
     known:taxonomy ? Object.values(taxonomy.items).flat().filter(Number.isFinite).length : null};

@@ -1,3 +1,15 @@
+function profileJobRows(post) {
+  if (!Array.isArray(post)) return [];
+  return post.filter(row => typeof row?.job === 'string' && row.job.trim()
+    && !/^(child|toddler|student|retired|unemployed)$/i.test(row.job.trim()));
+}
+
+function profileRelationType(value) {
+  if (typeof value !== 'string') return value;
+  const match = /^(mother|father|brother|sister|son|daughter)[\s_\u2010-\u2015-]*in[\s_\u2010-\u2015-]*l[ao]w$/i.exec(value.trim());
+  return match ? match[1].toLowerCase() + '-in-law' : value;
+}
+
 /**
  * localHaversine - Calculates the haversine distance in meters between two coordinates.
  */
@@ -29,7 +41,7 @@ function localEvaluateDemographics(user, criteria) {
     }
   }
   if (criteria.employmentStatus && criteria.employmentStatus !== "any") {
-    const isEmployed = Array.isArray(user.post) && user.post.length > 0;
+    const isEmployed = profileJobRows(user.post).length > 0;
     if (criteria.employmentStatus === "employed" && !isEmployed) return 0.0;
     if (criteria.employmentStatus === "unemployed" && isEmployed) return 0.0;
   }
@@ -160,7 +172,7 @@ async function runLocalRelevanceCheck(title, description, location, submitterId,
     // Semantic Text Overlap Fallback
     const userInterests = [
       ...(user.skills || []).map((s) => s.specialization || s.comment || ""),
-      ...(user.post || []).map((p) => p.job || ""),
+      ...profileJobRows(user.post).map(p => p.job),
       user.values_description || ""
     ]
       .join(" ")
