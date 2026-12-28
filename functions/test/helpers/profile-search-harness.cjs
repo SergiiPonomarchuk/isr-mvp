@@ -15,6 +15,7 @@ function harness(db,values={}) {
   if(start<0||end<0)throw Error('Login handler boundaries changed');
   const context={document,firebase:{firestore:()=>db},safeGetStorage:()=>null,
     safeSetStorage:(key,value)=>stored[key]=value,window:{location:{reload(){reloads++;}}},console};
+  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../../../prototype/js/relevance.js'),'utf8'),context);
   vm.runInNewContext(source.slice(start,end)+'\ninitLoginPage();',context);
   return {async search(){await button.click();return results.children;},results,stored,get reloads(){return reloads;}};
 }

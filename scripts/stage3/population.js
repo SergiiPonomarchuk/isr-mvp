@@ -15,7 +15,7 @@ const {flat}=require('../../functions/mr1-service');
 const C=require('../../functions/sandbox/contribution');
 const calculation=require('../../functions/contribution-offline');
 const {PROJECT}=require('../../functions/sandbox/join-cutoff');
-const pinned='f11b3567e07d11305bb6df71d7db7424cd7194164fc68a2c9c000fde6e3909fb';
+const pinned='e3ca466665870d78eea07c3a00d001eb6afe7b3f49b47580b052feb59d815ae2';
 const count=9150;
 const bytes=x=>Buffer.byteLength(JSON.stringify(x));
 const check=(ok,message)=>assert(ok,message);

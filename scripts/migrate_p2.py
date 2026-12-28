@@ -30,6 +30,7 @@ A second --apply changes nothing. Prints and reports uids only, no names.
 """
 from __future__ import annotations
 
+from profile_data import relations
 import argparse
 import collections
 import datetime as _dt
@@ -658,7 +659,7 @@ def build_packs(users_after):
         metas.append({"uid": int(u["uid"]), "displayName": u.get("displayName", f"User {u['uid']}"),
                       "birthDate": u.get("birthDate", ""), "gender": u.get("gender", ""), "post": u.get("post", []),
                       "skills": u.get("skills", []), "geography": u.get("geography", []),
-                      "socialRelations": u.get("socialRelations", []), "features": u.get("features", [])})
+                      "socialRelations": relations(u.get("socialRelations", [])), "features": u.get("features", [])})
     return [{"pack_id": i // PACK_SIZE + 1, "users": metas[i:i + PACK_SIZE]} for i in range(0, len(metas), PACK_SIZE)]
 
 

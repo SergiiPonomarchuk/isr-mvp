@@ -22,6 +22,7 @@ gives only its comment. Items keep the order of users.skills.
 """
 from __future__ import annotations
 
+from profile_data import job_rows
 import ai_config
 
 VERSION = ai_config.EMBED_TEMPLATE_VERSION
@@ -66,9 +67,14 @@ def _line(label, items, sep="; "):
 
 
 def profile_text(user) -> str:
-    post = (user.get("post") or [{}])[0] or {}
+    raw = user.get("post")
+    posts = job_rows(raw)
+    # Preserve t1 for single status-only profiles. A later job outranks a marker.
+    if not posts and isinstance(raw, list):
+        posts = [p for p in raw if isinstance(p, dict) and isinstance(p.get("job"), str) and p["job"].strip()][:1]
     skills = user.get("skills") or []
-    occupation = ", ".join(p for p in (_item(post.get("job")), _item(post.get("department"))) if p)
+    occupation = "; ".join(", ".join(p for p in (_item(post.get("job")), _item(post.get("department"))) if p)
+                           for post in posts)
     activities = []
     for s in skills:
         t = activity_text(s) if s.get("type") == "activity" else ""

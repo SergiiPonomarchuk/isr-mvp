@@ -4,6 +4,7 @@ Reports contain identifiers and mismatch fields only; profiles remain in memory.
 Legacy D1 scoring is deliberately handled by check_demo.py, never reinterpreted.
 """
 from __future__ import annotations
+from profile_data import relation_type
 import argparse
 import json
 import math
@@ -81,7 +82,7 @@ def outgoing(user):
     defaults['close friend'] = .1
     result = {}
     for r in user['socialRelations']:
-        kind = str(r.get('type', '')).strip().lower()
+        kind = str(relation_type(r.get('type', ''))).strip().lower()
         tie = r.get('tie')
         if tie is None:
             if kind not in defaults:

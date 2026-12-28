@@ -32,12 +32,12 @@
     "microcommunities": "d6445d2b7a9e815b5603374b21524cb772b81bbdd8ea5474c53eafebdbbdf634",
     "microcommunity_members": "28244d98d20561ed9786d420e31db5d320447360fdaabd36f798fecc02678851",
     "user_vectors": "2db0b51bc891bca9becb67ff4c4018e606f5558da6583c2349cd8f011c8993a3",
-    "users": "c276cd41e0269e76714e526d42bcd654bc0bed0db4b89b86d792518a4c7cd1b9"
+    "users": "0284a5c9b95f4b05b77cd08e10b8cfc5f30e61465f956bca122e120dde990e0e"
   },
   "redacted_field_counts": {
     "email": 9150
   },
-  "roster_sha256": "d36a0339f429475c24495a4f56385dfa4d3b554f6f478ec977de9d0a07949198",
+  "roster_sha256": "7e5d4f7639c0829d95f50fd80a1c67b810a2e9ec1e6696ae4a3b80fd882eeabe",
   "selected_documents": 24953,
   "social_relationship_records": 53412,
   "source_collection_sha256": {

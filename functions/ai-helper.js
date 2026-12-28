@@ -257,7 +257,7 @@ D. DEMOGRAPHIC RULES (simplified backend schema)
 "demographic_rules": {
   "minAge": <number or null>,
   "maxAge": <number or null>,
-  "employmentStatus": "any" | "employed" | "unemployed" | "student" | "retired",
+  "employmentStatus": "any" | "employed" | "unemployed",
   "familyStatus": "any" | "parent" | "grandparent",
   "features": [ array of keyword strings like "car", "pets", "animals", "bike", "child" ],
     // matched against the person's features and interests (hobbies); D only, never G

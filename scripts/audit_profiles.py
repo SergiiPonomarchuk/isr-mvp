@@ -11,6 +11,7 @@ the report quotes a few field values as examples, never e-mail addresses, passwo
 """
 from __future__ import annotations
 
+from profile_data import job_rows
 import argparse
 import collections
 import datetime as _dt
@@ -106,13 +107,13 @@ def audit(users, profile_vec_ids, exp_vec_ids):
     def has(u, t):
         return any(s.get("type") == t for s in u.get("skills") or [])
     L += [f"- Under 18 ({len(minors)}): with an education skill {sum(1 for u in minors if has(u, 'education'))}, with work experience "
-          f"{sum(1 for u in minors if has(u, 'work experience'))}, with a job other than child/toddler/student/unemployed "
-          f"{sum(1 for u in minors if (u.get('post') or [{}])[0].get('job') not in ('child', 'toddler', 'student', 'unemployed', None))}.", ""]
+          f"{sum(1 for u in minors if has(u, 'work experience'))}, with a current job "
+          f"{sum(1 for u in minors if job_rows(u.get('post')))}.", ""]
 
     # ---------------------------------------------------------------- post
     L += ["## 2. Job (`post`)", ""]
     plen = collections.Counter(len(u.get("post") or []) for u in users)
-    posts = [p for u in users for p in (u.get("post") or [])]
+    posts = [p for u in users for p in (u.get("post") or []) if isinstance(p, dict)]
     L += [f"- Entries per profile: {top(plen)}.",
           f"- `job`: {len(set(p.get('job') for p in posts))} distinct; most common {top(collections.Counter(p.get('job') for p in posts), 8)}.",
           f"- `department` empty: {sum(1 for p in posts if not p.get('department'))} of {len(posts)}; "
@@ -126,6 +127,8 @@ def audit(users, profile_vec_ids, exp_vec_ids):
         edu = [s for s in (u.get("skills") or []) if s.get("type") == "education" and not s.get("in_progress")]
         best = max((LEVEL_RANK.get(s.get("educationLevel"), 0) for s in edu), default=None)
         for p in (u.get("post") or [])[:1]:
+            if not isinstance(p, dict):
+                continue
             lvl = LEVEL_RANK.get(p.get("educationLevel"))
             if best is None:
                 cmp_["no completed education, job level " + ("empty" if p.get("educationLevel") is None else "set")] += 1

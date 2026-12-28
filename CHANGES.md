@@ -1,3 +1,7 @@
+## 2026-12-29 - Profile employment and family links
+
+Use actual jobs across post entries in the demographic gate, search and matching. Normalize the six in-law types in seeds, imports, pack builders and readers. Preserve user history and verify t1 inputs. See [profile integrity](specs/tasks/profile-integrity.md).
+
 ## Bilim offline multi-user rehearsal
 
 [Stage 3C](specs/tasks/D2-sandbox-cohort.md) exercises six accounts, per-draft population validation, voting and review independence, shared quota reservations and an unoptimized fallback. The trial controls are opt-in for the disposable runner only. No external activation.

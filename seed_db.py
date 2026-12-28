@@ -1,3 +1,4 @@
+from scripts.profile_data import relations
 import os
 import re
 import datetime
@@ -147,7 +148,7 @@ def seed_database(project_id, credentials_path=None):
             "post": profile.get("post", []),
             "skills": profile.get("skills", []),
             "geography": profile.get("geography", []),
-            "socialRelations": profile.get("social relations", []),
+            "socialRelations": relations(profile.get("social relations", [])),
             "features": profile.get("features", [])
         }
 
@@ -168,7 +169,7 @@ def seed_database(project_id, credentials_path=None):
             "post": profile.get("post", []),
             "skills": profile.get("skills", []),
             "geography": profile.get("geography", []),
-            "socialRelations": profile.get("social relations", []),
+            "socialRelations": relations(profile.get("social relations", [])),
             "features": profile.get("features", [])
         }
         packed_users.append(meta)
@@ -273,12 +274,12 @@ def seed_database(project_id, credentials_path=None):
                 target_seed_uids.add(str(creator_uid))
             target_seed_uids.add("1")
 
-            creator_relations = raw_profiles.get(str(creator_uid), {}).get("social relations", [])
+            creator_relations = relations(raw_profiles.get(str(creator_uid), {}).get("social relations", []))
             for u in target_seed_uids:
                 if u in raw_profiles:
                     try:
                         u_profile = dict(raw_profiles[u])
-                        u_profile["socialRelations"] = u_profile.get("social relations", [])
+                        u_profile["socialRelations"] = relations(u_profile.get("social relations", []))
                         rel = relevance_evaluator.calculate_relevance(u_profile, {"topic": topic}, creator_relations)
                     except Exception:
                         rel = 0.50

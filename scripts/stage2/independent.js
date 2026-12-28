@@ -1,4 +1,6 @@
 'use strict';
+const {jobRows}=require('../../functions/profile-data');
+
 const {openForJoin}=require('../../functions/sandbox/join-cutoff');
 const MR1=require('./mr1-matching');
 const Contribution=require('../../functions/sandbox/contribution');
@@ -20,7 +22,7 @@ const issueId=/^follow-[a-f0-9]{64}$/;
 
 function match(profile,input){
   const words=Similar.terms(input.title+' '+input.description+' '+input.context);
-  const work=[...(profile.post||[]).map(x=>x.job),...(profile.skills||[]).map(x=>x.name)];
+  const work=[...jobRows(profile.post).map(x=>x.job),...(profile.skills||[]).map(x=>x.name)];
   const score=text=>{
     const candidate=Similar.terms(text);
     return [...candidate].filter(term=>words.has(term)).length/Math.max(1,Math.sqrt(words.size*candidate.size));

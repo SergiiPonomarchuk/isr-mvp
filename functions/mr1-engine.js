@@ -1,4 +1,6 @@
 "use strict";
+const {relationType}=require('./profile-data');
+
 const AI=require("./ai-config"), ISR=require("./isr"), M=require("./multi-reference"), Review=require("./context-review");
 const {evaluateDemographics}=require("./demographics");
 const {demographicRulesForScope}=require("./issue-scope");
@@ -11,7 +13,7 @@ function eligibleLinks(user,diagnostics={ignored_untyped_links:0}){
  if(!Array.isArray(user.socialRelations))error("A profile's relationship data is unavailable.");
  const result={};
  for(const rel of user.socialRelations){
-  const type=String(rel.type||"").trim().toLowerCase();
+  const type=String(relationType(rel.type)||"").trim().toLowerCase();
   if(rel.tie==null && !Object.prototype.hasOwnProperty.call(FAMILY,type)){diagnostics.ignored_untyped_links++;continue;}
   const uid=String(rel.relative==null?"":rel.relative);
   if(!/^\d+$/.test(uid))error("A relationship has an invalid profile identifier.");

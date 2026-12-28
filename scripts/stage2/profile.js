@@ -1,4 +1,6 @@
 'use strict';
+const {relations}=require('../../functions/profile-data');
+
 const {createHash}=require('node:crypto');
 const {isDate}=require('../../functions/lifecycle');
 const hash=s=>createHash('sha256').update(s).digest('hex');
@@ -17,6 +19,7 @@ function snapshot(doc,overlay,profile){
   const stale=!!saved && saved.source!==source;
   const sections=stale?{}:saved?.sections||{};
   const merged=Object.assign({},base,...Object.values(sections));
+  if(merged.socialRelations)merged.socialRelations=relations(merged.socialRelations);
   const items=merged.values_taxonomy?.items;
   const ordered=!!items && (Array.isArray(items)?items.length===145:
     Object.keys(items).length===10 && lengths.every((n,i)=>{
@@ -77,12 +80,13 @@ async function save(ctx,actor,data,profile){
     const sections=old.get('sections')||{};
     const previous=sections[group]??null;
     if(values===null)delete sections[group];
+    else if(group==='relations')sections[group]={socialRelations:relations(values.socialRelations)};
     else sections[group]=values;
     check(binding.expiresAt>clock(),'failed-precondition','Lease ended.');
     tx.set(ref,{revision:revision+1,source,sections,
       sectionRevisions:{...old.get('sectionRevisions'),[group]:revision+1}});
     tx.create(receipt,{kind:'profile.'+(values===null?'restore':'save'),group,source,
-      revision:revision+1,previous,values,digest,operationId,profileId:uid,accountUid:actor.uid,
+      revision:revision+1,previous,values:sections[group]??null,digest,operationId,profileId:uid,accountUid:actor.uid,
       displayName:actor.name,leaseId,timestamp:new Date(clock()).toISOString(),targetPath:ref.path});
     return {saved:true};
   });

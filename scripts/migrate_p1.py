@@ -39,6 +39,7 @@ logged. Prints and reports uids only, no names.
 """
 from __future__ import annotations
 
+from profile_data import job_rows, relations
 import argparse
 import collections
 import copy
@@ -187,7 +188,9 @@ def limit_years(years, limit):
 
 def person_input(user, repaired_skills):
     """The facts the model sees for one person; their hash ties a generated text to its input."""
-    post = (user.get("post") or [{}])[0] or {}
+    rows = user.get("post")
+    valid = [p for p in rows if isinstance(p, dict)] if isinstance(rows, list) else []
+    post = (job_rows(rows) or valid or [{}])[0]
     edu = []
     for s in repaired_skills:
         if s.get("type") == "education":
@@ -399,7 +402,7 @@ def build_packs(users_after):
         metas.append({"uid": int(u["uid"]), "displayName": u.get("displayName", f"User {u['uid']}"),
                       "birthDate": u.get("birthDate", ""), "gender": u.get("gender", ""), "post": u.get("post", []),
                       "skills": u.get("skills", []), "geography": u.get("geography", []),
-                      "socialRelations": u.get("socialRelations", []), "features": u.get("features", [])})
+                      "socialRelations": relations(u.get("socialRelations", [])), "features": u.get("features", [])})
     return [{"pack_id": i // PACK_SIZE + 1, "users": metas[i:i + PACK_SIZE]} for i in range(0, len(metas), PACK_SIZE)]
 
 
