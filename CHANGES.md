@@ -1,3 +1,11 @@
+## Bilim issue form
+
+Additional context now sits below its label and matches Issue Description on wide and narrow screens. The city selector follows the same form layout.
+
+## Bilim adoption directory and Profile details
+
+The integrated sandbox shows six rows on desktop, counts available profiles across all matches and enables Geo at a map click. Profile now shows age and resolves synthetic relatives by name, ID and age. [Guided test](specs/tasks/D2-prototype-migration.md#guided-sandbox-test-and-adoption-improvements).
+
 ## Define Values Vectorization Protocol v1.1
 
 [Protocol v1.1](docs/ISR_Values_Vectorization_Protocol_v1_1.md) defines self-contained, sequential assessment with a checked prompt at each handoff and a matching explanation for every evaluated number.

@@ -152,10 +152,24 @@ async function run(){
     await get('#chat-new-topic-btn').click();
     const name='Pier access '+randomUUID().slice(0,8);
     await get('.topic-new-title-input').fill(name);
-    await get('.topic-form-textarea').fill('Test a new handrail.');
+    const description=get('[placeholder="Describe the issue"]');
+    const context=f.getByLabel('Additional context',{exact:true});
+    for(const width of [390,1366]){
+      await page.setViewportSize({width,height:900});
+      const box=await context.boundingBox();
+      const label=await get('label[for=sandbox-issue-context]').boundingBox();
+      const reference=await description.boundingBox();
+      assert(box.y>=label.y+label.height);
+      assert(Math.abs(box.x-reference.x)<1 && Math.abs(box.width-reference.width)<1);
+    }
+    await description.fill('Test a new handrail.');
     await get('#create-check-btn').click();
     await get('#create-submit-btn:enabled').waitFor();
-    await get('.topic-form-textarea').fill('Test two handrails.');
+    await context.fill('Steps by the pier.');
+    assert(await get('#create-submit-btn').isDisabled());
+    await get('#create-check-btn').click();
+    await get('#create-submit-btn:enabled').waitFor();
+    await description.fill('Test two handrails.');
     assert(await get('#create-submit-btn').isDisabled());
     await get('#create-check-btn').click();
     await get('#create-submit-btn').click();

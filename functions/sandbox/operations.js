@@ -424,7 +424,9 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
     }
     if (command === 'profiles') {
       fields(data, ['command'], ['after', 'search', 'membersOnly', 'votingOnly', 'todoOnly',
-        'gender', 'ageMin', 'ageMax', 'profession', 'geo', 'issueTitle']);
+        'gender', 'ageMin', 'ageMax', 'profession', 'geo', 'issueTitle', 'directory']);
+      check(data.directory === undefined || (previewReaders && data.directory === true && data.after === undefined),
+        'invalid-argument', 'Directory requires a local preview without a cursor.');
       check((data.after === undefined || matches(data.after, PROFILE))
         && (data.search === undefined || (typeof data.search === 'string' && data.search.length <= 100))
         && (data.issueTitle === undefined || (typeof data.issueTitle === 'string' &&
@@ -467,6 +469,19 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
       }
       const eligible = id => (!members || members.has(id)) && (!voters || voters.has(id))
         && (!approved || approved.has(id)) && (!issueMembers || issueMembers.has(id));
+      if (data.directory) {
+        const index = await profileIndex(db, users, clock);
+        const locks = await leases.where('expiresAt', '>', clock()).select().get();
+        const taken = new Set(locks.docs.map(doc => doc.id));
+        const profiles = [];
+        for (const [id, row] of index) {
+          if (!row.displayName || !eligible(id) || (match && !match(row))) continue;
+          if (term && (PROFILE.test(term) ? term !== id : !row.name.includes(term))) continue;
+          profiles.push({id, displayName:row.displayName, age:row.age,
+            profession:row.professions.join(', '), available:!taken.has(id)});
+        }
+        return {profiles, next:null, ...(issueMembers ? {issueMatch:true} : {})};
+      }
       const results = [];
       if (match) {
         const index = await profileIndex(db, users, clock);

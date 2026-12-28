@@ -159,7 +159,21 @@ async function dashboard(ctx, tx, uid, actor) {
   const actors=[...new Set([...grouped,...flat].flatMap(a=>a.marks.map(m=>String(m.uid))))].filter(x=>/^\d+$/.test(x));
   const names=await getAll(tx,actors.map(id=>db.collection('users').doc(id)),'displayName');
   const overlay=await tx.get(db.collection('sandboxProfileEdits').doc(uid));
-  return {profile:require('./profile').snapshot(self,overlay,profile),entries,grouped,flat,
+  const current=require('./profile').snapshot(self,overlay,profile);
+  const today=todayIn(undefined,new Date(clock()));
+  const {attributes}=require('../../functions/sandbox/profile-filter');
+  current.age=attributes(current,today).age;
+  const ids=[...new Set(current.socialRelations.map(row=>String(row.relative))
+    .filter(id=>/^[1-9]\d{0,8}$/.test(id)))];
+  const relatives=await getAll(tx,ids.map(id=>db.collection('users').doc(id)),
+    'displayName birthDate sandboxEligible');
+  const people=new Map(relatives.filter(doc=>doc.exists && doc.get('sandboxEligible')===true)
+    .map(doc=>[doc.id,attributes(doc.data(),today)]));
+  for(const row of current.socialRelations){
+    const person=people.get(String(row.relative));
+    if(person)Object.assign(row,{name:person.displayName,age:person.age});
+  }
+  return {profile:current,entries,grouped,flat,
     names:Object.fromEntries(names.filter(d=>d.exists).map(d=>[d.id,d.get('displayName')]))};
 }
 

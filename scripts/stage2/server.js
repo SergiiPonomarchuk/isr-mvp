@@ -16,6 +16,9 @@ function replace(text,from,to) {
 function bundle() {
   const files=assets();
   const home=files.get('/').replace('sandbox-fixture','sandbox-reader').replace('Sandbox fixture','Sandbox reader')
+    .replace('Available synthetic profiles</label>',
+      'Available synthetic profiles <span id="profile-count" aria-live="polite"></span></label>')
+    .replace('<button type="button" id="profile-more" hidden>Next profiles</button>','')
     .replace('Simulate Google sign-in','Enter as test visitor')
     .replace('Offline preview','Connecting to the local sandbox…')
     .replace('Stage 1 · Read-only sample profiles. No accounts or data are changed.',
@@ -91,6 +94,10 @@ function bundle() {
   main=replace(main,'const rawMessages = currentMessagesRaw;', 'const rawMessages = currentMessagesRaw.filter(m=>m.id.startsWith("seed-"));');
   main=replace(main,'db.collection("discussions").orderBy("created_at", "desc").onSnapshot(async snapshot => {',
     'stage.subscribe(db.collection("discussions").orderBy("created_at", "desc"), async snapshot => {');
+  main=replace(main,"Birth Date: ${user.birthDate || ''}",
+    "Birth Date: ${user.birthDate?.slice(0,10) || ''}${user.age == null ? '' : ' (' + user.age + ' y.o.)'}");
+  main=replace(main,'User ID ${s.relative}',
+    "${s.name ? s.name + ' (#' + s.relative + ')' : 'User ID ' + s.relative}${s.age == null ? '' : ' - ' + s.age + ' y.o.'}");
   main=require('./governance-bindings')(main,replace);
   const from=main.indexOf('  function bindTaskModalInteractions(');
   const to=main.indexOf('  function bindProposalInteractions(',from);

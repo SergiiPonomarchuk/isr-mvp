@@ -28,6 +28,18 @@
   let filter = {};
   let epoch = 0;
   let adoption = null;
+  const count = $('profile-count');
+  const desktop = window.matchMedia('(min-width: 48.001rem)');
+  if (count) {
+    const resize = () => { $('profiles').size = desktop.matches ? 6 : 1; };
+    desktop.addEventListener('change', resize);
+    resize();
+    $('bilim-map').onclick = event => {
+      if (!desktop.matches || $('use-geo').disabled) return;
+      $('use-geo').checked = true;
+      chooseCenter(event);
+    };
+  }
   let next = null;
   let profiles = new Map();
   let busy = false;
@@ -421,7 +433,8 @@
     clearTimeout(filterTimer);
     const version = ++filterVersion;
     $('adopt').disabled = $('profiles').disabled = true;
-    $('profile-more').hidden = true;
+    if (count) count.textContent = '(…)';
+    else $('profile-more').hidden = true;
     const low = $('age-min').valueAsNumber, high = $('age-max').valueAsNumber;
     $('age-max').setCustomValidity(low > high ? 'Maximum age must be at least the minimum age.' : '');
     if (!$('search-form').checkValidity()) {
@@ -440,9 +453,10 @@
   $('use-geo').onchange = () => { drawGeo(); scheduleSearch(); };
   $('radius').oninput = () => { drawGeo(); scheduleSearch(180); };
   $('geo-center').onclick = () => { point = {x: 0.5, y: 0.5}; drawGeo(); scheduleSearch(); };
-  $('geo-target').onclick = event => {
+  $('geo-target').onclick = chooseCenter;
+  function chooseCenter(event) {
     if (!event.detail) return;
-    const box = $('geo-target').getBoundingClientRect();
+    const box = $('bilim-map').getBoundingClientRect();
     point = {x: clamp((event.clientX - box.left) / box.width), y: clamp((event.clientY - box.top) / box.height)};
     drawGeo();
     scheduleSearch();
@@ -471,7 +485,8 @@
       if ($('use-geo').checked) filter.geo = {...point, radiusKm: $('radius').valueAsNumber};
     }
     $('profiles').disabled = $('adopt').disabled = true;
-    $('profile-more').hidden = true;
+    if (count) count.textContent = '(…)';
+    else $('profile-more').hidden = true;
     const result = await request('profiles', {...filter, ...(after ? {after} : {})});
     if (version !== filterVersion || adoption) return;
     $('profiles').disabled = false;
@@ -482,7 +497,10 @@
       const option = document.createElement('option');
       option.value = profile.id;
       option.disabled = !profile.available;
-      option.textContent = profile.displayName + ' · #' + profile.id + (profile.available ? '' : ' (adopted)');
+      const label = count ? [profile.displayName, '#' + profile.id,
+        profile.age == null ? 'Age unknown' : profile.age + ' y.o.',
+        profile.profession || 'Profession unknown'].join(' - ') : profile.displayName + ' · #' + profile.id;
+      option.textContent = label + (profile.available ? '' : ' (adopted)');
       return option;
     }));
     if (!result.profiles.length) $('profiles').add(new Option('No matching profiles', ''));
@@ -498,7 +516,8 @@
     if ($('profiles').selectedIndex < 0 || $('profiles').selectedOptions[0]?.disabled) {
       $('profiles').selectedIndex = result.profiles.findIndex(profile => profile.available);
     }
-    $('profile-more').hidden = !next;
+    if (count) count.textContent = '(' + result.profiles.filter(p => p.available).length.toLocaleString('en-US') + ')';
+    else $('profile-more').hidden = !next;
   }
 
   async function loadHistory(selected) {
@@ -625,7 +644,7 @@
     await openDiscussion();
   });
   $('message-more').onclick = () => act(() => openDiscussion(true));
-  $('profile-more').onclick = () => act(() => list(next));
+  if (!count) $('profile-more').onclick = () => act(() => list(next));
   $('release').onclick = () => act(async () => {await release(); await list();});
   $('refresh').onclick = () => act(() => loadHistory($('topics').value));
   $('adopt-form').onsubmit = event => {
