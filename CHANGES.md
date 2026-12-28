@@ -1,3 +1,7 @@
+## Bilim external trial preparation
+
+[Stage 3B.2](specs/tasks/D2-population-comparison.md) verified the versioned sandbox population against 9,150 profiles. Measured 34,007 reads versus 70,594 across two issues and joins. The [infrastructure and cost proposal](specs/tasks/D2-external-sandbox-proposal.md) awaits review. No service changes.
+
 ## Bilim account and access rehearsal
 
 [Stage 3B.1](specs/tasks/D2-offline-account-access.md) separates local visitors from synthetic account verification in the original interface. Tests cover owner and reviewer permissions, audit search, redacted export and restart. The offline Firestore comparison preserves the running population checks.
