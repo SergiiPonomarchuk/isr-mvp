@@ -201,3 +201,7 @@ tokens were used. Values regeneration remained disabled. Await approval for
 2026-12-28. PR180 merged. The owner authorized the offline increment.
 [Stage 3B.1 results](D2-offline-account-access.md) include the role matrix,
 build manifest and population read comparison. Stop before 3B.2.
+
+2026-12-28. PR181 merged. The owner authorized 3B.2. The [full roster rehearsal](D2-population-comparison.md)
+and [external configuration and cost proposal](D2-external-sandbox-proposal.md) are ready for review.
+No cloud changes were made. Next rehearse the multi-user and quota limits offline.

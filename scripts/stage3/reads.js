@@ -2,14 +2,14 @@
 // Offline planning model only. There is no Firestore connection, persistent
 // cache, deployment path or import of this module by the running reader.
 const assert=require('node:assert/strict');
-const {createHash}=require('node:crypto');
+const {hash}=require('../../functions/context-review');
 const {profileIndex}=require('../../functions/sandbox/profile-filter');
 const {fields}=require('../../functions/sandbox/mr1-offline');
 const {score}=require('../stage2/mr1-matching');
 const projectId='demo-isr-sandbox';
 const stamp='2026-12-28T12:00:00.000Z';
 const cities={Bilim:[47.594,7.614],Andim:[47.5,7.5]};
-const hash=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex');
+const populationHash=data=>hash(data.map(row=>hash(row)));
 const combined=[...new Set([...fields,'gender'])];
 function fixture(){
   return Array.from({length:9150},(_,i)=>({
@@ -33,7 +33,7 @@ function reader(rows,meter){
         meter.rows+=Math.max(1,page.length);
         return {size:page.length,docs:page.map((row,i)=>({
           id:String(row.uid),offset:start+i,
-          data:()=>Object.fromEntries(names.filter(k=>Object.hasOwn(row,k)).map(k=>[k,row[k]]))
+          data:()=>structuredClone(Object.fromEntries(names.filter(k=>Object.hasOwn(row,k)).map(k=>[k,row[k]])))
         }))};
       }
     };
@@ -44,8 +44,9 @@ function reader(rows,meter){
 // Model a trusted, immutable generation and a pointer read at each operation.
 // A real publication must read the pointer inside its Firestore transaction.
 function projection(source,expectedCount){
+  assert.equal(source.projectId,projectId,'Sandbox only');
   let saved;
-  const meter={pointers:0,local:{rows:0}};
+  const meter={pointers:0,loaded:0,local:{rows:0}};
   async function open(version,at,draft){
     meter.pointers++;
     const key=[projectId,version,at.slice(0,10)].join('/');
@@ -55,7 +56,9 @@ function projection(source,expectedCount){
         const page=await source.collection('users').where('sandboxEligible','==',true).select(...combined).get();
         const data=page.docs.map(d=>d.data());
         assert.equal(data.length,expectedCount);
-        assert.equal(hash(data),version,'wrong population');
+        meter.loaded+=page.size;
+        assert(page.docs.every((doc,i)=>doc.id===String(data[i].uid)),'wrong document ID');
+        assert.equal(populationHash(data),version,'wrong population');
         // Keep the source copy private to these read-only query adapters.
         const frozen=structuredClone(data);
         return reader(frozen,meter.local);
@@ -72,7 +75,7 @@ async function run(){
   const baseline={rows:0},candidate={rows:0};
   const raw=reader(data,baseline);
   const cache=projection(reader(data,candidate),data.length);
-  const version=hash(data.map(row=>Object.fromEntries(combined.map(k=>[k,row[k]]))));
+  const version=populationHash(data.map(row=>Object.fromEntries(combined.map(k=>[k,row[k]]))));
   const directory=db=>profileIndex(db,db.collection('users'),()=>Date.parse(stamp));
   const initial=await cache.open(version,stamp);
   const expected=await directory(raw);
@@ -100,7 +103,7 @@ async function run(){
   const next='2026-12-29T12:00:00.000Z';
   await assert.rejects(cache.open(version,next,initial.key),/stale draft/);
   data[0]={...data[0],displayName:'Updated resident'};
-  const changed=hash(data.map(row=>Object.fromEntries(combined.map(k=>[k,row[k]]))));
+  const changed=populationHash(data.map(row=>Object.fromEntries(combined.map(k=>[k,row[k]]))));
   await assert.rejects(cache.open(changed,stamp,initial.key),/stale draft/);
   await assert.rejects(cache.open('invalid',stamp),/wrong population/);
   const before=candidate.rows;
@@ -113,3 +116,5 @@ async function run(){
   console.log(JSON.stringify({profiles:list.size,measurements,verified:'directory, both MR1 runs, day, version, integrity, concurrent refresh'}));
 }
 if(require.main===module)run().catch(e=>{console.error(e.message.slice(0,250));process.exitCode=1;});
+
+module.exports={combined,populationHash,projection};
