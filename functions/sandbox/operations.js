@@ -48,7 +48,7 @@ function actorFrom(auth) {
   'unauthenticated', 'Sign in with a sandbox Google test account.');
   const name = typeof token.name === 'string' ? token.name.trim() : '';
   check(name && name.length <= 200, 'failed-precondition', 'A Google display name is required.');
-  return {uid: auth.uid, name, moderator: token.sandboxModerator === true};
+  return {uid: auth.uid, name, moderator: token.sandboxModerator === true, accountOwner: token.sandboxAccountOwner === true};
 }
 
 function active(binding, lease, uid, now, requestedLease) {
@@ -393,7 +393,11 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
       return inRound(data.topicId,async()=>{
         try {
           return await require('../join-issue').joinIssue(db,{issueId:data.topicId},new Date(clock()),{
-            actor,clock,authorize:async tx=>(await requireAdoption(tx,actor,data)).binding
+            actor,clock,authorize:async tx=>(await requireAdoption(tx,actor,data)).binding,
+            joinReceipt:(ref,uid)=>[audit.doc(createHash('sha256').update('mr1-join:'+ref.path).digest('hex')),
+              {kind:'issue.join',topicId:data.topicId,profileId:String(uid),accountUid:actor.uid,
+                displayName:actor.name,leaseId:data.leaseId,operationId:ref.id,targetPath:ref.path,
+                timestamp:new Date(clock()).toISOString()}]
           });
         } catch(error) {
           if(error.status===403)throw new HttpsError('permission-denied',error.message);

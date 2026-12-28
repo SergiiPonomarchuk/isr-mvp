@@ -9,10 +9,11 @@ const {getFirestore} = require('firebase-admin/firestore');
 const {server} = require('../stage2/server');
 
 const projectId = 'demo-isr-sandbox';
-const origin = 'http://127.0.0.1:15118';
+const account=process.argv.includes('--accounts') ? require('../stage3/rehearsal') : null;
+const origin = account?.origin || 'http://127.0.0.1:15118';
 const reference = 'http://127.0.0.1:5028';
 assert.equal(process.env.GCLOUD_PROJECT, projectId);
-assert.equal(process.env.FIRESTORE_EMULATOR_HOST, '127.0.0.1:18089');
+assert.equal(process.env.FIRESTORE_EMULATOR_HOST, account?'127.0.0.1:18149':'127.0.0.1:18089');
 const app = initializeApp({projectId});
 const db = getFirestore(app);
 const denied = [];
@@ -99,8 +100,11 @@ async function baseline(browser, viewport, exportFixture = false) {
 
 async function visitor(browser, id, viewport, moderator = false) {
   const page = await pageFor(browser, viewport, origin);
-  await page.goto(origin);
-  await page.click('#signin');
+  if(account)await account.signIn(page,id);
+  else {
+    await page.goto(origin);
+    await page.click('#signin');
+  }
   await page.fill('#search', id);
   await page.selectOption('#profiles', id);
   const start = performance.now();
@@ -116,7 +120,7 @@ async function visitor(browser, id, viewport, moderator = false) {
     await frame.locator('#menu-button').click();
     await frame.getByText(name, {exact: true}).click();
   };
-  if (moderator) {
+  if (moderator && !account) {
     await menu('Visitor reference');
     const ref = await frame.locator('dialog p').first().innerText();
     assert.match(ref, /^[a-f0-9]{24}$/);
@@ -161,14 +165,19 @@ async function compareMatchedDashboards(browser) {
 }
 
 async function run() {
-  const site = server(measuredDb, ref => grants.has(ref)).listen(15118, '127.0.0.1');
+  const directory=account && await account.prepare(db);
+  const site=(account ? account.server(measuredDb,directory) : server(measuredDb,ref=>grants.has(ref)))
+    .listen(account?.port||15118,'127.0.0.1');
   await once(site, 'listening');
   const browser = await chromium.launch({executablePath: process.env.STAGE_CHROME});
   try {
     if (process.argv.includes('--matched-dashboard')) return await compareMatchedDashboards(browser);
-    await baseline(browser, desktop);
-    await baseline(browser, mobile);
+    if(!account){
+      await baseline(browser, desktop);
+      await baseline(browser, mobile);
+    }
     const a = await visitor(browser, '1016', desktop);
+    if(account)await account.profile(a);
     await shot(a.page, 'integrated-dashboard-1366');
     const b = await visitor(browser, '8418', mobile);
     await shot(b.page, 'integrated-dashboard-390');
@@ -211,6 +220,10 @@ async function run() {
 
     await m.menu('Moderation');
     await m.frame.getByLabel('Profile ID').fill('1016');
+    if(account){
+      await m.frame.getByLabel('Account ID',{exact:true}).fill('synthetic-1016');
+      await m.frame.getByLabel('Display name at time of action').fill('Trial account A');
+    }
     await m.button('Find activity').click();
     await m.frame.locator('dialog article').filter({hasText: 'thread.post'})
       .getByRole('button', {name: 'Preview correction', exact: true}).click();
@@ -285,8 +298,9 @@ async function run() {
       doubleSendAttempts: 2, durablePosts: 1, frozenResultPreserved: true, measurements}));
   } finally {
     await browser.close();
-    site.close();
+    await new Promise(resolve=>site.close(resolve));
   }
+  if(account)await require('../stage3/controls').controls(db,directory);
 }
 
 run().catch(error => {

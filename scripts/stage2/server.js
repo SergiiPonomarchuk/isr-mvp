@@ -1,12 +1,9 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
-const http=require('node:http');
-const {randomUUID}=require('node:crypto');
 const {assets,root}=require('../stage1/server');
-const {makeSandbox,PROJECT}=require('../../functions/sandbox/operations');
-const {approved}=require('./moderator');
-const {readers}=require('./read');
+const {PROJECT}=require('../../functions/sandbox/operations');
+const {localServer}=require('./local');
 const origin='http://127.0.0.1:5118';
 const local=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 function replace(text,from,to) {
@@ -109,134 +106,9 @@ function bundle() {
   files.set('/main.js',main.replaceAll(' onclick="event.stopPropagation();"',''));
   return files;
 }
-const governance=new Set(['createFollowUp','propose','support','ballot','round']);
-const taskCommands=require('../../functions/sandbox/todo').commands;
-const allowed=new Set([...governance,...taskCommands,'saveProfile','checkMr1','createMr1','contributionEvidence','reviewContribution','findIndependent','joinIndependent','joinMr1','watch','profiles','adopt','session','release','renew','dashboard','detail','post','react','closeThread','moderationAudit','exportAudit','previewCorrection','applyCorrection']);
-function server(db, isModerator=approved) {
-  // Disposable preview identities, in the same synthetic auth shape as
-  // verify_sandbox_journey.js. No client-supplied identity or moderator role.
-  const visitors=new Map();
-  const signals=require('./signals').signals();
-  const maxAge=8*3600*1000;
+function server(db,isModerator){
   const cookie='isr_stage6d';
-  function remember(res,id){
-    res.setHeader('Set-Cookie',cookie+'='+id+'; HttpOnly; SameSite=Strict; Path=/reader'+(id?'':'; Max-Age=0'));
-  }
-  const call=makeSandbox(db,Date.now,readers);
-  const files=bundle();
-  return http.createServer(async(req,res)=>{
-    const frame=req.url==='/frame';
-    const host=req.headers.host;
-    const isHome=req.url==='/';
-    res.setHeader('Cache-Control','no-store');
-    res.setHeader('X-Content-Type-Options','nosniff');
-    res.setHeader('Referrer-Policy','no-referrer');
-    res.setHeader('Content-Security-Policy',"default-src 'none'; base-uri 'none'; form-action 'none'; "+
-      "script-src "+origin+"; style-src "+origin+" 'unsafe-inline'; img-src "+origin+" data:; "+
-      (isHome ? "connect-src 'self'; frame-src 'self'; " :
-        "connect-src 'none'; ")+(frame?"frame-ancestors 'self'":"frame-ancestors 'none'"));
-    function end(code,value) {res.writeHead(code);res.end(value);}
-    if('http://'+host!==origin) return end(404);
-    if(req.method==='GET' && files.has(req.url)) {
-      const type={'.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg'};
-      res.setHeader('Content-Type',type[path.extname(req.url)]||'text/html; charset=utf-8');
-      return end(200,files.get(req.url));
-    }
-    if(req.url!=='/reader'||req.method!=='POST'||req.headers.origin!==origin ||
-       req.headers['content-type']!=='application/json') return end(403);
-    res.setHeader('Content-Type','application/json');
-    try {
-      let raw='';
-      req.setEncoding('utf8');
-      for await(const chunk of req) {
-        raw+=chunk;
-        if(raw.length>65536) return end(413);
-      }
-      const data=JSON.parse(raw);
-      const now=Date.now();
-      for(const [key,v] of visitors) if(v.until<=now) visitors.delete(key);
-      const key=(req.headers.cookie||'').split('; ').find(c=>c.startsWith(cookie+'='))?.slice(cookie.length+1);
-      let visitor=visitors.get(key);
-      if(data?.command==='enter' && !visitor){
-        const id=randomUUID();
-        const uid='stage6d-'+randomUUID();
-        visitor={topics:new Map(),ref:randomUUID().replaceAll('-','').slice(0,24),until:now+maxAge,view:randomUUID(),auth:{uid,token:{name:'Local test visitor',aud:PROJECT,
-          iss:'https://securetoken.google.com/'+PROJECT,firebase:{sign_in_provider:'google.com'}}}};
-        visitors.set(id,visitor);
-        remember(res,id);
-      }
-      if(data?.command==='enter'||data?.command==='identify'){
-        return end(200,JSON.stringify({view:visitor?.view??null,until:visitor?.until}));
-      }
-      if(!visitor || req.headers['x-sandbox-view']!==visitor.view) return end(401);
-      if(data?.command==='exit'){
-        visitors.delete(key);
-        remember(res,'');
-        return end(200,'{}');
-      }
-      if(!allowed.has(data?.command)) return end(403);
-      const moderator=isModerator(visitor.ref);
-      const auth={uid:visitor.auth.uid,token:{...visitor.auth.token,sandboxModerator:moderator,
-        name:'Local visitor '+visitor.ref}};
-      if(data.command==='watch'){
-        const pending=signals.wait(res,visitor,data,now);
-        if(!pending)return end(403);
-        const changed=await pending;
-        if(res.destroyed)return;
-        if(visitors.get(key)!==visitor || visitor.until<=Date.now())return end(401);
-        if(changed){
-          const {adoption}=await call(auth,{command:'session'});
-          if(!adoption || adoption.leaseId!==data.leaseId)return end(401);
-        }
-        return end(200,JSON.stringify({changed}));
-      }
-      if(data.command==='propose' && !data.proposal)return end(403);
-      if(data.command==='createFollowUp' && data.options?.length!==0)return end(403);
-      if(data.command==='support' && data.confirm){
-        const pending=visitor.pending?.get(data.operationId);
-        if(!pending || pending.topic!==data.topicId || pending.revision!==data.revision ||
-          pending.lease!==data.leaseId || pending.until<now) return end(409);
-      }
-      const version=signals.version(data.topicId);
-      let topic=data.topicId;
-      const manager=['moderationAudit','exportAudit','previewCorrection','applyCorrection','closeThread','contributionEvidence','reviewContribution'].includes(data.command);
-      if(manager && !moderator) return end(403);
-      let result;
-      result=await call(auth,data);
-      if(data.command==='support' && result.confirm){
-        visitor.pending ??= new Map();
-        for(const [key,value] of visitor.pending)if(value.until<now)visitor.pending.delete(key);
-        visitor.pending.set(data.operationId,{topic,revision:data.revision,lease:data.leaseId,until:now+120000});
-      }
-      if(data.command==='release'){visitor.topics.clear();visitor.pending?.clear();}
-      if(governance.has(data.command) && data.command!=='round' && !result.confirm)signals.change(topic);
-      if(data.command==='applyCorrection'&&result.topicId)signals.change(result.topicId);
-      if(['joinIndependent','joinMr1'].includes(data.command))signals.change(topic);
-      if(taskCommands.includes(data.command) && data.command!=='todo')signals.change(topic);
-      if(['post','react','closeThread'].includes(data.command) || result.removed)signals.change(topic);
-      if(data.command==='dashboard'){
-        // Apply the existing deadline rule only to expired sandbox follow-ups.
-        const due=result.entries.filter(e=>e.origin==='sandbox' && e.id.startsWith('follow-') &&
-          ['chat','voting'].includes(e.phase) && e.expired);
-        for(const e of due) await call(auth,{command:'round',topicId:e.id,leaseId:data.leaseId});
-        if(due.length) result=await call(auth,data);
-        Object.assign(result,{moderator,visitor:visitor.ref});
-      }
-      if(['dashboard','detail','moderationAudit','exportAudit','previewCorrection','todo'].includes(data.command)) {
-        const {adoption}=await call(auth,{command:'session'});
-        if(!adoption || adoption.leaseId!==data.leaseId) return end(401);
-        if(data.command==='todo' || data.command==='detail' && ['latest','posts'].includes(data.kind) && !data.after){
-          visitor.topics.set(topic,{leaseId:adoption.leaseId,expiresAt:adoption.expiresAt});
-          result.version=version;
-        }
-      }
-      if(visitors.get(key)!==visitor || visitor.until<=Date.now()) return end(401);
-      end(200,JSON.stringify(result));
-    } catch(err) {
-      const stopped=err.code==='failed-precondition' && /adopt|lease/i.test(err.message);
-      end(stopped?401:err.code==='already-exists'?409:403,JSON.stringify({error:'Sandbox request refused.'}));
-    }
-  });
+  return localServer(db,bundle(),origin,isModerator,cookie);
 }
 if(require.main===module) {
   if(process.env.GCLOUD_PROJECT!==PROJECT || process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8089') throw Error('Only the isolated sandbox emulator is allowed.');

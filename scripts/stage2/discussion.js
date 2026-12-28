@@ -292,7 +292,9 @@ window.sandboxDiscussion=({watch,send,element,button,byId,visitor,view,uid,seen,
     const from=field('UTC from','date',utc(Date.now()-6*86400000));
     const to=field('UTC through','date',utc(Date.now()));
     const profile=field('Profile ID','text',uid());
-    const visitorRef=field('Visitor reference','text','');
+    const visitorRef=visitor().visitor ? field('Visitor reference','text','') : null;
+    const account=visitorRef ? null : field('Account ID','text','');
+    const name=visitorRef ? null : field('Display name at time of action','text','');
     const kind=element('select','');
     for(const name of ['', 'discussion','task','voting','profile','contribution','issue','correction'])
       kind.add(new Option(name||'All actions',name));
@@ -304,7 +306,8 @@ window.sandboxDiscussion=({watch,send,element,button,byId,visitor,view,uid,seen,
     note.setAttribute('role','status');
     const more=button('More',()=>search(true));
     const filters=()=>({from:from.value,to:to.value,profile:profile.value.trim(),
-      visitor:visitorRef.value.trim().toLowerCase(),kind:kind.value});
+      visitor:visitorRef?.value.trim().toLowerCase()||'',kind:kind.value,
+      ...(account?{account:account.value.trim(),name:name.value.trim()}:{})});
     let next,query;
     async function preview(entry,host){
       host.replaceChildren();
@@ -354,7 +357,7 @@ window.sandboxDiscussion=({watch,send,element,button,byId,visitor,view,uid,seen,
         const state=element('span',entry.status);
         state.dataset.correctionStatus='1';
         const detail=element('div','');
-        row.append(element('small',[entry.timestamp,entry.profileId?'#'+entry.profileId:'',entry.visitor].filter(Boolean).join(' · ')),
+        row.append(element('small',[entry.timestamp,entry.profileId?'#'+entry.profileId:'',entry.visitor,entry.account,entry.name].filter(Boolean).join(' · ')),
           heading,state,button('Preview correction',()=>preview(entry,detail)),detail);
         output.append(row);
       }

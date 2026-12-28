@@ -1,3 +1,7 @@
+## Bilim account and access rehearsal
+
+[Stage 3B.1](specs/tasks/D2-offline-account-access.md) separates local visitors from synthetic account verification in the original interface. Tests cover owner and reviewer permissions, audit search, redacted export and restart. The offline Firestore comparison preserves the running population checks.
+
 ## Stage 3A external testing readiness
 
 [Audit and proposed plan](specs/tasks/D2-external-testing-readiness.md) for the local Bilim sandbox after PR179. Identifies identity, moderator access, vote ownership, packaging, resource and recovery gates. No runtime or infrastructure changes.

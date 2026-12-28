@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3B.1 offline account rehearsal](tasks/D2-offline-account-access.md) covers sandbox access, application packages and the Firestore read comparison.
+
 [Stage 3A external testing audit](tasks/D2-external-testing-readiness.md) records the PR179 sandbox boundaries and proposes the next offline identity and access work.
 
 [Original interface integration audit](tasks/D2-prototype-integration-audit.md) and [proposed migration](tasks/D2-prototype-migration.md) preserve the existing prototype and isolate sandbox data. Stage 1 awaits approval.

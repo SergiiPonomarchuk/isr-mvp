@@ -183,7 +183,8 @@ function handler(ctx){
         operands:data.operands,evidence:data.evidence,marks};
       check(Buffer.byteLength(JSON.stringify(review))<200000,'invalid-argument','Review evidence is too large.');
       tx.create(receipt,{kind:'contribution.review',accountUid:actor.uid,displayName:actor.name,
-        profileId:binding.profileId,topicId:data.topicId,timestamp,digest,review});
+        profileId:binding.profileId,topicId:data.topicId,timestamp,digest,review,
+        operationId:data.operationId,targetPath:latest.path});
       tx.set(latest,review);
       return {reviewed:true};
     });
