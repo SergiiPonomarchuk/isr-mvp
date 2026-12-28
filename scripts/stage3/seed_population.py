@@ -42,7 +42,11 @@ def value_size(field):
             "timestampValue": 8, "geoPointValue": 16}[kind]
 
 
-def prepare(archive):
+class CohortEmulator(SandboxEmulator):
+    host = "127.0.0.1:18169"
+
+
+def prepare(archive, cohort=False):
     pinned = json.loads(PIN.read_bytes())
     sizes = Counter()
     selected = {}
@@ -51,35 +55,40 @@ def prepare(archive):
         bucket = "__".join(path.split("/")[::2])
         fields = recovery.to_fields(data, root=ROOT)
         sizes[bucket] += 16 + sum(map(string_size, path.split("/"))) + fields_size(fields)
-        if bucket == "users":
+        if cohort:
+            # The offline scoring engine computes its own features. Keep the
+            # historical provider vectors out of the multi-user runtime.
+            if bucket != "user_vectors":
+                selected[path] = data
+        elif bucket == "users":
             selected[path] = data
         elif bucket == "discussions":
             selected[path] = {k: data[k] for k in ("topic",) if k in data}
 
     proof = preflight.prepare(archive, preflight.ROOT / "db/profiles.json", pinned["target"], visit=collect)
-    recovery.require(proof == pinned and len(selected) == 9150 + 194, "Wrong sandbox snapshot.")
+    recovery.require(proof == pinned and len(selected) == (15803 if cohort else 9150 + 194), "Wrong sandbox snapshot.")
     print(json.dumps({"pinned": pinned["selected_documents"], "document_bytes": sizes,
                       "total": sizes.total()}, sort_keys=True), flush=True)
     return selected
 
 
-def run(archive):
-    emulator = Disposable()
+def run(archive, cohort=False):
+    emulator = CohortEmulator() if cohort else Disposable()
     try:
-        selected = prepare(archive)
+        selected = prepare(archive, cohort)
         state = emulator.post("listCollectionIds", {"pageSize": 1})
         recovery.require(not state.get("collectionIds") and not state.get("nextPageToken"),
                          "Disposable sandbox must be empty.")
         paths = sorted(selected)
-        for start in range(0, len(paths), 60):
+        for start in range(0, len(paths), 30):
             docs, expected = [], {}
-            for path in paths[start:start + 60]:
+            for path in paths[start:start + 30]:
                 fields = recovery.to_fields(selected[path], root=ROOT)
                 docs.append({"name": ROOT + "/" + path, "fields": fields})
                 expected[path] = recovery.digest(fields)
             recovery.require(len(recovery.wire_bytes(docs)) < recovery.LIMIT, "Batch size exceeded.")
             emulator.restore_batch(docs, expected)
-        print("Read back all 9150 sandbox profiles and 194 title documents.")
+        print(f"Read back {len(paths)} documents including 9150 profiles.")
     finally:
         emulator.close()
 
@@ -87,4 +96,6 @@ def run(archive):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backup", type=Path, required=True)
-    run(parser.parse_args().backup)
+    parser.add_argument("--cohort", action="store_true")
+    args = parser.parse_args()
+    run(args.backup, args.cohort)

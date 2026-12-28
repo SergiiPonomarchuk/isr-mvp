@@ -159,6 +159,8 @@ function handler(ctx){
       const completion=events.docs.find(doc=>doc.get('kind')==='task.completeTask' &&
         doc.get('profileId')===task.in_charge_uid && doc.get('changes.completedAt')===task.completedAt);
       check(!!completion,'failed-precondition','Missing trusted completion evidence.');
+      if(ctx.trial && saving)check(completion.get('accountUid') && completion.get('accountUid')!==actor.uid &&
+        binding.profileId!==task.in_charge_uid,'permission-denied','Independent reviewer required.');
       const id=hash([data.topicId,data.taskId]);
       const latest=db.collection(reviews).doc(id);
       const source=sourceHash(task);

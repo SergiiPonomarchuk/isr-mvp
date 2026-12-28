@@ -142,3 +142,5 @@ if(require.main===module)main().catch(e=>{
   console.error(e.name,e.message.slice(0,140),e.stack.split('\n').filter(x=>x.includes(' at ')).slice(0,4).join('\n'));
   process.exitCode=1;
 });
+
+module.exports={meter};

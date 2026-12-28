@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3C offline cohort](tasks/D2-sandbox-cohort.md) records the multi-user workflow, fallback and quota drill on the full roster and imported history.
+
 [Stage 3B.2 proposal](tasks/D2-external-sandbox-proposal.md) and [full-roster comparison](tasks/D2-population-comparison.md) record the proposed external sandbox boundaries and measured operation counts.
 
 [Stage 3B.1 offline account rehearsal](tasks/D2-offline-account-access.md) covers sandbox access, application packages and the Firestore read comparison.

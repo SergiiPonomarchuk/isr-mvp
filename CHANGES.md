@@ -1,3 +1,7 @@
+## Bilim offline multi-user rehearsal
+
+[Stage 3C](specs/tasks/D2-sandbox-cohort.md) exercises six accounts, per-draft population validation, voting and review independence, shared quota reservations and an unoptimized fallback. The trial controls are opt-in for the disposable runner only. No external activation.
+
 ## Bilim external trial preparation
 
 [Stage 3B.2](specs/tasks/D2-population-comparison.md) verified the versioned sandbox population against 9,150 profiles. Measured 34,007 reads versus 70,594 across two issues and joins. The [infrastructure and cost proposal](specs/tasks/D2-external-sandbox-proposal.md) awaits review. No service changes.

@@ -21,7 +21,12 @@ function build(out,mode,port){
     files.set('/',files.get('/').replace('Enter as test visitor','Continue with sandbox account')
       .replace('Temporary test visitor','Sandbox account').replace('local sandbox','sandbox'));
     files.set('/session.js',files.get('/session.js').replace("identify('enter')","identify('identify')"));
-    files.set('/picker.js',files.get('/picker.js').replaceAll('Enter as a test visitor','Sign in'));
+    // Restore the lease before loading the directory. A cold scan can be
+    // refused on the fallback even when a valid session can still resume.
+    const picker=files.get('/picker.js').replaceAll('Enter as a test visitor','Sign in');
+    const startup=/await list\(\);\s+(adoption = \(await request\('session'\)\)\.adoption;)/;
+    assert(startup.test(picker),'Review the original picker startup order.');
+    files.set('/picker.js',picker.replace(startup,'$1\n      if (!adoption) await list();'));
   }
   const manifest={mode,origin:'http://127.0.0.1:'+port,assets:{},server:{},modules:[]};
   fs.mkdirSync(out);

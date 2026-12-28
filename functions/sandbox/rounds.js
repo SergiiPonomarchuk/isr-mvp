@@ -60,7 +60,7 @@ function view(round, profileId) {
     blocked: management.blocked[action] ?? null};
 }
 
-function rounds({db, audit, clock, requireAdoption, memberTopics, fields, check, matches, ID, UUID}) {
+function rounds({trial, db, audit, clock, requireAdoption, memberTopics, fields, check, matches, ID, UUID}) {
   const collection = db.collection('sandboxRounds');
   const valid = ok => check(ok, 'invalid-argument', 'Invalid issue or ballot request.');
   const deny = ok => check(ok, 'permission-denied', 'This adopted profile cannot perform that action.');
@@ -174,6 +174,11 @@ function rounds({db, audit, clock, requireAdoption, memberTopics, fields, check,
       const record = {operationId, digest: hash, accountUid: actor.uid, displayName: actor.name,
         profileId: uid, leaseId, topicId: target.id, targetPath: target.path,
         timestamp: new Date(now).toISOString(), kind: 'round.' + command};
+      // Only in the disposable cohort. Confirmation previews do not bind.
+      const choice=trial && ['support','ballot'].includes(command)
+        ? target.collection('trialAccounts').doc(digest(actor.uid)) : null;
+      const chosen=choice ? await tx.get(choice) : null;
+      if (chosen?.exists) deny(chosen.get('profileId')===uid);
       if (creating) {
         tx.create(target, newRound(topicId, weights, data.title.trim(), data.options.map(s => s.trim()), now,
           {description: data.description.trim(), location: data.location, author: uid}));
@@ -234,6 +239,7 @@ function rounds({db, audit, clock, requireAdoption, memberTopics, fields, check,
         tx.set(target, state);
       }
       check(binding.expiresAt > clock(), 'failed-precondition', 'The adoption has ended.');
+      if (choice && !chosen.exists) tx.create(choice,{profileId:uid});
       tx.create(receipt, record);
       return {topicId: target.id};
     });
