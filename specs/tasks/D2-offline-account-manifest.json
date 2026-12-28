@@ -1,0 +1,165 @@
+{
+  "mode": "account",
+  "origin": "http://127.0.0.1:15149",
+  "assets": {
+    "/": {
+      "file": "public/index.html",
+      "sha256": "e6322b856d2d5e917a42790a5d119586624c3b3115dd3747f78d3d36ec8c2b11"
+    },
+    "/sandbox-mode.js": {
+      "file": "public/sandbox-mode.js",
+      "sha256": "08c59d86e4ccb33b1ebeeab963179255b356a99f2ba0e97316db19ce6aa0dfd5"
+    },
+    "/picker.js": {
+      "file": "public/picker.js",
+      "sha256": "47911372c823c7ac22b82bfb3cfb82d83337304d8b3ece9cdfbacfbfbfa491cc"
+    },
+    "/main.js": {
+      "file": "public/main.js",
+      "sha256": "82ff1e9ad77d3844f7e3fe6d2e634235f9dfa4e286c9303f04612d5d98fcbf84"
+    },
+    "/relevance.js": {
+      "file": "public/relevance.js",
+      "sha256": "ea7303cd3b6d1edf2ffe4ed98ce63d653fa5662304367cb3911f6871a5c29ef8"
+    },
+    "/values.js": {
+      "file": "public/values.js",
+      "sha256": "4212c1fdda320392cf9eee7d21b41e4645b358737257c2eb90e62046b4f3dd2d"
+    },
+    "/modals.js": {
+      "file": "public/modals.js",
+      "sha256": "eeb623a60b8ccdb3827a070112c74a164f0407b104276af1e021b9a03e6635d7"
+    },
+    "/options.js": {
+      "file": "public/options.js",
+      "sha256": "99020aae8ab925965f09f5260cf7cd81924d5c0439c14cbbfd1d9ea8bdf78cce"
+    },
+    "/isr.js": {
+      "file": "public/isr.js",
+      "sha256": "f1ab0dea9fa71cec2e6ccc7456dc8e7546ddff5c5052d3bef1376e87cfddbfbb"
+    },
+    "/lifecycle.js": {
+      "file": "public/lifecycle.js",
+      "sha256": "b18bdcacb1e51e0143e5c67bcd93a9de94e143eeebc6861407bf55d142eb342b"
+    },
+    "/esc-order.js": {
+      "file": "public/esc-order.js",
+      "sha256": "03bc27b02351a8b64248a614afe1d0ff662230b01f02e3173960ecf9e7980f7f"
+    },
+    "/discussion-message.js": {
+      "file": "public/discussion-message.js",
+      "sha256": "76387b90baf0cc2af67aa8485ac133bc7cd5e1ad8b1f5533c4be9fc4525d1b3f"
+    },
+    "/styles.css": {
+      "file": "public/styles.css",
+      "sha256": "bdc0e9fcbc5b2ebef17a9775489c4329d9a67f9d94e690ccb24a89ef89561166"
+    },
+    "/sandbox.css": {
+      "file": "public/sandbox.css",
+      "sha256": "1ec3037e5e3a895436616359a3125e8d1bf58faf5da79ce26cd5d8ebc2664caa"
+    },
+    "/isr-logo.png": {
+      "file": "public/isr-logo.png",
+      "sha256": "a3253b03b9dbae3975947e947a8e2db6a6b889067a41b7b5ec9bfd1f2493dafb"
+    },
+    "/image/bilim.jpg": {
+      "file": "public/image/bilim.jpg",
+      "sha256": "1b7ac9e1610ebc543fd0a8feff1e8a690e95ff4064092b6d05be3ce7133d3217"
+    },
+    "/session.js": {
+      "file": "public/session.js",
+      "sha256": "034e58fded008efe4847968910dd03e9bf8e1520570c5b0ffbf7bd00669c469c"
+    },
+    "/edit.js": {
+      "file": "public/edit.js",
+      "sha256": "c4e1ba6b6c225644e83ad966d323920aa52b88bc35c566e5bea0f9e683be0851"
+    },
+    "/issue-ui.js": {
+      "file": "public/issue-ui.js",
+      "sha256": "78833c4191e975219e21c9bd8446d8b50335d049e20d5681cd1dda9ca65cf653"
+    },
+    "/contribution-ui.js": {
+      "file": "public/contribution-ui.js",
+      "sha256": "047cf56323382d1e7ee819310634125a488b4afd4e3893f97bac8558db86a2c0"
+    },
+    "/tasks.js": {
+      "file": "public/tasks.js",
+      "sha256": "bca2af94ed8e6d25f96d68c53d486a3f51639154e2819e254cefd7ef13d786e9"
+    },
+    "/governance.js": {
+      "file": "public/governance.js",
+      "sha256": "7d4973a272c74d6c2fe7379681ce6caebb4ae1d28d0fe4c07032fe7301cef96e"
+    },
+    "/discussion.js": {
+      "file": "public/discussion.js",
+      "sha256": "11b9164bb6b66394236b46033952f951e11da5f8774f8aff50148c008224bbf8"
+    },
+    "/frame": {
+      "file": "public/frame",
+      "sha256": "033f261df08259e2239afc80e58cc4cf3dde5531a1992d0495d0ab20904f424a"
+    },
+    "/frame.js": {
+      "file": "public/frame.js",
+      "sha256": "31ba13d3a0fabe61997cd8db176d51e1a46f205d98991befaa54ecde5b084047"
+    }
+  },
+  "server": {
+    "scripts/stage2/account.js": "14f8f16eaa02d88633fa324d095e2add8a7ed14d35d3dee916fcdc4454403acf",
+    "functions/sandbox/operations.js": "23cca384a82469058cc2b88cbf91f0007edd7fe22b657fc43037a70b73c42553",
+    "functions/sandbox/profile-filter.js": "bdbd16273dd7c5602ec656b18d8b3ecb2a2c40f340fc9a14ed564736de401788",
+    "functions/isr.js": "0f0db88cee6683a28d58cb87bd88cfee305ecfc1d54390419b41d61d831f4f16",
+    "functions/lifecycle.js": "2dec0fa7b10efdedb71f08caa717837301fc6e7ab824bc486a290cd4cf9fb79b",
+    "functions/geo.js": "cfa88bb9227f3cb0d275172e9dec6f8492c89dcbde49697240ea39939aa18088",
+    "prototype/sandbox/sandbox-mode.js": "48df760d535c5e67b833ec5bca33766b145a9bf17676efa2a31e9de7af0d067a",
+    "functions/sandbox/todo.js": "0bff20cc31c3633fdc5392d9cafd3c228dfe3c2ed05ba36e4c0dd41b35f92b33",
+    "functions/sandbox/task-tree.js": "b15a0726897a91cedbfba4e83be642b5a9b2bc5603ff793e7675777af2cae0f5",
+    "functions/sandbox/rounds.js": "a918b51b806375a6f56fbc4546598c98bdeed1783077e51c3ffd3bd2ffaebaaf",
+    "prototype/js/options.js": "8bac2218c1f9a41d2a23d619865bd5ccc70cd254922a26b4cd08ce76d9b04643",
+    "functions/sandbox/participation.js": "3eecbb9b89d10590d156f8580ce4ff9b80e393a105dc3ba17672b6b1c490e61f",
+    "prototype/js/discussion-message.js": "a6ca49a5649baf074aff6115619af6639e4fc1c93d9328f31dde9552a37f47a3",
+    "functions/sandbox/join-cutoff.js": "9ab697ae188549278848cb74491b9d62b30fa9e53dcb4a66c190c3bbe3ee6206",
+    "functions/sandbox/contribution.js": "778ae1111ef722c74b65ad82db8076c4bf23c4e7e3eaebf0dc7ad5f6d247cef4",
+    "functions/context-review.js": "a8583140fea10bb2b04c5b8552db7026e2e4f36165cb7757bf76990fb2d8f168",
+    "functions/multi-reference.js": "cad5c25433bfd2aec56bf589bbd072d3dc49fa84c0095db2a6e675736cb45d13",
+    "functions/ai-config.js": "593e86b7d8efbdecc3c19b7a17d186c18cf72e4adfd00c7171f85f925b12b6f0",
+    "functions/cbc-policy.js": "9d85dde17eb9b2f9b33728f2005f6808d9a1c6021233a80e7b9df8e21a1d402c",
+    "functions/demographics.js": "ba1bf10c28067af5f4490d2f12e12e1ccc5106a6a0c735e5a9936435b23e987c",
+    "functions/location.js": "003139fad07b0e8d95ff0304968650437acd9f4c94e14d8c627003277650ecca",
+    "functions/context-schema.js": "5c338c29757dd74a5585fc508ba754ddc8461f8b0c7a10f93749fb5f4ae92beb",
+    "functions/scope-compatibility.js": "14de98432acfbdd6603ee7e878c53197872bdd4c71a810d8eac470b013650fdc",
+    "functions/contribution-offline.js": "77dd264a7ca54b32935045d877447fbf31d19088040b91c07a89c71272a7995a",
+    "functions/contribution-items.js": "bd74a94e260d6e6e93090bff474d3392db976cb50f5032a57ba304ee861ce737",
+    "functions/contribution-voting.js": "6543343ef58b5928186a28868576b8fea877b00b38229cea38b257390f5555b2",
+    "functions/experiments/publication/artifact.js": "adeb78700486c1541710fe91e109023de8a30ea538564f08f3cd854252886b30",
+    "specs/tasks/Contribution-assessment-fixtures/rubric.json": "25677581b985b1016ddd7b537d401884e10cd048c753e39ca6a22c43518359e0",
+    "functions/join-issue.js": "7920a70e77936dd3643cbf235d783132cd509a884c7fe1ed7d25052ad0d48c89",
+    "functions/similar-issues.js": "6b195c4a6c24be6c6966e0df48b73c2b5f09b9307282e10aac4062ee997df46d",
+    "functions/publication-dispatch.js": "4b8d80f908d1f3ca43bf0fb3a303600e4642d73ff8751fd3a2eccc250fcb1261",
+    "functions/public-values.js": "5c57a2c743ae5d2563494091f363793ee8ad07c1163fd7ea6a90ae2b6c083332",
+    "functions/mr1-engine.js": "f96b8df3c960b17e75fecd92f2c001ebbfece0983eb411c68ae54b77cda968a5",
+    "functions/issue-scope.js": "76b8237eeaac0c90637c4a8916d2899657a4185c2c85364062c292519965b436",
+    "functions/sandbox/mr1-offline.js": "679b8ca299b6da4391c65635df16cc581240f6e11376aa8e801edb65f4a599c8",
+    "functions/mr1-service.js": "0c598844e145637e1dcabbfe25cb69b614444150a3bdffd82615c287262b5742",
+    "functions/params.js": "98933f5a1b7ba66bbe6388ca2658b11cdc42f726157134c5ca1c82409bc32ed4",
+    "functions/staged-context.js": "e5e3b99bcf71884f47b55110606238afa513250b44e826046a8a3a6d6fea8a61",
+    "functions/strict-json.js": "e47ab8da8e50de06996e535387b023c33d5e70bdebfe88babbb957317b989a1b",
+    "scripts/stage2/service.js": "8cd77fb86c7a669c06409517fd6bcadb1fecce157895f728729e39540a815f1a",
+    "scripts/stage2/read.js": "8a43cef442f8d399a2cc1dc87cae999811f04153b70a72ced2d548b07b9ed451",
+    "scripts/stage2/profile.js": "1e51f17d14dbd2c4850df6b6995c5486d683fb146c92abb436ca3fd9d68a1e61",
+    "scripts/stage2/moderation.js": "9122b2beee0b154ccfa60c54655e4f00fd534d62d74f51573e89345f15320d0a",
+    "scripts/stage2/independent.js": "3e0a5a914ac69d6cef656c93e3bb9825f1ec557f78a2cd81d3c73c22898122ff",
+    "scripts/stage2/mr1-matching.js": "c92b2b14ad1fab66833a5407ca8fd7b5dc016ac4f25a668c505b2f20aeab033a",
+    "scripts/stage2/responses.js": "fc308b302d8c21b98bc776658912bacd220d1644df4a15a7eae2eaf753f6202a",
+    "scripts/stage2/signals.js": "fffe3fb7d0c80892e1f8ed75354883d8ce9220750991521b759658991621e522"
+  },
+  "modules": [
+    "@google-cloud/firestore/build/protos/v1.json",
+    "crypto",
+    "firebase-admin/firestore",
+    "firebase-functions/v2/https",
+    "google-gax",
+    "node:crypto",
+    "node:http",
+    "node:path"
+  ]
+}

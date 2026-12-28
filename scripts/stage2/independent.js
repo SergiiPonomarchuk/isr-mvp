@@ -178,7 +178,7 @@ function issues(ctx){
         writes.push([rounds.doc(id),round],
           [briefs.doc(id),{input,version:MR1.version,createdAt:round.createdAt}],
           [registry,{topicId:id}],
-          [audit.doc(Similar.hash(['independent',data.draftId])),{kind:'issue.create',topicId:id,
+          [audit.doc(Similar.hash(['independent',data.draftId])),{kind:'issue.create',topicId:id,targetPath:'sandboxRounds/'+id,operationId:data.draftId,
             profileId:binding.profileId,accountUid:actor.uid,displayName:actor.name,
             timestamp:round.createdAt,version:MR1.version}]);
         MR1.capacity(db,[...writes,[draftRef,{...draft,published:true,creatorMember}]]);
@@ -204,7 +204,7 @@ function issues(ctx){
       tx.create(db.collection('microcommunities').doc(id),{issue_id:id,microcommunity_id:id,member_count:rows.length});
       rows.forEach(row=>tx.create(db.collection('microcommunity_members').doc(id+'_'+row.uid),member(row,id)));
       tx.update(draftRef,{published:true});
-      tx.create(audit.doc(Similar.hash(['independent',data.draftId])),{kind:'issue.create',topicId:id,
+      tx.create(audit.doc(Similar.hash(['independent',data.draftId])),{kind:'issue.create',topicId:id,targetPath:'sandboxRounds/'+id,operationId:data.draftId,
         profileId:binding.profileId,accountUid:actor.uid,displayName:actor.name,timestamp:round.createdAt,version});
       return {topicId:id};
     });
@@ -263,7 +263,7 @@ function issues(ctx){
         if(m.uid===uid)tx.create(ref,member(m,id));
         else tx.update(ref,{isr_score:m.weight});
       });
-      tx.create(receipt,{kind:'issue.join',topicId:id,profileId:uid,accountUid:actor.uid,displayName:actor.name,
+      tx.create(receipt,{kind:'issue.join',topicId:id,targetPath:'sandboxRounds/'+id,operationId:data.operationId,profileId:uid,accountUid:actor.uid,displayName:actor.name,
         leaseId:data.leaseId,timestamp:new Date(clock()).toISOString(),version});
       return {topicId:id};
     });

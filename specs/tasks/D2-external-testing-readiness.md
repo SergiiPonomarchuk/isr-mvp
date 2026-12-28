@@ -197,3 +197,7 @@ was performed in this stage. No live configuration, Firebase data, credentials,
 scheduled jobs or normal-mode services were changed. No model requests or
 tokens were used. Values regeneration remained disabled. Await approval for
 3B.1.
+
+2026-12-28. PR180 merged. The owner authorized the offline increment.
+[Stage 3B.1 results](D2-offline-account-access.md) include the role matrix,
+build manifest and population read comparison. Stop before 3B.2.

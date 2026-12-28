@@ -135,6 +135,7 @@ async function joinIssue(db, input, timestamp, sandbox) {
       event.displayName=sandbox.actor.name;
       event.leaseId=binding.leaseId;
     }
+    const receipt=sandbox?.joinReceipt?.(eventRef,uid);
     const roundPatch=roundRef ? {members:Object.keys(isr),weights:isr,revision:roundState.revision+1} : null;
     if (mr1) {
       const previous = new Map(existing.map(m => [m.ref.path, m.data]));
@@ -142,7 +143,7 @@ async function joinIssue(db, input, timestamp, sandbox) {
         ...staged.map(([ref, fields, created]) => [ref, created || offline ? fields : {...previous.get(ref.path), ...fields}]),
         [issueRef, {...issue, relevance_scores: relevance, isr_scores: isr}],
         [discussionRef, {...disc, relevance_scores: relevance, isr_scores: isr, participants: Object.keys(isr)}],
-        [mc.ref, {...mc.data(), ...mcUpdate}], [eventRef, event],
+        [mc.ref, {...mc.data(), ...mcUpdate}], [eventRef, event], ...(receipt ? [receipt] : []),
         ...(roundRef ? [[roundRef,{...roundState,...roundPatch}]] : []),
         ...(contribution ? [[contributionRef,contribution.snapshot]] : [])
       ],offline?.MAX_COMMIT_BYTES);
@@ -158,6 +159,7 @@ async function joinIssue(db, input, timestamp, sandbox) {
     tx.update(discussionRef, { relevance_scores: relevance, isr_scores: isr, participants: Object.keys(isr) });
     tx.update(mc.ref, mcUpdate);
     tx.create(eventRef, event);
+    if (receipt) tx.create(...receipt);
     return { success: true, issue_id: issueId, already_member: false, members_count: members.length };
   });
 }

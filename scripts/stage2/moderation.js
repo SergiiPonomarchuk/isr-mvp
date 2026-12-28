@@ -37,8 +37,13 @@ function moderation(ctx){
   const states=db.collection('sandboxModerationState');
   const valid=(ok,message='Invalid moderator request.')=>check(ok,'invalid-argument',message);
 
-  function validate(filter){
-    fields(filter,filterFields);
+  function validate(filter,owner){
+    fields(filter,filterFields,owner?['account','name']:[]);
+    if(owner){
+      valid(filter.visitor==='');
+      valid(filter.account===undefined||filter.account===''||matches(filter.account,ID));
+      valid(filter.name===undefined||typeof filter.name==='string'&&filter.name.length<=200);
+    }
     for(const key of filterFields)valid(typeof filter[key]==='string');
     for(const key of days)valid(isDate(filter[key]),'Use UTC calendar dates.');
     valid(filter.from<=filter.to,'The date range is reversed.');
@@ -47,8 +52,8 @@ function moderation(ctx){
     valid(filter.profile===''||/^[1-9]\d{0,8}$/.test(filter.profile));
   }
 
-  async function rows(tx,filter,after,exporting){
-    validate(filter);
+  async function rows(tx,filter,after,exporting,owner){
+    validate(filter,owner);
     if(after!==undefined){
       fields(after,['timestamp','id']);
       valid(matches(after.id,receiptId) && typeof after.timestamp==='string' &&
@@ -71,6 +76,8 @@ function moderation(ctx){
         if(filter.kind && family(row.kind)!==filter.kind)continue;
         if(filter.profile && String(row.profileId)!==filter.profile)continue;
         if(filter.visitor && visitorOf(row.displayName)!==filter.visitor)continue;
+        if(filter.account && row.accountUid!==filter.account)continue;
+        if(filter.name && row.displayName!==filter.name)continue;
         result.push(doc);
         if(!exporting&&result.length===limit){more=true;break;}
         if(exporting&&result.length>limit)return {tooBroad:true};
@@ -79,8 +86,22 @@ function moderation(ctx){
     }while(more&&scanned<scanLimit);
     if(exporting&&more)return {tooBroad:true};
     const meta=result.length?await tx.getAll(...result.map(doc=>states.doc(doc.id))):[];
-    const entries=result.map((doc,i)=>safeRow(doc.id,doc.data(),meta[i].data()));
-    if(exporting)return {report:{format:'sandbox-audit-redacted-1',filter,entries}};
+    const entries=result.map((doc,i)=>{
+      const record=doc.data();
+      const entry=safeRow(doc.id,record,meta[i].data());
+      if(owner){
+        entry.visitor='';
+        if(!exporting){
+          entry.account=record.accountUid;
+          entry.name=record.displayName;
+        }
+      }
+      return entry;
+    });
+    if(exporting){
+      const publicFilter=Object.fromEntries(filterFields.map(key=>[key,filter[key]]));
+      return {report:{format:'sandbox-audit-redacted-1',filter:publicFilter,entries}};
+    }
     return {entries,...(more?{next:cursor}:{})};
   }
 
@@ -238,7 +259,7 @@ function moderation(ctx){
     return db.runTransaction(async tx=>{
       const {binding}=await requireAdoption(tx,actor,data);
       if(sampling){
-        const result=await rows(tx,data.filter,data.after,data.command==='exportAudit');
+        const result=await rows(tx,data.filter,data.after,data.command==='exportAudit',actor.accountOwner);
         check(binding.expiresAt>clock(),'failed-precondition','Adoption ended.');
         return result;
       }
@@ -262,6 +283,7 @@ function moderation(ctx){
       const topicId=snapshot.base.topicId||null;
       tx.create(receipt,{kind:'correction.'+snapshot.action,profileId:binding.profileId,
         accountUid:actor.uid,displayName:actor.name,leaseId:data.leaseId,
+        operationId:data.operationId,targetPath:snapshot.record.targetPath||audit.doc(data.id).path,
         digest,sourceId:data.id,reason:data.reason.trim(),topicId,status,timestamp});
       return {status,topicId};
     },{readOnly:!applying});
