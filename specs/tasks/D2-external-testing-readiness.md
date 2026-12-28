@@ -205,3 +205,8 @@ build manifest and population read comparison. Stop before 3B.2.
 2026-12-28. PR181 merged. The owner authorized 3B.2. The [full roster rehearsal](D2-population-comparison.md)
 and [external configuration and cost proposal](D2-external-sandbox-proposal.md) are ready for review.
 No cloud changes were made. Next rehearse the multi-user and quota limits offline.
+
+2026-12-28. PR182 merged. The [Stage 3C offline cohort](D2-sandbox-cohort.md)
+exercises the proposed trial controls and fallback. Infrastructure and live
+authentication remain on hold. Trial voting and independence settings still
+require an owner decision for external use.

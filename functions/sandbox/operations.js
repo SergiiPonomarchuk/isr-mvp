@@ -62,7 +62,7 @@ function sameLease(binding, lease, uid, requestedLease) {
     && binding.leaseId === requestedLease;
 }
 
-function makeSandbox(db, clock = Date.now, previewReaders = null) {
+function makeSandbox(db, clock = Date.now, previewReaders = null, trial = null) {
   const users = db.collection('users');
   const bindings = db.collection('sandboxAdoptions');
   const leases = db.collection('sandboxProfileLeases');
@@ -140,7 +140,7 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
     return topics;
   }
 
-  const decisions = rounds({db, audit, clock, requireAdoption, memberTopics, fields, check, matches, ID, UUID});
+  const decisions = rounds({trial, db, audit, clock, requireAdoption, memberTopics, fields, check, matches, ID, UUID});
 
   const tasks = todo({db, authorize: decisions.authorize, audit, clock, fields, check, matches, ID, UUID, PROFILE});
 
@@ -380,8 +380,8 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
   }
 
   // Only the separate UI preview supplies this adapter.
-  const contribution=require('./contribution').handler({db,clock,fields,check,requireAdoption,memberTopics,matches,UUID,ID});
-  const read = previewReaders?.({db, clock, fields, check, matches, ID, UUID, requireAdoption, memberTopics, threads});
+  const contribution=require('./contribution').handler({trial,db,clock,fields,check,requireAdoption,memberTopics,matches,UUID,ID});
+  const read = previewReaders?.({trial, db, clock, fields, check, matches, ID, UUID, requireAdoption, memberTopics, threads});
   return async (auth, data) => {
     const actor = actorFrom(auth);
     const command = data?.command;
@@ -474,7 +474,8 @@ function makeSandbox(db, clock = Date.now, previewReaders = null) {
       const eligible = id => (!members || members.has(id)) && (!voters || voters.has(id))
         && (!approved || approved.has(id)) && (!issueMembers || issueMembers.has(id));
       if (data.directory) {
-        const index = await profileIndex(db, users, clock);
+        const source = trial ? (await trial.open(null,new Date(clock()).toISOString())).db : db;
+        const index = await profileIndex(source, trial ? source.collection('users') : users, clock);
         const locks = await leases.where('expiresAt', '>', clock()).select().get();
         const taken = new Set(locks.docs.map(doc => doc.id));
         const profiles = [];

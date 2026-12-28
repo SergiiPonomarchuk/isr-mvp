@@ -3,7 +3,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from scripts.stage3.seed_population import Disposable, fields_size, value_size
+from scripts.stage3.seed_population import CohortEmulator, Disposable, fields_size, value_size
 from restore_firestore import RecoveryError
 
 
@@ -25,3 +25,5 @@ class PopulationSizeTests(unittest.TestCase):
             with patch.dict(os.environ, FIRESTORE_EMULATOR_HOST=host, GCLOUD_PROJECT=project):
                 with self.assertRaises(RecoveryError):
                     Disposable()
+                with self.assertRaises(RecoveryError):
+                    CohortEmulator()

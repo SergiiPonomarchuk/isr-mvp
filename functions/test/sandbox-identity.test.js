@@ -83,5 +83,7 @@ test('separate clean builds with the same UI routes and no local grants in accou
   for(const [route,asset] of Object.entries(account.assets)){
     if(!['/','/session.js','/picker.js'].includes(route))assert.equal(asset.sha256,local.assets[route].sha256);
   }
+  const picker=fs.readFileSync(path.join(out,'account/public/picker.js'),'utf8');
+  assert.match(picker,/request\('session'\)\)\.adoption;\s+if \(!adoption\) await list\(\);/);
   assert.doesNotMatch(fs.readFileSync(path.join(out,'account/public/session.js'),'utf8'),/identify\('enter'\)/);
 });

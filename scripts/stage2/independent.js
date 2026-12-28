@@ -83,7 +83,8 @@ function issues(ctx){
       if(duplicate)return {duplicate,draftId:null,related};
       const stamp=new Date(clock()).toISOString();
       let scoring;
-      try{scoring=await MR1.score(db,input,mr1Cities[input.city],stamp);}
+      const source=await ctx.trial?.open(null,stamp);
+      try{scoring=await MR1.score(source?.db??db,input,mr1Cities[input.city],stamp);}
       catch(error){
         if(error.status===409)return {unavailable:'Offline MR1 could not form a public from the available data.'};
         throw error;
@@ -101,6 +102,7 @@ function issues(ctx){
         const user=await tx.get(db.collection('users').doc(binding.profileId));
         valid(eligible(user,binding.profileId),'Profile unavailable.');
         tx.create(draftRef,{actor:actor.uid,lease:data.leaseId,uid:binding.profileId,input,related,
+          ...(source?{populationGeneration:source.key}:{}),
           version:MR1.version,stamp,bundle:scoring.bundle,populationHash:scoring.population.population_hash,
           contributionHash:hash(contribution.snapshot),
           expires:clock()+20*60*1000});
@@ -160,7 +162,9 @@ function issues(ctx){
         const stamp=new Date(now).toISOString();
         check(stamp.slice(0,10)===draft.stamp.slice(0,10),'aborted','The scoring day changed. Run Check again.');
         const point=mr1Cities[input.city];
-        const scoring=await MR1.score(db,input,point,stamp,draft.bundle,tx);
+        if(ctx.trial)check(!!draft.populationGeneration,'aborted','Check again before publication.');
+        const source=await ctx.trial?.open(tx,stamp,draft.populationGeneration);
+        const scoring=await MR1.score(source?.db??db,input,point,stamp,draft.bundle,source?undefined:tx);
         check(scoring.population.population_hash===draft.populationHash,'aborted','The population changed. Run Check again.');
         const basis=scoring.population.members.map(m=>({uid:m.user_id,R:m.relevance_score,E:m.expertise_score}));
         const contribution=await Contribution.apply(db,tx,id,basis,flat(scoring.bundle.model),draft.stamp);

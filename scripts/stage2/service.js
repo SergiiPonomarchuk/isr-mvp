@@ -20,11 +20,11 @@ function authorized(subject,command){
   return role==='participant'||role==='visitor'||(role==='owner'&&subject.owner===true)||
     (role==='reviewer'&&subject.reviewer===true);
 }
-function service(db,files,origin,identity) {
+function service(db,files,origin,identity,runtime=null) {
   if(db.projectId!==PROJECT)throw Error('Unexpected sandbox project.');
   const visitors=new Map();
   const signals=require('./signals').signals();
-  const call=makeSandbox(db,Date.now,readers);
+  const call=runtime?.dispatch??makeSandbox(db,Date.now,readers);
   return http.createServer(async(req,res)=>{
     const frame=req.url==='/frame';
     const host=req.headers.host;
@@ -144,6 +144,7 @@ function service(db,files,origin,identity) {
       }
       end(200,encode(command,result));
     } catch(err) {
+      if(err.code==='resource-exhausted')return end(429,JSON.stringify({error:'Sandbox operation budget unavailable.'}));
       const stopped=err.code==='failed-precondition' && /adopt|lease/i.test(err.message);
       end(stopped?401:err.code==='already-exists'?409:403,JSON.stringify({error:'Sandbox request refused.'}));
     }
