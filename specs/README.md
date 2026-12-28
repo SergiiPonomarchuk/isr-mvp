@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3A external testing audit](tasks/D2-external-testing-readiness.md) records the PR179 sandbox boundaries and proposes the next offline identity and access work.
+
 [Original interface integration audit](tasks/D2-prototype-integration-audit.md) and [proposed migration](tasks/D2-prototype-migration.md) preserve the existing prototype and isolate sandbox data. Stage 1 awaits approval.
 
 [Sandbox history import preflight](tasks/D2-sandbox-history-import.md) pins the vetted offline source, its sanitized projection, and the exact sandbox target.
