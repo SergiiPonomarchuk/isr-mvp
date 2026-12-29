@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3F](tasks/D2-sandbox-workers.md) tests competing workers, recovery, revocation and the corrected sandbox geography labels.
+
 [Stage 3E](tasks/D2-andim-publication.md) covers lossless sandbox evidence, large-public publication, Join and rollback.
 
 [Stage 3D decision](tasks/D2-sandbox-decision.md) keeps Bilim local. Read the [trial controls](tasks/D2-sandbox-trial-controls.md) and the corrected Andim capacity finding before considering external tests.

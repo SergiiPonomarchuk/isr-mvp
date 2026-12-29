@@ -181,6 +181,7 @@ async function run(db){
   };
   const main=await start(15169);
   try{
+    await main.ledger().create({used:[0,0,0],closed:false});
     const people=ids.map(()=>client(15169));
     const [a,b,m,c,d,e]=people;
     m.role.owner=m.role.reviewer=true;
@@ -313,7 +314,8 @@ async function browser(port,person){
     await page.goto(origin(port));
     const response=await home;
     assert.equal(response.status(),200);
-    assert.equal((await response.json()).profile.values_description,'Later exercise value');
+    const {profile}=await response.json();
+    assert.equal(profile.values_description,'Later exercise value');
     const frame=page.frameLocator('#reader');
     // The availability of summary links depends on this member's issues.
     // The Refresh control is inserted only after the dashboard initializes.
@@ -321,6 +323,11 @@ async function browser(port,person){
     await frame.locator('#menu-button').click();
     await frame.locator('#menu [data-section=profile]').click();
     await frame.locator('#section-modal-body button[data-decision]').first().waitFor();
+    const lines=await frame.locator('#section-modal-body li').allTextContents();
+    for(const anchor of profile.geography){
+      assert(anchor.place&&!Object.hasOwn(anchor,'geo'));
+      assert(lines.includes(anchor.type.toUpperCase()+': '+anchor.place),'Missing address in modal');
+    }
     assert(!remote.length);
     assert(commands.includes('session')&&!commands.includes('profiles'));
     console.log('Original browser dashboard restored with zero external requests.');

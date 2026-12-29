@@ -93,6 +93,13 @@ function bundle() {
     'stage.subscribe(db.collection("discussions").orderBy("created_at", "desc"), async snapshot => {');
   main=replace(main,"Birth Date: ${user.birthDate || ''}",
     "Birth Date: ${user.birthDate?.slice(0,10) || ''}${user.age == null ? '' : ' (' + user.age + ' y.o.)'}");
+  // The private sandbox frame receives a label, never coordinates.
+  const geoStart=main.indexOf('const geoLines = (user.geography');
+  const geoEnd=main.indexOf('const socialLines =',geoStart);
+  if(geoStart<0||geoEnd<=geoStart)throw Error('Review profile geography boundary');
+  main=main.slice(0,geoStart)+
+    "const geoLines = (user.geography || []).map(g => `<li><strong>${(g.type || 'Anchor').toUpperCase()}</strong>: ${g.place || 'Address not recorded'}</li>`).join('');\n"+
+    main.slice(geoEnd);
   main=replace(main,'User ID ${s.relative}',
     "${s.name ? s.name + ' (#' + s.relative + ')' : 'User ID ' + s.relative}${s.age == null ? '' : ' - ' + s.age + ' y.o.'}");
   main=require('./governance-bindings')(main,replace);

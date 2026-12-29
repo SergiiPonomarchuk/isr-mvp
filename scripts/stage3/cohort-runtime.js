@@ -8,6 +8,7 @@ const {projection}=require('./reads');
 const {pinned}=require('./population');
 const {PROJECT,makeSandbox}=require('../../functions/sandbox/operations');
 const {readers}=require('../stage2/read');
+const {authorized}=require('../stage2/service');
 const day=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',
   year:'numeric',month:'2-digit',day:'2-digit'}).format(ms).replaceAll('/','-');
 const ceiling=Object.freeze([40000,16000,16000]);
@@ -25,20 +26,36 @@ function allowed(used,amount,emergency=false){
   return ceiling.every((cap,i)=>Number.isSafeInteger(used[i])&&used[i]>=0&&
     Number.isSafeInteger(amount[i])&&amount[i]>=0&&used[i]+amount[i]<=cap-(emergency?0:200));
 }
+function validLedger(row){
+  return !!row&&typeof row.closed==='boolean'&&Array.isArray(row.used)&&row.used.length===3&&
+    row.used.every(n=>Number.isSafeInteger(n)&&n>=0);
+}
 function guard(db){
   assert.equal(process.env.GCLOUD_PROJECT,PROJECT);
   assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18169');
   assert.equal(db.projectId,PROJECT);
 }
-// Two listeners run in one test process. Serialize only the small ledger
-// transactions. Business requests still race on the emulator.
+// Reduce contention within one process. Only the Firestore transaction
+// arbitrates reservations across processes. Never replay a business request
+// on an uncertain ledger commit.
 let queue=Promise.resolve();
 function book(db,fn){
   const entry=queue.then(()=>db.runTransaction(fn,{maxAttempts:1}));
   queue=entry.catch(()=>{});
-  return entry;
+  return entry.catch(error=>{
+    if([4,10,14].includes(error.code))throw busy();
+    throw error;
+  });
 }
-function runtime(db,runId,clock=Date.now,baseline=false){
+// The worker exercise binds a request to a server-supplied policy generation.
+// A transaction read serializes a review with policy changes on the same row.
+async function checkAccess(db,tx,auth,data){
+  const policy=(await tx.get(db.collection('sandboxAccess').doc(auth.uid))).data();
+  if(!Number.isSafeInteger(auth.epoch)||auth.epoch!==policy?.epoch||
+    policy.enabled!==true||policy.invited!==true||!authorized(policy,data.command))
+    throw Object.assign(Error('Access revoked'),{code:'permission-denied'});
+}
+function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
   guard(db);
   const scope=new AsyncLocalStorage();
   const totals={reads:0,writes:0,deletes:0};
@@ -53,7 +70,15 @@ function runtime(db,runId,clock=Date.now,baseline=false){
       return true;
     }
   });
-  const measured=meter(db,counters);
+  const measured=meter(db,counters,null,async(tx,fn)=>{
+    const {auth,data,ref}=scope.getStore();
+    if(ref.path!==ledger().path)throw busy();
+    if(auth&&controls.requirePolicy)await checkAccess(db,tx,auth,data);
+    const result=await fn(tx);
+    await controls.pause?.('staged');
+    if(ref.path!==ledger().path)throw busy();
+    return result;
+  });
   const cache=projection(measured,9150);
   const marker=db.collection('sandboxPopulationTests').doc(runId);
   let loadedDay;
@@ -71,12 +96,13 @@ function runtime(db,runId,clock=Date.now,baseline=false){
   }};
   const handler=makeSandbox(measured,clock,readers,trial);
   const ledger=()=>db.collection('sandboxCohortBudgets').doc(runId+'-'+day(clock()));
-  async function reserve(command,limit,work){
+  async function reserve(command,limit,work,auth,data){
     const ref=ledger();
     const special=recovery.includes(command);
     const reserved=limit.map((v,i)=>v+(i<2?2:0));
     const approved=await book(db,async tx=>{
-      const row=(await tx.get(ref)).data()??{used:[0,0,0]};
+      const row=(await tx.get(ref)).data();
+      if(!validLedger(row)||ref.path!==ledger().path)return false;
       if((row.closed&&!special)||!allowed(row.used,reserved,special)){
         if(allowed(row.used,[1,1,0],true))tx.update(ref,{used:[row.used[0]+1,row.used[1]+1,row.used[2]]});
         return false;
@@ -86,13 +112,32 @@ function runtime(db,runId,clock=Date.now,baseline=false){
     });
     if(!approved)throw busy();
     const spent={reads:0,writes:0,deletes:0};
-    let result;
+    let result,uncertain=false;
     try{
-      result=await scope.run({spent,limit},work);
+      await controls.pause?.('reserved');
+      result=await scope.run({spent,limit,auth,data,ref},async()=>{
+        if(ref.path!==ledger().path)throw busy();
+        const value=await work();
+        await controls.pause?.('committed');
+        if(auth&&controls.requirePolicy){
+          counters.reads++;
+          await checkAccess(db,{get:doc=>doc.get()},auth,data);
+        }
+        return value;
+      });
+    }catch(error){
+      if([4,10,14].includes(error.code)){
+        uncertain=true;
+        throw Object.assign(Error('Retry this operation later.'),{code:'unavailable'});
+      }
+      throw error;
     }finally{
-      const actual=[spent.reads,spent.writes,spent.deletes];
+      // An interrupted RPC can have incurred work the client did not see.
+      // Leave its allowance charged, as for a worker that never settled.
+      const actual=uncertain?limit:[spent.reads,spent.writes,spent.deletes];
       await book(db,async tx=>{
         const row=(await tx.get(ref)).data();
+        if(!validLedger(row)||row.used.some((v,i)=>v<reserved[i]))throw busy();
         const used=row.used.map((v,i)=>v-limit[i]+actual[i]);
         tx.update(ref,{used,closed:Boolean(row.closed||actual.some((v,i)=>v>limit[i]))});
       });
@@ -112,10 +157,10 @@ function runtime(db,runId,clock=Date.now,baseline=false){
   async function dispatch(auth,data){
     if(baseline){
       if(['checkMr1','createMr1'].includes(data.command))throw busy();
-      if(data.command==='profiles')return reserve('profiles',[10200,0,0],()=>handler(auth,data));
+      if(data.command==='profiles')return reserve('profiles',[10200,0,0],()=>handler(auth,data),auth,data);
     }else if(['profiles','checkMr1','createMr1'].includes(data.command))await warm();
-    return reserve(data.command,cost[data.command]??[250,30,4],()=>handler(auth,data));
+    return reserve(data.command,cost[data.command]??[250,30,4],()=>handler(auth,data),auth,data);
   }
   return {dispatch,ledger,totals,warm,marker};
 }
-module.exports={day,allowed,ceiling,runtime,guard,cost};
+module.exports={day,allowed,ceiling,runtime,guard,cost,validLedger};
