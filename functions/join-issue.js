@@ -82,6 +82,9 @@ async function joinIssue(db, input, timestamp, sandbox) {
     const space=issue.mr1_model?.embedding_space;
     const offline=space ? require("./sandbox/mr1-offline") : null;
     if (offline && (!sandbox || space!==offline.SPACE)) fail("Unsupported sandbox embedding space.");
+    if (offline) {
+      for (const prior of existing) prior.data = offline.readMember(prior.data);
+    }
     const vectorsSnap = offline ? null : await tx.get(db.collection("user_vectors").doc(uid));
     const issueVectorSnap = await tx.get(db.collection("issue_vectors").doc(issueId));
     const mr1 = MR1Review.supported(issue.scoring_version);

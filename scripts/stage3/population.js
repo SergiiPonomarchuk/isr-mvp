@@ -66,6 +66,52 @@ async function review(db,uid){
     .create(round.collection('tasks').doc(taskId),task).create(ref,record).commit();
 }
 
+const Offline=require('../../functions/sandbox/mr1-offline');
+const {joining}=require('../../functions/mr1-engine');
+const limit=Offline.MAX_COMMIT_BYTES-32768;
+const proto=require('google-gax').protobuf.Root.fromJSON(require('@google-cloud/firestore/build/protos/v1.json'));
+const commit=proto.lookupType('google.firestore.v1.CommitRequest');
+
+function measure(db,writes){
+  const database='projects/'+db.projectId+'/databases/(default)';
+  const encoded=writes.map(([ref,data])=>({update:{name:database+'/documents/'+ref.path,
+    fields:db._serializer.encodeFields(data)},currentDocument:{exists:false}}));
+  return commit.encode({database,writes:encoded}).finish().length;
+}
+
+// Compare every persisted field with its source, independently of the encoder.
+async function verifyMembers(db,id,expected,scored){
+  const docs=await db.collection('microcommunity_members').where('microcommunity_id','==',id).get();
+  const round=(await db.doc('sandboxRounds/'+id).get()).data();
+  const weights=Object.fromEntries(expected.map(m=>[m.user_id,scored.scores[m.user_id].weight]));
+  assert.equal(docs.size,expected.length);
+  assert(equal(round.weights,weights)&&equal(round.members,Object.keys(weights)),'Round differs');
+  const snapshot=(await db.collection(C.snapshots).doc(id).get()).data();
+  assert(equal(snapshot,{...scored.snapshot,topicId:id}),'Review or Values snapshot differs');
+  for(const name of ['issues','discussions']){
+    const doc=await db.collection(name).doc(id).get();
+    assert(equal(doc.get('isr_scores'),weights));
+    if(name==='discussions')assert(equal(doc.get('participants'),round.members));
+    assert(equal(doc.get('relevance_scores'),Object.fromEntries(expected.map(m=>[m.user_id,m.relevance_score]))));
+  }
+  const byId=new Map(expected.map(m=>[m.user_id,m]));
+  const rows=docs.docs.map(doc=>{
+    const row=Offline.readMember(doc.data());
+    const uid=row.user_id;
+    assert(doc.id===id+'_'+uid&&byId.has(uid));
+    const source=byId.get(uid);
+    const fields=['user_id','displayName','cohort','D_score','G_score','S_score','X_score',
+      'relevance_score','direct_relevance','social_addition','social_source','social_links',
+      'social_tie','expertise_score','mr1_evidence'];
+    if(source.membership_source)fields.push('membership_source');
+    const wanted=Object.fromEntries(fields.map(k=>[k,source[k]]));
+    assert(equal(row,{...wanted,microcommunity_id:id,contribution_score:scored.scores[uid].C,
+      isr_score:weights[uid]}),'Stored evidence or score differs for '+uid);
+    return row;
+  });
+  return {round,rows};
+}
+
 // Exercise the existing publication planner, then the actual Join transaction.
 // Authentication was tested separately. Only the synthetic adoption is stubbed.
 async function publish(db,input,point,scoring,contribution,joiningUid,now){
@@ -79,37 +125,41 @@ async function publish(db,input,point,scoring,contribution,joiningUid,now){
     scoring:{...scoring,population:{...scoring.population,members}}});
   const ref=db.collection('sandboxRounds').doc(id);
   writes.push([ref,round],[db.collection(C.snapshots).doc(id),{...contribution.snapshot,topicId:id}]);
+  const size=measure(db,writes);
+  // Reconstruct the pre-change storage layout only for the negative control.
+  const legacy=writes.map(([ref,data])=>{
+    if(!data.mr1_evidence)return [ref,data];
+    const {social_tie,...old}=Offline.readMember(data);
+    return [ref,old];
+  });
+  const before=measure(db,legacy);
   if(input.city==='Andim'){
-    // Measure the same create-only protobuf used by the capacity guard. Do
-    // not submit the oversized plan or change the application's byte limit.
-    const proto=require('google-gax').protobuf.Root.fromJSON(require('@google-cloud/firestore/build/protos/v1.json'));
-    const database='projects/'+db.projectId+'/databases/(default)';
-    const encoded=writes.map(([ref,data])=>({update:{name:database+'/documents/'+ref.path,
-      fields:db._serializer.encodeFields(data)},currentDocument:{exists:false}}));
-    const size=proto.lookupType('google.firestore.v1.CommitRequest').encode({database,writes:encoded}).finish().length;
-    const limit=require('../../functions/sandbox/mr1-offline').MAX_COMMIT_BYTES-32768;
-    assert(size>limit);
-    assert.throws(()=>MR1.capacity(db,writes),e=>e.status===413&&e.message.includes('atomic publication capacity'));
-    return {refused:true,size,limit};
+    assert(before>limit);
+    assert.throws(()=>MR1.capacity(db,legacy),e=>e.status===413&&e.message.includes('atomic publication capacity'));
   }
+  assert(size<limit);
   MR1.capacity(db,writes);
   const batch=db.batch();
   for(const [doc,value] of writes)batch.create(doc,value);
   await batch.commit();
+  const original=await verifyMembers(db,id,members,contribution);
+  const user=(await db.doc('users/'+joiningUid).get()).data();
+  const issue=(await db.doc('issues/'+id).get()).data();
+  const existing=original.rows.map(data=>({data}));
+  const newcomer=joining(user,Offline.vectors(user),issue,scoring.bundle,existing);
+  const expanded=[...original.rows,newcomer];
+  const prior={...contribution.snapshot,topicId:id};
+  const recomputed=await read(db,tx=>C.apply(db,tx,id,basis(expanded),flat(scoring.bundle.model),
+    prior.cutoff,prior,joiningUid));
   const sandbox={actor:{uid:'offline-a',name:'Test actor'},clock:()=>now,
     authorize:async()=>({profileId:joiningUid,leaseId:'simulated',expiresAt:now+60000})};
   const join=()=>joinIssue(db,{issueId:id},new Date(now),sandbox);
   assert.equal((await join()).already_member,false);
   assert.equal((await join()).already_member,true);
-  const updated=(await ref.get()).data();
-  assert.equal(updated.members.length,members.length+1);
-  const after=await db.collection('microcommunity_members').where('microcommunity_id','==',id).get();
-  const scores=after.docs.map(doc=>{
-    const m=doc.data();
-    return [m.user_id,m.relevance_score,m.expertise_score,m.contribution_score,m.isr_score];
-  });
-  assert.equal(scores.length,updated.members.length);
-  return {members:updated.members,weights:updated.weights,scores};
+  const after=await verifyMembers(db,id,expanded,recomputed);
+  assert.equal(after.round.revision,1);
+  const scores=after.rows.map(m=>[m.user_id,m.relevance_score,m.expertise_score,m.contribution_score,m.isr_score]);
+  return {members:after.round.members,weights:after.round.weights,scores,capacity:{before,size,limit}};
 }
 
 async function run(db){
@@ -170,7 +220,7 @@ async function run(db){
     assert(equal(a,b),'Join differs');
     scans+=2;
     console.log(JSON.stringify({city,members:members.length,direct:direct.population.A,relative:direct.population.B,
-      afterJoin:a.members?.length??null,capacity:a.refused?a:undefined,reviewedC:preview.scores[subject].C,
+      afterJoin:a.members.length,capacity:a.capacity,reviewedC:preview.scores[subject].C,
       baseline:scans*count,optimized:cache.meter.loaded+cache.meter.pointers}));
   }
   await assert.rejects(read(db,tx=>open(tx,'2026-12-29T12:00:00.000Z',cold.key)),/stale draft/);
@@ -205,8 +255,7 @@ if(require.main===module)main().catch(e=>{
 
 // A rejected Create may keep the checked draft. It must have no durable
 // publication, member, receipt, registry entry or published flag.
-async function verifyRefusal(db,draftId,input,result){
-  assert.deepEqual(result,{unavailable:'This public exceeds the sandbox emulator publication limit.'});
+async function verifyRefusal(db,draftId,input){
   const Similar=require('../../functions/similar-issues');
   const digest=Similar.hash(['independent',draftId]);
   const id='follow-'+digest;

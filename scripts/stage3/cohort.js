@@ -11,7 +11,7 @@ const {readers}=require('../stage2/read');
 const {service}=require('../stage2/service');
 const {accountIdentity}=require('../stage2/account');
 const {runtime,guard}=require('./cohort-runtime');
-const {pinned,inputFor,expected,verifyRefusal}=require('./population');
+const {pinned,inputFor,expected}=require('./population');
 const {build}=require('./build');
 const fs=require('node:fs'),path=require('node:path');
 const origin=port=>'http://127.0.0.1:'+port;
@@ -250,11 +250,7 @@ async function issues(db,id,people,main){
     assert.equal(draft.eligibleCount,9150);
     assert.equal(draft.memberCount,expected[city].total);
     const request={...input,draftId:draft.draftId,reviewed:true};
-    return async status=>{
-      const result=await person.send('createMr1',request,status);
-      if(city==='Andim')await verifyRefusal(db,draft.draftId,input,result);
-      return result;
-    };
+    return status=>person.send('createMr1',request,status);
   };
   const [one,two]=await Promise.all([check(a,'Bilim'),check(b,'Andim')]);
   await main.marker.update({version:'stale'});
@@ -262,8 +258,10 @@ async function issues(db,id,people,main){
   await main.marker.update({version:pinned});
   const {topicId}=await one();
   assert.equal((await one()).topicId,topicId);
-  await two();
+  const large=await two();
   const state=async topic=>(await db.doc('sandboxRounds/'+topic).get()).data();
+  const andim=await state(large.topicId);
+  assert.equal(andim.members.length,expected.Andim.total);
   const small=await state(topicId);
   assert.equal(small.members.length,expected.Bilim.total);
   const available=(await c.send('profiles',{directory:true})).profiles.filter(row=>row.available).map(row=>row.id);
@@ -284,7 +282,7 @@ async function issues(db,id,people,main){
   await e.send('joinMr1',{topicId},403);
   assert.equal((await state(topicId)).members.length,expected.Bilim.total+1);
   // Reserve for Join before the extra proposal. Its worst-case allowance
-  // would no longer fit after two successful publications and one refusal.
+  // would no longer fit after three successful publications.
   const other=await check(b,'Bilim',true);
   const second=await other();
   assert(second.topicId&&second.topicId!==topicId);
@@ -292,7 +290,7 @@ async function issues(db,id,people,main){
   assert.equal(independent.members.length,expected.Bilim.total);
   assert(equal((await state(topicId)).weights,joined.weights));
   console.log('Concurrent MR1 drafts, stale generation denial, Create replay, Join and cutoff passed.',
-    {Bilim:small.members.length,secondBilim:independent.members.length,AndimRefused:expected.Andim.total,afterJoin:joined.members.length});
+    {Bilim:small.members.length,secondBilim:independent.members.length,Andim:andim.members.length,afterJoin:joined.members.length});
 }
 async function browser(port,person){
   const {chromium}=require('playwright');

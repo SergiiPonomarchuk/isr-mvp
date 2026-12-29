@@ -83,11 +83,73 @@ async function candidate(db,counters){
       return snapshot.db;
     }};
 }
+// Exercise the real service and force its final write to fail with an
+// already-existing sentinel. Only the direct run on the disposable seed
+// does this. Keep fault injection and assertion reads out of the cost meter.
+async function rollback(db,actor,data,uid){
+  assert.equal(db.projectId,PROJECT);
+  assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18159');
+  const sentinel=db.collection('sandboxPopulationTests').doc(randomUUID());
+  await sentinel.create({test:'rollback'});
+  const id=data.topicId;
+  async function snapshot(){
+    const refs=['issues','discussions','microcommunities','sandboxRounds','sandboxContributionSnapshots']
+      .map(path=>db.collection(path).doc(id));
+    const docs=await db.getAll(...refs);
+    const members=await db.collection('microcommunity_members').where('microcommunity_id','==',id).get();
+    assert.equal(members.size,expected.Andim.total);
+    const all=[...docs,...members.docs];
+    assert(all.every(d=>d.exists));
+    assert(!(await db.doc('membership_events/'+id+'_'+uid).get()).exists);
+    const receipts=await db.collection('sandboxActivity').where('topicId','==',id).get();
+    assert.equal(receipts.size,1);
+    return [...all,...receipts.docs].map(d=>[d.ref.path,d.updateTime]);
+  }
+  const before=id?await snapshot():null;
+  let injected=false;
+  const failing=new Proxy(db,{get(target,k){
+    if(k!=='runTransaction')return Reflect.get(target,k);
+    return fn=>target.runTransaction(async tx=>{
+      const result=await fn(tx);
+      if(result?.topicId||result?.members_count){
+        tx.create(sentinel,{unexpected:true});
+        injected=true;
+      }
+      return result;
+    },{maxAttempts:1});
+  }});
+  await assert.rejects(makeSandbox(failing,Date.now,readers)(actor,data),e=>e.code===6);
+  assert(injected);
+  if(id)assert(equal(before,await snapshot()),'Join rollback changed existing documents');
+  else await verifyRefusal(db,data.draftId,data);
+  console.log(data.command,'late conflict rolled back');
+}
+
+// Observe the actual SDK commit (including masks, receipts and transaction ID).
+// This process owns the disposable client for one run.
+function inspectCommits(db){
+  const proto=require('google-gax').protobuf.Root.fromJSON(require('@google-cloud/firestore/build/protos/v1.json'));
+  const type=proto.lookupType('google.firestore.v1.CommitRequest');
+  const request=db.request.bind(db);
+  const sizes=[];
+  db.request=function(method,payload,...rest){
+    if(method==='commit'&&payload.writes.length>=expected.Andim.total){
+      const bytes=type.encode(payload).finish().length;
+      assert(bytes<require('../../functions/sandbox/mr1-offline').MAX_COMMIT_BYTES-32768);
+      const result=request(method,payload,...rest);
+      return result.then(value=>{sizes.push(bytes);return value;});
+    }
+    return request(method,payload,...rest);
+  };
+  return sizes;
+}
+
 async function run(db,optimized){
+  const sizes=inspectCommits(db);
   const source=await db.collection('users').where('sandboxEligible','==',true).select(...combined).get();
   assert.equal(populationHash(source.docs.map(doc=>doc.data())),pinned);
   const titles=await db.collection('discussions').select('topic').get();
-  assert.equal(titles.size,optimized?197:196,'Run population, workload, then workload --projected on one fresh seed.');
+  assert.equal(titles.size,optimized?200:198,'Run population, workload, then workload --projected on one fresh seed.');
   const counters={reads:0,writes:0,deletes:0};
   const trial=optimized?await candidate(db,counters):null;
   if(trial)console.log('generation and cold scan',counters.reads,0,0);
@@ -112,17 +174,17 @@ async function run(db,optimized){
     const check=await call(author,'checkMr1',{...input,leaseId});
     assert.equal(check.eligibleCount,9150);
     assert.equal(check.memberCount,expected[city].total);
-    const result=await call(author,'createMr1',{...input,leaseId,draftId:check.draftId,reviewed:true});
-    if(city==='Andim'){
-      await verifyRefusal(db,check.draftId,input,result);
-      continue;
-    }
+    const create={...input,leaseId,draftId:check.draftId,reviewed:true};
+    if(!optimized&&city==='Andim')await rollback(db,author,{command:'createMr1',...create});
+    const result=await call(author,'createMr1',create);
     const {topicId}=result;
     assert(topicId);
     const round=(await db.collection('sandboxRounds').doc(topicId).get()).data();
     const profileId=directory.profiles.find(p=>p.id!==directory.profiles[0].id&&!Object.hasOwn(round.weights,p.id)).id;
     const visitor=auth();
     const lease=await call(visitor,'adopt',{profileId});
+    if(!optimized&&city==='Andim')await rollback(db,visitor,
+      {command:'joinMr1',topicId,leaseId:lease.leaseId},profileId);
     const joined=await call(visitor,'joinMr1',{topicId,leaseId:lease.leaseId});
     assert.equal(joined.members_count,check.memberCount+1);
     if(optimized){
@@ -134,8 +196,10 @@ async function run(db,optimized){
     await call(visitor,'release',{leaseId:lease.leaseId});
   }
   await call(author,'release',{leaseId});
-  // The second pass sees one extra title on each of its four title scans.
-  console.log(JSON.stringify({...counters,normalizedReads:counters.reads-(optimized?4:0)}));
+  assert.equal(sizes.length,2);
+  console.log('Andim Create / Join commit bytes',...sizes);
+  // The second pass sees two extra titles on each of its four title scans.
+  console.log(JSON.stringify({...counters,normalizedReads:counters.reads-(optimized?8:0)}));
 }
 async function main(){
   assert.equal(process.env.GCLOUD_PROJECT,PROJECT);

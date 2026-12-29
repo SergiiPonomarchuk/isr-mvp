@@ -1,5 +1,7 @@
 # Bilim Stage 3C | Offline multi-user rehearsal
 
+See [Stage 3E](D2-andim-publication.md) for the latest large-public results. The measurements below describe the earlier build.
+
 > Historical results before PR184. The [Stage 3D rerun](D2-sandbox-decision.md) supersedes the membership, publication and quota figures for the corrected roster. The earlier Andim publication no longer fits.
 
 The [approved scope](D2-external-testing-readiness.md) is an offline trial of the
