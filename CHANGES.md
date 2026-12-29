@@ -1,3 +1,11 @@
+## 2026-12-29 - Bilim session costs and cleanup
+
+[Stage 3H](specs/tasks/D2-sandbox-session-cost.md) measures the disposable
+worker rehearsal. A quiet watch now uses 18 reads and two writes over 90
+seconds. The original used 23 reads and four writes over 25 seconds.
+The account limit spans workers. Cleanup preserves logout markers and
+active records. No local preview or infrastructure change.
+
 ## 2026-12-29 - Bilim shared sessions and notifications
 
 [Stage 3G](specs/tasks/D2-sandbox-shared.md) verifies the local geography

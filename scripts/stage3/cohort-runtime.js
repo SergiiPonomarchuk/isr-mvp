@@ -3,6 +3,7 @@
 // settlement. A crashed worker leaves the entire reservation charged.
 const assert=require('node:assert/strict');
 const {AsyncLocalStorage}=require('node:async_hooks');
+const limits=require('./session-limits');
 const {meter}=require('./workload');
 const {projection}=require('./reads');
 const {pinned}=require('./population');
@@ -39,8 +40,8 @@ function guard(db){
 // arbitrates reservations across processes. Never replay a business request
 // on an uncertain ledger commit.
 let queue=Promise.resolve();
-function book(db,fn){
-  const entry=queue.then(()=>db.runTransaction(fn,{maxAttempts:1}));
+function book(db,fn,maxAttempts=1){
+  const entry=queue.then(()=>db.runTransaction(fn,{maxAttempts}));
   queue=entry.catch(()=>{});
   return entry.catch(error=>{
     if([4,10,14].includes(error.code))throw busy();
@@ -70,7 +71,26 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
       return true;
     }
   });
-  const shared=controls.requirePolicy?require('./coordination').coordination(db,reserve,counters,controls):null;
+  // Creation is a short transaction. Book its policy lookup, session read,
+  // ledger read and writes atomically instead of reserving and settling twice.
+  function issue(work){
+    const ref=ledger();
+    // Concurrent tabs can both read an empty session. Permit a bounded
+    // retry only for issuance, reusing the same view ID. The transaction
+    // creates that ID once. Count reads from earlier attempts too.
+    let reads=1;
+    return book(db,async tx=>{
+      reads+=2;
+      const row=(await tx.get(ref)).data();
+      if(!validLedger(row)||ref.path!==ledger().path||row.closed||!allowed(row.used,[reads,3,0]))throw busy();
+      let writes=1;
+      const result=await work({get:r=>tx.get(r),create(r,value){writes++;tx.create(r,value);}});
+      tx.update(ref,{used:[row.used[0]+reads,row.used[1]+writes,row.used[2]]});
+      return result;
+    },3);
+  }
+  const shared=controls.requirePolicy?require('./coordination').coordination(db,reserve,counters,controls,
+    issue,auth=>handler(auth,{command:'session'})):null;
   const measured=meter(db,counters,null,async(tx,fn)=>{
     const {auth,data,ref}=scope.getStore();
     if(ref.path!==ledger().path)throw busy();
@@ -103,12 +123,19 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
   async function reserve(command,limit,work,auth,data){
     const ref=ledger();
     const special=recovery.includes(command);
+    const token=command==='watch'?limits.ticket(auth.uid):null;
+    // Shared HTTP requests already read the policy, session and view. The
+    // grant sub-operation and internal dispatches do not pay this twice.
+    const lookup=shared&&auth&&command!=='grant'&&!auth.accounted?3:0;
+    if(lookup){auth.accounted=true;limit=[limit[0]+lookup,limit[1],limit[2]];}
     const reserved=limit.map((v,i)=>v+(i<2?2:0));
     const approved=await book(db,async tx=>{
       const row=(await tx.get(ref)).data();
       if(!validLedger(row)||ref.path!==ledger().path)return false;
-      if((row.closed&&!special)||!allowed(row.used,reserved,special)){
-        if(allowed(row.used,[1,1,0],true))tx.update(ref,{used:[row.used[0]+1,row.used[1]+1,row.used[2]]});
+      if((row.closed&&!special)||!allowed(row.used,reserved,special)||
+        (token&&!limits.claim(row,token,Date.now(),limits.windowMs(clock(),day)))){
+        if(allowed(row.used,[1+lookup,1,0],true))
+          tx.update(ref,{used:[row.used[0]+1+lookup,row.used[1]+1,row.used[2]]});
         return false;
       }
       tx.set(ref,{...row,used:row.used.map((v,i)=>v+reserved[i])});
@@ -121,7 +148,8 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
       await controls.pause?.('reserved');
       result=await scope.run({spent,limit,auth,data,ref},async()=>{
         if(ref.path!==ledger().path)throw busy();
-        const value=await work();
+        counters.reads+=lookup;
+        const value=await work(token);
         await controls.pause?.('committed');
         if(auth&&shared){
           const reader={get:doc=>{counters.reads++;return doc.get();}};
@@ -144,7 +172,8 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
         const row=(await tx.get(ref)).data();
         if(!validLedger(row)||row.used.some((v,i)=>v<reserved[i]))throw busy();
         const used=row.used.map((v,i)=>v-limit[i]+actual[i]);
-        tx.update(ref,{used,closed:Boolean(row.closed||actual.some((v,i)=>v>limit[i]))});
+        if(token)limits.release(row,token);
+        tx.update(ref,{used,...(token&&row.watches?{watches:row.watches}:{}),closed:Boolean(row.closed||actual.some((v,i)=>v>limit[i]))});
       });
     }
     return result;
@@ -168,6 +197,6 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
       cost[data.command]??[250,30,4];
     return reserve(data.command,limit,()=>handler(auth,data),auth,data);
   }
-  return {dispatch,ledger,totals,warm,marker,shared};
+  return {dispatch,ledger,totals,warm,marker,shared,cleanup:shared?limits.cleanup(db,reserve,counters):null};
 }
 module.exports={day,allowed,ceiling,runtime,guard,cost,validLedger};
