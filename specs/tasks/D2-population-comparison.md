@@ -1,5 +1,7 @@
 # Stage 3B.2 | Full sandbox roster comparison
 
+> Historical results before PR184. The [Stage 3D rerun](D2-sandbox-decision.md) supersedes the membership, publication and quota figures for the corrected roster. The earlier Andim publication no longer fits.
+
 The approved question was whether sharing a versioned, server-only copy of immutable
 profile fields between adoption and MR1 changes participation or makes a small trial
 affordable. [Infrastructure and cost proposal](D2-external-sandbox-proposal.md).

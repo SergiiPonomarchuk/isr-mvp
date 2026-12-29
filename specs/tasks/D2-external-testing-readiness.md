@@ -210,3 +210,5 @@ No cloud changes were made. Next rehearse the multi-user and quota limits offlin
 exercises the proposed trial controls and fallback. Infrastructure and live
 authentication remain on hold. Trial voting and independence settings still
 require an owner decision for external use.
+
+2026-12-29. PR184 merged. The [Stage 3D decision](D2-sandbox-decision.md) keeps access closed and lists the offline work required before another decision. No external activation approved.

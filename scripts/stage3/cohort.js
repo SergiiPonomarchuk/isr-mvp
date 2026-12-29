@@ -11,7 +11,7 @@ const {readers}=require('../stage2/read');
 const {service}=require('../stage2/service');
 const {accountIdentity}=require('../stage2/account');
 const {runtime,guard}=require('./cohort-runtime');
-const {pinned,inputFor}=require('./population');
+const {pinned,inputFor,expected,verifyRefusal}=require('./population');
 const {build}=require('./build');
 const fs=require('node:fs'),path=require('node:path');
 const origin=port=>'http://127.0.0.1:'+port;
@@ -237,20 +237,24 @@ async function issues(db,id,people,main){
   const [a,b,,c,d,e]=people;
   // Vary punctuation across disposable reruns, without changing scoring terms.
   const sequence=(await db.collection('sandboxIssueTitles').get()).size+1;
-  const check=async (person,city)=>{
+  const check=async (person,city,alternate=false)=>{
     const input=inputFor(city);
     // Distinct titles keep the related-issue snapshot independent. Move
     // the same terms between fields so scoring still covers both fixtures.
-    if(city==='Andim'){
-      input.title='Andim school crossings';
+    if(city==='Andim'||alternate){
+      input.title=city+' school crossings';
       input.description='Accessible entrances and safe community library';
     }
     input.title+='!'.repeat(sequence);
     const draft=await person.send('checkMr1',input);
     assert.equal(draft.eligibleCount,9150);
-    assert.equal(draft.memberCount,city==='Bilim'?209:4585);
+    assert.equal(draft.memberCount,expected[city].total);
     const request={...input,draftId:draft.draftId,reviewed:true};
-    return status=>person.send('createMr1',request,status);
+    return async status=>{
+      const result=await person.send('createMr1',request,status);
+      if(city==='Andim')await verifyRefusal(db,draft.draftId,input,result);
+      return result;
+    };
   };
   const [one,two]=await Promise.all([check(a,'Bilim'),check(b,'Andim')]);
   await main.marker.update({version:'stale'});
@@ -258,13 +262,10 @@ async function issues(db,id,people,main){
   await main.marker.update({version:pinned});
   const {topicId}=await one();
   assert.equal((await one()).topicId,topicId);
-  const large=await two();
-  assert(large.topicId);
+  await two();
   const state=async topic=>(await db.doc('sandboxRounds/'+topic).get()).data();
   const small=await state(topicId);
-  const big=await state(large.topicId);
-  assert.equal(small.members.length,209);
-  assert.equal(big.members.length,4585);
+  assert.equal(small.members.length,expected.Bilim.total);
   const available=(await c.send('profiles',{directory:true})).profiles.filter(row=>row.available).map(row=>row.id);
   const outside=available.filter(x=>!small.members.includes(x));
   const inside=available.find(x=>small.weights[x]>0);
@@ -273,7 +274,7 @@ async function issues(db,id,people,main){
   await d.adopt(inside);
   await e.adopt(outside[1]);
   await c.send('detail',{topicId,kind:'public'},403);
-  assert.equal((await c.send('joinMr1',{topicId})).members_count,210);
+  assert.equal((await c.send('joinMr1',{topicId})).members_count,expected.Bilim.total+1);
   const joined=await state(topicId);
   const proposal={title:'Test entrance',cost:'50',funding_source:'City',resources:[],
     steps:[{step:'Check ramp',in_charge_uid:inside}]};
@@ -281,9 +282,17 @@ async function issues(db,id,people,main){
   await d.send('support',{...fresh(),topicId,revision:joined.revision+1,confirm:false});
   assert((await state(topicId)).joinClosed);
   await e.send('joinMr1',{topicId},403);
-  assert.equal((await state(topicId)).members.length,210);
-  assert(equal((await state(large.topicId)).weights,big.weights));
-  console.log('Concurrent MR1 drafts, stale generation denial, Create replay, 209/4585 members, Join and cutoff passed.');
+  assert.equal((await state(topicId)).members.length,expected.Bilim.total+1);
+  // Reserve for Join before the extra proposal. Its worst-case allowance
+  // would no longer fit after two successful publications and one refusal.
+  const other=await check(b,'Bilim',true);
+  const second=await other();
+  assert(second.topicId&&second.topicId!==topicId);
+  const independent=await state(second.topicId);
+  assert.equal(independent.members.length,expected.Bilim.total);
+  assert(equal((await state(topicId)).weights,joined.weights));
+  console.log('Concurrent MR1 drafts, stale generation denial, Create replay, Join and cutoff passed.',
+    {Bilim:small.members.length,secondBilim:independent.members.length,AndimRefused:expected.Andim.total,afterJoin:joined.members.length});
 }
 async function browser(port,person){
   const {chromium}=require('playwright');

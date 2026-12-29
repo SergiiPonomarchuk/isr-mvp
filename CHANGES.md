@@ -1,3 +1,11 @@
+## 2026-12-29 - Bilim external testing decision
+
+[Stage 3D](specs/tasks/D2-sandbox-decision.md) recommends local testing only.
+The corrected roster adds 34 indirect members in Bilim and 409 in Andim.
+The 4,994-member publication exceeds the atomic size guard. Rehearsal checks
+now cover refusal and the absence of partial data. Proposed rules, indexes,
+costs and operator procedures remain documentation only.
+
 ## 2026-12-29 - Profile employment and family links
 
 Use actual jobs across post entries in the demographic gate, search and matching. Normalize the six in-law types in seeds, imports, pack builders and readers. Preserve user history and verify t1 inputs. See [profile integrity](specs/tasks/profile-integrity.md).

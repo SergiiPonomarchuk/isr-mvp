@@ -10,7 +10,7 @@ const {readers}=require('../stage2/read');
 const {fields}=require('../../functions/sandbox/mr1-offline');
 const {isDeepStrictEqual:equal}=require('node:util');
 const {projection,combined,populationHash}=require('./reads');
-const {pinned,cases,inputFor}=require('./population');
+const {pinned,cases,inputFor,expected,verifyRefusal}=require('./population');
 
 function meter(db,counters,trial){
   const originals=new WeakMap();
@@ -87,7 +87,7 @@ async function run(db,optimized){
   const source=await db.collection('users').where('sandboxEligible','==',true).select(...combined).get();
   assert.equal(populationHash(source.docs.map(doc=>doc.data())),pinned);
   const titles=await db.collection('discussions').select('topic').get();
-  assert.equal(titles.size,optimized?200:198,'Run population, workload, then workload --projected on one fresh seed.');
+  assert.equal(titles.size,optimized?197:196,'Run population, workload, then workload --projected on one fresh seed.');
   const counters={reads:0,writes:0,deletes:0};
   const trial=optimized?await candidate(db,counters):null;
   if(trial)console.log('generation and cold scan',counters.reads,0,0);
@@ -111,8 +111,13 @@ async function run(db,optimized){
     input.title+=optimized?'!':'?';
     const check=await call(author,'checkMr1',{...input,leaseId});
     assert.equal(check.eligibleCount,9150);
-    assert.equal(check.memberCount,city==='Bilim'?209:4585);
-    const {topicId}=await call(author,'createMr1',{...input,leaseId,draftId:check.draftId,reviewed:true});
+    assert.equal(check.memberCount,expected[city].total);
+    const result=await call(author,'createMr1',{...input,leaseId,draftId:check.draftId,reviewed:true});
+    if(city==='Andim'){
+      await verifyRefusal(db,check.draftId,input,result);
+      continue;
+    }
+    const {topicId}=result;
     assert(topicId);
     const round=(await db.collection('sandboxRounds').doc(topicId).get()).data();
     const profileId=directory.profiles.find(p=>p.id!==directory.profiles[0].id&&!Object.hasOwn(round.weights,p.id)).id;
@@ -129,8 +134,8 @@ async function run(db,optimized){
     await call(visitor,'release',{leaseId:lease.leaseId});
   }
   await call(author,'release',{leaseId});
-  // The second pass sees two extra titles on each of its four title scans.
-  console.log(JSON.stringify({...counters,normalizedReads:counters.reads-(optimized?8:0)}));
+  // The second pass sees one extra title on each of its four title scans.
+  console.log(JSON.stringify({...counters,normalizedReads:counters.reads-(optimized?4:0)}));
 }
 async function main(){
   assert.equal(process.env.GCLOUD_PROJECT,PROJECT);
