@@ -22,6 +22,7 @@ function authorized(subject,command){
 }
 function service(db,files,origin,identity,runtime=null) {
   if(db.projectId!==PROJECT)throw Error('Unexpected sandbox project.');
+  const shared=runtime?.shared;
   const visitors=new Map();
   const signals=require('./signals').signals();
   const call=runtime?.dispatch??makeSandbox(db,Date.now,readers);
@@ -67,32 +68,37 @@ function service(db,files,origin,identity,runtime=null) {
       const {key,uid,name,owner:moderator,reviewer}=subject;
       let visitor=visitors.get(key);
       if(command==='enter'||command==='identify'){
+        if(shared)return end(200,JSON.stringify(await shared.identify(subject)??{view:null}));
         if(!visitor){
           visitor={topics:new Map(),until:subject.until,view:randomUUID()};
           visitors.set(key,visitor);
         }
         return end(200,JSON.stringify({view:visitor.view,until:visitor.until}));
       }
-      if(!visitor || req.headers['x-sandbox-view']!==visitor.view) return end(401);
+      if(shared)visitor=await shared.resolve(subject,req.headers['x-sandbox-view']);
+      if(!visitor || (!shared&&req.headers['x-sandbox-view']!==visitor.view))return end(401);
+      const currentView=()=>shared?shared.current({get:doc=>doc.get()},visitor):
+        visitors.get(key)===visitor&&visitor.until>Date.now();
       if(command==='exit'){
-        visitors.delete(key);
+        if(shared)await shared.exit(visitor);
+        else visitors.delete(key);
         await identity.exit(req,res,subject);
         return end(200,'{}');
       }
       if(!authorized(subject,command))return end(403);
       const privileged=['owner','reviewer'].includes(roles.get(command));
-      const auth={uid,epoch:subject.epoch,token:{aud:PROJECT,iss:'https://securetoken.google.com/'+PROJECT,
+      const auth={uid,epoch:subject.epoch,...(shared?{visitor}:{}),token:{aud:PROJECT,iss:'https://securetoken.google.com/'+PROJECT,
         firebase:{sign_in_provider:'google.com'},name,sandboxModerator:privileged||moderator,
         sandboxAccountOwner:moderator&&!subject.ref}};
       if(data.command==='watch'){
-        const pending=signals.wait(res,visitor,data,now);
+        const pending=shared?shared.wait(res,auth,data):signals.wait(res,visitor,data,now);
         if(!pending)return end(403);
         const changed=await pending;
         if(res.destroyed)return;
-        if(visitors.get(key)!==visitor || visitor.until<=Date.now())return end(401);
+        if(!await currentView())return end(401);
         const current=await identity.resolve(req,res,command,Date.now());
         if(current?.key!==key || current.until<=Date.now())return end(401);
-        if(changed){
+        if(changed||shared){
           const {adoption}=await call(auth,{command:'session'});
           if(!adoption || adoption.leaseId!==data.leaseId)return end(401);
         }
@@ -100,26 +106,29 @@ function service(db,files,origin,identity,runtime=null) {
       }
       if(data.command==='propose' && !data.proposal)return end(403);
       if(data.command==='createFollowUp' && data.options?.length!==0)return end(403);
-      if(data.command==='support' && data.confirm){
+      if(!shared && data.command==='support' && data.confirm){
         const pending=visitor.pending?.get(data.operationId);
         if(!pending || pending.topic!==data.topicId || pending.revision!==data.revision ||
           pending.lease!==data.leaseId || pending.until<now) return end(409);
       }
-      const version=signals.version(data.topicId);
+      const version=shared?undefined:signals.version(data.topicId);
       let topic=data.topicId;
       let result;
       result=await call(auth,data);
-      if(data.command==='support' && result.confirm){
+      if(shared&&data.command==='support'&&result.confirm)await shared.grant(auth,data,now+120000);
+      if(!shared&&data.command==='support' && result.confirm){
         visitor.pending ??= new Map();
         for(const [key,value] of visitor.pending)if(value.until<now)visitor.pending.delete(key);
         visitor.pending.set(data.operationId,{topic,revision:data.revision,lease:data.leaseId,until:now+120000});
       }
-      if(data.command==='release'){visitor.topics.clear();visitor.pending?.clear();}
-      if(governance.has(data.command) && data.command!=='round' && !result.confirm)signals.change(topic);
-      if(data.command==='applyCorrection'&&result.topicId)signals.change(result.topicId);
-      if(['joinIndependent','joinMr1'].includes(data.command))signals.change(topic);
-      if(taskCommands.includes(data.command) && data.command!=='todo')signals.change(topic);
-      if(['post','react','closeThread'].includes(data.command) || result.removed)signals.change(topic);
+      if(!shared&&data.command==='release'){visitor.topics.clear();visitor.pending?.clear();}
+      if(!shared){
+        if(governance.has(data.command) && data.command!=='round' && !result.confirm)signals.change(topic);
+        if(data.command==='applyCorrection'&&result.topicId)signals.change(result.topicId);
+        if(['joinIndependent','joinMr1'].includes(data.command))signals.change(topic);
+        if(taskCommands.includes(data.command) && data.command!=='todo')signals.change(topic);
+        if(['post','react','closeThread'].includes(data.command) || result.removed)signals.change(topic);
+      }
       if(data.command==='dashboard'){
         // Apply the existing deadline rule only to expired sandbox follow-ups.
         const due=result.entries.filter(e=>e.origin==='sandbox' && e.id.startsWith('follow-') &&
@@ -132,11 +141,14 @@ function service(db,files,origin,identity,runtime=null) {
         const {adoption}=await call(auth,{command:'session'});
         if(!adoption || adoption.leaseId!==data.leaseId) return end(401);
         if(data.command==='todo' || data.command==='detail' && ['latest','posts'].includes(data.kind) && !data.after){
-          visitor.topics.set(topic,{leaseId:adoption.leaseId,expiresAt:adoption.expiresAt});
-          result.version=version;
+          if(shared)await shared.grant(auth,data,adoption.expiresAt);
+          else{
+            visitor.topics.set(topic,{leaseId:adoption.leaseId,expiresAt:adoption.expiresAt});
+            result.version=version;
+          }
         }
       }
-      if(visitors.get(key)!==visitor || visitor.until<=Date.now()) return end(401);
+      if(!await currentView())return end(401);
       if(privileged || command==='dashboard'){
         const fresh=await identity.resolve(req,res,command,Date.now());
         if(!fresh || fresh.key!==key || fresh.until<=Date.now() ||
@@ -144,6 +156,7 @@ function service(db,files,origin,identity,runtime=null) {
       }
       end(200,encode(command,result));
     } catch(err) {
+      if(err.code==='unauthenticated')return end(401);
       if(err.code==='unavailable')return end(503,JSON.stringify({error:'Temporarily unavailable. Retry the same operation.'}));
       if(err.code==='resource-exhausted')return end(429,JSON.stringify({error:'Sandbox operation budget unavailable.'}));
       const stopped=err.code==='failed-precondition' && /adopt|lease/i.test(err.message);

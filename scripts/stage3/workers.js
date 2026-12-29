@@ -30,14 +30,20 @@ async function child(db,runId,port){
   let clock=midnight-10000,stopAt,resume,view,active=true;
   const session={verified:true,uid,name:'Test reviewer',sessionId:runId,expiresAt:Date.now()+600000,
     revoked:false,disabled:false,audience:PROJECT,issuer:'https://securetoken.google.com/'+PROJECT,provider:'google.com'};
+  const otherCookie='exercise='+randomUUID();
+  const other={...session,uid:'test-neighbor',name:'Test neighbor',sessionId:randomUUID()};
   const authority=accountIdentity({
-    verify:req=>active&&req.headers.cookie===cookie?session:null,
-    access:async()=> (await access(db).get()).data(),
+    verify:req=>req.headers.cookie===otherCookie?other:active&&req.headers.cookie===cookie?session:null,
+    access:async id=>(await db.collection('sandboxAccess').doc(id).get()).data(),
     logout:()=>{active=false;},inviteOnly:true
   });
   const controls={
     requirePolicy:true,
+    listening(){
+      if(stopAt==='listening'){stopAt=null;process.send({stage:'listening'});}
+    },
     async pause(stage){
+      if(stopAt==='rollback'&&stage==='staged')throw Error('Injected rollback');
       if(stage!==stopAt)return;
       stopAt=null;
       await new Promise(resolve=>{resume=resolve;process.send({stage});});
@@ -55,15 +61,16 @@ async function child(db,runId,port){
   await once(server,'listening');
   process.on('message',async msg=>{
     if(msg.time!==undefined)clock=msg.time;
+    if(msg.independent)session.sessionId=randomUUID();
     if(msg.resume){resume();return;}
     stopAt=msg.at;
     try{
       const response=await fetch(origin+'/reader',{method:'POST',
-        headers:{origin,cookie,'x-sandbox-view':msg.view??view??'','content-type':'application/json',connection:'close'},
+        headers:{origin,cookie:msg.second?otherCookie:cookie,'x-sandbox-view':msg.view??view??'','content-type':'application/json',connection:'close'},
         body:JSON.stringify(msg.data),signal:AbortSignal.timeout(40000)});
       const raw=await response.text();
       const result=raw?JSON.parse(raw):{};
-      if(msg.data.command==='identify')view=result.view;
+      if(msg.data.command==='identify'&&!msg.second)view=result.view;
       process.send({status:response.status,result});
     }catch{process.send({status:0});}
   });
@@ -112,6 +119,9 @@ async function fixture(db){
   const completedAt=new Date(midnight-30000).toISOString();
   await db.batch().create(user,{uid:1,displayName:'Synthetic reviewer',sandboxEligible:true})
     .create(access(db),role())
+    .create(db.doc('sandboxAccess/test-neighbor'),{...role(),reviewer:false})
+    .create(db.doc('users/2'),{uid:2,displayName:'Synthetic neighbor',sandboxEligible:true})
+    .create(db.doc('microcommunity_members/'+id+'_2'),{microcommunity_id:id,user_id:2})
     .create(db.doc('microcommunities/'+id),{microcommunity_id:id,issue_id:id})
     .create(db.doc('microcommunity_members/'+id+'_1'),{microcommunity_id:id,user_id:1})
     .create(db.doc('sandboxRounds/'+id),{sourceId:id,members:['1','2'],phase:'approved',result:{winner:0}})
@@ -119,6 +129,117 @@ async function fixture(db){
     .create(db.doc('sandboxActivity/completion'),{kind:'task.completeTask',targetPath:task.path,
       accountUid:'other',profileId:'2',changes:{completedAt}}).commit();
   return {target:{topicId:id,taskId},source:sourceVersion(await user.get())};
+}
+
+async function discussionChecks(db,c,d,leaseId,target){
+  const topicId='follow-'+randomUUID();
+  await db.doc('sandboxRounds/'+topicId).create(require('../../functions/sandbox/rounds').newRound(
+    target.topicId,{'1':40,'2':60},'Discussion',[],midnight,{author:'1',location:'Bilim',description:'Test'}));
+  const second={second:true};
+  second.view=(await d.send({command:'identify'},200,second)).view;
+  const other=await d.send({command:'adopt',profileId:'2'},200,second);
+  const author=(command,fields)=>d.send({command,leaseId:other.leaseId,topicId,
+    operationId:randomUUID(),...fields},200,second);
+  const detail={command:'detail',kind:'latest',topicId,leaseId};
+  async function listen(version,change){
+    const data={command:'watch',topicId,leaseId,version};
+    assert.equal((await c.exchange({data,at:'listening'})).stage,'listening');
+    const delivered=c.exchange();
+    const result=await change();
+    const marker=await db.doc('sandboxTopicVersions/'+hash(topicId)).get();
+    assert.equal(marker.get('version'),version+1,'Mutation must increment the topic counter');
+    assert.deepEqual(await delivered,{status:200,result:{changed:true}});
+    return result;
+  }
+  assert.equal((await c.send(detail)).version,0);
+  const operationId=randomUUID();
+  const post=()=>author('post',{operationId,text:'Repair the entrance'});
+  const first=await listen(0,post);
+  assert.equal((await post()).id,first.id);
+  assert.equal((await c.send(detail)).version,1);
+  await listen(1,()=>author('post',{text:'Ramp repair',parentID:first.id}));
+  const updated=await c.send(detail);
+  assert.equal(updated.rows.length,2);
+  assert.equal(updated.version,2);
+  assert.deepEqual((await db.doc('sandboxTopicVersions/'+hash(topicId)).get()).data(),{version:2});
+  await d.send({command:'release',leaseId:other.leaseId},200,second);
+  console.log('Two accounts across processes, message, duplicate, reply and private refresh passed.');
+}
+
+async function coordinationChecks(db,id,c,d,leaseId,target,receipts){
+  await discussionChecks(db,c,d,leaseId,target);
+  const {view}=await c.identify();
+  await d.identify();
+  assert.equal((await d.send({command:'session'},200,{view})).adoption.leaseId,leaseId);
+  await d.send({command:'session'},401,{view:randomUUID()});
+  const topicId='follow-'+hash(id);
+  const round=db.doc('sandboxRounds/'+topicId);
+  const versions=db.collection('sandboxTopicVersions').doc(hash(topicId));
+  await round.create(require('../../functions/sandbox/rounds').newRound(target.topicId,
+    {'1':40,'2':60},'Exercise',['Repair'],midnight,{author:'1',location:'Bilim',description:'Test'}));
+  const support={command:'support',topicId,operationId:randomUUID(),revision:0,leaseId,confirm:false};
+  const confirm={...support,confirm:true};
+  const detail={command:'detail',kind:'latest',topicId,leaseId};
+  const initial=await c.send(detail);
+  assert.equal(initial.version,0);
+  const watch={command:'watch',topicId,leaseId,version:initial.version};
+  assert((await c.send(support)).confirm);
+  const prompts=await db.collectionGroup('pending').get();
+  assert.equal(prompts.size,1);
+  await prompts.docs[0].ref.update({until:Date.now()-1});
+  await d.send(confirm,409,{view});
+  assert((await c.send(support)).confirm);
+  await d.send(confirm,403,{view,at:'rollback'});
+  assert.equal(await receipts(support),0);
+  await d.send(confirm,409);
+  await d.send({...confirm,operationId:randomUUID()},409,{view});
+  await d.send({...confirm,revision:1},409,{view});
+  await d.send({...confirm,leaseId:randomUUID()},409,{view});
+  await d.send(watch,403);
+  await d.send({...watch,topicId:'another'},403,{view});
+  assert.equal((await round.get()).get('revision'),0);
+  assert(!(await versions.get()).exists);
+
+  // Register on C. A confirmation prepared on C commits on D. Even if D
+  // dies before sending the reply, C must see the committed version.
+  assert.equal((await c.exchange({data:watch,at:'listening'})).stage,'listening');
+  const delivered=c.exchange();
+  assert.equal((await d.exchange({data:confirm,at:'committed',view})).stage,'committed');
+  const reply=await delivered;
+  assert.equal(reply.status,200);
+  assert.deepEqual(reply.result,{changed:true});
+  await d.kill();
+  assert.deepEqual((await versions.get()).data(),{version:1});
+  assert.equal((await round.get()).get('revision'),1);
+  assert.equal(await receipts(support),1);
+  assert.equal((await c.send(detail)).version,1);
+  return {view,confirm,watch,detail,versions};
+}
+
+async function afterRestart(db,c,d,{view,confirm,watch,detail,versions}){
+  await d.send(confirm,200,{view});
+  assert.deepEqual((await versions.get()).data(),{version:1});
+  assert.deepEqual(await d.send(watch,200,{view}),{changed:true});
+  const latest=await d.send(detail,200,{view});
+  assert.equal(latest.version,1);
+  const live={...watch,version:latest.version};
+  assert.equal((await c.exchange({data:live,at:'listening'})).stage,'listening');
+  const denied=c.exchange();
+  await access(db).update({enabled:false,epoch:6});
+  assert.equal((await denied).status,401);
+  await access(db).update({...role(),epoch:7});
+  await c.identify();
+  await c.send(detail);
+  await c.pause(watch,'watch-authorized');
+  await access(db).update({enabled:false,epoch:8});
+  const withheld=await c.exchange({resume:true});
+  assert([401,403].includes(withheld.status)&&!withheld.result.changed);
+  await d.send({command:'session'},401);
+  await access(db).update({...role(),epoch:9});
+  await d.send({command:'session'},401,{view});
+  await c.identify();
+  await d.identify();
+  console.log('Cross-worker view, confirmation, live and late notification, restart, replay and revocation passed.');
 }
 
 async function run(db,children){
@@ -140,6 +261,13 @@ async function run(db,children){
     revision,source,values:{values_description:'Offline revision '+(revision+1)}});
   const receipts=async data=>(await db.collection('sandboxActivity').where('operationId','==',data.operationId).get()).size;
   const used=async()=> (await gate.get()).get('used');
+  if(process.argv.includes('--sessions')){
+    const state=await coordinationChecks(db,id,a,b,leaseId,target,receipts);
+    const restarted=await launch(id,15170,children);
+    await afterRestart(db,a,restarted,state);
+    await logout(db,a,restarted,leaseId,gate,state.detail);
+    return;
+  }
   const first=op(0);
   await gate.update({used:[39548,100,0]});
   const pair=[a,b];
@@ -160,10 +288,11 @@ async function run(db,children){
   // A different synthetic budget scenario, never a reset of an operational ledger.
   await gate.set(fresh());
   const replacement=await launch(id,index===0?15169:15170,children);
-  await replacement.send(session,401,{view:winner.view});
+  await replacement.send(session,200,{view:winner.view});
+  const previousUsage=await used();
   await replacement.pause(first,'staged');
   await replacement.kill();
-  assert.deepEqual(await used(),[252,32,4]);
+  assert.deepEqual(await used(),[previousUsage[0]+252,previousUsage[1]+32,previousUsage[2]+4]);
   assert(!(await edit.get()).exists);
   assert.equal(await receipts(first),0);
   // A killed client cannot release the transaction lock. Wait for expiry,
@@ -226,29 +355,9 @@ async function run(db,children){
   assert.equal((await reviews.get()).size,1);
   console.log('Revoked after admission and before private response. Stale tab denied, regrant verified.');
 
-  await d.identify();
-  const topicId='follow-'+hash(id);
-  const round=db.doc('sandboxRounds/'+topicId);
-  await round.create(require('../../functions/sandbox/rounds').newRound(target.topicId,
-    {'1':40,'2':60},'Exercise',['Repair'],midnight,{author:'1',location:'Bilim',description:'Test'}));
-  const support={command:'support',topicId,operationId:randomUUID(),revision:0,leaseId,confirm:false};
-  assert((await c.send(support)).confirm);
-  // Views are process-local. Another worker must require a fresh confirmation.
-  await d.send({...support,confirm:true},409);
-  assert.equal((await round.get()).get('revision'),0);
-  await c.send({...support,confirm:true});
-  assert.equal((await round.get()).get('revision'),1);
-  assert.equal(await receipts(support),1);
-  const detail=await c.send({command:'detail',kind:'latest',topicId,leaseId});
-  const watch={command:'watch',topicId,leaseId,version:detail.version-1};
-  await d.send(watch,403);
-  await c.pause(watch,'watch-authorized');
-  await policy.update({enabled:false,epoch:6});
-  assert.equal((await c.exchange({resume:true})).status,401);
-  await d.send(session,401);
-  await policy.update({...role(),epoch:7});
-  await c.identify();
-  console.log('Cross-worker confirmation and watch refused. Disabled watch response withheld.');
+  const state=await coordinationChecks(db,id,c,d,leaseId,target,receipts);
+  const restarted=await launch(id,15170,children);
+  await afterRestart(db,c,restarted,state);
 
   const third=op(2);
   await c.pause(third,'staged');
@@ -261,15 +370,35 @@ async function run(db,children){
   const prior=await used();
   assert((await c.send(third)).saved);
   assert.deepEqual(await used(),prior);
+  await restarted.send(session,200,{time:midnight});
+  await logout(db,c,restarted,leaseId,tomorrow,state.detail);
+  assert.equal((await edit.get()).get('revision'),3);
+  console.log('Midnight, missing ledger, exhaustion and sign-out passed.');
+}
+
+async function logout(db,c,d,leaseId,tomorrow,detail){
+  const session={command:'session'};
+  const {version}=await d.send(detail);
+  const watch={command:'watch',leaseId,topicId:detail.topicId,version};
+  assert.equal((await d.exchange({data:watch,at:'listening'})).stage,'listening');
+  const closed=d.exchange();
   await tomorrow.update({closed:true});
-  await c.send(op(3),429);
+  await c.send(detail,429);
   assert.equal((await c.send(session)).adoption.leaseId,leaseId);
   await tomorrow.update({used:[40000,16000,16000]});
   await c.send(session,429);
+  const oldView=(await c.identify()).view;
   await c.send({command:'exit'});
   await c.send(session,401);
-  assert.equal((await edit.get()).get('revision'),3);
-  console.log('Midnight, missing ledger, exhaustion and sign-out passed.');
+  assert.equal((await closed).status,401);
+  await d.send(session,401);
+  assert.equal((await d.identify()).view,null);
+  // A new login for the same UID must not inherit the old view or logout.
+  const independent=await d.send({command:'identify'},200,{independent:true});
+  assert(independent.view);
+  await d.send(session,401,{view:oldView});
+  await d.send(session,429,{view:independent.view});
+  console.log('Logout cancelled the other worker watch and blocked re-identification.');
 }
 
 async function main(){

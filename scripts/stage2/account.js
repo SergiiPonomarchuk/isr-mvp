@@ -25,7 +25,7 @@ function accountIdentity({verify,access,logout,inviteOnly=false}) {
       const epoch=policy.epoch;
       if(epoch!==undefined&&(!Number.isSafeInteger(epoch)||epoch<0))return null;
       const key=JSON.stringify(epoch===undefined?[uid,sessionId]:[uid,sessionId,epoch]);
-      return {key,uid,name:name.trim(),until:expiresAt,epoch,
+      return {key,sessionKey:JSON.stringify([uid,sessionId]),uid,name:name.trim(),until:expiresAt,epoch,
         owner:policy.owner===true, reviewer:policy.reviewer===true};
     },
     exit:logout

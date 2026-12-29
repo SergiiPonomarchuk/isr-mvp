@@ -70,11 +70,15 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
       return true;
     }
   });
+  const shared=controls.requirePolicy?require('./coordination').coordination(db,reserve,counters,controls):null;
   const measured=meter(db,counters,null,async(tx,fn)=>{
     const {auth,data,ref}=scope.getStore();
     if(ref.path!==ledger().path)throw busy();
-    if(auth&&controls.requirePolicy)await checkAccess(db,tx,auth,data);
-    const result=await fn(tx);
+    if(auth&&shared){
+      await shared.current(tx,auth.visitor);
+      await checkAccess(db,tx,auth,data);
+    }
+    const result=auth&&shared?await shared.transaction(tx,auth,data,fn):await fn(tx);
     await controls.pause?.('staged');
     if(ref.path!==ledger().path)throw busy();
     return result;
@@ -119,9 +123,10 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
         if(ref.path!==ledger().path)throw busy();
         const value=await work();
         await controls.pause?.('committed');
-        if(auth&&controls.requirePolicy){
-          counters.reads++;
-          await checkAccess(db,{get:doc=>doc.get()},auth,data);
+        if(auth&&shared){
+          const reader={get:doc=>{counters.reads++;return doc.get();}};
+          await shared.current(reader,auth.visitor);
+          await checkAccess(db,reader,auth,data);
         }
         return value;
       });
@@ -159,8 +164,10 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
       if(['checkMr1','createMr1'].includes(data.command))throw busy();
       if(data.command==='profiles')return reserve('profiles',[10200,0,0],()=>handler(auth,data),auth,data);
     }else if(['profiles','checkMr1','createMr1'].includes(data.command))await warm();
-    return reserve(data.command,cost[data.command]??[250,30,4],()=>handler(auth,data),auth,data);
+    const limit=shared&&recovery.includes(data.command)?[8,...cost[data.command].slice(1)]:
+      cost[data.command]??[250,30,4];
+    return reserve(data.command,limit,()=>handler(auth,data),auth,data);
   }
-  return {dispatch,ledger,totals,warm,marker};
+  return {dispatch,ledger,totals,warm,marker,shared};
 }
 module.exports={day,allowed,ceiling,runtime,guard,cost,validLedger};
