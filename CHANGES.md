@@ -1,3 +1,7 @@
+## 2026-12-29 - Sequential relevance audit
+
+[Offline audit](specs/tasks/Sequential-audit.md) reproduces all five v03 baselines and compares weighted and strict sequential routing. See [aggregate results](seq_audit_summary.md).
+
 ## 2026-12-29 - Bilim external testing decision
 
 [Stage 3D](specs/tasks/D2-sandbox-decision.md) recommends local testing only.

@@ -1,5 +1,7 @@
 # Handoff: state and next steps (2026-11-11)
 
+[Sequential relevance audit](tasks/Sequential-audit.md) completed offline on 2026-12-29. [Summary](../seq_audit_summary.md) and [JSON](../seq_audit_results.json) cover all nine scenarios.
+
 **2026-12-04 — [Development token counting](tasks/Contribution-count-only.md)** prepared with mock dispatch and verified receipts. Provider execution awaits approval.
 
 **2026-12-04 — [Offline schema revision](tasks/Contribution-batch-offline.md)** moves the response schema into system instructions for counting. Both batch manifests regenerated. Provider verification awaits authorization.
