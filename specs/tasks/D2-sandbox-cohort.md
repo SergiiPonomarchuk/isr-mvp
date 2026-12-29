@@ -1,5 +1,7 @@
 # Bilim Stage 3C | Offline multi-user rehearsal
 
+> Historical results before PR184. The [Stage 3D rerun](D2-sandbox-decision.md) supersedes the membership, publication and quota figures for the corrected roster. The earlier Andim publication no longer fits.
+
 The [approved scope](D2-external-testing-readiness.md) is an offline trial of the
 integrated interface, shared participation rules, [population optimization](D2-population-comparison.md)
 and resource limits. It authorizes no hosting, billing, authentication provider,

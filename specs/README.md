@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3D decision](tasks/D2-sandbox-decision.md) keeps Bilim local. Read the [trial controls](tasks/D2-sandbox-trial-controls.md) and the corrected Andim capacity finding before considering external tests.
+
 [Profile integrity](tasks/profile-integrity.md) covers employment parsing, in-law normalization and the guarded migration.
 
 [Stage 3C offline cohort](tasks/D2-sandbox-cohort.md) records the multi-user workflow, fallback and quota drill on the full roster and imported history.

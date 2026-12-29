@@ -17,6 +17,11 @@ const calculation=require('../../functions/contribution-offline');
 const {PROJECT}=require('../../functions/sandbox/join-cutoff');
 const pinned='e3ca466665870d78eea07c3a00d001eb6afe7b3f49b47580b052feb59d815ae2';
 const count=9150;
+// Fixed inputs only. Keep the direct and indirect populations separately pinned.
+const expected=Object.freeze({
+  Bilim:Object.freeze({direct:41,indirect:202,total:243}),
+  Andim:Object.freeze({direct:1013,indirect:3981,total:4994})
+});
 const bytes=x=>Buffer.byteLength(JSON.stringify(x));
 const check=(ok,message)=>assert(ok,message);
 const basis=rows=>rows.map(m=>({uid:m.user_id,R:m.relevance_score,E:m.expertise_score}));
@@ -74,6 +79,19 @@ async function publish(db,input,point,scoring,contribution,joiningUid,now){
     scoring:{...scoring,population:{...scoring.population,members}}});
   const ref=db.collection('sandboxRounds').doc(id);
   writes.push([ref,round],[db.collection(C.snapshots).doc(id),{...contribution.snapshot,topicId:id}]);
+  if(input.city==='Andim'){
+    // Measure the same create-only protobuf used by the capacity guard. Do
+    // not submit the oversized plan or change the application's byte limit.
+    const proto=require('google-gax').protobuf.Root.fromJSON(require('@google-cloud/firestore/build/protos/v1.json'));
+    const database='projects/'+db.projectId+'/databases/(default)';
+    const encoded=writes.map(([ref,data])=>({update:{name:database+'/documents/'+ref.path,
+      fields:db._serializer.encodeFields(data)},currentDocument:{exists:false}}));
+    const size=proto.lookupType('google.firestore.v1.CommitRequest').encode({database,writes:encoded}).finish().length;
+    const limit=require('../../functions/sandbox/mr1-offline').MAX_COMMIT_BYTES-32768;
+    assert(size>limit);
+    assert.throws(()=>MR1.capacity(db,writes),e=>e.status===413&&e.message.includes('atomic publication capacity'));
+    return {refused:true,size,limit};
+  }
   MR1.capacity(db,writes);
   const batch=db.batch();
   for(const [doc,value] of writes)batch.create(doc,value);
@@ -127,6 +145,7 @@ async function run(db){
     assert(equal(projected,direct),'Check differs');
     const members=direct.population.members;
     assert.equal(direct.population.population_count,count);
+    assert.deepEqual({direct:direct.population.A,indirect:direct.population.B,total:members.length},expected[city]);
     const ids=new Set(members.map(m=>m.user_id));
     const outsider=raw.docs.find(d=>!ids.has(d.id)).id;
     const subject=members[0].user_id;
@@ -151,7 +170,7 @@ async function run(db){
     assert(equal(a,b),'Join differs');
     scans+=2;
     console.log(JSON.stringify({city,members:members.length,direct:direct.population.A,relative:direct.population.B,
-      afterJoin:a.members.length,reviewedC:preview.scores[subject].C,
+      afterJoin:a.members?.length??null,capacity:a.refused?a:undefined,reviewedC:preview.scores[subject].C,
       baseline:scans*count,optimized:cache.meter.loaded+cache.meter.pointers}));
   }
   await assert.rejects(read(db,tx=>open(tx,'2026-12-29T12:00:00.000Z',cold.key)),/stale draft/);
@@ -184,4 +203,21 @@ if(require.main===module)main().catch(e=>{
   process.exitCode=1;
 });
 
-module.exports={pinned,cases,inputFor};
+// A rejected Create may keep the checked draft. It must have no durable
+// publication, member, receipt, registry entry or published flag.
+async function verifyRefusal(db,draftId,input,result){
+  assert.deepEqual(result,{unavailable:'This public exceeds the sandbox emulator publication limit.'});
+  const Similar=require('../../functions/similar-issues');
+  const digest=Similar.hash(['independent',draftId]);
+  const id='follow-'+digest;
+  const draft=await db.collection('sandboxIssueDrafts').doc(draftId).get();
+  assert(draft.exists&&!draft.get('published'));
+  const paths=['issues','issue_vectors','discussions','microcommunities','sandboxRounds',
+    'sandboxIndependentIssues',C.snapshots].map(name=>db.collection(name).doc(id));
+  paths.push(db.collection('sandboxActivity').doc(digest),
+    db.collection('sandboxIssueTitles').doc(Similar.hash(Similar.titleKey(input.title))));
+  assert((await db.getAll(...paths)).every(doc=>!doc.exists));
+  assert((await db.collection('microcommunity_members').where('microcommunity_id','==',id).limit(1).get()).empty);
+}
+
+module.exports={pinned,cases,inputFor,expected,verifyRefusal};

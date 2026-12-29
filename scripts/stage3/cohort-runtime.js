@@ -12,9 +12,12 @@ const day=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',
   year:'numeric',month:'2-digit',day:'2-digit'}).format(ms).replaceAll('/','-');
 const ceiling=Object.freeze([40000,16000,16000]);
 const recovery=['session','release'];
+// Exercise estimates for one publication or Join on the corrected 4,994-member
+// fixture. Reserve for membership writes and up to three read passes on Join.
+// Daily ceilings and the recovery reserve are independent of these estimates.
 const cost=Object.freeze({
-  warm:[9152,0,0],profiles:[1010,0,0],dashboard:[800,8,0],checkMr1:[5300,2,0],
-  createMr1:[5300,4700,0],joinMr1:[14200,4700,0],todo:[4800,0,0],
+  warm:[9152,0,0],profiles:[1010,0,0],dashboard:[800,8,0],checkMr1:[5500,2,0],
+  createMr1:[5500,5200,0],joinMr1:[15500,5200,0],todo:[4800,0,0],
   exportAudit:[5500,0,0],moderationAudit:[400,0,0],session:[5,0,0],release:[5,0,2]
 });
 const busy=()=>Object.assign(Error('Quota reserved.'),{code:'resource-exhausted'});
@@ -115,4 +118,4 @@ function runtime(db,runId,clock=Date.now,baseline=false){
   }
   return {dispatch,ledger,totals,warm,marker};
 }
-module.exports={day,allowed,ceiling,runtime,guard};
+module.exports={day,allowed,ceiling,runtime,guard,cost};
