@@ -59,15 +59,46 @@ function current(embedding,issue){
     embedding.vector?.length===AI.EMBED_DIMS && embedding.vector.every(Number.isFinite);
 }
 
-// The issue and public record carry the policy version. Individual member
-// evidence still carries each aspect, raw scores and frozen social links.
+// Only the single-reference offline model uses this layout. Keep every field
+// read by older dashboards and Join (including social_links) at its old path.
+// Version 1 stores native numbers, never rounded scores or stringified JSON.
+const localFields=['D','G','S','X','education','experience'];
+function invalidEvidence(){
+  throw Object.assign(Error('Unsupported sandbox MR1 evidence.'),{status:409});
+}
+
+function compactEvidence(evidence,tie){
+  const local=evidence?.local;
+  if(!local || Object.keys(evidence).length!==1 || Object.keys(local).length!==localFields.length ||
+    !localFields.every(key=>Object.hasOwn(local,key)&&Number.isFinite(local[key])) ||
+    !Number.isFinite(tie)||tie<0||tie>1)invalidEvidence();
+  return {v:1,local:[...localFields.map(key=>local[key]),tie]};
+}
+
+function readMember(row){
+  const evidence=row.mr1_evidence;
+  // Older sandbox rows have no version, and no separately persisted tie.
+  if(evidence?.v===undefined&&!Array.isArray(evidence?.local)){
+    compactEvidence(evidence,0);
+    return row;
+  }
+  const values=evidence?.local;
+  if(evidence?.v!==1||Object.keys(evidence).length!==2||!Array.isArray(values)||
+    values.length!==localFields.length+1||Object.hasOwn(row,'social_tie'))invalidEvidence();
+  const local=Object.fromEntries(localFields.map((key,i)=>[key,values[i]]));
+  const tie=values[localFields.length];
+  compactEvidence({local},tie);
+  return {...row,mr1_evidence:{local},social_tie:tie};
+}
+
 function storedMember(member){
   const {user_id,displayName,cohort,D_score,G_score,S_score,X_score,relevance_score,
     direct_relevance,social_addition,social_source,social_links,expertise_score,
     isr_score,contribution_score,mr1_evidence}=member;
   return {user_id,displayName,cohort,D_score,G_score,S_score,X_score,relevance_score,
     direct_relevance,social_addition,social_source,social_links,expertise_score,
-    ...(isr_score===undefined?{}:{isr_score}),contribution_score,mr1_evidence};
+    ...(isr_score===undefined?{}:{isr_score}),contribution_score,
+    mr1_evidence:compactEvidence(mr1_evidence,member.social_tie)};
 }
 
-module.exports={SPACE,MAX_COMMIT_BYTES,fields,vectors,model,issueVector,current,storedMember};
+module.exports={SPACE,MAX_COMMIT_BYTES,fields,vectors,model,issueVector,current,storedMember,readMember};

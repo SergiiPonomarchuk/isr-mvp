@@ -1,3 +1,10 @@
+## 2026-12-29 - Large sandbox publics
+
+[Stage 3E](specs/tasks/D2-andim-publication.md) stores the seven local evidence
+values in a versioned sequence. The 4,994-member Andim fixture fits one commit.
+Existing member queries, selection, scores, voting rules and limits are unchanged.
+The offline rehearsal checks read-back, Join and atomic rollback.
+
 ## 2026-12-29 - Bilim external testing decision
 
 [Stage 3D](specs/tasks/D2-sandbox-decision.md) recommends local testing only.

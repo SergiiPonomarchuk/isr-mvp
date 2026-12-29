@@ -1,5 +1,7 @@
 # Bilim Stage 3D | External test decision
 
+See [Stage 3E](D2-andim-publication.md) for the latest large-public results. The measurements below describe the earlier build.
+
 **Keep Bilim local.** Supervised local testing can continue. Hold external
 sign-in, infrastructure, billing, data load, deployment and invitations.
 Merging this packet does not authorize any of them. No operator action is
