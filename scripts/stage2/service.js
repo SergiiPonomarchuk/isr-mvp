@@ -81,7 +81,7 @@ function service(db,files,origin,identity,runtime=null) {
       }
       if(!authorized(subject,command))return end(403);
       const privileged=['owner','reviewer'].includes(roles.get(command));
-      const auth={uid,token:{aud:PROJECT,iss:'https://securetoken.google.com/'+PROJECT,
+      const auth={uid,epoch:subject.epoch,token:{aud:PROJECT,iss:'https://securetoken.google.com/'+PROJECT,
         firebase:{sign_in_provider:'google.com'},name,sandboxModerator:privileged||moderator,
         sandboxAccountOwner:moderator&&!subject.ref}};
       if(data.command==='watch'){
@@ -144,6 +144,7 @@ function service(db,files,origin,identity,runtime=null) {
       }
       end(200,encode(command,result));
     } catch(err) {
+      if(err.code==='unavailable')return end(503,JSON.stringify({error:'Temporarily unavailable. Retry the same operation.'}));
       if(err.code==='resource-exhausted')return end(429,JSON.stringify({error:'Sandbox operation budget unavailable.'}));
       const stopped=err.code==='failed-precondition' && /adopt|lease/i.test(err.message);
       end(stopped?401:err.code==='already-exists'?409:403,JSON.stringify({error:'Sandbox request refused.'}));

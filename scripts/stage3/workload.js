@@ -12,7 +12,7 @@ const {isDeepStrictEqual:equal}=require('node:util');
 const {projection,combined,populationHash}=require('./reads');
 const {pinned,cases,inputFor,expected,verifyRefusal}=require('./population');
 
-function meter(db,counters,trial){
+function meter(db,counters,trial,wrap=(tx,fn)=>fn(tx)){
   const originals=new WeakMap();
   const record=result=>{
     counters.reads+=Array.isArray(result)?result.length:Math.max(1,result.size??1);
@@ -58,7 +58,7 @@ function meter(db,counters,trial){
   }
   return new Proxy(db,{get(target,k){
     if(k==='collection')return name=>query(target.collection(name),name==='users');
-    if(k==='runTransaction')return (fn,options)=>target.runTransaction(tx=>fn(transaction(tx)),options);
+    if(k==='runTransaction')return (fn,options)=>target.runTransaction(tx=>wrap(transaction(tx),fn),options);
     return Reflect.get(target,k);
   }});
 }

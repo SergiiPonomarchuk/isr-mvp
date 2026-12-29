@@ -21,11 +21,37 @@ const vector = raw => {
     contextual_shifts:shifts};
 };
 
+// Project only display text. P2 assigns "city houses" to Andim families.
+// HOME does not depend on a property record or on the order of the anchors.
+function anchorLabels(rows){
+  const text=x=>typeof x==='string'?x.trim():'';
+  return (Array.isArray(rows)?rows:[]).map(row=>{
+    const type=text(row?.type);
+    const address=text(row?.address),place=text(row?.place);
+    const parts=[];
+    if(type==='home'){
+      const kind=text(row.unit_type);
+      const building=text(row.building);
+      const unit=Number.isSafeInteger(row.unit)&&row.unit>0?row.unit:null;
+      const andim=kind==='city houses'||kind==='Andim'||address==='Andim';
+      const street=address==='Andim'&&building?building:address||building||place;
+      if(andim)parts.push('Andim');
+      if(street&&street!=='Andim')parts.push(street);
+      if(!andim&&unit)parts.push((kind==='apartments'?'flat ':'house ')+unit);
+    }else{
+      if(type==='work'&&place&&place!==address)parts.push(place);
+      parts.push(address||place);
+      if(type==='property')parts.push(text(row.use));
+    }
+    return {type,place:parts.filter(Boolean).join(', ')};
+  });
+}
+
 function profile(row) {
   const taxonomy = vector(row.values_taxonomy);
   return {...pick(row,'uid firstName lastName displayName birthDate gender nationality values_description'),
     socialRelations:relations(list(row.socialRelations,'type relative tie')),post:list(row.post,'job department place'),skills:list(row.skills,'name type educationLevel specialization time'),
-    geography:list(row.geography,'type place'),features:(row.features || []).filter(x=>typeof x==='string'),
+    geography:anchorLabels(row.geography),features:(row.features || []).filter(x=>typeof x==='string'),
     values_taxonomy:taxonomy, taxonomyVersion:pick(row.values_taxonomy,'version').version ?? null,
     known:taxonomy ? Object.values(taxonomy.items).flat().filter(Number.isFinite).length : null};
 }

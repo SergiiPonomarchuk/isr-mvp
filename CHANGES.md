@@ -1,3 +1,12 @@
+## 2026-12-29 - Sandbox workers and profile addresses
+
+[Stage 3F](specs/tasks/D2-sandbox-workers.md) tests two independent processes
+against a disposable emulator. Missing ledgers refuse work. Interrupted
+transactions retain reservations and temporary failures return 503. The
+worker rehearsal rechecks roles in transactions and before releasing data.
+The sandbox Profile modal now shows HOME addresses, including Andim streets,
+separately from PROPERTY without exposing coordinates.
+
 ## 2026-12-29 - Large sandbox publics
 
 [Stage 3E](specs/tasks/D2-andim-publication.md) stores the seven local evidence
