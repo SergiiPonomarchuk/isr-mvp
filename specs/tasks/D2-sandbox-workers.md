@@ -1,5 +1,7 @@
 # Bilim Stage 3F | Concurrent workers and profile geography
 
+The [Stage 3G follow-up](D2-sandbox-shared.md) covers shared sessions, topic refresh and the local preview update.
+
 ## Scope approved after PR186
 
 Follow the [Stage 3D plan](D2-sandbox-decision.md#offline-work-recommended-next).

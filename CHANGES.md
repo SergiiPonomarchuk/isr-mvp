@@ -1,3 +1,12 @@
+## 2026-12-29 - Bilim shared sessions and notifications
+
+[Stage 3G](specs/tasks/D2-sandbox-shared.md) verifies the local geography
+update and exercises shared sessions in a disposable sandbox. Two workers
+can serve the same view, honor a support confirmation and end a session
+across processes. Topic changes now commit with a numeric version so an
+open discussion can refresh after a worker stops. A replay keeps the same
+version. The preview continues to use local sign-in.
+
 ## 2026-12-29 - Sandbox workers and profile addresses
 
 [Stage 3F](specs/tasks/D2-sandbox-workers.md) tests two independent processes
