@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Sequential relevance audit](tasks/Sequential-audit.md) completed offline on 2026-12-29. [Summary](../seq_audit_summary.md) and [JSON](../seq_audit_results.json) cover all nine scenarios.
+
 [Stage 3D decision](tasks/D2-sandbox-decision.md) keeps Bilim local. Read the [trial controls](tasks/D2-sandbox-trial-controls.md) and the corrected Andim capacity finding before considering external tests.
 
 [Profile integrity](tasks/profile-integrity.md) covers employment parsing, in-law normalization and the guarded migration.
