@@ -1,3 +1,10 @@
+## 2026-12-30 - Bilim notification pause and resume
+
+[Stage 3M](specs/tasks/D2-sandbox-pause.md) shows a pause notice after
+throttling or repeated connection failures. Resume checks access before
+reconnecting. Returning tabs keep private content hidden until verification.
+Offline sandbox only.
+
 ## 2026-12-30 - Bilim interrupted renewals
 
 [Stage 3L](specs/tasks/D2-sandbox-reconnect.md) checks the session after

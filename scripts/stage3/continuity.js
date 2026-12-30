@@ -74,7 +74,7 @@ async function test(db,browser){
     const {leaseId}=await send(1,'adopt',{profileId:'2'});
     const post=text=>send(1,'post',{topicId,leaseId,text,operationId:randomUUID()});
     if(process.argv.includes('--burst'))return await require('./reconnect')({
-      page,origin,cookie:cookies[0],binding,topicId,post,send,until,clock,ledger:rt.ledger(),
+      page,origin,policy:policy('reader'),identify:async()=>{views[0]=(await send(0,'identify')).view;},cookie:cookies[0],binding,topicId,post,send,until,clock,ledger:rt.ledger(),
       listening:()=>listening,advance:()=>{offset+=10*minute;}
     });
     const status=[];
