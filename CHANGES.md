@@ -1,3 +1,10 @@
+## 2026-12-30 - Bilim interrupted renewals
+
+[Stage 3L](specs/tasks/D2-sandbox-reconnect.md) checks the session after
+an interrupted renewal without replaying the write. Three tabs caught up
+after real account throttling. The daily reserve allowed profile release
+in a disposable sandbox. External testing remains on hold.
+
 ## 2026-12-30 - Bilim discussion continuity
 
 [Stage 3K](specs/tasks/D2-sandbox-continuity.md) fixes missed messages

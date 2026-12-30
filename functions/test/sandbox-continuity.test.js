@@ -13,6 +13,7 @@ test('local renew updates only the current lease and never extends the session',
 });
 
 async function client(failure){
+  let renew,resets=0;
   const listeners={},seen=[],delays=[],messages=[];
   const contentWindow={postMessage:value=>messages.push(value)};
   const window={addEventListener:(k,v)=>{listeners[k]=v;}};
@@ -29,14 +30,14 @@ async function client(failure){
     return failure(seen.length);
   }
   await vm.runInNewContext(source,{document,window,fetch,TypeError,AbortController,
-    location:{origin:'http://127.0.0.1:5118',replace(){}},BroadcastChannel:class{},
+    location:{origin:'http://127.0.0.1:5118',replace(){resets++;}},BroadcastChannel:class{},
     setTimeout(fn,ms){if(ms<=4000){delays.push(ms);queueMicrotask(fn);}},
-    setInterval(){},clearTimeout(){},clearInterval(){}});
+    setInterval(fn){renew=fn;},clearTimeout(){},clearInterval(){}});
   await window.readerSession.auth.onAuthStateChanged(()=>{});
   void window.readerSession.call({command:'adopt'});
   await new Promise(resolve=>setImmediate(resolve));
   const send=command=>listeners.message({source:contentWindow,origin:'null',data:{command,topicId:'garden',version:7}});
-  return {send,seen,delays,messages};
+  return {send,seen,delays,messages,renew,resets:()=>resets,clear:listeners.pagehide};
 }
 test('unavailable watches stop after three retries at one, two and four seconds',async()=>{
   const c=await client(()=>({status:503,ok:false}));
@@ -64,4 +65,35 @@ test('no retries on revoked, refused or exhausted watches or uncertain posts',as
   const c=await client(()=>{throw new TypeError('lost');});
   await c.send('post');
   assert.equal(c.seen.length,1);
+});
+
+test('lost renewal reconciles by session only and accepts the original or extended lease',async()=>{
+  for(const extension of [0,600000]){
+    const c=await client(n=>{
+      if(n===1)throw new TypeError('lost');
+      if(n===2)return {ok:false,status:503};
+      return {ok:true,json:async()=>({adoption:{leaseId:'one',expiresAt:Date.now()+600000+extension}})};
+    });
+    await c.renew();
+    assert.deepEqual(c.seen.map(x=>x.command),['renew','session','session']);
+    assert.equal(c.resets(),0);
+  }
+});
+test('renewal recovery stops at refusal, replacement, expiry or three failed reads',async()=>{
+  for(const status of [401,403,429,503]){
+    const c=await client(()=>({ok:false,status}));
+    await c.renew();
+    assert.equal(c.seen.length,status===503?4:1);
+    assert.equal(c.resets(),1);
+  }
+  for(const adoption of [null,{leaseId:'two',expiresAt:Date.now()+600000},{leaseId:'one',expiresAt:1},{leaseId:'one'}]){
+    const c=await client(n=>n===1?{ok:false,status:503}:{ok:true,json:async()=>({adoption})});
+    await c.renew();
+    assert.equal(c.resets(),1);
+    assert.equal(c.seen.length,2);
+  }
+  const c=await client(()=>{c.clear();throw new TypeError('offline');});
+  await c.renew();
+  assert.equal(c.seen.length,1);
+  assert.equal(c.resets(),0);
 });
