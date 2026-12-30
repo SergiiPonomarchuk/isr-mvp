@@ -1,3 +1,10 @@
+## 2026-12-30 - Bilim external testing readiness
+
+[Stage 3N](specs/tasks/D2-sandbox-readiness.md) keeps external access on
+hold. The offline package lacks the worker controls used in rehearsals.
+Seven fresh rounds can reach 30% with two suitable profiles. A second cold
+roster scan exceeds the projected hour's remaining read allowance.
+
 ## 2026-12-30 - Bilim notification pause and resume
 
 [Stage 3M](specs/tasks/D2-sandbox-pause.md) shows a pause notice after
