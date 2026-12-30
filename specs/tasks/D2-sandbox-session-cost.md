@@ -128,6 +128,8 @@ changes, dropped connections and shared session accounting. Verify remaining
 capacity for publication and Join before considering any infrastructure.
 Keep the local preview, fallback and normal mode separate.
 
+The [Stage 3I rehearsal](D2-sandbox-mixed.md) measures the combined journey and remaining capacity.
+
 ## Status log
 
 2026-12-29. PR189 merged at `ec48149`. The HTTP comparison, cleanup,

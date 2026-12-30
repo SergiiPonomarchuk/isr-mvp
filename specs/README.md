@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3I](tasks/D2-sandbox-mixed.md) measures the complete six-person workload and shows how publication order affects Join admission.
+
 [Stage 3H](tasks/D2-sandbox-session-cost.md) measures session and notification costs, bounds concurrent watches and tests expiry cleanup.
 
 [Stage 3G](tasks/D2-sandbox-shared.md) covers the local geography update, shared sign-out, confirmation transfer and in-app topic refresh across workers.

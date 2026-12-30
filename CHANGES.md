@@ -1,3 +1,11 @@
+## 2026-12-30 - Bilim six-person workload
+
+[Stage 3I](specs/tasks/D2-sandbox-mixed.md) tests shared sessions, live
+discussion, a reconnect, voting, tasks, review, matching and recovery
+together. The complete reordered run used 37,642 reads, 6,436 writes and
+38 deletes. Publishing Andim first left insufficient capacity to reserve
+Bilim Join. The trial remains offline. The live application is unchanged.
+
 ## 2026-12-29 - Bilim session costs and cleanup
 
 [Stage 3H](specs/tasks/D2-sandbox-session-cost.md) measures the disposable
