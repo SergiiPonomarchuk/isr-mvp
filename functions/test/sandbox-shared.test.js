@@ -80,3 +80,16 @@ test('shared confirmation cannot transfer to another view, revision, topic or le
   await shared.grant(auth,data,Date.now()-1);
   await assert.rejects(submit(auth),{code:'already-exists'});
 });
+
+test('topic grants cover renewal within a view but support still expires independently',async()=>{
+  const {shared,subject,docs}=fixture();
+  const {view}=await shared.identify(subject);
+  const visitor=await shared.resolve(subject,view);
+  const data={topicId:'topic',leaseId:'lease',operationId:'proposal',revision:0};
+  const earlier=visitor.until-30000;
+  await shared.grant({visitor},{...data,command:'detail'},earlier);
+  await shared.grant({visitor},{...data,command:'support'},earlier);
+  const deadline=kind=>[...docs].find(([path])=>path.includes('/'+kind+'/'))[1].until;
+  assert.equal(deadline('topics'),visitor.until);
+  assert.equal(deadline('pending'),earlier);
+});

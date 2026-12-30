@@ -144,6 +144,8 @@ SDK operations, including failed requests and ledger operations. The
 still apply. The emulator budget remains 39,800 ordinary reads and 15,800
 ordinary writes and deletes each plus 200 per category for recovery.
 
+[Stage 3K](D2-sandbox-continuity.md) follows up on the original lease boundary with accelerated clocks in Chrome.
+
 ## Status log
 
 2026-12-30. PR191 merged at `5a9e62a`. Both six-person orders passed.

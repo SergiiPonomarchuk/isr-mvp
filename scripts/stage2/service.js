@@ -135,6 +135,7 @@ function service(db,files,origin,identity,runtime=null) {
       let topic=data.topicId;
       let result;
       result=await call(auth,data);
+      if(!shared&&command==='renew')signals.renew(visitor,result);
       if(shared&&data.command==='support'&&result.confirm)await shared.grant(auth,data,now+120000);
       if(!shared&&data.command==='support' && result.confirm){
         visitor.pending ??= new Map();

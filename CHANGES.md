@@ -1,3 +1,11 @@
+## 2026-12-30 - Bilim discussion continuity
+
+[Stage 3K](specs/tasks/D2-sandbox-continuity.md) fixes missed messages
+after lease renewal. Chrome recovered a lost watch response and displayed
+each message once. Revocation removed the private frame. Retries are
+bounded and apply only to interrupted watches. No preview switch or
+infrastructure activation.
+
 ## 2026-12-30 - Bilim Join and session budgets
 
 [Stage 3J](specs/tasks/D2-sandbox-admission.md) sizes Join from the

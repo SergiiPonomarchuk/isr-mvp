@@ -41,16 +41,22 @@
       unwatch();
       if(!topicId || document.hidden || !adoption)return;
       const controller=watching=new AbortController();
-      try {
-        while(watching===controller && !document.hidden){
-          const result=await request({command:'watch',topicId,version,leaseId:adoption.leaseId},controller.signal);
+      const leaseId=adoption.leaseId;
+      let failures=0;
+      while(watching===controller&&!document.hidden&&adoption?.leaseId===leaseId){
+        try{
+          const result=await request({command:'watch',topicId,version,leaseId},controller.signal);
+          failures=0;
           if(result.changed){
-            if(watching===controller)focus();
+            if(watching===controller&&!document.hidden)focus();
             return;
           }
+        }catch(error){
+          // Only retry a dropped read. Reuse the last displayed version so
+          // an update committed during the gap triggers an authorized refresh.
+          if(controller.signal.aborted||!error.retryWatch||failures>=3)return;
+          await new Promise(resolve=>setTimeout(resolve,1000*2**failures++));
         }
-      } catch {
-        // The next focus, action or manual refresh re-establishes a dropped watch.
       }
     }
     function clear(showPicker=true){
@@ -69,11 +75,18 @@
 
     async function request(data,signal) {
       const user=auth.currentUser, started=epoch;
-      const res=await fetch('/reader',{method:'POST',headers:{'Content-Type':'application/json','X-Sandbox-View':user?.uid||''},
-        body:JSON.stringify(data),signal,redirect:'error',credentials:'same-origin'});
-      if(res.status===401) reset();
-      if(!res.ok) throw Error(res.status===409?'Adoption unavailable.':'Sandbox request refused.');
-      const value=await res.json();
+      let value;
+      try{
+        const res=await fetch('/reader',{method:'POST',headers:{'Content-Type':'application/json','X-Sandbox-View':user?.uid||''},
+          body:JSON.stringify(data),signal,redirect:'error',credentials:'same-origin'});
+        if(res.status===503&&data.command==='watch')throw Object.assign(Error('Watch interrupted'),{retryWatch:true});
+        if(res.status===401) reset();
+        if(!res.ok)throw Error(res.status===409?'Adoption unavailable.':'Sandbox request refused.');
+        value=await res.json();
+      }catch(error){
+        if(error instanceof TypeError&&data.command==='watch')error.retryWatch=true;
+        throw error;
+      }
       if(started!==epoch || user!==auth.currentUser) throw Error('Session changed.');
       return value;
     }
