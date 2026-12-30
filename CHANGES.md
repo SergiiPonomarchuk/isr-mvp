@@ -1,3 +1,11 @@
+## 2026-12-30 - Offline Bilim trial package
+
+[Stage 3O](specs/tasks/D2-sandbox-package.md) packages the original UI
+with shared policy, sessions, quota, roster and trial controls. Two
+isolated workers verified authentication expiry and one vote per account
+on round #53. A manual task and independent review preserved its result.
+No external activation.
+
 ## 2026-12-30 - Bilim external testing readiness
 
 [Stage 3N](specs/tasks/D2-sandbox-readiness.md) keeps external access on

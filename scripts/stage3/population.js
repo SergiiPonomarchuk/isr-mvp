@@ -15,7 +15,7 @@ const {flat}=require('../../functions/mr1-service');
 const C=require('../../functions/sandbox/contribution');
 const calculation=require('../../functions/contribution-offline');
 const {PROJECT}=require('../../functions/sandbox/join-cutoff');
-const pinned='e3ca466665870d78eea07c3a00d001eb6afe7b3f49b47580b052feb59d815ae2';
+const {pinned}=require('./generation');
 const count=9150;
 // Fixed inputs only. Keep the direct and indirect populations separately pinned.
 const expected=Object.freeze({

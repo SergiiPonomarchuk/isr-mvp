@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3O](tasks/D2-sandbox-package.md) verifies a standalone offline package with two workers, session expiry and round #53 through review.
+
 [Stage 3N](tasks/D2-sandbox-readiness.md) consolidates external testing readiness, voting feasibility, packaging gaps and operating costs after PR195.
 
 [Stage 3M](tasks/D2-sandbox-pause.md) adds notification pause and resume with background and sleep recovery checks.

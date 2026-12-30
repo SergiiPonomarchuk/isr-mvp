@@ -12,7 +12,11 @@ const routes=Object.freeze([
   '/contribution-ui.js','/tasks.js','/governance.js','/discussion.js','/frame','/frame.js'
 ]);
 const digest=b=>createHash('sha256').update(b).digest('hex');
+const candidateFiles=new Set(['candidate','cohort-runtime','meter','projection','generation','coordination','session-limits','join-budget']
+  .map(name=>'scripts/stage3/'+name+'.js'));
 function build(out,mode,port){
+  const trial=mode==='trial';
+  if(trial){assert.equal(port,15169);mode='account';}
   assert(['local','account'].includes(mode));
   assert(Number.isInteger(port)&&port>=1024&&port<=65535);
   const files=bundle();
@@ -30,6 +34,10 @@ function build(out,mode,port){
   }
   const manifest={mode,origin:'http://127.0.0.1:'+port,assets:{},server:{},modules:[]};
   fs.mkdirSync(out);
+  if(trial){
+    manifest.mode='trial';
+    manifest.entry='server/scripts/stage3/candidate.js';
+  }
   function write(name,bytes){
     const target=path.join(out,name);
     fs.mkdirSync(path.dirname(target),{recursive:true});
@@ -48,7 +56,7 @@ function build(out,mode,port){
   const modules=new Set();
   function visit(name){
     if(Object.hasOwn(manifest.server,name))return;
-    assert(/^(functions|prototype|scripts\/stage2|specs\/tasks)\/[\w./-]+\.(js|json)$/.test(name));
+    assert((trial&&candidateFiles.has(name))||/^(functions|prototype|scripts\/stage2|specs\/tasks)\/[\w./-]+\.(js|json)$/.test(name));
     assert(!name.split('/').includes('..'));
     if(mode==='account')assert(!/^scripts\/stage2\/(moderator|server|local)\.js$/.test(name));
     const source=path.join(root,name);
@@ -62,7 +70,16 @@ function build(out,mode,port){
       visit(path.relative(root,dep).split(path.sep).join('/'));
     }
   }
-  visit('scripts/stage2/'+mode+'.js');
+  visit(trial?'scripts/stage3/candidate.js':'scripts/stage2/'+mode+'.js');
+  if(trial){
+    for(const required of candidateFiles)assert(Object.hasOwn(manifest.server,required));
+    const lock=JSON.parse(fs.readFileSync(path.join(root,'functions/package-lock.json')));
+    const pkg=lock.packages[''];
+    delete pkg.dependencies['@google/genai'];
+    delete lock.packages['node_modules/@google/genai'];
+    write('package.json',JSON.stringify(pkg,null,2));
+    write('package-lock.json',JSON.stringify(lock,null,2));
+  }
   manifest.modules=[...modules].sort();
   write('manifest.json',JSON.stringify(manifest,null,2)+'\n');
   return manifest;
