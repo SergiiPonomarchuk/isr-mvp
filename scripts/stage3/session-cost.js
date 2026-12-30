@@ -6,7 +6,7 @@ const {randomUUID}=require('node:crypto');
 const {once}=require('node:events');
 const {setTimeout:delay}=require('node:timers/promises');
 const {initializeApp,deleteApp}=require('firebase-admin/app');
-const {getFirestore}=require('firebase-admin/firestore');
+const {getFirestore,Query}=require('firebase-admin/firestore');
 const {PROJECT}=require('../../functions/sandbox/operations');
 const {hash}=require('../../functions/context-review');
 const {accountIdentity}=require('../stage2/account');
@@ -28,11 +28,18 @@ function observe(db){
     totals[0]+=rows.length;
     return rows;
   });
+  // Non-transactional directory scans use Query.get(). Ignore the separate
+  // fixture client even though both clients share the same SDK prototypes.
+  hook(Query.prototype,'get',fn=>async function(...args){
+    const page=await fn.apply(this,args);
+    if(this.firestore===db)totals[0]+=Math.max(1,page.size);
+    return page;
+  });
   hook(doc,'onSnapshot',fn=>function(accept,...rest){
-    return fn.call(this,row=>{totals[0]++;accept(row);},...rest);
+    return fn.call(this,row=>{if(this.firestore===db)totals[0]++;accept(row);},...rest);
   });
   hook(doc,'set',fn=>function(...args){
-    totals[1]++;
+    if(this.firestore===db)totals[1]++;
     return fn.apply(this,args);
   });
   hook(db,'runTransaction',fn=>function(work,options){
@@ -153,4 +160,5 @@ async function main(){
     await deleteApp(app);
   }
 }
-main().catch(e=>{console.error(e.message.slice(0,100),e.stack.split('\n').slice(1,4));process.exitCode=1;});
+module.exports={observe};
+if(require.main===module)main().catch(e=>{console.error(e.message.slice(0,100),e.stack.split('\n').slice(1,4));process.exitCode=1;});
