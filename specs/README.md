@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3N](tasks/D2-sandbox-readiness.md) consolidates external testing readiness, voting feasibility, packaging gaps and operating costs after PR195.
+
 [Stage 3M](tasks/D2-sandbox-pause.md) adds notification pause and resume with background and sleep recovery checks.
 
 [Stage 3L](tasks/D2-sandbox-reconnect.md) tests interrupted renewals, simultaneous reconnects and quota recovery.
