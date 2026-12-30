@@ -91,14 +91,22 @@ function service(db,files,origin,identity,runtime=null) {
         firebase:{sign_in_provider:'google.com'},name,sandboxModerator:privileged||moderator,
         sandboxAccountOwner:moderator&&!subject.ref}};
       if(data.command==='watch'){
-        const pending=shared?shared.wait(res,auth,data):signals.wait(res,visitor,data,now);
+        if(shared){
+          const changed=await shared.wait(res,auth,data,async()=>{
+            const current=await identity.resolve(req,res,command,Date.now());
+            return current?.key===key&&current.until>Date.now();
+          });
+          if(!res.destroyed)return end(200,encode(command,{changed}));
+          return;
+        }
+        const pending=signals.wait(res,visitor,data,now);
         if(!pending)return end(403);
         const changed=await pending;
         if(res.destroyed)return;
         if(!await currentView())return end(401);
         const current=await identity.resolve(req,res,command,Date.now());
         if(current?.key!==key || current.until<=Date.now())return end(401);
-        if(changed||shared){
+        if(changed){
           const {adoption}=await call(auth,{command:'session'});
           if(!adoption || adoption.leaseId!==data.leaseId)return end(401);
         }
@@ -148,7 +156,7 @@ function service(db,files,origin,identity,runtime=null) {
           }
         }
       }
-      if(!await currentView())return end(401);
+      if(!shared&&!await currentView())return end(401);
       if(privileged || command==='dashboard'){
         const fresh=await identity.resolve(req,res,command,Date.now());
         if(!fresh || fresh.key!==key || fresh.until<=Date.now() ||

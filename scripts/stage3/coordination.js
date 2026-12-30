@@ -6,6 +6,7 @@ const {AsyncResource}=require('node:async_hooks');
 const {FieldValue}=require('firebase-admin/firestore');
 const {hash}=require('../../functions/context-review');
 
+const {WATCH_MS}=require('./session-limits');
 const denied=()=>Object.assign(Error('Session expired'),{code:'unauthenticated'});
 const refused=()=>Object.assign(Error('Watch unavailable'),{code:'permission-denied'});
 const changedCommands=new Set(['post','react','closeThread','propose','support','ballot','round',
@@ -16,19 +17,21 @@ const watchable=data=>data.command==='todo'||(data.command==='detail'&&!data.aft
 const scopeOf=data=>hash([data.topicId,data.leaseId]);
 const confirmation=data=>hash([data.topicId,data.leaseId,data.operationId,data.revision]);
 
-function coordination(db,reserve,counters,controls){
+function coordination(db,reserve,counters,controls,issue=fn=>db.runTransaction(fn),sessionCheck){
   const sessions=db.collection('sandboxWorkerSessions');
   const topic=id=>db.collection('sandboxTopicVersions').doc(hash(id));
   const root=subject=>sessions.doc(hash(subject.sessionKey));
   const viewRef=(subject,view)=>root(subject).collection('views').doc(hash([subject.key,view]));
   async function identify(subject){
     if(!subject.sessionKey||!Number.isSafeInteger(subject.epoch))return null;
-    const view=randomUUID(),until=subject.until;
-    return db.runTransaction(async tx=>{
+    const view=randomUUID();
+    return issue(async tx=>{
       const session=root(subject);
       const old=await tx.get(session);
       if(old.exists&&old.get('active')!==true)return null;
-      if(!old.exists)tx.create(session,{active:true});
+      const until=Math.min(old.get('until')??subject.until,subject.until);
+      if(!Number.isSafeInteger(until)||until<=Date.now())return null;
+      if(!old.exists)tx.create(session,{active:true,until});
       tx.create(viewRef(subject,view),{until});
       return {view,until};
     });
@@ -85,23 +88,23 @@ function coordination(db,reserve,counters,controls){
   }
 
   let waiting=0;
-  async function wait(res,auth,data){
+  async function wait(res,auth,data,verify){
     if(typeof data.topicId!=='string'||typeof data.leaseId!=='string'||
       !Number.isSafeInteger(data.version)||data.version<0||waiting>=100)throw refused();
     const {visitor}=auth;
     waiting++;
     try{
-      return await reserve('watch',[12,0,0],async()=>{
+      return await reserve('watch',[20,0,0],async token=>{
         counters.reads++;
         const grant=await visitor.ref.collection('topics').doc(scopeOf(data)).get();
         const until=Math.min(grant.get('until'),visitor.until);
         if(!(until>Date.now()))throw refused();
         if(res.destroyed)return false;
-        return new Promise((resolve,reject)=>{
+        const changed=await new Promise((resolve,reject)=>{
           let done=false;
           const listeners=[];
           const cancel=()=>finish(false);
-          const timer=setTimeout(cancel,Math.min(25000,until-Date.now()));
+          const timer=setTimeout(cancel,Math.min(WATCH_MS,Math.min(until,token.deadline)-Date.now()));
           function finish(value,error){
             if(done)return;
             done=true;
@@ -119,20 +122,34 @@ function coordination(db,reserve,counters,controls){
               try{counters.reads++;inspect(doc);}catch(e){finish(false,e);}
             }),e=>finish(false,e)));
           }
-          listen(visitor.session,doc=>{if(doc.get('active')!==true)finish(false,denied());});
-          listen(db.collection('sandboxAccess').doc(auth.uid),doc=>{
-            if(doc.get('epoch')!==auth.epoch||doc.get('enabled')!==true||doc.get('invited')!==true)
-              finish(false,denied());
-          });
-          listen(db.collection('sandboxAdoptions').doc(auth.uid),doc=>{
-            if(doc.get('leaseId')!==data.leaseId)finish(false,denied());
-          });
+          // A late reconnect already behind the topic needs no long-lived
+          // listeners. Both paths still run the full authorization below.
+          let subscribed=false;
           listen(topic(data.topicId),doc=>{
-            const version=doc.get('version')??0;
-            if(version!==data.version)finish(true);
-            else controls.listening?.();
+            if((doc.get('version')??0)!==data.version)return finish(true);
+            if(subscribed)return;
+            subscribed=true;
+            let ready=0;
+            function protect(ref,valid){
+              let initial=true;
+              listen(ref,snapshot=>{
+                if(!valid(snapshot))return finish(false,denied());
+                if(initial&&++ready===3)controls.listening?.();
+                initial=false;
+              });
+            }
+            protect(visitor.session,s=>s.get('active')===true);
+            protect(db.collection('sandboxAccess').doc(auth.uid),s=>
+              s.get('epoch')===auth.epoch&&s.get('enabled')===true&&s.get('invited')===true);
+            protect(db.collection('sandboxAdoptions').doc(auth.uid),s=>s.get('leaseId')===data.leaseId);
           });
         });
+        if(res.destroyed)return false;
+        counters.reads++;
+        if(!await verify())throw denied();
+        const {adoption}=await sessionCheck(auth);
+        if(adoption?.leaseId!==data.leaseId)throw denied();
+        return changed;
       },auth,data);
     }finally{waiting--;}
   }

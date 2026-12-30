@@ -105,6 +105,9 @@ Bound open watches per account, test reconnects and multi-tab traffic,
 and verify that purging expired records cannot re-enable a logged-out
 session. Keep external infrastructure on hold.
 
+[Stage 3H](D2-sandbox-session-cost.md) records the measured follow-up,
+new reservation limits, reconnect behavior and expiry rehearsal.
+
 ## Status log
 
 2026-12-29. PR188 merged at `d9e3dfa`. Primary preview verified on 5128.

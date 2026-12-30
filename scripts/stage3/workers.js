@@ -27,7 +27,7 @@ async function child(db,runId,port){
   assert([15169,15170].includes(port));
   const origin='http://127.0.0.1:'+port;
   const cookie='exercise='+randomUUID();
-  let clock=midnight-10000,stopAt,resume,view,active=true;
+  let clock=midnight-120000,stopAt,resume,view,active=true;
   const session={verified:true,uid,name:'Test reviewer',sessionId:runId,expiresAt:Date.now()+600000,
     revoked:false,disabled:false,audience:PROJECT,issuer:'https://securetoken.google.com/'+PROJECT,provider:'google.com'};
   const otherCookie='exercise='+randomUUID();
@@ -67,7 +67,7 @@ async function child(db,runId,port){
     try{
       const response=await fetch(origin+'/reader',{method:'POST',
         headers:{origin,cookie:msg.second?otherCookie:cookie,'x-sandbox-view':msg.view??view??'','content-type':'application/json',connection:'close'},
-        body:JSON.stringify(msg.data),signal:AbortSignal.timeout(40000)});
+        body:JSON.stringify(msg.data),signal:AbortSignal.timeout(110000)});
       const raw=await response.text();
       const result=raw?JSON.parse(raw):{};
       if(msg.data.command==='identify'&&!msg.second)view=result.view;
@@ -84,7 +84,7 @@ async function launch(id,port,children){
   children.add(proc);
   function exchange(message){
     return new Promise((resolve,reject)=>{
-      const timer=setTimeout(()=>fail('timeout'),50000);
+      const timer=setTimeout(()=>fail('timeout'),120000);
       const clear=()=>{clearTimeout(timer);proc.off('message',done);proc.off('exit',fail);};
       function done(value){clear();resolve(value);}
       function fail(code){clear();reject(Error('Worker unavailable '+code));}
@@ -116,7 +116,7 @@ async function fixture(db){
   const id='worker-round',taskId=hash(id);
   const user=db.doc('users/1');
   const task=db.doc('sandboxRounds/'+id+'/tasks/'+taskId);
-  const completedAt=new Date(midnight-30000).toISOString();
+  const completedAt=new Date(midnight-150000).toISOString();
   await db.batch().create(user,{uid:1,displayName:'Synthetic reviewer',sandboxEligible:true})
     .create(access(db),role())
     .create(db.doc('sandboxAccess/test-neighbor'),{...role(),reviewer:false})
@@ -134,7 +134,7 @@ async function fixture(db){
 async function discussionChecks(db,c,d,leaseId,target){
   const topicId='follow-'+randomUUID();
   await db.doc('sandboxRounds/'+topicId).create(require('../../functions/sandbox/rounds').newRound(
-    target.topicId,{'1':40,'2':60},'Discussion',[],midnight,{author:'1',location:'Bilim',description:'Test'}));
+    target.topicId,{'1':40,'2':60},'Discussion',[],midnight-120000,{author:'1',location:'Bilim',description:'Test'}));
   const second={second:true};
   second.view=(await d.send({command:'identify'},200,second)).view;
   const other=await d.send({command:'adopt',profileId:'2'},200,second);
@@ -176,7 +176,7 @@ async function coordinationChecks(db,id,c,d,leaseId,target,receipts){
   const round=db.doc('sandboxRounds/'+topicId);
   const versions=db.collection('sandboxTopicVersions').doc(hash(topicId));
   await round.create(require('../../functions/sandbox/rounds').newRound(target.topicId,
-    {'1':40,'2':60},'Exercise',['Repair'],midnight,{author:'1',location:'Bilim',description:'Test'}));
+    {'1':40,'2':60},'Exercise',['Repair'],midnight-120000,{author:'1',location:'Bilim',description:'Test'}));
   const support={command:'support',topicId,operationId:randomUUID(),revision:0,leaseId,confirm:false};
   const confirm={...support,confirm:true};
   const detail={command:'detail',kind:'latest',topicId,leaseId};
@@ -249,12 +249,13 @@ async function run(db,children){
   const id=randomUUID();
   const ledger=ms=>db.doc('sandboxCohortBudgets/'+id+'-'+day(ms));
   const gate=ledger(midnight-1);
+  await gate.create(fresh());
   const [a,b]=await Promise.all([15169,15170].map(port=>launch(id,port,children)));
   assert.notEqual(a.proc.pid,b.proc.pid);
   const session={command:'session'};
-  await a.send(session,429);
-  assert(!(await gate.get()).exists);
-  await gate.create(fresh());
+  await a.send(session,429,{time:midnight});
+  assert(!(await ledger(midnight).get()).exists);
+  await a.send(session,200,{time:midnight-120000});
   const {leaseId}=await a.send({command:'adopt',profileId:'1'});
   const edit=db.doc('sandboxProfileEdits/1');
   const op=revision=>({command:'saveProfile',operationId:randomUUID(),leaseId,group:'values',
@@ -269,7 +270,7 @@ async function run(db,children){
     return;
   }
   const first=op(0);
-  await gate.update({used:[39548,100,0]});
+  await gate.update({used:[39545,100,0]});
   const pair=[a,b];
   const race=await Promise.all(pair.map(w=>w.exchange({data:first,at:'reserved'})));
   const index=race.findIndex(x=>x.stage==='reserved');
@@ -292,7 +293,7 @@ async function run(db,children){
   const previousUsage=await used();
   await replacement.pause(first,'staged');
   await replacement.kill();
-  assert.deepEqual(await used(),[previousUsage[0]+252,previousUsage[1]+32,previousUsage[2]+4]);
+  assert.deepEqual(await used(),[previousUsage[0]+255,previousUsage[1]+32,previousUsage[2]+4]);
   assert(!(await edit.get()).exists);
   assert.equal(await receipts(first),0);
   // A killed client cannot release the transaction lock. Wait for expiry,
@@ -302,7 +303,7 @@ async function run(db,children){
     const replay=await peer.exchange({data:first});
     if(replay.status===200){assert(replay.result.saved);break;}
     assert.equal(replay.status,503);
-    assert.deepEqual(await used(),[previous[0]+252,previous[1]+32,previous[2]+4]);
+    assert.deepEqual(await used(),[previous[0]+255,previous[1]+32,previous[2]+4]);
     assert(attempt<6,'Staged transaction did not release its lock');
     console.log('Interrupted transaction still locked, retry under a fresh reservation',attempt+1);
     await new Promise(resolve=>setTimeout(resolve,3000));
@@ -315,7 +316,7 @@ async function run(db,children){
   const start=await used();
   await peer.pause(next,'committed');
   await peer.kill();
-  assert.deepEqual(await used(),[start[0]+252,start[1]+32,start[2]+4]);
+  assert.deepEqual(await used(),[start[0]+255,start[1]+32,start[2]+4]);
   assert.equal(await receipts(next),1);
   const stamp=(await edit.get()).updateTime;
   const [c,d]=await Promise.all([15169,15170].map(port=>launch(id,port,children)));
@@ -382,22 +383,25 @@ async function logout(db,c,d,leaseId,tomorrow,detail){
   const watch={command:'watch',leaseId,topicId:detail.topicId,version};
   assert.equal((await d.exchange({data:watch,at:'listening'})).stage,'listening');
   const closed=d.exchange();
+  const oldView=(await c.identify()).view;
   await tomorrow.update({closed:true});
   await c.send(detail,429);
   assert.equal((await c.send(session)).adoption.leaseId,leaseId);
   await tomorrow.update({used:[40000,16000,16000]});
   await c.send(session,429);
-  const oldView=(await c.identify()).view;
   await c.send({command:'exit'});
   await c.send(session,401);
   assert.equal((await closed).status,401);
   await d.send(session,401);
+  await d.send({command:'identify'},429);
+  // A separate budget scenario verifies the tombstone after reopening.
+  await tomorrow.set(fresh());
   assert.equal((await d.identify()).view,null);
   // A new login for the same UID must not inherit the old view or logout.
   const independent=await d.send({command:'identify'},200,{independent:true});
   assert(independent.view);
   await d.send(session,401,{view:oldView});
-  await d.send(session,429,{view:independent.view});
+  await d.send(session,200,{view:independent.view});
   console.log('Logout cancelled the other worker watch and blocked re-identification.');
 }
 

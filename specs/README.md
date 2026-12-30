@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3H](tasks/D2-sandbox-session-cost.md) measures session and notification costs, bounds concurrent watches and tests expiry cleanup.
+
 [Stage 3G](tasks/D2-sandbox-shared.md) covers the local geography update, shared sign-out, confirmation transfer and in-app topic refresh across workers.
 
 [Stage 3F](tasks/D2-sandbox-workers.md) tests competing workers, recovery, revocation and the corrected sandbox geography labels.
