@@ -58,7 +58,7 @@ async function test(db,browser){
   const files=new Map(Object.entries(assets).map(([p,m])=>[p,fs.readFileSync(path.join(dir,m.file))]));
   const server=service(db,files,origin,auth,rt).listen(15169,'127.0.0.1');
   await once(server,'listening');
-  const page=await browser.newPage();
+  const page=await (await browser.newContext()).newPage();
   const send=async(i,command,fields={},expected=200)=>{
     const r=await fetch(origin+'/reader',{method:'POST',headers:{origin,cookie:cookies[i],
       'content-type':'application/json','x-sandbox-view':views[i]||''},body:JSON.stringify({command,...fields})});
@@ -73,6 +73,10 @@ async function test(db,browser){
     const binding=await send(0,'adopt',{profileId:'1'});
     const {leaseId}=await send(1,'adopt',{profileId:'2'});
     const post=text=>send(1,'post',{topicId,leaseId,text,operationId:randomUUID()});
+    if(process.argv.includes('--burst'))return await require('./reconnect')({
+      page,origin,cookie:cookies[0],binding,topicId,post,send,until,clock,ledger:rt.ledger(),
+      listening:()=>listening,advance:()=>{offset+=10*minute;}
+    });
     const status=[];
     await page.clock.install({time:new Date(clock())});
     await page.context().addCookies([{name:'exercise',value:cookies[0].split('=')[1],url:origin,httpOnly:true}]);
@@ -156,7 +160,7 @@ async function test(db,browser){
       console.log('Revocation, regrant, lease replacement and expiry passed.',{renewals,watchCount,remote});
     }catch(e){console.log('HTTP trace',status.slice(-18),{listening,watchCount,lost});throw e;}
   }finally{
-    await page.close();
+    await page.context().close();
     server.closeAllConnections();
     server.close();
   }

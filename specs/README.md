@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3L](tasks/D2-sandbox-reconnect.md) tests interrupted renewals, simultaneous reconnects and quota recovery.
+
 [Stage 3K](tasks/D2-sandbox-continuity.md) tests visible refresh after lease renewal, connection loss and permission revocation.
 
 [Stage 3J](tasks/D2-sandbox-admission.md) compares both publication orders with size-aware Join, reconciled budgets and returning visitors.

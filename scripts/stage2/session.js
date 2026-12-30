@@ -54,7 +54,7 @@
         }catch(error){
           // Only retry a dropped read. Reuse the last displayed version so
           // an update committed during the gap triggers an authorized refresh.
-          if(controller.signal.aborted||!error.retryWatch||failures>=3)return;
+          if(controller.signal.aborted||!error.interrupted||failures>=3)return;
           await new Promise(resolve=>setTimeout(resolve,1000*2**failures++));
         }
       }
@@ -79,12 +79,12 @@
       try{
         const res=await fetch('/reader',{method:'POST',headers:{'Content-Type':'application/json','X-Sandbox-View':user?.uid||''},
           body:JSON.stringify(data),signal,redirect:'error',credentials:'same-origin'});
-        if(res.status===503&&data.command==='watch')throw Object.assign(Error('Watch interrupted'),{retryWatch:true});
+        if(res.status===503)throw Object.assign(Error('Interrupted'),{interrupted:true});
         if(res.status===401) reset();
         if(!res.ok)throw Error(res.status===409?'Adoption unavailable.':'Sandbox request refused.');
         value=await res.json();
       }catch(error){
-        if(error instanceof TypeError&&data.command==='watch')error.retryWatch=true;
+        if(error instanceof TypeError)error.interrupted=true;
         throw error;
       }
       if(started!==epoch || user!==auth.currentUser) throw Error('Session changed.');
@@ -98,14 +98,26 @@
     const focus=()=>{if(frame && !document.hidden) frame.contentWindow.postMessage({event:'refresh'},'*');};
     window.addEventListener('focus',focus);
     async function check(renew) {
-      if(!adoption) return;
-      try {
-        const binding=renew ? await scoped('renew') : (await request({command:'session'})).adoption;
-        if(!binding || binding.leaseId!==adoption.leaseId || binding.expiresAt<=Date.now()) return reset();
-        adoption.expiresAt=binding.expiresAt;
-        arm();
-        if(frame && !document.hidden){frame.hidden=false;if(!renew)focus();}
-      } catch {reset();}
+      const current=adoption;
+      if(!current)return;
+      // A lost renewal might already have committed. Reconcile with reads
+      // only. The old expiry timer stays armed until a valid binding arrives.
+      for(let attempt=0;current===adoption;attempt++){
+        try{
+          const binding=renew&&!attempt ? await scoped('renew') : (await request({command:'session'})).adoption;
+          if(current!==adoption)return;
+          if(!binding||binding.leaseId!==current.leaseId||!Number.isSafeInteger(binding.expiresAt)||
+            binding.expiresAt<=Date.now()||auth.currentUser.until<=Date.now())return reset();
+          current.expiresAt=binding.expiresAt;
+          arm();
+          if(frame&&!document.hidden){frame.hidden=false;if(!renew)focus();}
+          return;
+        }catch(error){
+          if(current!==adoption)return;
+          if(!error.interrupted||attempt>=3)return reset();
+          await new Promise(resolve=>setTimeout(resolve,1000*2**attempt));
+        }
+      }
     }
     document.addEventListener('visibilitychange',()=>{
       if(!frame) return;
@@ -195,7 +207,7 @@
       clear();
       adoption=selected;
       arm();
-      renewal=setInterval(()=>{if(!document.hidden) check(true);},600000);
+      renewal=setInterval(()=>{if(!document.hidden)return check(true);},600000);
       frame=document.createElement('iframe');
       frame.id='reader';
       frame.title='ISR sandbox dashboard';
