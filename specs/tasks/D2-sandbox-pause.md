@@ -45,3 +45,14 @@ This checks the sandbox handlers and a missed post. It does not verify
 physical sleep, operating system networking or mobile lifecycle behavior.
 
 ## Status log
+
+2026-12-30. PR194 merged at a3d8af9. Three tabs displayed the notice
+after the twelve-start limit. All three resumed after the rolling minute
+and displayed each of three messages once. The background and simulated
+sleep gaps each delivered one missed post on return. Revocation while
+hidden removed the frame without a new detail read or watch. The daily
+reserve still allowed release. Zero external browser requests.
+
+Nine focused tests passed, including double Resume, a revoked session and
+a stale response after freeze. The first parallel full run hit the unrelated
+Contribution fixture's one-minute session deadline. No timeout was changed.
