@@ -1,0 +1,67 @@
+'use strict';
+const assert=require('node:assert/strict');
+const test=require('node:test');
+const fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync(require.resolve('../../scripts/stage2/session.js'),'utf8');
+
+test('local renew updates only the current lease and never extends the session',()=>{
+  const {renew}=require('../../scripts/stage2/signals').signals();
+  const visitor={until:30,topics:new Map([['a',{leaseId:'one',expiresAt:10}],['b',{leaseId:'two',expiresAt:12}]])};
+  renew(visitor,{leaseId:'one',expiresAt:50});
+  assert.equal(visitor.topics.get('a').expiresAt,30);
+  assert.equal(visitor.topics.get('b').expiresAt,12);
+});
+
+async function client(failure){
+  const listeners={},seen=[],delays=[],messages=[];
+  const contentWindow={postMessage:value=>messages.push(value)};
+  const window={addEventListener:(k,v)=>{listeners[k]=v;}};
+  const document={documentElement:{},body:{dataset:{mode:'sandbox-reader',project:'demo-isr-sandbox'},append(){}},
+    querySelector:()=>({}),createElement:()=>({contentWindow,remove(){}}),addEventListener(){},
+    head:{append:s=>s.onload()}};
+  const expiresAt=Date.now()+600000;
+  const response=value=>({ok:true,status:200,json:async()=>value});
+  async function fetch(url,{body}){
+    const data=JSON.parse(body);
+    if(data.command==='identify')return response({view:'test',until:expiresAt});
+    if(data.command==='adopt')return response({leaseId:'one',expiresAt});
+    seen.push(data);
+    return failure(seen.length);
+  }
+  await vm.runInNewContext(source,{document,window,fetch,TypeError,AbortController,
+    location:{origin:'http://127.0.0.1:5118',replace(){}},BroadcastChannel:class{},
+    setTimeout(fn,ms){if(ms<=4000){delays.push(ms);queueMicrotask(fn);}},
+    setInterval(){},clearTimeout(){},clearInterval(){}});
+  await window.readerSession.auth.onAuthStateChanged(()=>{});
+  void window.readerSession.call({command:'adopt'});
+  await new Promise(resolve=>setImmediate(resolve));
+  const send=command=>listeners.message({source:contentWindow,origin:'null',data:{command,topicId:'garden',version:7}});
+  return {send,seen,delays,messages};
+}
+test('unavailable watches stop after three retries at one, two and four seconds',async()=>{
+  const c=await client(()=>({status:503,ok:false}));
+  await c.send('watch');
+  assert.deepEqual(c.delays,[1000,2000,4000]);
+  assert.equal(c.seen.length,4);
+  assert(c.seen.every(x=>x.version===7&&x.leaseId==='one'));
+});
+test('a broken response body resumes from the last displayed version once',async()=>{
+  const c=await client(n=>({ok:true,status:200,json:async()=>{
+    if(n===1)throw new TypeError('connection lost');
+    return {changed:true};
+  }}));
+  await c.send('watch');
+  assert.equal(c.seen.length,2);
+  assert.equal(c.messages.length,1);
+  assert.equal(c.messages[0].event,'refresh');
+});
+test('no retries on revoked, refused or exhausted watches or uncertain posts',async()=>{
+  for(const status of [401,403,429]){
+    const c=await client(()=>({ok:false,status}));
+    await c.send('watch');
+    assert.equal(c.seen.length,1);
+  }
+  const c=await client(()=>{throw new TypeError('lost');});
+  await c.send('post');
+  assert.equal(c.seen.length,1);
+});

@@ -84,7 +84,10 @@ function coordination(db,reserve,counters,controls,issue=fn=>db.runTransaction(f
       visitor.ref.collection('topics').doc(scopeOf(data));
     return reserve('grant',[4,1,0],async()=>{
       counters.writes++;
-      await ref.set({until:Math.min(visitor.until,expiresAt)});
+      // A watch remains scoped to this view, topic and lease ID. Its live
+      // adoption expiry is checked by the listener and the session transaction.
+      // A support confirmation always retains its shorter absolute deadline.
+      await ref.set({until:isSupport?Math.min(visitor.until,expiresAt):visitor.until});
     },auth,data);
   }
 
@@ -105,11 +108,13 @@ function coordination(db,reserve,counters,controls,issue=fn=>db.runTransaction(f
           let done=false;
           const listeners=[];
           const cancel=()=>finish(false);
+          let leaseTimer;
           const timer=setTimeout(cancel,Math.min(WATCH_MS,Math.min(until,token.deadline)-Date.now()));
           function finish(value,error){
             if(done)return;
             done=true;
             clearTimeout(timer);
+            clearTimeout(leaseTimer);
             res.off('close',cancel);
             for(const stop of listeners)stop();
             if(error)reject(error);else resolve(value);
@@ -142,7 +147,14 @@ function coordination(db,reserve,counters,controls,issue=fn=>db.runTransaction(f
             protect(visitor.session,s=>s.get('active')===true);
             protect(db.collection('sandboxAccess').doc(auth.uid),s=>
               s.get('epoch')===auth.epoch&&s.get('enabled')===true&&s.get('invited')===true);
-            protect(db.collection('sandboxAdoptions').doc(auth.uid),s=>s.get('leaseId')===data.leaseId);
+            protect(db.collection('sandboxAdoptions').doc(auth.uid),s=>{
+              const expires=s.get('expiresAt');
+              const left=expires-(controls.leaseClock??Date.now)();
+              if(s.get('leaseId')!==data.leaseId||!Number.isSafeInteger(expires)||left<=0)return false;
+              clearTimeout(leaseTimer);
+              if(left<=WATCH_MS)leaseTimer=setTimeout(cancel,left);
+              return true;
+            });
           });
         });
         if(res.destroyed)return false;

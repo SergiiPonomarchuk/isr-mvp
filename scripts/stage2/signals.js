@@ -29,6 +29,12 @@ function signals(){
       res.once('close',stop);
     });
   }
-  return {version,change,wait};
+  function renew(visitor,binding){
+    for(const grant of visitor.topics.values()){
+      if(grant.leaseId===binding.leaseId)
+        grant.expiresAt=Math.min(visitor.until,binding.expiresAt);
+    }
+  }
+  return {version,change,wait,renew};
 }
 module.exports={signals};

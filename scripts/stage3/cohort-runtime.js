@@ -90,7 +90,7 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
       return result;
     },3);
   }
-  const shared=controls.requirePolicy?require('./coordination').coordination(db,reserve,counters,controls,
+  const shared=controls.requirePolicy?require('./coordination').coordination(db,reserve,counters,{...controls,leaseClock:clock},
     issue,auth=>handler(auth,{command:'session'})):null;
   const measured=meter(db,counters,null,async(tx,fn)=>{
     const {auth,data,ref,join}=scope.getStore();
