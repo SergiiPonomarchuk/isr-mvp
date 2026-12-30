@@ -35,11 +35,34 @@
     }
     changes.onmessage=()=>reset();
     let frame, epoch=0, expiry, renewal, adoption;
-    let watching;
-    function unwatch(){watching?.abort();watching=null;}
+    let watching,notice;
+    function unwatch(){
+      watching?.abort();
+      watching=null;
+      notice?.remove();
+      notice=null;
+    }
+    function paused(controller,topicId,version,limited){
+      if(watching!==controller||document.hidden||!frame||frame.hidden)return;
+      const box=notice=document.createElement('div');
+      box.id='notification-pause';
+      const label=document.createElement('span');
+      label.setAttribute('role','status');
+      label.textContent=limited?'Notifications paused. Request limit reached. Try again in a minute.':
+        'Notifications paused. Check your connection.';
+      const button=document.createElement('button');
+      button.textContent='Resume';
+      button.onclick=async()=>{
+        if(button.disabled||notice!==box||document.hidden)return;
+        button.disabled=true;
+        if(await check(false,true) && notice===box && !document.hidden)watch(topicId,version);
+      };
+      box.append(label,button);
+      document.body.append(box);
+    }
     async function watch(topicId,version){
       unwatch();
-      if(!topicId || document.hidden || !adoption)return;
+      if(!topicId || document.hidden || frame?.hidden || !adoption)return;
       const controller=watching=new AbortController();
       const leaseId=adoption.leaseId;
       let failures=0;
@@ -54,7 +77,11 @@
         }catch(error){
           // Only retry a dropped read. Reuse the last displayed version so
           // an update committed during the gap triggers an authorized refresh.
-          if(controller.signal.aborted||!error.interrupted||failures>=3)return;
+          if(controller.signal.aborted)return;
+          if(!error.interrupted||failures>=3){
+            if(error.interrupted||error.limited)paused(controller,topicId,version,error.limited);
+            return;
+          }
           await new Promise(resolve=>setTimeout(resolve,1000*2**failures++));
         }
       }
@@ -79,6 +106,7 @@
       try{
         const res=await fetch('/reader',{method:'POST',headers:{'Content-Type':'application/json','X-Sandbox-View':user?.uid||''},
           body:JSON.stringify(data),signal,redirect:'error',credentials:'same-origin'});
+        if(res.status===429)throw Object.assign(Error('Request limit'),{limited:true});
         if(res.status===503)throw Object.assign(Error('Interrupted'),{interrupted:true});
         if(res.status===401) reset();
         if(!res.ok)throw Error(res.status===409?'Adoption unavailable.':'Sandbox request refused.');
@@ -95,34 +123,42 @@
       clearTimeout(expiry);
       expiry=setTimeout(reset,Math.max(0,Math.min(auth.currentUser.until,adoption.expiresAt)-Date.now()));
     };
-    const focus=()=>{if(frame && !document.hidden) frame.contentWindow.postMessage({event:'refresh'},'*');};
+    const focus=()=>{if(frame&&!frame.hidden&&!notice&&!document.hidden) frame.contentWindow.postMessage({event:'refresh'},'*');};
     window.addEventListener('focus',focus);
-    async function check(renew) {
-      const current=adoption;
+    async function check(renew,resuming=false) {
+      const current=adoption, generation=visibility;
       if(!current)return;
       // A lost renewal might already have committed. Reconcile with reads
       // only. The old expiry timer stays armed until a valid binding arrives.
-      for(let attempt=0;current===adoption;attempt++){
+      for(let attempt=0;current===adoption&&generation===visibility;attempt++){
         try{
           const binding=renew&&!attempt ? await scoped('renew') : (await request({command:'session'})).adoption;
-          if(current!==adoption)return;
+          if(current!==adoption||generation!==visibility)return;
           if(!binding||binding.leaseId!==current.leaseId||!Number.isSafeInteger(binding.expiresAt)||
             binding.expiresAt<=Date.now()||auth.currentUser.until<=Date.now())return reset();
           current.expiresAt=binding.expiresAt;
           arm();
-          if(frame&&!document.hidden){frame.hidden=false;if(!renew)focus();}
-          return;
+          if(frame&&!document.hidden&&!renew&&!resuming){frame.hidden=false;focus();}
+          return true;
         }catch(error){
-          if(current!==adoption)return;
+          if(current!==adoption||generation!==visibility)return;
           if(!error.interrupted||attempt>=3)return reset();
           await new Promise(resolve=>setTimeout(resolve,1000*2**attempt));
         }
       }
     }
+    // A session response from before suspension cannot reveal the frame.
+    let visibility=0;
+    function suspend(){
+      visibility++;
+      unwatch();
+      if(frame)frame.hidden=true;
+    }
+    document.addEventListener('freeze',suspend);
+    document.addEventListener('resume',()=>{if(!document.hidden&&frame?.hidden)check(false);});
     document.addEventListener('visibilitychange',()=>{
-      if(!frame) return;
-      if(document.hidden){unwatch();frame.hidden=true;}
-      else check(false);
+      if(document.hidden)suspend();
+      else if(frame)check(false);
     });
     window.addEventListener('pagehide',clear);
     window.addEventListener('pageshow',e=>{if(e.persisted) reset();});

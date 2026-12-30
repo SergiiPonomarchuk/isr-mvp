@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const {setTimeout:delay}=require('node:timers/promises');
 
-module.exports=async function burst({page,origin,cookie,binding,topicId,post,send,until,clock,ledger,listening,advance}){
+module.exports=async function burst({page,origin,policy,identify,cookie,binding,topicId,post,send,until,clock,ledger,listening,advance}){
   const ctx=page.context();
   const tabs=[page,await ctx.newPage(),await ctx.newPage()];
   const frames=tabs.map(p=>p.frameLocator('#reader'));
@@ -80,6 +80,11 @@ module.exports=async function burst({page,origin,cookie,binding,topicId,post,sen
     await interrupt('Gate two');
     await visible('Gate two');
     await until(()=>refusals===3,'account limit');
+    const notices=tabs.map(p=>p.locator('#notification-pause'));
+    for(const notice of notices){
+      await notice.waitFor({timeout:5000});
+      assert.match(await notice.innerText(),/Notifications paused.*Request limit/);
+    }
     await delay(2200);
     assert.deepEqual(counts('watch'),[5,5,5]);
     const state=await account();
@@ -89,11 +94,61 @@ module.exports=async function burst({page,origin,cookie,binding,topicId,post,sen
     await post('Gate three');
     await delay(Math.max(0,state.starts.at(-1)+60100-Date.now()));
     assert.deepEqual(counts('watch'),[5,5,5]);
-    await Promise.all(tabs.map(p=>p.evaluate(()=>window.dispatchEvent(new Event('focus')))));
+    await Promise.all(notices.map(n=>n.getByRole('button',{name:'Resume'}).click()));
+    for(const notice of notices)await notice.waitFor({state:'detached',timeout:5000});
     await until(()=>listening()===9,'fresh window');
     for(const text of ['Gate one','Gate two','Gate three'])await visible(text);
     assert.equal((await account()).open.length,3);
-    await Promise.all(tabs.map(p=>p.close()));
+    console.log('Three explicit resumes, three unique messages per tab.');
+    await Promise.all(tabs.slice(1).map(p=>p.close()));
+    await until(async()=>(await account()).open.length===1,'other tabs closed');
+    const hide=hidden=>page.evaluate(value=>{
+      Object.defineProperty(document,'hidden',{configurable:true,value});
+      document.dispatchEvent(new Event('visibilitychange'));
+    },hidden);
+    await hide(true);
+    await until(async()=>(await account()).open.length===0,'background cancellation');
+    assert(await page.locator('#reader').isHidden());
+    const before=traces[0].length;
+    await post('Background delivery');
+    await delay(800);
+    assert.equal(traces[0].length,before);
+    await hide(false);
+    await until(()=>listening()===10,'foreground subscription');
+    const cards=text=>frames[0].locator('.topic-message-card').filter({hasText:text});
+    assert.equal(await cards('Background delivery').count(),1);
+    console.log('Background watch canceled, no hidden requests, foreground delivery passed.');
+    const cdp=await ctx.newCDPSession(page);
+    // Headless Chrome can ignore lifecycle commands on a foreground page.
+    // Dispatch the boundaries and suspend execution between them via CDP.
+    await page.evaluate(()=>document.dispatchEvent(new Event('freeze')));
+    await until(async()=>(await account()).open.length===0,'sleep preparation');
+    assert(await page.locator('#reader').isHidden());
+    const sleepStart=traces[0].length;
+    const suspend=value=>cdp.send('Emulation.setScriptExecutionDisabled',{value});
+    await suspend(true);
+    try{
+      await post('Sleep delivery');
+      assert.equal(traces[0].length,sleepStart);
+    }finally{await suspend(false);}
+    await page.evaluate(()=>document.dispatchEvent(new Event('resume')));
+    await page.bringToFront();
+    await until(()=>listening()>=11,'wake subscription');
+    assert.equal(await cards('Sleep delivery').count(),1);
+    console.log('Simulated sleep with scripts suspended. Resume caught up.');
+    await hide(true);
+    await until(async()=>(await account()).open.length===0,'hidden before revocation');
+    const detailCount=counts('detail')[0],watchCount=counts('watch')[0];
+    await policy.update({enabled:false,epoch:2});
+    await post('After revocation');
+    await hide(false);
+    await page.locator('#reader').waitFor({state:'detached',timeout:10000});
+    assert.equal(counts('detail')[0],detailCount);
+    assert.equal(counts('watch')[0],watchCount);
+    await page.close();
+    await policy.update({enabled:true,epoch:3});
+    await identify();
+    console.log('Revoked during suspension. No new content read or watch.');
     await until(async()=>(await account()).open.length===0,'slot cleanup');
     await ledger.update({used:[39800,15800,0]});
     await send(0,'renew',{leaseId:binding.leaseId},429);

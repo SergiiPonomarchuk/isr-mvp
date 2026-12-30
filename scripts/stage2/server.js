@@ -62,7 +62,13 @@ function bundle() {
   files.delete('/fixture.js');
   files.set('/frame.js',replace(local('frame.js'),'/* snapshots */',common));
   files.set('/sandbox.css',files.get('/sandbox.css')+
-    '\n#reader{position:fixed;inset:0;width:100%;height:100%;border:none;background:white;z-index:99}');
+    '\n#reader{position:fixed;inset:0;width:100%;height:100%;border:none;background:white;z-index:99}'+
+    '#notification-pause{position:fixed;z-index:100;top:12px;left:50%;transform:translateX(-50%);'+
+    'display:flex;align-items:center;gap:12px;width:max-content;max-width:94vw;box-sizing:border-box;'+
+    'padding:10px 14px;background:#fff8e7;color:#593b08;border:1px solid #e9ce91;border-radius:12px;'+
+    'box-shadow:0 4px 16px #17294222;font:14px/1.4 system-ui,sans-serif}'+
+    '#notification-pause button{background:#24487b;color:white;border:0;border-radius:18px;padding:7px 14px;cursor:pointer}'+
+    '#notification-pause button:disabled{opacity:.65;cursor:wait}');
   let main=files.get('/main.js');
   main=replace(main,"document.addEventListener('DOMContentLoaded', initApp);",'stage.start(initApp);');
   main=main.replace(/\/\/ ~30% are unread[\s\S]*?initializedNew = true;/,'readCounts[tid] = total; initializedNew = true;');
