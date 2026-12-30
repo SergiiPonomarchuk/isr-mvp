@@ -323,7 +323,7 @@ async function issues(db,id,people,main){
     return {...andim,topicId:large.topicId};
   }
   let andim;
-  if(!mixed)andim=await publishAndim();
+  if(!mixed||process.argv.includes('--andim-first'))andim=await publishAndim();
   const small=await state(topicId);
   assert.equal(small.members.length,expected.Bilim.total);
   const available=(await c.send('profiles',{directory:true})).profiles.filter(row=>row.available).map(row=>row.id);
@@ -335,8 +335,9 @@ async function issues(db,id,people,main){
   await e.adopt(outside[1]);
   await c.send('detail',{topicId,kind:'public'},403);
   await mark('Join preparation');
-  if(mixed)assert((await mixed.capacity('Before Join')).joinMr1);
-  assert.equal((await c.send('joinMr1',{topicId})).members_count,expected.Bilim.total+1);
+  if(mixed)assert((await mixed.capacity('Before Join',topicId)).sized);
+  const admission=mixed?await mixed.concurrentJoin(c,topicId):await c.send('joinMr1',{topicId});
+  assert.equal(admission.members_count,expected.Bilim.total+1);
   await mark('Bilim Join');
   const joined=await state(topicId);
   const proposal={title:'Test entrance',cost:'50',funding_source:'City',resources:[],
@@ -352,7 +353,7 @@ async function issues(db,id,people,main){
   // would no longer fit after three successful publications.
   await mark('Support and closed Join');
   if(mixed){
-    andim=await publishAndim();
+    andim??=await publishAndim();
     const capacity=await mixed.capacity('After Andim');
     assert(capacity.createMr1&&!capacity.joinMr1);
     // Choose a confirmed outsider. Distinguish quota refusal from the
@@ -456,8 +457,12 @@ async function next(db,id,people,ids,main,start,before){
   const backup=client(15170,a.info.uid);
   assert.equal((await backup.restore()).leaseId,a.lease);
   await backup.send('checkMr1',inputFor('Bilim'),429);
-  assert.equal((await backup.send('profiles',{directory:true})).profiles.length,9150);
-  await mark('Fallback session and cold directory');
+  // The account picker restores a live binding before requesting a directory.
+  // Keep the expensive first-visit exercise independently reproducible.
+  if(!mixed||process.argv.includes('--cold-directory')){
+    assert.equal((await backup.send('profiles',{directory:true})).profiles.length,9150);
+    await mark('Fallback session and cold directory');
+  }else await mark('Fallback session without directory');
   const original=await backup.send('dashboard');
   assert.equal(original.profile.values_description,'Later exercise value');
   await browser(15170,client(15170,a.info.uid));

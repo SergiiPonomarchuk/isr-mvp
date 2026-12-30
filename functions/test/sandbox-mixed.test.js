@@ -13,11 +13,11 @@ test('cohort selection intersects real membership and chat IDs after deduplicati
   assert.throws(()=>selectMembers(list,[1,2,3,4,5,'5',10]),/six confirmed/);
 });
 test('mixed workload reports authorization and reservation overhead and protects recovery',()=>{
-  assert.deepEqual(reserved('joinMr1'),[15505,5202,0]);
+  assert.deepEqual(reserved('joinMr1'),[15506,5202,0]);
   assert.deepEqual(reserved('createMr1'),[5505,5202,0]);
-  assert(allowed([24295,10598,1],reserved('joinMr1')));
-  assert(!allowed([24296,10598,1],reserved('joinMr1')));
-  assert(!allowed([24295,10599,1],reserved('joinMr1')));
+  assert(allowed([24294,10598,1],reserved('joinMr1')));
+  assert(!allowed([24295,10598,1],reserved('joinMr1')));
+  assert(!allowed([24294,10599,1],reserved('joinMr1')));
   assert.deepEqual(headroom([39801,15800,15799]),[-1,0,1]);
 });
 test('one-hour projection counts each of 40 waits and five renewals once',()=>{

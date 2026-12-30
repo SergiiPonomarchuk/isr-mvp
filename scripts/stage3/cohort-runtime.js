@@ -3,6 +3,7 @@
 // settlement. A crashed worker leaves the entire reservation charged.
 const assert=require('node:assert/strict');
 const {AsyncLocalStorage}=require('node:async_hooks');
+const joinBudget=require('./join-budget');
 const limits=require('./session-limits');
 const {meter}=require('./workload');
 const {projection}=require('./reads');
@@ -92,11 +93,12 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
   const shared=controls.requirePolicy?require('./coordination').coordination(db,reserve,counters,controls,
     issue,auth=>handler(auth,{command:'session'})):null;
   const measured=meter(db,counters,null,async(tx,fn)=>{
-    const {auth,data,ref}=scope.getStore();
+    const {auth,data,ref,join}=scope.getStore();
     if(ref.path!==ledger().path)throw busy();
     if(auth&&shared){
       await shared.current(tx,auth.visitor);
       await checkAccess(db,tx,auth,data);
+      if(join?.stamp&&!joinBudget.unchanged(join,await tx.get(join.ref)))throw busy();
     }
     const result=auth&&shared?await shared.transaction(tx,auth,data,fn):await fn(tx);
     await controls.pause?.('staged');
@@ -119,7 +121,19 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
     return cache.open(version,stamp,expected);
   }};
   const handler=makeSandbox(measured,clock,readers,trial);
-  const ledger=()=>db.collection('sandboxCohortBudgets').doc(runId+'-'+day(clock()));
+  const budgetTime=controls.budgetTime??clock;
+  const ledger=()=>db.collection('sandboxCohortBudgets').doc(runId+'-'+day(budgetTime()));
+  // Completed access checks and logout cannot be undone. Count both the
+  // work and this transaction even if the ordinary admission gate is shut.
+  function record(reads,writes=0){
+    const ref=ledger();
+    return book(db,async tx=>{
+      const row=(await tx.get(ref)).data();
+      if(!validLedger(row))throw busy();
+      const used=[row.used[0]+reads+1,row.used[1]+writes+1,row.used[2]];
+      tx.update(ref,{used,closed:row.closed||used.some((n,i)=>n>ceiling[i])});
+    });
+  }
   async function reserve(command,limit,work,auth,data){
     const ref=ledger();
     const special=recovery.includes(command);
@@ -128,14 +142,24 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
     // grant sub-operation and internal dispatches do not pay this twice.
     const lookup=shared&&auth&&command!=='grant'&&!auth.accounted?3:0;
     if(lookup){auth.accounted=true;limit=[limit[0]+lookup,limit[1],limit[2]];}
-    const reserved=limit.map((v,i)=>v+(i<2?2:0));
+    let reserved,join;
+    const inspect=shared&&command==='joinMr1'&&typeof data.topicId==='string'&&
+      /^[A-Za-z0-9_-]{1,128}$/.test(data.topicId);
     const approved=await book(db,async tx=>{
       const row=(await tx.get(ref)).data();
       if(!validLedger(row)||ref.path!==ledger().path)return false;
+      let extra=lookup;
+      if(inspect&&!row.closed&&allowed(row.used,[lookup+2,1,0])){
+        const round=db.collection('sandboxRounds').doc(data.topicId);
+        join={...joinBudget.plan(await tx.get(round),cost.joinMr1),ref:round};
+        extra++;
+        limit=[join.limit[0]+lookup,...join.limit.slice(1)];
+      }
+      reserved=limit.map((v,i)=>v+(i<2?2:0)+(i===0&&join?1:0));
       if((row.closed&&!special)||!allowed(row.used,reserved,special)||
-        (token&&!limits.claim(row,token,Date.now(),limits.windowMs(clock(),day)))){
-        if(allowed(row.used,[1+lookup,1,0],true))
-          tx.update(ref,{used:[row.used[0]+1+lookup,row.used[1]+1,row.used[2]]});
+        (token&&!limits.claim(row,token,Date.now(),limits.windowMs(budgetTime(),day)))){
+        const used=[row.used[0]+1+extra,row.used[1]+1,row.used[2]];
+        tx.update(ref,{used,closed:row.closed||used.some((n,i)=>n>ceiling[i])});
         return false;
       }
       tx.set(ref,{...row,used:row.used.map((v,i)=>v+reserved[i])});
@@ -146,7 +170,7 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
     let result,uncertain=false;
     try{
       await controls.pause?.('reserved');
-      result=await scope.run({spent,limit,auth,data,ref},async()=>{
+      result=await scope.run({spent,limit,auth,data,ref,join},async()=>{
         if(ref.path!==ledger().path)throw busy();
         counters.reads+=lookup;
         const value=await work(token);
@@ -190,13 +214,13 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
   }
   async function dispatch(auth,data){
     if(baseline){
-      if(['checkMr1','createMr1'].includes(data.command))throw busy();
+      if(['checkMr1','createMr1'].includes(data.command)){if(shared)await record(3);throw busy();}
       if(data.command==='profiles')return reserve('profiles',[10200,0,0],()=>handler(auth,data),auth,data);
     }else if(['profiles','checkMr1','createMr1'].includes(data.command))await warm();
     const limit=shared&&recovery.includes(data.command)?[8,...cost[data.command].slice(1)]:
       cost[data.command]??[250,30,4];
     return reserve(data.command,limit,()=>handler(auth,data),auth,data);
   }
-  return {dispatch,ledger,totals,warm,marker,shared,cleanup:shared?limits.cleanup(db,reserve,counters):null};
+  return {dispatch,record,ledger,totals,warm,marker,shared,cleanup:shared?limits.cleanup(db,reserve,counters):null};
 }
 module.exports={day,allowed,ceiling,runtime,guard,cost,validLedger};

@@ -60,8 +60,10 @@ function service(db,files,origin,identity,runtime=null) {
       const command=data?.command;
       const sessionCommand=['enter','identify','exit'].includes(command);
       if(sessionCommand && Object.keys(data).length!==1)return end(403);
-      const subject=await identity.resolve(req,res,command,now);
+      let policyRead=false;
+      const subject=await identity.resolve(req,res,command,now,()=>{policyRead=true;});
       if(!subject || subject.until<=Date.now()){
+        if(shared&&policyRead)await runtime.record(1);
         if(command==='identify')return end(200,JSON.stringify({view:null}));
         return end(401);
       }
@@ -75,17 +77,29 @@ function service(db,files,origin,identity,runtime=null) {
         }
         return end(200,JSON.stringify({view:visitor.view,until:visitor.until}));
       }
-      if(shared)visitor=await shared.resolve(subject,req.headers['x-sandbox-view']);
+      if(shared){
+        let reads=1;
+        visitor=await shared.resolve(subject,req.headers['x-sandbox-view'],()=>{reads+=2;});
+        if(!visitor)await runtime.record(reads);
+      }
       if(!visitor || (!shared&&req.headers['x-sandbox-view']!==visitor.view))return end(401);
       const currentView=()=>shared?shared.current({get:doc=>doc.get()},visitor):
         visitors.get(key)===visitor&&visitor.until>Date.now();
       if(command==='exit'){
-        if(shared)await shared.exit(visitor);
+        if(shared){
+          await shared.exit(visitor);
+          // A missing or unavailable ledger must never prevent sign-out.
+          await runtime.record(3,1).catch(()=>{});
+        }
         else visitors.delete(key);
         await identity.exit(req,res,subject);
         return end(200,'{}');
       }
-      if(!authorized(subject,command))return end(403);
+      if(!authorized(subject,command)||(command==='propose'&&!data.proposal)||
+        (command==='createFollowUp'&&data.options?.length!==0)){
+        if(shared)await runtime.record(3);
+        return end(403);
+      }
       const privileged=['owner','reviewer'].includes(roles.get(command));
       const auth={uid,epoch:subject.epoch,...(shared?{visitor}:{}),token:{aud:PROJECT,iss:'https://securetoken.google.com/'+PROJECT,
         firebase:{sign_in_provider:'google.com'},name,sandboxModerator:privileged||moderator,
@@ -112,8 +126,6 @@ function service(db,files,origin,identity,runtime=null) {
         }
         return end(200,encode(command,{changed}));
       }
-      if(data.command==='propose' && !data.proposal)return end(403);
-      if(data.command==='createFollowUp' && data.options?.length!==0)return end(403);
       if(!shared && data.command==='support' && data.confirm){
         const pending=visitor.pending?.get(data.operationId);
         if(!pending || pending.topic!==data.topicId || pending.revision!==data.revision ||
@@ -158,7 +170,9 @@ function service(db,files,origin,identity,runtime=null) {
       }
       if(!shared&&!await currentView())return end(401);
       if(privileged || command==='dashboard'){
-        const fresh=await identity.resolve(req,res,command,Date.now());
+        policyRead=false;
+        const fresh=await identity.resolve(req,res,command,Date.now(),()=>{policyRead=true;});
+        if(shared&&policyRead)await runtime.record(1);
         if(!fresh || fresh.key!==key || fresh.until<=Date.now() ||
           fresh.owner!==moderator || fresh.reviewer!==reviewer)return end(403);
       }

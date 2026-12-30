@@ -1,3 +1,11 @@
+## 2026-12-30 - Bilim Join and session budgets
+
+[Stage 3J](specs/tasks/D2-sandbox-admission.md) sizes Join from the
+trusted round and rejects a stale reservation before membership work.
+The return visit skips the optional directory scan. Both publication
+orders used 28,524 reads, 6,466 writes and 38 deletes in the disposable
+sandbox. The independent counts matched the ledger.
+
 ## 2026-12-30 - Bilim six-person workload
 
 [Stage 3I](specs/tasks/D2-sandbox-mixed.md) tests shared sessions, live

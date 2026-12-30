@@ -9,7 +9,7 @@ function accountIdentity({verify,access,logout,inviteOnly=false}) {
   if([verify,access,logout].some(fn=>typeof fn!=='function') || typeof inviteOnly!=='boolean')
     throw Error('Missing account authority.');
   return {
-    async resolve(req,res,command,now){
+    async resolve(req,res,command,now,onPolicyRead){
       if(command==='enter')return null;
       const a=await verify(req);
       if(!a || a.verified!==true || a.audience!==PROJECT ||
@@ -21,6 +21,7 @@ function accountIdentity({verify,access,logout,inviteOnly=false}) {
         typeof a.name!=='string' || !a.name.trim() || a.name.trim().length>200) return null;
       const {uid,sessionId,expiresAt,name}=a;
       const policy=await access(uid);
+      onPolicyRead?.();
       if(!policy || policy.enabled!==true || (inviteOnly && policy.invited!==true))return null;
       const epoch=policy.epoch;
       if(epoch!==undefined&&(!Number.isSafeInteger(epoch)||epoch<0))return null;
