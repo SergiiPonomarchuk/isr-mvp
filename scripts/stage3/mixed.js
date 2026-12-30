@@ -6,7 +6,7 @@ const {setTimeout:delay}=require('node:timers/promises');
 const {observe}=require('./session-cost');
 const {guard,allowed,cost,ceiling}=require('./cohort-runtime');
 const delta=(end,start)=>end.map((v,i)=>v-start[i]);
-const reserved=command=>cost[command].map((v,i)=>v+[5,2,0][i]);
+const reserved=command=>cost[command].map((v,i)=>v+[command==='joinMr1'?6:5,2,0][i]);
 // Compare a complete measured journey with a longer visit. The measured
 // journey already includes one 90-second wait and one renewal per account.
 function hour(total,idle,renew){
@@ -23,7 +23,30 @@ function trial(db,fixture){
   const probe=observe(db);
   let quietCycle,renewCycle;
   let gate,prior=[0,0,0],charged=[0,0,0],listening=0;
-  const controls={requirePolicy:true,listening(){listening++;}};
+  const fixed=Date.parse('2031-01-02T12:00:00Z');
+  let pause;
+  const controls={requirePolicy:true,budgetTime:()=>fixed,listening(){listening++;},
+    async pause(stage){
+      if(stage==='reserved'&&pause){
+        const wait=pause;
+        pause=null;
+        await wait();
+      }
+    }};
+  async function concurrentJoin(person,topicId){
+    let notify,release;
+    const admitted=new Promise(resolve=>{notify=resolve;});
+    const hold=new Promise(resolve=>{release=resolve;});
+    pause=()=>{notify();return hold;};
+    const slow=person.send('joinMr1',{topicId},null);
+    await Promise.race([admitted,slow.then(()=>{throw Error('Join did not reserve');})]);
+    let winner;
+    try{winner=await person.send('joinMr1',{topicId});}finally{release();}
+    const stale=await slow;
+    assert.equal(stale.status,429);
+    console.log('Concurrent Join rejected stale admission');
+    return winner;
+  }
   function bind(site){
     const ref=fixture.doc(site.ledger().path);
     if(gate)assert.equal(gate.path,ref.path);
@@ -40,13 +63,22 @@ function trial(db,fixture){
     charged=budget;
     return row;
   }
-  async function capacity(label){
+  async function capacity(label,topicId){
     const used=(await gate.get()).get('used');
     const checks={};
     const observed={};
     for(const op of ['checkMr1','createMr1','joinMr1']){
       checks[op]=allowed(used,reserved(op));
       observed[op]=allowed(probe.totals,reserved(op));
+    }
+    if(topicId){
+      const round=await fixture.doc('sandboxRounds/'+topicId).get();
+      const plan=require('./join-budget').plan(round,cost.joinMr1);
+      assert(plan.stamp);
+      const sized=plan.limit.map((n,i)=>n+[6,2,0][i]);
+      console.log('Round reservation',sized);
+      checks.sized=allowed(used,sized);
+      observed.sized=allowed(probe.totals,sized);
     }
     console.log(label,JSON.stringify({used,checks,observed}));
     return checks;
@@ -117,6 +149,7 @@ function trial(db,fixture){
   function finish(complete){
     probe.close();
     if(complete){
+      assert.deepEqual(prior,charged,'Unaccounted operations');
       assert(prior.every((v,i)=>v<=ceiling[i]),'Measured ceiling exceeded');
       const longer=hour(prior,quietCycle,renewCycle);
       console.log('Ordinary headroom / hour scenario / hour headroom',JSON.stringify(
@@ -124,7 +157,7 @@ function trial(db,fixture){
     }
     console.log('SDK totals / ledger / difference',JSON.stringify([prior,charged,delta(prior,charged)]));
   }
-  return {controls,bind,policy,access,mark,capacity,quiet,live,finish,db};
+  return {controls,concurrentJoin,bind,policy,access,mark,capacity,quiet,live,finish,db};
 }
 function selectMembers(participants,rows){
   const eligible=new Set(rows.map(String));

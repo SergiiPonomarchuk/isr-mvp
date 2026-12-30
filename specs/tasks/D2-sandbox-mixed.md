@@ -220,6 +220,8 @@ run. The test records counts only. It leaves no public listener after exit.
 Stop the disposable emulator after measurement. Run the project suites
 without emulator variables. Never point this exercise at a saved preview.
 
+The [Stage 3J follow-up](D2-sandbox-admission.md) repeats both orders with revised reservations and accounting.
+
 ## Status log
 
 2026-12-30. PR190 merged at `5f48027`. The imported candidate mismatch

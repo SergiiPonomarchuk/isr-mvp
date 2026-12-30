@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3J](tasks/D2-sandbox-admission.md) compares both publication orders with size-aware Join, reconciled budgets and returning visitors.
+
 [Stage 3I](tasks/D2-sandbox-mixed.md) measures the complete six-person workload and shows how publication order affects Join admission.
 
 [Stage 3H](tasks/D2-sandbox-session-cost.md) measures session and notification costs, bounds concurrent watches and tests expiry cleanup.

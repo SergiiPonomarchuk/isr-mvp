@@ -36,10 +36,11 @@ function coordination(db,reserve,counters,controls,issue=fn=>db.runTransaction(f
       return {view,until};
     });
   }
-  async function resolve(subject,view){
+  async function resolve(subject,view,onLookup){
     if(!subject.sessionKey||!Number.isSafeInteger(subject.epoch)||typeof view!=='string'||view.length!==36)return null;
     const ref=viewRef(subject,view),session=root(subject);
     const [state,issued]=await db.getAll(session,ref);
+    onLookup?.();
     if(!Number.isSafeInteger(issued.get('until')))return null;
     const until=Math.min(subject.until,issued.get('until'));
     if(state.get('active')!==true||!(until>Date.now()))return null;
