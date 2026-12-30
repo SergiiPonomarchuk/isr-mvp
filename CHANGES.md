@@ -1,3 +1,11 @@
+## 2026-12-30 - Offline Bilim withdrawal and recovery
+
+[Stage 3P](specs/tasks/D2-sandbox-privacy.md) restores 24,953 imported
+documents in isolation and checks all 76 voting origins. A missing later
+receipt blocks recovery. With a complete record, a later holder's edit
+survives and undo cannot restore withdrawn text. Round #53 and frozen
+Contribution inputs stay intact. No external activation.
+
 ## 2026-12-30 - Offline Bilim trial package
 
 [Stage 3O](specs/tasks/D2-sandbox-package.md) packages the original UI
