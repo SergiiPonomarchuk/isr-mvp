@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3Z](tasks/D2-sandbox-late-responses.md) protects a new session and its discussion draft from delayed replies in the offline browser rehearsal.
+
 [Stage 3Y](tasks/D2-sandbox-return-browser.md) verifies re-invitation in the original interface while another visitor holds the former profile and an old tab stays open.
 
 [Stage 3X](tasks/D2-sandbox-reinvitation.md) verifies that a returning visitor must sign in again and adopt afresh across both workers.
