@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3R](tasks/D2-sandbox-reliability.md) fixes draft recovery, budget contention and cold directory reads, then verifies the six-reader hour.
+
 [Stage 3Q](tasks/D2-sandbox-hour.md) measures a six-person hour with two workers, rollback, login expiry, quota refusal and draft loss.
 
 [Stage 3P](tasks/D2-sandbox-privacy.md) tests participant withdrawal and backup recovery with a later edit, a missing receipt and a frozen result.

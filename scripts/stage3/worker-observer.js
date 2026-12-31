@@ -30,6 +30,13 @@ function observe(db,Query){
     if(this.firestore===db)totals[1]++;
     return fn.apply(this,args);
   });
+  // Count only successful conditional updates. Stale snapshots still
+  // increment getAll above, without writing a document.
+  if(typeof doc.update==='function')hook(doc,'update',fn=>async function(...args){
+    const result=await fn.apply(this,args);
+    if(this.firestore===db)totals[1]++;
+    return result;
+  });
   hook(db,'runTransaction',fn=>function(work,options){
     return fn.call(this,tx=>work(new Proxy(tx,{get(target,k){
       if(['get','getAll'].includes(k))return async(...args)=>{

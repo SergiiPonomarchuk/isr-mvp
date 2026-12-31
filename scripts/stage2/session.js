@@ -142,6 +142,9 @@
           return true;
         }catch(error){
           if(current!==adoption||generation!==visibility)return;
+          // A refused renewal must never extend the timer. Check the
+          // current lease once using the reserved recovery path.
+          if(renew&&!attempt&&error.limited)continue;
           if(!error.interrupted||attempt>=3)return reset();
           await new Promise(resolve=>setTimeout(resolve,1000*2**attempt));
         }
@@ -222,7 +225,15 @@
             e.source.postMessage({seq,result:{exported:true}},'*');
           }else e.source.postMessage({seq,result},'*');
         }
-      } catch {
+      } catch(error) {
+        // A temporary refusal is local to this view. Identity failures
+        // still clear the frame, including its in-memory drafts.
+        if(frame===current && (error.limited||error.interrupted) &&
+           ['post','react','detail'].includes(command) &&
+           Date.now()<Math.min(auth.currentUser.until,adoption.expiresAt)){
+          e.source.postMessage({seq,result:{refused:true,limited:!!error.limited,interrupted:!!error.interrupted}},'*');
+          return;
+        }
         if(frame===current && command!=='dashboard' && command!=='detail'){
           e.source.postMessage({seq,result:{refused:true}},'*');
           return;

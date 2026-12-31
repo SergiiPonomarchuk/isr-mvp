@@ -29,7 +29,22 @@ function reader(rows,meter){
 
 // Model a trusted, immutable generation and a pointer read at each operation.
 // A real publication must read the pointer inside its Firestore transaction.
-function projection(source,expectedCount){
+const chunkCount=92;
+// Closed seed only. A truncated, mixed or tampered projection cannot replace
+// the immutable population. The digest below covers every field in order.
+function unpack(docs){
+  assert.equal(docs.length,chunkCount,'Incomplete roster');
+  return docs.flatMap((doc,i)=>{
+    assert.equal(doc.id,String(i).padStart(3,'0'),'Wrong roster chunk');
+    const {body}=doc.data();
+    assert(typeof body==='string'&&body.length<200000);
+    const raw=require('node:zlib').gunzipSync(Buffer.from(body,'base64'),{maxOutputLength:1048576});
+    const rows=JSON.parse(raw);
+    assert(Array.isArray(rows)&&rows.length===(i===chunkCount-1?50:100),'Wrong chunk size');
+    return rows;
+  });
+}
+function projection(source,expectedCount,packed=false){
   assert.equal(source.projectId,projectId,'Sandbox only');
   let saved;
   const meter={pointers:0,loaded:0,local:{rows:0}};
@@ -39,11 +54,12 @@ function projection(source,expectedCount){
     assert(version && (!draft || draft===key),'stale draft');
     if(saved?.key!==key){
       const ready=(async()=>{
-        const page=await source.collection('users').where('sandboxEligible','==',true).select(...combined).get();
-        const data=page.docs.map(d=>d.data());
+        const page=packed?await source.collection('sandboxRoster').limit(chunkCount+1).get():
+          await source.collection('users').where('sandboxEligible','==',true).select(...combined).get();
+        const data=packed?unpack(page.docs):page.docs.map(d=>d.data());
         assert.equal(data.length,expectedCount);
         meter.loaded+=page.size;
-        assert(page.docs.every((doc,i)=>doc.id===String(data[i].uid)),'wrong document ID');
+        assert(packed||page.docs.every((doc,i)=>doc.id===String(data[i].uid)),'wrong document ID');
         assert.equal(populationHash(data),version,'wrong population');
         // Keep the source copy private to these read-only query adapters.
         const frozen=structuredClone(data);
@@ -56,4 +72,4 @@ function projection(source,expectedCount){
   }
   return {meter,open};
 }
-module.exports={combined,populationHash,projection,reader};
+module.exports={chunkCount,unpack,combined,populationHash,projection,reader};

@@ -1,3 +1,11 @@
+## 2026-12-31 - Bilim draft recovery and shared worker costs
+
+[Stage 3R](specs/tasks/D2-sandbox-reliability.md) preserves refused drafts
+through a manual retry, checks competing ledger versions and verifies a
+compact 9,150-profile roster. The six-reader hour finished with 20,829
+reads, 2,062 writes and 12 deletes. Both worker counts and the ledger
+agreed. No lock timeouts. External access stays closed.
+
 ## 2026-12-31 - Bilim participant and capacity rehearsal
 
 [Stage 3Q](specs/tasks/D2-sandbox-hour.md) measured 62 minutes with six

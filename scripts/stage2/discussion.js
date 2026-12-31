@@ -131,7 +131,10 @@ window.sandboxDiscussion=({watch,send,element,button,byId,visitor,view,uid,seen,
       for(let i=0;i<pages;i++){
         if(!valid(s)||order!==s.sequence||document.hidden)return;
         next=await send('detail',{topicId:s.id,kind:k==='posts'?'latest':'seed',after});
-        if(!next.rows)return;
+        if(!next.rows){
+          if(valid(s)&&order===s.sequence)note(s,'Refresh unavailable. Keep this tab open and try Refresh messages later.');
+          return;
+        }
         if(!after)version=next.version;
         pageRows.push(...next.rows);
         after=next.next;
@@ -148,7 +151,7 @@ window.sandboxDiscussion=({watch,send,element,button,byId,visitor,view,uid,seen,
     s.writable=posts.writable;
     s.version=posts.version;
     watch(s.id,s.version);
-
+    note(s,'');
     paint(s);
   }
   async function refresh(){
@@ -178,6 +181,14 @@ window.sandboxDiscussion=({watch,send,element,button,byId,visitor,view,uid,seen,
       }
     }
     if(valid(s)){
+      if(response.refused&&(response.limited||response.interrupted)){
+        const instruction=response.limited?
+          'Request limit reached. Ask the operator when to try again.':
+          'Delivery unconfirmed. Check Refresh messages before you try again.';
+        note(s,instruction+(d.text?' Your draft stays in this tab until you leave or your session ends.':''));
+        compose(s);
+        return;
+      }
       note(s,response.refused?'Action refused. Check the discussion and try again.':'');
       compose(s);
       await update(s);
