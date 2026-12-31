@@ -1,3 +1,10 @@
+## 2026-12-31 - Bilim sign-in through the original interface
+
+[Stage 3U](specs/tasks/D2-sandbox-interface-access.md) runs the picker
+and dashboard in two intercepted Chrome tabs. The test adapter delivers
+18 protected frame assets together and verifies expiry, reauthentication,
+sign-out and permission changes. The trial package remains unchanged.
+
 ## 2026-12-31 - Bilim private access rehearsal
 
 [Stage 3T](specs/tasks/D2-sandbox-access-rehearsal.md) verifies all 140

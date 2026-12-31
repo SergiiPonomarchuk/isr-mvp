@@ -19,7 +19,7 @@ const setCookie=(value,age)=>({'set-cookie':cookie+'='+value+'; Secure; HttpOnly
 const denied={error:'unauthenticated'};
 const privateCommands=new Set([...commands.participant,...commands.owner,...commands.reviewer]);
 
-function rehearsal(assets){
+function rehearsal(assets,profile=null){
   const workers=[0,1].map(()=>new Worker(require.resolve('./access-worker')));
   const grants=new Map(),challenges=new Map(),proofs=new Map(),sessions=new Map();
   const connections=new Set(),leases=new Map();
@@ -124,16 +124,22 @@ function rehearsal(assets){
     if(!current(s))return denied;
     if((privateCommands.has(command)||command==='release'||command==='renew')&&!owns(s,data))return denied;
     if(command==='watch')return watch(s);
+    if(command==='adopt'&&profile&&data.profileId!==profile.id)return denied;
     operations.push(command);
     if(command==='adopt'){
       s.boundLease=id();
-      leases.set(s.subject.uid,{leaseId:s.boundLease,expiresAt:now+1800000});
+      leases.set(s.subject.uid,{leaseId:s.boundLease,expiresAt:now+1800000,
+        ...(profile?{profileId:profile.id,displayName:profile.displayName}:{})});
     }
     if(command==='renew')lease(s).expiresAt=now+1800000;
     if(command==='release')leases.delete(s.subject.uid);
     const adoption=lease(s);
     const result={session:{adoption},adopt:adoption,dashboard:{entries:[]},
       profiles:{profiles:[]},exportAudit:{report:{rows:[]}}};
+    if(profile){
+      result.profiles.profiles=[{...profile,available:true}];
+      Object.assign(result.dashboard,{profile:{...profile,uid:profile.id},names:{},grouped:[],flat:[]});
+    }
     return {value:result[command]||{}};
   }
 
@@ -188,6 +194,8 @@ function rehearsal(assets){
     }
     if(path==='/session/login'&&keys==='nonce,proof')return login(connection,data);
     if(!valid)return json(401);
+    // A new top document can restore the in-memory CSRF value after reload.
+    if(profile&&path==='/session/context'&&keys==='')return json(200,{csrf:s.csrf});
     if(path!=='/reader'||h['x-sandbox-csrf']!==s.csrf||typeof data.command!=='string')return json(403);
     const exit=data.command==='exit';
     if(active>=(exit?16:14))return json(429);
