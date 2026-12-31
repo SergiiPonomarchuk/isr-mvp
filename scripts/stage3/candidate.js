@@ -26,11 +26,18 @@ function logins(records){
   const table=new Map();
   assert(Array.isArray(records)&&records.length>0&&records.length<=24);
   for(const row of records){
-    assert.deepEqual(Object.keys(row).sort(),['digest','issued','uid']);
+    // Earlier fixtures all start at epoch 1. Never infer a newer grant
+    // from a policy lookup when checking an old login.
+    const tagged=Object.hasOwn(row,'invitationEpoch');
+    assert.deepEqual(Object.keys(row).sort(),tagged?
+      ['digest','invitationEpoch','issued','uid']:['digest','issued','uid']);
+    const invitationEpoch=tagged?row.invitationEpoch:1;
+    assert(Number.isSafeInteger(invitationEpoch)&&invitationEpoch>0);
     assert(/^demo-[a-z0-9]{1,24}$/.test(row.uid)&&typeof row.uid==='string');
     assert(typeof row.digest==='string'&&/^[0-9a-f]{64}$/.test(row.digest)&&!table.has(row.digest));
     assert(Number.isSafeInteger(row.issued)&&row.issued>0&&row.issued<=Date.now());
     table.set(row.digest,{uid:row.uid,name:'Synthetic '+row.uid,sessionId:row.digest,
+      invitationEpoch,authenticatedAt:row.issued,
       expiresAt:row.issued+lifetime,verified:true,revoked:false,disabled:false,
       audience:project,issuer:'https://securetoken.google.com/'+project,provider:'google.com'});
   }

@@ -25,6 +25,18 @@ function accountIdentity({verify,access,logout,inviteOnly=false}) {
       if(!policy || policy.enabled!==true || (inviteOnly && policy.invited!==true))return null;
       const epoch=policy.epoch;
       if(epoch!==undefined&&(!Number.isSafeInteger(epoch)||epoch<0))return null;
+      // A fresh view is not a fresh sign-in. An unexpired assertion
+      // from the previous invitation must never inherit today's grant.
+      if(a.invitationEpoch!==undefined&&a.invitationEpoch!==epoch)return null;
+      if(policy.withdrawal!==undefined||policy.reinvitedAt!==undefined){
+        const prior=policy.withdrawal;
+        const after=typeof policy.reinvitedAt?.toMillis==='function'?policy.reinvitedAt.toMillis():null;
+        if(!Number.isSafeInteger(prior?.epoch)||prior.epoch<0||prior.epoch>=epoch||
+          !['released','unbound'].includes(prior.outcome)||
+          !Number.isSafeInteger(epoch)||a.invitationEpoch!==epoch||
+          !Number.isFinite(after)||after<=0||!Number.isSafeInteger(a.authenticatedAt)||
+          a.authenticatedAt<=after||a.authenticatedAt>now)return null;
+      }
       const key=JSON.stringify(epoch===undefined?[uid,sessionId]:[uid,sessionId,epoch]);
       return {key,sessionKey:JSON.stringify([uid,sessionId]),uid,name:name.trim(),until:expiresAt,epoch,
         owner:policy.owner===true, reviewer:policy.reviewer===true};
