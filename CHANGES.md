@@ -1,3 +1,11 @@
+## 2026-12-31 - Bilim withdrawal releases the matching profile
+
+[Stage 3W](specs/tasks/D2-sandbox-explicit-withdrawal.md) disables an
+invitation and releases its matching profile in one operator transaction.
+The picker immediately allowed adoption. Concurrent renewal and repeated
+withdrawal preserved the next holder. Conflicting records require review.
+Ordinary disconnection keeps the existing recovery period.
+
 ## 2026-12-31 - Bilim profile transfer and withdrawal
 
 [Stage 3V](specs/tasks/D2-sandbox-transfer.md) exercises two independent

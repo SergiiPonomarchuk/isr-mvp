@@ -86,6 +86,9 @@ only the disposable invitation during the withdrawal test.
 
 ## Reproduction
 
+The current driver includes the [Stage 3W fix](D2-sandbox-explicit-withdrawal.md).
+Use the merged PR204 revision only to reproduce the earlier lock.
+
 Use Node 22, the project dependencies, Chrome and Playwright as in
 [3U](D2-sandbox-interface-access.md#reproduction). Prepare two separate
 [offline installations](D2-sandbox-package.md#reproduction) at the same

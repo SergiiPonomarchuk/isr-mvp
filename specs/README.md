@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3W](tasks/D2-sandbox-explicit-withdrawal.md) releases a matching profile on explicit withdrawal and tests concurrent renewal, reassignment and replay.
+
 [Stage 3V](tasks/D2-sandbox-transfer.md) tests two visitors competing for and transferring a profile. Revocation stopped access but left a lease active.
 
 [Stage 3U](tasks/D2-sandbox-interface-access.md) rehearses interactive sign-in, adoption and cross-tab access changes through the original sandbox interface.
