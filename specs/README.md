@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3S](tasks/D2-sandbox-activation-review.md) reviews external readiness, security, costs and activation gates after the six-reader hour. External access stays closed.
+
 [Stage 3R](tasks/D2-sandbox-reliability.md) fixes draft recovery, budget contention and cold directory reads, then verifies the six-reader hour.
 
 [Stage 3Q](tasks/D2-sandbox-hour.md) measures a six-person hour with two workers, rollback, login expiry, quota refusal and draft loss.

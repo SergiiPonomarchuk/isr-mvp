@@ -1,3 +1,10 @@
+## 2026-12-31 - Bilim external testing review
+
+[Stage 3S](specs/tasks/D2-sandbox-activation-review.md) verifies the
+rehearsed package, accounts for 92 roster documents in the proposed
+load and identifies missing access and cleanup controls. Includes the
+cost scenarios and ordered approval checklist. Infrastructure stays on hold.
+
 ## 2026-12-31 - Bilim draft recovery and shared worker costs
 
 [Stage 3R](specs/tasks/D2-sandbox-reliability.md) preserves refused drafts
