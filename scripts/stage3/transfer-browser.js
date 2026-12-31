@@ -17,6 +17,7 @@ const {newRound}=require('../../functions/sandbox/rounds');
 const {PROJECT}=require('../../functions/sandbox/operations');
 const {build}=require('./build');
 const {adapter}=require('./interface-access');
+const {withdrawAccess}=require('./withdraw-access');
 const {origin}=require('./access-rehearsal');
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const ports=[15169,15170];
@@ -148,7 +149,91 @@ async function post(v,text){
   await seen(v,text);
 }
 
-async function exercise(db,browser,people,assets,from,ledger){
+async function withdrawalRaces(db,previous,holder,claimant){
+  const profileId='3976';
+  const lease=db.doc('sandboxProfileLeases/'+profileId);
+  const owner=v=>db.doc('sandboxAdoptions/'+v.uid);
+  const policy=v=>db.doc('sandboxAccess/'+v.uid);
+  const current=await lease.get();
+  assert(current.get('uid')===holder.uid);
+  const repeat=async v=>{
+    const before=await policy(v).get();
+    assert.equal(before.get('epoch'),2);
+    assert(!before.get('enabled')&&!before.get('invited'));
+    assert.deepEqual(await withdrawAccess(db,v.uid,1),{changed:false,outcome:'released'});
+    assert((await policy(v).get()).updateTime.isEqual(before.updateTime));
+  };
+  await repeat(previous);
+  assert((await lease.get()).updateTime.isEqual(current.updateTime));
+
+  // Disconnect without sending release or exit, then use the other worker.
+  await holder.page.context().close();
+  const otherPort=ports.find(p=>p!==holder.port);
+  const resumed=await send(holder,{command:'session'},holder.view,otherPort);
+  assert.equal(resumed.status,200);
+  const {leaseId,expiresAt}=resumed.value.adoption;
+  assert(leaseId===current.get('leaseId')&&expiresAt===current.get('expiresAt'));
+  assert((await lease.get()).updateTime.isEqual(current.updateTime));
+  log('Disconnect preserved the current lease and deadline');
+
+  const login=await send(claimant,{command:'identify'});
+  assert(login.status===200&&login.value.view);
+  claimant.view=login.value.view;
+  const claim=()=>send(claimant,{command:'adopt',profileId},claimant.view,holder.port);
+  const renew=()=>send(holder,{command:'renew',leaseId},holder.view,otherPort);
+  assert.equal((await claim()).status,409);
+  const renewed=await renew();
+  assert.equal(renewed.status,200);
+  assert(renewed.value.expiresAt>expiresAt);
+  assert((await owner(holder).get()).get('expiresAt')===renewed.value.expiresAt);
+  log('Renewal before withdrawal extended the same lease');
+
+  // Either worker can win. A prior renewal can commit, but it must
+  // never recreate a withdrawn binding or overwrite the new claimant.
+  const [renewal,attempt,...withdrawals]=await Promise.all([
+    renew(),claim(),withdrawAccess(db,holder.uid,1),withdrawAccess(db,holder.uid,1)
+  ]);
+  assert([200,401,403].includes(renewal.status));
+  assert([200,409].includes(attempt.status));
+  assert.equal(withdrawals.filter(r=>r.changed).length,1);
+  assert(withdrawals.every(r=>r.outcome==='released'));
+  assert(!(await owner(holder).get()).exists);
+  const accepted=attempt.status===409?await claim():attempt;
+  assert.equal(accepted.status,200);
+  const successor=await lease.get();
+  assert(successor.get('uid')===claimant.uid&&successor.get('leaseId')!==leaseId);
+  assert(successor.get('leaseId')===accepted.value.leaseId);
+  const newer=await owner(claimant).get();
+  assert(newer.get('profileId')===profileId&&newer.get('leaseId')===accepted.value.leaseId);
+  await repeat(holder);
+  await repeat(previous);
+  assert.equal((await renew()).status,401);
+  assert.equal((await send(holder,{command:'release',leaseId})).status,401);
+  assert((await lease.get()).updateTime.isEqual(successor.updateTime));
+  assert((await owner(claimant).get()).updateTime.isEqual(newer.updateTime));
+  log('Concurrent renewal',renewal.status,'claim',attempt.status,'one withdrawal, successor preserved');
+
+  // Model a stale binding left behind after reassignment. Even a current
+  // invitation for this account cannot authorize removing someone else's lease.
+  const stale={uid:'demo-stale'};
+  const setup=db.batch();
+  setup.create(policy(stale),{enabled:true,invited:true,epoch:3});
+  setup.create(owner(stale),{profileId,leaseId,expiresAt});
+  await setup.commit();
+  const oldBinding=await owner(stale).get();
+  assert.deepEqual(await withdrawAccess(db,stale.uid,1),{changed:false,outcome:'stale'});
+  assert.equal((await policy(stale).get()).get('enabled'),true);
+  assert.deepEqual(await withdrawAccess(db,stale.uid,3),{changed:true,outcome:'review'});
+  const flagged=await policy(stale).get();
+  assert(flagged.get('enabled')===false&&flagged.get('invited')===false);
+  assert.equal(flagged.get('withdrawal.outcome'),'review');
+  assert((await owner(stale).get()).updateTime.isEqual(oldBinding.updateTime));
+  assert((await lease.get()).updateTime.isEqual(successor.updateTime));
+  assert((await owner(claimant).get()).updateTime.isEqual(newer.updateTime));
+  log('Ambiguous cleanup flagged. Newer lease and binding unchanged.');
+}
+
+async function exercise(db,browser,people,assets,from,ledger,claimant){
   const race=barrier(),faults=[];
   const binding=async v=>(await db.doc('sandboxAdoptions/'+v.uid).get()).data();
   const lease=db.doc('sandboxProfileLeases/4186');
@@ -233,7 +318,9 @@ async function exercise(db,browser,people,assets,from,ledger){
   // the open watch before the mock gateway clears the account.
   await a.input.fill('Unsent draft');
   a.withdrawing=true;
-  await db.doc('sandboxAccess/'+a.uid).update({enabled:false,invited:false,epoch:2});
+  const receipts=await db.collection('sandboxActivity').select().get();
+  assert.deepEqual(await withdrawAccess(db,a.uid,1),{changed:true,outcome:'released'});
+  assert(!(await binding(a))&&!(await db.doc('sandboxProfileLeases/3976').get()).exists);
   await until(()=>a.interrupted);
   await a.page.locator('#continue').waitFor();
   assert.equal(await a.page.locator('#reader').count(),0);
@@ -265,15 +352,13 @@ async function exercise(db,browser,people,assets,from,ledger){
   assert.equal(expected.size,0);
   assert.equal((await db.collection('sandboxActivity').where('operationId','==',denied.operationId).get()).size,0);
   log('Four posts matched four private receipts. No stale writes.');
-  // Observe the difference between revoking access and vacating a profile.
-  // A future revocation procedure may deliberately change this outcome.
   await releaseProfile(b,lease,'3976');
-  const unavailable=await b.page.locator('#profiles option[value="3976"]').isDisabled();
-  const retained=await db.doc('sandboxProfileLeases/3976').get();
-  const locked=retained.exists&&retained.get('expiresAt')>Date.now();
-  assert.equal(unavailable,locked);
-  if(locked)assert(retained.get('uid')===a.uid&&retained.get('leaseId')===other.leaseId);
-  log('Revoked account still holds the second profile in picker:',unavailable);
+  assert.equal(await b.page.locator('#profiles option[value="3976"]').isDisabled(),false);
+  await adopt(b,'3976');
+  log('Withdrawn profile immediately available and adopted in the picker');
+  await withdrawalRaces(db,a,b,claimant);
+  for(const doc of receipts.docs)assert((await doc.ref.get()).updateTime.isEqual(doc.updateTime));
+  log('Pre-withdrawal receipts unchanged',receipts.size);
   assert.deepEqual(faults,[]);
 }
 
@@ -286,6 +371,8 @@ async function run(){
   const app=initializeApp({projectId:PROJECT});
   const people=ports.map((port,i)=>({port,uid:'demo-transfer'+(i?'b':'a'),
     cookie:'bilim='+randomBytes(32).toString('hex')}));
+  const claimant={uid:'demo-claimant',port:ports[0],cookie:'bilim='+randomBytes(32).toString('hex')};
+  const accounts=[...people,claimant];
   let browser;
   try{
     const out=path.join(temp,'trial');
@@ -316,14 +403,14 @@ async function run(){
     batch.create(ledger,{closed:false,used:[0,0,0]});
     batch.create(db.doc('sandboxRounds/53'),newRound('53',weights,topic.get('topic'),
       issue.get('options').map(o=>o.label),Date.now()));
-    for(const v of people)batch.create(db.doc('sandboxAccess/'+v.uid),
+    for(const v of accounts)batch.create(db.doc('sandboxAccess/'+v.uid),
       {enabled:true,invited:true,owner:false,reviewer:false,epoch:1});
     await batch.commit();
-    const claims=people.map(v=>({uid:v.uid,digest:hash(v.cookie),issued:Date.now()}));
+    const claims=accounts.map(v=>({uid:v.uid,digest:hash(v.cookie),issued:Date.now()}));
     for(const [i,port] of ports.entries())await start(dirs[i],port,manifest,claims);
     browser=await chromium.launch({executablePath:process.env.STAGE_CHROME,
       args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
-    await exercise(db,browser,people,assets,m.origin,ledger);
+    await exercise(db,browser,people,assets,m.origin,ledger,claimant);
     const after=await inventory(db);
     for(const [key,time] of original)assert(after.get(key)===time,'History version changed');
     assert(!(await ledger.get()).get('closed'));
