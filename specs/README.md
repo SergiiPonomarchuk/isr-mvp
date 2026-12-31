@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3V](tasks/D2-sandbox-transfer.md) tests two visitors competing for and transferring a profile. Revocation stopped access but left a lease active.
+
 [Stage 3U](tasks/D2-sandbox-interface-access.md) rehearses interactive sign-in, adoption and cross-tab access changes through the original sandbox interface.
 
 [Stage 3T](tasks/D2-sandbox-access-rehearsal.md) tests a mock private gateway across two workers and two browser tabs with synthetic identities.

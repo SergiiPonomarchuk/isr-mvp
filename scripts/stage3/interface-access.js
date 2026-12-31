@@ -56,10 +56,12 @@ function adaptSession(source){
 `+identified);
 }
 
-function adapter(assets,from){
+function adapter(assets,from,visitor=null){
   assert.equal(from,'http://127.0.0.1:15169');
-  const gateway=rehearsal(assets,profile),connection=gateway.connect();
-  gateway.invite(uid,{owner:true});
+  const account=visitor?visitor.uid:uid;
+  if(visitor)assert(/^demo-transfer[ab]$/.test(account)&&typeof visitor.reader==='function');
+  const gateway=rehearsal(assets,visitor?null:profile,visitor?.reader),connection=gateway.connect();
+  gateway.invite(account,{owner:!visitor});
   const translate=path=>assets.get(path).toString().replaceAll(from,origin);
   // The opaque frame cannot send the top window's Strict cookie for its
   // subresources. Package only the manifest assets referenced by the
@@ -89,7 +91,7 @@ function adapter(assets,from){
       try{input=JSON.parse(req.raw);}catch{return {status:400};}
       if(!input||Object.keys(input).join(',')!=='nonce'||typeof input.nonce!=='string')
         return {status:403};
-      const proof=gateway.proof(connection,input.nonce,uid);
+      const proof=gateway.proof(connection,input.nonce,account);
       req={...req,raw:JSON.stringify({...input,proof})};
     }
     const r=await gateway.request(worker,connection,req);
