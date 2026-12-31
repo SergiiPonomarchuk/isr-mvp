@@ -1,3 +1,11 @@
+## 2026-12-31 - Bilim private access rehearsal
+
+[Stage 3T](specs/tasks/D2-sandbox-access-rehearsal.md) verifies all 140
+command and role decisions, guarded assets, one-use login challenges,
+revocation, lease expiry and logout under watch pressure. Two intercepted
+Chrome tabs passed cookie and access checks. The test gateway stays out
+of the trial package. External testing remains closed.
+
 ## 2026-12-31 - Bilim external testing review
 
 [Stage 3S](specs/tasks/D2-sandbox-activation-review.md) verifies the

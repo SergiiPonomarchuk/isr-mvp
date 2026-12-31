@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3T](tasks/D2-sandbox-access-rehearsal.md) tests a mock private gateway across two workers and two browser tabs with synthetic identities.
+
 [Stage 3S](tasks/D2-sandbox-activation-review.md) reviews external readiness, security, costs and activation gates after the six-reader hour. External access stays closed.
 
 [Stage 3R](tasks/D2-sandbox-reliability.md) fixes draft recovery, budget contention and cold directory reads, then verifies the six-reader hour.
