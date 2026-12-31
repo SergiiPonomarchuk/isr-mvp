@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3Y](tasks/D2-sandbox-return-browser.md) verifies re-invitation in the original interface while another visitor holds the former profile and an old tab stays open.
+
 [Stage 3X](tasks/D2-sandbox-reinvitation.md) verifies that a returning visitor must sign in again and adopt afresh across both workers.
 
 [Stage 3W](tasks/D2-sandbox-explicit-withdrawal.md) releases a matching profile on explicit withdrawal and tests concurrent renewal, reassignment and replay.

@@ -158,8 +158,64 @@ async function run(){
     await login(second);
     await second.getByText('Sandbox access unavailable.').waitFor();
     await shell(second);
+    console.log('Withdrawal denied both tabs and repeat sign-in.');
+
+    // Exercise an idle old dashboard and a new sign-in in another tab.
+    const reinvite=()=>{
+      const cutoff=gateway.now,epoch=gateway.grants.get(uid).epoch;
+      gateway.invite(uid,{epoch:epoch+1,withdrawal:{epoch,outcome:'released'},reinvitedAt:{toMillis:()=>cutoff}});
+      gateway.advance(10);
+    };
+    reinvite();
+    await login(first);
+    await select(first);
+    gateway.revoke(uid);
+    await second.reload();
+    await shell(second);
+    await ready(first);
+    reinvite();
+    const cleared=first.waitForResponse(r=>r.url()===origin+'/reader'&&r.request().postDataJSON().command==='profiles');
+    await login(second);
+    assert.equal((await cleared).status(),200);
+    for(const page of tabs){
+      await page.locator('#reader').waitFor({state:'detached'});
+      await page.locator('#adopt').waitFor();
+    }
+    await select(second);
+    await ready(first);
+    console.log('New sign-in cleared the old dashboard. Adoption synchronized both tabs.');
+
+    // Drop cross-tab notifications on one page to simulate missed delivery.
+    // Leave the session script, cookie and original requests untouched.
+    // Move the simulated clock past the six-challenge window before
+    // starting another sign-in. Preserve the gateway's actual limit.
+    gateway.advance(61000);
+    await context.clock.fastForward(61000);
+    await first.addInitScript(()=>{
+      if(window!==parent)return;
+      window.BroadcastChannel=class extends BroadcastChannel{
+        constructor(name){
+          super(name);
+          this.addEventListener('message',event=>event.stopImmediatePropagation());
+        }
+      };
+    });
+    await first.reload();
+    await ready(first);
+    gateway.revoke(uid);
+    await second.reload();
+    await shell(second);
+    reinvite();
+    await login(second);
+    await second.locator('#adopt').waitFor();
+    const refused=first.waitForResponse(r=>r.url()===origin+'/reader');
+    await frame(first).locator('#sandbox-refresh').click();
+    assert.equal((await refused).status(),403);
+    await first.locator('#reader').waitFor({state:'detached'});
+    await first.locator('#adopt').waitFor();
+    await select(second);
     assert.deepEqual(failures,[]);
-    console.log('Withdrawal denied both tabs and repeat sign-in. All interface checks passed.');
+    console.log('Missed notification recovered on the next request. All interface checks passed.');
   }finally{
     await browser?.close();
     await app?.gateway.close();

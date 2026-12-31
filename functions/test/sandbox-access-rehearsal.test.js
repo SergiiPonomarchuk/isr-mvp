@@ -351,3 +351,42 @@ test('transfer bridge keeps visitor identities separate and rechecks pending rep
   assert.equal((await b.app.handle(1,b.request('session'))).status,200);
   assert.deepEqual(calls,[['demo-transfera','watch','current'],['demo-transferb','session','current']]);
 });
+
+test('a returning tab requires a new login and cannot mix the two browser sessions',async t=>{
+  const {adapter}=require('../../scripts/stage3/interface-access');
+  const uid='demo-transfera',epochs=[];
+  const app=adapter(assets,'http://127.0.0.1:15169',{uid,reader:async(account,data,view,epoch)=>{
+    assert.equal(account,uid);
+    epochs.push(epoch);
+    return {status:200,value:{}};
+  }});
+  t.after(()=>app.gateway.close());
+  const exchange=async()=>{
+    const {nonce}=JSON.parse((await app.handle(0,challenge())).body);
+    return app.handle(1,post('/session/login',{nonce}));
+  };
+  const login=async()=>{
+    const res=await exchange();
+    assert.equal(res.status,200);
+    return {cookie:res.headers['set-cookie'].split(';')[0],'x-sandbox-csrf':JSON.parse(res.body).csrf};
+  };
+  const read=(headers,i=0)=>app.handle(i,post('/reader',{command:'identify'},headers));
+  const first=await login();
+  assert.equal((await read(first)).status,200);
+  app.gateway.revoke(uid);
+  assert.equal((await exchange()).status,401);
+  const cutoff=app.gateway.now;
+  app.gateway.invite(uid,{epoch:3,withdrawal:{epoch:2,outcome:'released'},
+    reinvitedAt:{toMillis:()=>cutoff}});
+  assert.equal((await exchange()).status,401);
+  app.gateway.advance(1);
+  const fresh=await login();
+  for(const worker of [0,1]){
+    assert.equal((await read(first,worker)).status,401);
+    const mixed=await read({...first,cookie:fresh.cookie},worker);
+    assert.equal(mixed.status,403);
+    assert.equal(mixed.headers['x-sandbox-reset'],'1');
+    assert.equal((await read(fresh,worker)).status,200);
+  }
+  assert.deepEqual(epochs,[1,3,3]);
+});

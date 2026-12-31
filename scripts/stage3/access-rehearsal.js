@@ -38,7 +38,7 @@ function rehearsal(assets,profile=null,reader=null){
     proofs.set(key,{connection,nonce,epoch:grants.get(uid)?.epoch,assertion:{
       uid,name:'Synthetic visitor',sessionId:id(),verified:true,disabled:false,revoked:false,
       audience:project,issuer:'https://securetoken.google.com/'+project,provider:'google.com',
-      authenticatedAt:now,expiresAt:now+3600000,...patch
+      invitationEpoch:grants.get(uid)?.epoch,authenticatedAt:now,expiresAt:now+3600000,...patch
     }});
     return key;
   }
@@ -196,7 +196,8 @@ function rehearsal(assets,profile=null,reader=null){
     if(!valid)return json(401);
     // A new top document can restore the in-memory CSRF value after reload.
     if((profile||reader)&&path==='/session/context'&&keys==='')return json(200,{csrf:s.csrf});
-    if(path!=='/reader'||h['x-sandbox-csrf']!==s.csrf||typeof data.command!=='string')return json(403);
+    if(path!=='/reader'||typeof data.command!=='string')return json(403);
+    if(h['x-sandbox-csrf']!==s.csrf)return json(403,{},{'x-sandbox-reset':'1'});
     const exit=data.command==='exit';
     if(active>=(exit?16:14))return json(429);
     active++;
@@ -204,7 +205,7 @@ function rehearsal(assets,profile=null,reader=null){
       if(!reader)return await dispatch(workers[index],s,{raw,data,headers:h},hooks);
       // The isolated driver selects the worker and identity. Only the
       // authenticated command and view cross into the disposable service.
-      const result=await reader(s.subject.uid,data,h['x-sandbox-view']);
+      const result=await reader(s.subject.uid,data,h['x-sandbox-view'],s.subject.epoch,index);
       if(exit&&result.status===200){
         invalidate(s);
         return json(200,{},setCookie('',0));
