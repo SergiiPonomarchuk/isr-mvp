@@ -28,21 +28,40 @@ async function enter(page){
   await page.locator('#adopt').click();
   await dashboard(page);
 }
-async function chat(page){
+async function chat(page,mode='pointer',onPress){
   await page.bringToFront();
   // Wait for the dashboard data before using the stable section link.
   await frame(page).locator('.dash-card[data-section=chat] .dash-card-preview').waitFor();
   const link=frame(page).locator('.summary-link[data-section=chat]');
-  await link.press('Enter');
-  await frame(page).locator('#section-modal-body').waitFor({timeout:4500}).catch(async e=>{
-    console.log('Modal check',await frame(page).locator('body').evaluate(body=>({
-      items:body.querySelectorAll('[data-topic-id]').length,content:body.querySelector('#section-modal-body')?.childElementCount,
-      active:document.activeElement?.className,
-      modal:body.querySelector('#section-modal')?.className,hidden:document.hidden,
-      overlays:[...body.querySelectorAll('dialog[open],[aria-modal=true]')].map(el=>el.id)
-    })));
-    throw e;
-  });
+  if(mode!=='keyboard'){
+    // A newly attached opaque frame can paint before Chrome routes
+    // pointer input to it. Confirm hover in the child before pressing.
+    const box=await link.boundingBox();
+    assert(box);
+    const until=Date.now()+9000;
+    for(let i=0;;i++){
+      await page.mouse.move(box.x+box.width/2+i%2,box.y+box.height/2);
+      if(await link.evaluate(el=>el.matches(':hover')))break;
+      assert(Date.now()<until,'Pointer never reached the Discussions button');
+      await page.evaluate(()=>new Promise(requestAnimationFrame));
+    }
+  }
+  if(mode==='keyboard')await link.press('Enter');
+  else if(mode==='refresh'){
+    // Refresh between press and release. A replacement button cannot
+    // receive the original click, even if it looks identical.
+    assert.equal(await link.textContent(),'Discussions: 1');
+    const button=await link.elementHandle();
+    await button.evaluate(el=>el.addEventListener('pointerdown',()=>el.dataset.pressed='yes',{once:true}));
+    await page.mouse.down();
+    try{
+      assert(await button.evaluate(el=>el.dataset.pressed==='yes'));
+      onPress();
+      await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+      await frame(page).getByRole('button',{name:'Discussions: 2',exact:true}).waitFor();
+      assert(await button.evaluate(el=>el.isConnected&&el.textContent.trim()==='Discussions: 2'));
+    }finally{await page.mouse.up();}
+  }else await link.click();
   await frame(page).locator('#section-modal-body [data-topic-id="53"]').click();
   await input(page).waitFor();
 }
@@ -52,6 +71,7 @@ async function exercise(browser,assets,from,scenario){
   context.setDefaultTimeout(18000);
   const old=await context.newPage(),fresh=await context.newPage();
   const faults=[],sent=[];
+  let more=false;
   context.on('serviceworker',()=>faults.push('service worker'));
   let hold,unblock,offline,binding;
   const attempts=[];
@@ -84,6 +104,7 @@ async function exercise(browser,assets,from,scenario){
     if(response.status===200&&data.command==='dashboard'){
       const body=JSON.parse(response.body);
       body.entries=[{...topic,member:{...topic.member,user_id:body.profile.uid}}];
+      if(more&&page===old)body.entries.push({...body.entries[0],id:'54',title:'Library hours'});
       response.body=JSON.stringify(body);
     }
     if(response.status===200&&data.command==='detail')
@@ -125,7 +146,7 @@ async function exercise(browser,assets,from,scenario){
     Object.assign(profile,{id:'3976',displayName:'Second Bilim Example'});
     await fresh.bringToFront();
     await enter(fresh);
-    await chat(fresh);
+    await chat(fresh,scenario==='exit'?'keyboard':'pointer');
     assert.equal(await input(fresh).inputValue(),'');
     await input(fresh).fill(draft);
     const editor=await input(fresh).elementHandle();
@@ -140,7 +161,7 @@ async function exercise(browser,assets,from,scenario){
     await recovered;
     await dashboard(old);
     if(scenario==='offline'){
-      await chat(old);
+      await chat(old,'refresh',()=>{more=true;});
       assert.equal(await input(old).inputValue(),'');
       await fresh.bringToFront();
     }

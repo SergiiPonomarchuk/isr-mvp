@@ -85,6 +85,17 @@ function bundle() {
     '    if (!(await stage.open(topicId, modalBody))) return;\n    let currentDiscData = null;');
   main=replace(main,'Active votes: '+ '$'+'{activeIssuesCount}',
     'Active votes: $'+'{activeIssuesCount} · Pending: $'+'{stage.pending()}');
+  // Preserve the pointer target and keyboard focus through asynchronous
+  // redraws. The original shell already contains these three buttons.
+  const strip=main.indexOf('summaryStrip.innerHTML = `');
+  const endStrip=main.indexOf('`;',strip);
+  if(strip<0||endStrip<0)throw Error('Review dashboard summary');
+  const summaryLabels=Array.from(main.slice(strip,endStrip).matchAll(
+    /<button class="summary-link" data-section="(\w+)">([^<]+)<\/button>/g));
+  if(summaryLabels.map(m=>m[1]).join()!=='chat,voting,tasks')throw Error('Review dashboard links');
+  main=main.slice(0,strip)+summaryLabels.map(([,section,label])=>
+    'summaryStrip.querySelector(\'.summary-link[data-section="'+section+'"]\').textContent = `'+label+'`;'
+  ).join('\n')+main.slice(endStrip+2);
   main=replace(main,'const liveTally = ISR.tally(votesByUid, isrByUid, baseOptions.length);',
     'const liveTally = {scores:issue.scores,excluded:[]};');
   main=main.replaceAll("(topic.participants || []).length + ' members'", "stage.members() + ' members'");
