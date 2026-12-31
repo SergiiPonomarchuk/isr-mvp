@@ -1,3 +1,11 @@
+## 2026-12-31 - Bilim participant and capacity rehearsal
+
+[Stage 3Q](specs/tasks/D2-sandbox-hour.md) measured 62 minutes with six
+simulated participants, two workers and 9,150 profiles. The compatible
+rollback preserved the vote, edit, leases and budget. The driver caught
+a lost unsent draft under closed admission. The report reconciles 37,438
+ledger reads with 37,271 observed SDK reads. External testing stays closed.
+
 ## 2026-12-30 - Offline Bilim withdrawal and recovery
 
 [Stage 3P](specs/tasks/D2-sandbox-privacy.md) restores 24,953 imported

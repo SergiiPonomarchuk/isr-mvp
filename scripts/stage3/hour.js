@@ -1,0 +1,420 @@
+'use strict';
+// Test driver only. Neither this file nor the browser tools ship in the package.
+const assert=require('node:assert/strict');
+const {spawn}=require('node:child_process');
+const {createHash,randomBytes,randomUUID}=require('node:crypto');
+const {once}=require('node:events');
+const {setTimeout:wait}=require('node:timers/promises');
+const fs=require('node:fs'),path=require('node:path');
+const {chromium}=require('playwright');
+const {initializeApp,deleteApp}=require('firebase-admin/app');
+const {getFirestore}=require('firebase-admin/firestore');
+const {guard,day}=require('./cohort-runtime');
+const {namespace,lifetime}=require('./candidate');
+const {pinned}=require('./generation');
+const {newRound}=require('../../functions/sandbox/rounds');
+const {PROJECT}=require('../../functions/sandbox/operations');
+const hash=x=>createHash('sha256').update(x).digest('hex');
+const root=path.resolve(process.argv[2]),fallback=path.resolve(process.argv[3]);
+const {inputFor,expected}=require('./population');
+assert.notEqual(root,fallback);
+const ports=[15169,15170],minute=60000;
+const elapsed=()=>Math.round(performance.now()/1000);
+const log=(...a)=>console.log(elapsed(),...a);
+const add=(a,b)=>a.map((v,i)=>v+b[i]);
+const sdk=[0,0,0];
+let boots=0,cpu=0,peak=0;
+const manifest=fs.readFileSync(path.join(root,'manifest.json'));
+// PR198 adds a rehearsal only. Demand byte-identical application manifests.
+assert(manifest.equals(fs.readFileSync(path.join(fallback,'manifest.json'))));
+const children=new Map();
+const origin=port=>'http://127.0.0.1:'+port;
+const claims=[];
+function login(uid){
+  const cookie='bilim='+randomBytes(32).toString('hex');
+  claims.push({uid,digest:hash(cookie),issued:Date.now()});
+  return cookie;
+}
+async function start(port,cwd){
+  const env={GCLOUD_PROJECT:PROJECT,FIRESTORE_EMULATOR_HOST:'127.0.0.1:18169',
+    BILIM_HOUR_PROBE:'1',BILIM_DATABASE:'(default)',BILIM_PORT:String(port),BILIM_ORIGIN:origin(port),
+    BILIM_RUNTIME:'trial',BILIM_MANIFEST:hash(manifest)};
+  for(const key of ['SystemRoot','TEMP','TMP'])if(process.env[key])env[key]=process.env[key];
+  const proc=spawn(process.execPath,['--no-global-search-paths','--require',require.resolve('./worker-observer'),'server/scripts/stage3/candidate.js'],
+    {env,cwd,windowsHide:true,stdio:['pipe','pipe','ignore','ipc']});
+  children.set(port,proc);
+  proc.stdin.end(JSON.stringify(claims));
+  const ready=await new Promise(resolve=>{
+    const timer=setTimeout(()=>resolve('timeout'),120000);
+    proc.stdout.on('data',chunk=>{if(chunk.toString().includes('Ready')){clearTimeout(timer);resolve('ready');}});
+    proc.once('exit',()=>{clearTimeout(timer);resolve('exit');});
+  });
+  assert.equal(ready,'ready','startup on '+port);
+  boots++;
+}
+async function stop(port){
+  const proc=children.get(port);
+  if(proc?.exitCode===null&&!proc.signalCode){
+    const done=once(proc,'exit');
+    proc.kill();
+    await done;
+  }
+  children.delete(port);
+}
+async function send(port,cookie,view,command,data={},expected=200){
+  const response=await fetch(origin(port)+'/reader',{method:'POST',headers:{origin:origin(port),
+    'content-type':'application/json',cookie,'x-sandbox-view':view||''},
+    body:JSON.stringify({command,...data}),signal:AbortSignal.timeout(110000)});
+  if(response.status!==expected)console.error(command,response.status,'expected',expected);
+  assert.equal(response.status,expected);
+  return response.ok?response.json():null;
+}
+
+async function sample(final=false){
+  let total=sdk.slice(),rss=0;
+  for(const proc of children.values()){
+    const report=once(proc,'message',{signal:AbortSignal.timeout(12000)});
+    proc.send('measure');
+    const [v]=await report;
+    total=add(total,v.totals);
+    rss+=v.rss;
+    if(final){
+      v.totals.forEach((x,i)=>sdk[i]+=x);
+      cpu+=v.cpu.user+v.cpu.system;
+    }
+  }
+  peak=Math.max(peak,rss);
+  return total;
+}
+const stats={},faults=[];
+function count(command,status){
+  const key=command+'-'+status;
+  stats[key]=(stats[key]||0)+1;
+}
+async function open(browser,v,topicId,interrupt){
+  // Playwright's serviceWorkers:block injects a navigator.serviceWorker
+  // access that throws in the opaque frame. Preserve the frame restrictions
+  // and check the package never starts a worker in the fresh context.
+  const page=await browser.newPage();
+  page.context().on('serviceworker',()=>faults.push('unexpected worker'));
+  v.page=page;
+  const url=origin(v.port);
+  page.setDefaultTimeout(30000);
+  await page.context().addCookies([{name:'bilim',value:v.cookie.slice(6),url,httpOnly:true}]);
+  await page.context().route('**/*',async route=>{
+    const req=route.request();
+    if(new URL(req.url()).origin!==url){faults.push('remote');return route.abort();}
+    if(req.url()===url+'/reader'){
+      const cmd=req.postDataJSON().command;
+      if(cmd==='watch'){
+        v.watches++;
+        if(interrupt){
+          interrupt=false;
+          try{
+            const response=await route.fetch({timeout:110000});
+            if(response.ok()&&(await response.json()).changed)v.dropped=true;
+          }catch{faults.push('watch interruption');}
+          return route.abort('connectionreset');
+        }
+      }
+    }
+    return route.continue();
+  });
+  page.on('response',r=>{
+    if(r.url()!==url+'/reader')return;
+    const cmd=r.request().postDataJSON().command;
+    count(cmd,r.status());
+    if(!r.ok()&&r.status()!==401)log('Browser',v.port,cmd,r.status());
+    if(cmd==='renew'&&r.ok())v.renewed++;
+    if(cmd==='watch'&&r.ok())v.completed++;
+  });
+  page.on('pageerror',error=>{
+    // Never copy exception text or arbitrary URLs from a page.
+    const site=error.stack?.match(/127\.0\.0\.1:151(?:69|70)\/([a-z0-9_./-]+:\d+:\d+)/i)?.[1];
+    const kind=['ReferenceError','TypeError','SecurityError','SyntaxError','Error']
+      .includes(error.name)?error.name:'script';
+    const identifier=error.message.match(/^([A-Za-z_$][\w$]*) is not defined$/)?.[1];
+    const code=[kind,site,identifier].filter(Boolean).join(' ');
+    if(!faults.includes(code))log('Page error',code);
+    faults.push(code);
+  });
+  await page.goto(url);
+  const frame=page.frameLocator('#reader');
+  await frame.locator('#sandbox-refresh').waitFor();
+  await frame.locator('.dash-card[data-section=chat]').click();
+  await frame.locator('#section-modal-body [data-topic-id="'+topicId+'"]').click();
+  v.input=frame.locator('#section-modal-body .topic-input-row input');
+  await v.input.waitFor();
+  v.frame=frame;
+}
+const until=async(predicate,label)=>{
+  for(let i=0;i<420;i++){
+    if(await predicate())return;
+    await wait(250);
+  }
+  throw Error('Timeout '+label);
+};
+const fresh=()=>({operationId:randomUUID()});
+async function run(db,browser){
+  guard(db);
+  const people=['4186','3976','3062','6277','6331','6930'].map((profileId,i)=>({
+    profileId,uid:'demo-hour'+i,port:ports[i%2],watches:0,completed:0,renewed:0
+  }));
+  const [a,b,c,d,e,f]=people;
+  const [issue,topic]=await db.getAll(db.doc('issues/53'),db.doc('discussions/53'));
+  const scores=topic.get('isr_scores');
+  assert.deepEqual(scores,issue.get('isr_scores'));
+  assert(people.every(v=>scores[v.profileId]>0));
+  const marker=db.doc('sandboxPopulationTests/'+namespace);
+  const ledger=db.doc('sandboxCohortBudgets/'+namespace+'-'+day(Date.now()));
+  assert(!(await marker.get()).exists);
+  const round=db.doc('sandboxRounds/53');
+  const batch=db.batch();
+  batch.create(marker,{version:pinned});
+  batch.create(ledger,{used:[0,0,0],closed:false});
+  batch.create(round,newRound('53',scores,topic.get('topic'),issue.get('options').map(o=>o.label),Date.now()));
+  for(const v of people)batch.create(db.doc('sandboxAccess/'+v.uid),
+    {enabled:true,invited:true,epoch:1,reviewer:v===b,owner:v===a});
+  await batch.commit();
+  const used=async()=>(await ledger.get()).get('used');
+  const active=async()=>Object.values((await ledger.get()).get('watches')||{}).reduce((n,x)=>n+x.open.filter(w=>w.until>Date.now()).length,0);
+  const mark=async phase=>log(phase,await used(),'SDK',await sample(),'open',await active());
+  const call=(v,cmd,data={},status=200,port=v.port)=>send(port,v.cookie,v.view,cmd,
+    {...(!['session','profiles','identify','adopt','exit'].includes(cmd)?{leaseId:v.lease}:{}),...data},status);
+  let generation=0,expires;
+  async function boot(){
+    const before=await used();
+    claims.length=0;
+    for(const v of people)v.cookie=login(v.uid);
+    expires=claims.at(-1).issued+lifetime;
+    const rollback=generation===2;
+    await Promise.all(ports.map(port=>start(port,rollback?fallback:root)));
+    assert.deepEqual(await used(),before);
+    for(const v of people){
+      const old=v.view;
+      if(old)await call(v,'session',{},401);
+      v.view=(await call(v,'identify')).view;
+      assert(v.view&&v.view!==old);
+      if(old){
+        const current=(await call(v,'session',{},200,ports.find(p=>p!==v.port))).adoption;
+        assert(current.leaseId===v.lease&&current.expiresAt===v.deadline);
+      }
+    }
+    generation++;
+    await mark(rollback?'Compatible rollback':'Fresh logins '+generation);
+  }
+  async function expire(){
+    await wait(Math.max(0,expires-Date.now()+10000));
+    for(const v of people){
+      await call(v,'renew',{},401);
+      const adoption=await db.doc('sandboxAdoptions/'+v.uid).get();
+      assert.equal(adoption.get('leaseId'),v.lease);
+      v.deadline=adoption.get('expiresAt');
+      assert(v.deadline>Date.now());
+    }
+    for(const v of people)await v.page.close();
+    await until(async()=>!await active(),'settlement');
+    await mark('Expired logins denied');
+    await sample(true);
+    await Promise.all(ports.map(stop));
+  }
+  // Verify the previous installation starts before investing an hour.
+  claims.push({uid:'demo-probe',issued:Date.now(),digest:hash(randomBytes(32))});
+  await start(ports[1],fallback);
+  await sample(true);
+  await stop(ports[1]);
+  log('Previous installation startup passed');
+  await boot();
+  for(const v of people){
+    const listing=await call(v,'profiles',{directory:true});
+    assert.equal(listing.profiles.length,9150);
+    if(v===a||v===b)await mark('Cold directory '+v.port);
+  }
+  for(const v of people){
+    const binding=await call(v,'adopt',{profileId:v.profileId});
+    v.lease=binding.leaseId;
+    v.original=binding.expiresAt;
+  }
+  const {topicId}=await call(a,'createFollowUp',{topicId:'53',...fresh(),title:'Bilim hour',
+    description:'Library access',location:'Bilim',options:[]});
+  const {topicId:second}=await call(b,'createFollowUp',{topicId:'53',...fresh(),title:'Bilim routes',
+    description:'Access routes',location:'Bilim',options:[]});
+  // Two conversation groups. A shared-thread burst is a separate stress case.
+  async function tabs(){
+    for(const v of people)await open(browser,v,v.port===b.port?topicId:second,generation===1&&v===f);
+    await until(async()=>await active()===6,'six watches');
+    await mark('Six active discussions');
+  }
+  await tabs();
+  const startTime=performance.now(),started=Date.now();
+  // A suspended workstation is an interruption, never evidence of a full hour.
+  let last=started,maxGap=0;
+  const timer=setInterval(()=>{
+    const now=Date.now();
+    maxGap=Math.max(maxGap,now-last);
+    last=now;
+  },10000);
+  timer.unref();
+  log('Clock started',new Date(started).toISOString());
+  const later=async ms=>wait(Math.max(0,ms-(performance.now()-startTime)));
+  const draft='Unsent accessible entrance note';
+  await f.input.fill(draft);
+  await wait(2000);
+  const post={...fresh(),topicId,text:'Library entrance'};
+  const first=await call(a,'post',post);
+  for(const v of [b,d,f]){
+    const card=v.frame.locator('#section-modal-body .topic-message-card').filter({hasText:post.text});
+    await card.first().waitFor();
+    assert.equal(await card.count(),1);
+  }
+  assert(f.dropped);
+  await until(async()=>await active()===6,'reconnect');
+  await wait(1600);
+  assert.equal((await call(a,'post',post,200,b.port)).id,first.id);
+  assert.equal(await f.input.inputValue(),draft);
+  await f.input.fill('');
+  await mark('Lost notification, replay and draft recovery');
+
+  for(const [v,revision] of [[a,0],[b,1]])await call(v,'ballot',{
+    ...fresh(),topicId:'53',revision,choice:0});
+  for(const [v,revision] of [[a,2],[b,3]]){
+    const op={...fresh(),topicId:'53',revision,confirm:false};
+    if((await call(v,'support',op)).confirm)await call(v,'support',{...op,confirm:true});
+  }
+  const frozen=(await round.get()).get('result');
+  assert(frozen.winner===0&&frozen.counted===2);
+  const {taskId}=await call(a,'addTask',{topicId:'53',...fresh(),step:'Notify residents',assignee:'4186',deadline:null});
+  const target={topicId:'53',taskId};
+  await call(a,'completeTask',{...target,...fresh(),revision:0,results:'Delivered'});
+  const {sourceHash}=await call(b,'contributionEvidence',target);
+  await call(b,'reviewContribution',{...target,...fresh(),sourceHash,evidence:'Synthetic delivery',
+    effects:[{item:'1.1.1.a',score:40,reason:'Delivered a summary'}],
+    operands:{time_hours:1,experience_normal:1,experience_person:1,experience_min:1,result:1}});
+  await mark('Vote, task and independent review');
+  const input=inputFor('Bilim');
+  const checked=await call(c,'checkMr1',input);
+  assert(checked.eligibleCount===9150&&checked.memberCount===expected.Bilim.total);
+  const published=await call(c,'createMr1',{...input,draftId:checked.draftId,reviewed:true});
+  const publication=db.doc('sandboxRounds/'+published.topicId);
+  assert.equal((await publication.get()).get('members').length,243);
+  await mark('Bilim publication');
+  const edit=(await call(d,'dashboard')).profile.edit;
+  const save={...fresh(),revision:edit.revision,source:edit.source,group:'values',
+    values:{values_description:'Synthetic later edit'}};
+  assert((await call(d,'saveProfile',save)).saved);
+  await mark('Save before rollback');
+  const diagnostic=process.argv[4]==='--refusal-only';
+  if(diagnostic){
+    log('Short refusal diagnostic only. No timing or expiry result.');
+    for(const v of people)if(v!==f)await v.page.close();
+    await wait(3000);
+  }else await timedReturn();
+  async function timedReturn(){
+    for(let cycle=1;cycle<=4;cycle++){
+      for(const left of [9,3]){
+        await wait(Math.max(0,expires-Date.now()-left*minute));
+        for(const v of people){
+          const resume=v.page.locator('#notification-pause button');
+          if(await resume.isVisible()){
+            log('Manual Resume',v.port);
+            await resume.click();
+            await wait(1000);
+          }
+        }
+        await mark('Cycle '+cycle+' remaining minutes '+left);
+        log('Per-tab watch completions',people.map(v=>v.completed),'renewals',people.map(v=>v.renewed));
+      }
+      assert(maxGap<60000,'Workstation interrupted');
+      await expire();
+      await boot();
+      if(generation===3){
+        assert((await call(d,'saveProfile',save)).saved);
+        assert.equal((await call(d,'dashboard')).profile.values_description,save.values.values_description);
+        assert.equal((await db.collection('sandboxActivity').where('operationId','==',save.operationId).get()).size,1);
+        assert.deepEqual((await round.get()).get('result'),frozen);
+        await mark('Rollback replay, later edit and frozen vote verified');
+      }
+      if(generation===5){
+        // All six return via session. Only the draft probe needs a new page.
+        await open(browser,f,topicId,false);
+        break;
+      }
+      await tabs();
+      if(generation===2){
+        const reply=await call(b,'post',{...fresh(),topicId,parentID:first.id,text:'Meeting confirmed'});
+        await d.frame.locator('.topic-message-card').filter({hasText:'Meeting confirmed'}).first().waitFor();
+        await wait(2500);
+        await call(e,'react',{...fresh(),topicId,messageId:reply.id,type:'good',add:true});
+        await wait(2000);
+        await mark('Reply and reaction');
+      }
+    }
+    await later(60*minute+100);
+    const duration=(performance.now()-startTime)/1000;
+    await mark('Timed interval complete');
+    log('Duration seconds',duration,'wall',Math.round((Date.now()-started)/1000));
+    log('Longest heartbeat interval ms',maxGap);
+    assert(duration>=3600&&Date.now()-started>=3600000&&maxGap<60000);
+    assert(people.every(v=>v.deadline>v.original));
+    // Use the measured headroom for a real cold-load refusal when possible.
+    // Never fill, reset or replace the ledger to manufacture exhaustion.
+    const remaining=39800-(await used())[0];
+    if(remaining<8900){
+      await call(c,'profiles',{directory:true},429);
+      await mark('Cold roster refused');
+    }
+  }
+  clearInterval(timer);
+  await f.input.fill(draft);
+  const messages=db.collection('sandboxThreads/'+topicId+'/posts');
+  const prior=(await messages.get()).size;
+  assert.equal(prior,diagnostic?1:2);
+  await ledger.update({closed:true});
+  const refused=f.page.waitForResponse(r=>r.url()===origin(f.port)+'/reader'&&
+    r.request().postDataJSON().command==='post'&&r.status()===429);
+  await f.frame.locator('#section-modal-body .topic-send-btn').click();
+  await refused;
+  await wait(2000);
+  const retained=await f.input.isVisible()&&await f.input.inputValue({timeout:1500}).catch(()=>null)===draft;
+  const guidance=await f.frame.getByText(/Action refused.*try again/).first().isVisible();
+  const reload=await f.page.getByText(/Dashboard unavailable.*Reload/).first().isVisible();
+  log('Refusal retained draft',retained,'retry guidance',guidance,'reload guidance',reload);
+  assert.equal((await messages.get()).size,prior);
+  await f.page.close();
+  await until(async()=>!await active(),'shutdown');
+  await mark('Closed admission');
+  for(const v of people){
+    assert((await call(v,'release')).released);
+    await call(v,'exit');
+    await call(v,'session',{},401,ports.find(p=>p!==v.port));
+  }
+  assert.deepEqual((await round.get()).get('result'),frozen);
+  assert(issue.updateTime.isEqual((await issue.ref.get()).updateTime));
+  assert(topic.updateTime.isEqual((await topic.ref.get()).updateTime));
+  assert.equal((await db.collection('sandboxCohortBudgets').get()).size,1);
+  await mark('Released and signed out');
+  const charges=await used();
+  const observed=await sample(true);
+  log('Final',JSON.stringify({boots,charges,observed,overhead:observed.map((x,i)=>x-charges[i]),
+    peakSampledWorkerMiB:Math.round(peak/1048576),workerCpuSeconds:Math.round(cpu/1e6),
+    stats,faults,watches:people.map(v=>v.watches),renewals:people.map(v=>v.renewed)}));
+  assert.deepEqual(faults,[]);
+  assert(retained&&guidance,'Draft or retry guidance lost');
+}
+async function main(){
+  guard({projectId:PROJECT});
+  const app=initializeApp({projectId:PROJECT});
+  let browser;
+  try{
+    browser=await chromium.launch({executablePath:process.env.STAGE_CHROME});
+    await run(getFirestore(app),browser);
+  }finally{
+    await browser?.close();
+    for(const port of children.keys())await stop(port);
+    await deleteApp(app);
+  }
+}
+main().catch(e=>{
+  console.error(e.name,e.code||'failure',e.stack.split('\n').filter(x=>x.includes(' at ')).slice(0,3));
+  process.exitCode=1;
+});

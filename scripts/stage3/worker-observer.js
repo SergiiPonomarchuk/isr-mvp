@@ -1,0 +1,63 @@
+'use strict';
+// Test driver only. Optional preload in a disposable worker, outside the
+// package. No document paths, request content or credentials leave the process.
+function observe(db,Query){
+  const totals=[0,0,0];
+  const restore=[];
+  function hook(obj,key,wrap){
+    const original=obj[key];
+    const own=Object.hasOwn(obj,key);
+    obj[key]=wrap(original);
+    restore.push(()=>{if(own)obj[key]=original;else delete obj[key];});
+  }
+  const doc=Object.getPrototypeOf(db.doc('sandboxAccess/example'));
+  hook(db,'getAll',fn=>async function(...args){
+    const rows=await fn.apply(this,args);
+    totals[0]+=rows.length;
+    return rows;
+  });
+  // Non-transactional directory scans use Query.get(). Ignore the separate
+  // fixture client even though both clients share the same SDK prototypes.
+  hook(Query.prototype,'get',fn=>async function(...args){
+    const page=await fn.apply(this,args);
+    if(this.firestore===db)totals[0]+=Math.max(1,page.size);
+    return page;
+  });
+  hook(doc,'onSnapshot',fn=>function(accept,...rest){
+    return fn.call(this,row=>{if(this.firestore===db)totals[0]++;accept(row);},...rest);
+  });
+  hook(doc,'set',fn=>function(...args){
+    if(this.firestore===db)totals[1]++;
+    return fn.apply(this,args);
+  });
+  hook(db,'runTransaction',fn=>function(work,options){
+    return fn.call(this,tx=>work(new Proxy(tx,{get(target,k){
+      if(['get','getAll'].includes(k))return async(...args)=>{
+        const rows=await target[k](...args);
+        totals[0]+=Array.isArray(rows)?rows.length:Math.max(1,rows.size??1);
+        return rows;
+      };
+      if(['set','update','delete','create'].includes(k))return (...args)=>{
+        totals[k==='delete'?2:1]++;
+        return target[k](...args);
+      };
+      throw Error('Unexpected transaction method');
+    }})),options);
+  });
+  return {totals,close:()=>restore.reverse().forEach(f=>f())};
+}
+
+module.exports={observe};
+
+if(process.env.BILIM_HOUR_PROBE==='1'){
+  const sdk=require('node:module').createRequire(process.cwd()+'/package.json')('firebase-admin/firestore');
+  const first=sdk.Firestore.prototype.getAll;
+  sdk.Firestore.prototype.getAll=function(...args){
+    sdk.Firestore.prototype.getAll=first;
+    const {totals}=observe(this,sdk.Query);
+    process.on('message',request=>{
+      if(request==='measure')process.send({totals,rss:process.memoryUsage().rss,cpu:process.cpuUsage()});
+    });
+    return this.getAll(...args);
+  };
+}
