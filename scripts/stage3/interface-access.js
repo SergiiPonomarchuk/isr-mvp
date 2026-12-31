@@ -1,0 +1,119 @@
+'use strict';
+// In-memory test adapter only. The browser can never choose an account.
+const assert=require('node:assert/strict');
+const {randomBytes}=require('node:crypto');
+const {origin,rehearsal,shell}=require('./access-rehearsal');
+const profile={id:'4186',displayName:'Bilim Example',age:44,profession:'Teacher'};
+const uid='demo-invited';
+const base="default-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; ";
+const top=base+"frame-ancestors 'none'; frame-src 'self'; connect-src 'self'; "+
+  "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:";
+const types={js:'text/javascript',css:'text/css',jpg:'image/jpeg',png:'image/png'};
+
+function signIn(nonce){
+  return '<!doctype html><html lang="en"><meta charset="utf-8"><title>Bilim test sign-in</title>'+
+    '<main><h1>ISR Sandbox</h1><p>Offline simulation with a fictional identity.</p>'+
+    '<label><input type="checkbox" id="consent"> I agree to use only invented details.</label>'+
+    '<button id="continue" disabled>Continue with simulated account</button><p role="status"></p></main>'+
+    '<script nonce="'+nonce+'">('+interaction.toString()+')();</script></html>';
+}
+function interaction(){
+  const consent=document.querySelector('#consent'),button=document.querySelector('#continue');
+  consent.onchange=()=>button.disabled=!consent.checked;
+  async function send(path,data){
+    const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(data),redirect:'error'});
+    if(!response.ok)throw Error();
+    return response.json();
+  }
+  button.onclick=async()=>{
+    if(!consent.checked)return;
+    button.disabled=true;
+    try{
+      const {nonce}=await send('/session/challenge',{consent:true});
+      await send('/session/login',{nonce});
+      location.replace('/');
+    }catch{
+      consent.checked=false;
+      document.querySelector('[role=status]').textContent='Sandbox access unavailable.';
+    }
+  };
+}
+function adaptSession(source){
+  const init='    let observe;';
+  const header="'X-Sandbox-View':user?.uid||''";
+  const refused='if(res.status===401) reset();';
+  const identified='      await observe(auth.currentUser);';
+  assert([init,header,refused,identified].every(fragment=>source.includes(fragment)));
+  return source.replace(init,`    const bootstrap=await fetch('/session/context',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:'{}',redirect:'error'});
+    if(!bootstrap.ok)return location.replace('/');
+    const {csrf}=await bootstrap.json();
+`+init).replace(header,header+",'X-Sandbox-CSRF':csrf")
+    .replace(refused,"if(res.status===401){changes.postMessage('expired');reset();}")
+    // The original timer starts on adoption. Protect a picker left open too.
+    .replace(identified,`      if(view)setTimeout(reset,Math.max(0,until-Date.now()));
+`+identified);
+}
+
+function adapter(assets,from){
+  assert.equal(from,'http://127.0.0.1:15169');
+  const gateway=rehearsal(assets,profile),connection=gateway.connect();
+  gateway.invite(uid,{owner:true});
+  const translate=path=>assets.get(path).toString().replaceAll(from,origin);
+  // The opaque frame cannot send the top window's Strict cookie for its
+  // subresources. Package only the manifest assets referenced by the
+  // authorized frame itself. Keep the frame unable to make API requests.
+  function dashboard(nonce){
+    const scripts=new Set();
+    const html=translate('/frame')
+      .replace(/<script src="(\/[\w.-]+\.js)"><\/script>/g,(_,src)=>{
+        assert(!['/session.js','/picker.js','/sandbox-mode.js'].includes(src));
+        assert(!scripts.has(src));
+        scripts.add(src);
+        const encoded=Buffer.from(translate(src)).toString('base64');
+        return '<script nonce="'+nonce+'" src="data:text/javascript;base64,'+encoded+'"></script>';
+      })
+      .replace('<link rel="stylesheet" href="/styles.css">',()=>'<style>'+translate('/styles.css')+'</style>')
+      .replace('src="isr-logo.png"','src="data:image/png;base64,'+assets.get('/isr-logo.png').toString('base64')+'"');
+    assert.equal(scripts.size,16);
+    assert(!html.includes('src="/')&&!html.includes('href="/styles.css"'));
+    return html;
+  }
+  async function handle(worker,req){
+    const path=req.path;
+    // Replace the simulated provider hop in the driver, never in a frame.
+    if(path==='/session/login'&&req.method==='POST'){
+      if(typeof req.raw!=='string'||Buffer.byteLength(req.raw)>65536)return {status:413};
+      let input;
+      try{input=JSON.parse(req.raw);}catch{return {status:400};}
+      if(!input||Object.keys(input).join(',')!=='nonce'||typeof input.nonce!=='string')
+        return {status:403};
+      const proof=gateway.proof(connection,input.nonce,uid);
+      req={...req,raw:JSON.stringify({...input,proof})};
+    }
+    const r=await gateway.request(worker,connection,req);
+    if(r.status!==200||req.method!=='GET')return r;
+    const nonce=randomBytes(18).toString('base64');
+    const render=(body,policy,type='text/html; charset=utf-8')=>({
+      ...r,body,headers:{...r.headers,'content-type':type,'content-security-policy':policy}
+    });
+    if(r.body===shell){
+      if(req.headers.cookie)r.headers['set-cookie']='__Host-bilim=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0';
+      return render(signIn(nonce),base+
+        "frame-ancestors 'none'; connect-src 'self'; script-src 'nonce-"+nonce+"'");
+    }
+    if(path==='/frame'&&!req.frameNavigation)
+      return {...r,status:403,body:''};
+    if(path==='/')return render(translate(path),top);
+    if(path==='/frame')return render(dashboard(nonce),base+
+      "frame-ancestors 'self'; connect-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; img-src data:");
+    const type=types[path.split('.').pop()];
+    assert(type);
+    const body=path==='/session.js'?adaptSession(translate(path)):
+      type.startsWith('image/')?r.body:translate(path);
+    return render(body,base+"frame-ancestors 'none'",type);
+  }
+  return {handle,gateway};
+}
+module.exports={adapter,profile,uid};

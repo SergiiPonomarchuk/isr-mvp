@@ -274,3 +274,51 @@ test('lease survives login expiry, stays bounded and cannot leak a stale reply',
   await c.login();
   assert.equal(JSON.parse((await c.call('session')).body).adoption,null);
 });
+
+test('interactive fixture gates the original picker and only serves a self-contained child frame',async t=>{
+  const {adapter,uid}=require('../../scripts/stage3/interface-access');
+  const from='http://127.0.0.1:15169';
+  assert.throws(()=>adapter(assets,origin));
+  const app=adapter(assets,from);
+  t.after(()=>app.gateway.close());
+  const getFrame=cookie=>app.handle(1,{...get('/frame',cookie),frameNavigation:true});
+  const context=cookie=>app.handle(0,post('/session/context',{},{cookie}));
+  const shell=await app.handle(0,get());
+  assert.match(shell.body,/id="continue" disabled/);
+  assert(!shell.body.includes('id="profiles"'));
+  assert.equal((await getFrame()).status,403);
+  assert.equal((await context()).status,401);
+  const {nonce}=JSON.parse((await app.handle(0,challenge())).body);
+  assert.equal((await app.handle(0,post('/session/login',{nonce,uid:'other'}))).status,403);
+  const login=await app.handle(1,post('/session/login',{nonce}));
+  assert.equal(login.status,200);
+  const cookie=login.headers['set-cookie'].split(';')[0];
+  const csrf=JSON.parse((await context(cookie)).body).csrf;
+  assert(csrf&&csrf===JSON.parse(login.body).csrf);
+  assert.equal((await app.handle(1,post('/session/context',{},{cookie,origin:'null'}))).status,403);
+  assert.equal((await app.handle(0,get('/frame',cookie))).status,403);
+  assert.equal((await app.handle(0,get('/',cookie))).body,assets.get('/').toString());
+  const picker=await app.handle(0,get('/picker.js',cookie));
+  assert(picker.body===assets.get('/picker.js').toString().replaceAll(from,origin));
+  const r=await getFrame(cookie);
+  assert.equal(r.status,200);
+  assert.equal(r.headers['cache-control'],'no-store');
+  const policy=r.headers['content-security-policy'];
+  assert(policy.includes("connect-src 'none'")&&policy.includes("frame-ancestors 'self'"));
+  assert(policy!==(await getFrame(cookie)).headers['content-security-policy']);
+  const names=Array.from(assets.get('/frame').toString().matchAll(/<script src="([^"]+)"/g),m=>m[1]);
+  const embedded=Array.from(r.body.matchAll(/<script nonce="([^"]+)" src="data:text\/javascript;base64,([^"]+)"/g));
+  assert.equal(embedded.length,16);
+  assert.equal(embedded.length,names.length);
+  for(const [i,[,key,body]] of embedded.entries()){
+    assert(policy.includes("script-src 'nonce-"+key+"'"));
+    const js=Buffer.from(body,'base64').toString();
+    assert(js===assets.get(names[i]).toString().replaceAll(from,origin));
+    assert(!js.includes(csrf)&&!js.includes(cookie)&&!js.includes(uid));
+  }
+  assert(!r.body.includes(csrf)&&!r.body.includes(cookie)&&!r.body.includes(uid));
+  app.gateway.revoke(uid);
+  assert.equal((await getFrame(cookie)).status,403);
+  assert.equal((await context(cookie)).status,401);
+  assert((await app.handle(0,get('/',cookie))).headers['set-cookie'].includes('Max-Age=0'));
+});
