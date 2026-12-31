@@ -28,9 +28,14 @@ def check_batch(client, batch, expected):
     recovery.require(not pending, "Incomplete verification.")
 
 
-def run(archive, restore):
+def run(archive, restore, *, transfer=False):
     pin = json.loads(PIN.read_bytes(), object_pairs_hook=recovery.unique_keys)
-    client = RecoveryCopy()
+    if transfer:
+        from seed_population import CohortEmulator, roster_chunks
+        client = CohortEmulator()
+        users = {}
+    else:
+        client = RecoveryCopy()
     try:
         if restore:
             state = client.post("listCollectionIds", {"pageSize": 1})
@@ -41,6 +46,8 @@ def run(archive, restore):
             expected = {}
 
             def collect(path, data):
+                if transfer and path.startswith("users/"):
+                    users[path] = data
                 fields = recovery.to_fields(data, root=ROOT)
                 expected[path] = recovery.digest(fields)
                 row = {"name": ROOT + "/" + path}
@@ -81,6 +88,18 @@ def run(archive, restore):
             flush()
             recovery.require(not pending, "Missing history.")
             print("Restored and verified" if restore else "Reverified", COUNT, flush=True)
+        if transfer:
+            chunks = roster_chunks(users)
+            recovery.require(len(chunks) == 92, "Incomplete directory.")
+            for path, data in chunks.items():
+                fields = recovery.to_fields(data, root=ROOT)
+                batch = [{"name": ROOT + "/" + path, "fields": fields}]
+                hashes = {path: recovery.digest(fields)}
+                if restore:
+                    client.restore_batch(batch, hashes)
+                else:
+                    check_batch(client, batch, hashes)
+            print("Verified 92 additional roster chunks", flush=True)
     finally:
         client.close()
 
@@ -89,5 +108,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["restore", "verify"])
     parser.add_argument("--backup", required=True, type=Path)
+    parser.add_argument("--transfer", action="store_true",
+                        help="Stage 3V only, use the disposable cohort port and include the roster.")
     args = parser.parse_args()
-    run(args.backup, args.action == "restore")
+    run(args.backup, args.action == "restore", transfer=args.transfer)

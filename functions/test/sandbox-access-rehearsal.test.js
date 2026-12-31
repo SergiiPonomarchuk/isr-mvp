@@ -322,3 +322,32 @@ test('interactive fixture gates the original picker and only serves a self-conta
   assert.equal((await context(cookie)).status,401);
   assert((await app.handle(0,get('/',cookie))).headers['set-cookie'].includes('Max-Age=0'));
 });
+
+test('transfer bridge keeps visitor identities separate and rechecks pending replies',async t=>{
+  const {adapter}=require('../../scripts/stage3/interface-access');
+  const from='http://127.0.0.1:15169';
+  const calls=[];
+  const create=async uid=>{
+    const app=adapter(assets,from,{uid,reader:async(account,data,view)=>{
+      calls.push([account,data.command,view]);
+      if(data.command==='watch')app.gateway.revoke(uid);
+      return {status:200,value:{changed:true}};
+    }});
+    t.after(()=>app.gateway.close());
+    const {nonce}=JSON.parse((await app.handle(0,challenge())).body);
+    const login=await app.handle(0,post('/session/login',{nonce}));
+    const headers={cookie:login.headers['set-cookie'].split(';')[0],
+      'x-sandbox-csrf':JSON.parse(login.body).csrf,'x-sandbox-view':'current'};
+    return {app,request:command=>post('/reader',{command},headers)};
+  };
+  const a=await create('demo-transfera'),b=await create('demo-transferb');
+  assert.equal((await b.app.handle(0,a.request('session'))).status,401);
+  assert.equal((await a.app.handle(1,b.request('session'))).status,401);
+  assert.equal(calls.length,0);
+  const denied=await a.app.handle(0,a.request('watch'));
+  assert.equal(denied.status,401);
+  assert.equal(denied.body,'{}');
+  assert.equal((await a.app.handle(0,a.request('session'))).status,401);
+  assert.equal((await b.app.handle(1,b.request('session'))).status,200);
+  assert.deepEqual(calls,[['demo-transfera','watch','current'],['demo-transferb','session','current']]);
+});

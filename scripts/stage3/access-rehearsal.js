@@ -19,8 +19,8 @@ const setCookie=(value,age)=>({'set-cookie':cookie+'='+value+'; Secure; HttpOnly
 const denied={error:'unauthenticated'};
 const privateCommands=new Set([...commands.participant,...commands.owner,...commands.reviewer]);
 
-function rehearsal(assets,profile=null){
-  const workers=[0,1].map(()=>new Worker(require.resolve('./access-worker')));
+function rehearsal(assets,profile=null,reader=null){
+  const workers=reader?[]:[0,1].map(()=>new Worker(require.resolve('./access-worker')));
   const grants=new Map(),challenges=new Map(),proofs=new Map(),sessions=new Map();
   const connections=new Set(),leases=new Map();
   function connect(){const ref=id();connections.add(ref);return ref;}
@@ -164,7 +164,7 @@ function rehearsal(assets,profile=null){
 
   async function request(index,connection,req,hooks={}){
     const {method,path,headers:h,raw=''}=req;
-    if(!workers[index]||!connections.has(connection)||req.origin!==origin||
+    if(![0,1].includes(index)||!connections.has(connection)||req.origin!==origin||
        h.host!=='bilim.invalid'||h.forwarded!==undefined||
        Object.keys(h).some(k=>k.startsWith('x-forwarded-')))return json(403);
     const match=/^__Host-bilim=([a-f0-9-]{36})$/.exec(h.cookie);
@@ -195,12 +195,23 @@ function rehearsal(assets,profile=null){
     if(path==='/session/login'&&keys==='nonce,proof')return login(connection,data);
     if(!valid)return json(401);
     // A new top document can restore the in-memory CSRF value after reload.
-    if(profile&&path==='/session/context'&&keys==='')return json(200,{csrf:s.csrf});
+    if((profile||reader)&&path==='/session/context'&&keys==='')return json(200,{csrf:s.csrf});
     if(path!=='/reader'||h['x-sandbox-csrf']!==s.csrf||typeof data.command!=='string')return json(403);
     const exit=data.command==='exit';
     if(active>=(exit?16:14))return json(429);
     active++;
-    try{return await dispatch(workers[index],s,{raw,data,headers:h},hooks);}
+    try{
+      if(!reader)return await dispatch(workers[index],s,{raw,data,headers:h},hooks);
+      // The isolated driver selects the worker and identity. Only the
+      // authenticated command and view cross into the disposable service.
+      const result=await reader(s.subject.uid,data,h['x-sandbox-view']);
+      if(exit&&result.status===200){
+        invalidate(s);
+        return json(200,{},setCookie('',0));
+      }
+      if(!current(s))return json(401);
+      return json(result.status,result.value);
+    }
     finally{active--;}
   }
   return {connect,request,invite,proof,revoke,advance,grants,watches,operations,

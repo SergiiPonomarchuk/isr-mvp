@@ -1,3 +1,10 @@
+## 2026-12-31 - Bilim profile transfer and withdrawal
+
+[Stage 3V](specs/tasks/D2-sandbox-transfer.md) exercises two independent
+visitors on a disposable copy. Transfer, message attribution, stale
+request denial and history checks passed. The picker confirmed a
+withdrawn visitor's profile stayed locked until release or expiry.
+
 ## 2026-12-31 - Bilim sign-in through the original interface
 
 [Stage 3U](specs/tasks/D2-sandbox-interface-access.md) runs the picker
