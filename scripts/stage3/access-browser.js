@@ -55,7 +55,7 @@ async function run(){
       const cookies=await context.cookies(origin);
       assert.equal(cookies.length,1);
       const c=cookies[0];
-      assert(c.name==='__Host-bilim'&&c.domain==='bilim.invalid'&&c.path==='/'&&
+      assert(/^__Host-bilim-[a-f0-9-]{36}$/.test(c.name)&&c.domain==='bilim.invalid'&&c.path==='/'&&
         c.secure&&c.httpOnly&&c.sameSite==='Strict');
       assert.equal(await first.evaluate(()=>document.cookie.length),0);
       const headers={'x-sandbox-csrf':login.data.csrf};

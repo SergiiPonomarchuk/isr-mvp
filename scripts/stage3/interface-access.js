@@ -50,12 +50,32 @@ function adaptSession(source){
   const refused='if(res.status===401) reset();';
   const identified='      await observe(auth.currentUser);';
   const adopted='      adoption=selected;';
-  assert([init,header,refused,identified,adopted].every(fragment=>source.includes(fragment)));
-  return source.replace(init,`    const bootstrap=await fetch('/session/context',{method:'POST',
+  const channel="const changes=new BroadcastChannel('sandbox-stage6d');";
+  const freeze="document.addEventListener('freeze',suspend);";
+  assert([init,header,refused,identified,adopted,channel,freeze].every(fragment=>source.includes(fragment)));
+  return source.replace(init,`    const context=()=>fetch('/session/context',{method:'POST',
       headers:{'Content-Type':'application/json'},body:'{}',redirect:'error'});
+    const bootstrap=await context();
     if(!bootstrap.ok)return location.replace('/');
-    const {csrf}=await bootstrap.json();
+    const {csrf,scope}=await bootstrap.json();
+    if(!csrf||!scope)throw Error();
 `+init).replace(header,header+",'X-Sandbox-CSRF':csrf")
+    // A stale tab can report expiry, release or logout after another
+    // sign-in. Those messages only apply to siblings of the same login.
+    .replace(channel,`const changes=new BroadcastChannel('sandbox-stage6d-'+scope);
+    const logins=new BroadcastChannel('sandbox-stage6d');
+    async function verifyLogin(){
+      try{
+        const reply=await context();
+        if(reply.status===401||(reply.ok&&(await reply.json()).scope!==scope))reset();
+      }catch{ /* Revalidate when online again. */ }
+    }
+    logins.onmessage=event=>{if(event.data==='signed-in')verifyLogin();};`)
+    .replace(freeze,freeze+`
+    window.addEventListener('offline',suspend);
+    window.addEventListener('online',()=>{
+      if(!document.hidden)return frame?check(false):verifyLogin();
+    });`)
     .replace(refused,`if(res.status===401){changes.postMessage('expired');reset();}
         // A sleeping tab may have missed sign-in. Reset only this tab on
         // a replaced session. Ordinary permission denials stay local.
@@ -113,7 +133,6 @@ function adapter(assets,from,visitor=null){
       ...r,body,headers:{...r.headers,'content-type':type,'content-security-policy':policy}
     });
     if(r.body===shell){
-      if(req.headers.cookie)r.headers['set-cookie']='__Host-bilim=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0';
       return render(signIn(nonce),base+
         "frame-ancestors 'none'; connect-src 'self'; script-src 'nonce-"+nonce+"'");
     }

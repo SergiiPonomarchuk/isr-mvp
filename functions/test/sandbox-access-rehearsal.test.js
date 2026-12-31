@@ -41,7 +41,7 @@ function client(uid,roles={}){
   async function login(){
     const r=await request(await exchange());
     assert.equal(r.status,200);
-    assert.match(r.headers['set-cookie'],/^__Host-bilim=[a-f0-9-]+; Secure; HttpOnly; SameSite=Strict; Path=\/; Max-Age=900$/);
+    assert.match(r.headers['set-cookie'],/^__Host-bilim-[a-f0-9-]{36}=[a-f0-9-]+; Secure; HttpOnly; SameSite=Strict; Path=\/; Max-Age=900$/);
     headers.cookie=r.headers['set-cookie'].split(';')[0];
     headers['x-sandbox-csrf']=JSON.parse(r.body).csrf;
     const identified=await call('identify',{},1);
@@ -389,4 +389,44 @@ test('a returning tab requires a new login and cannot mix the two browser sessio
     assert.equal((await read(fresh,worker)).status,200);
   }
   assert.deepEqual(epochs,[1,3,3]);
+});
+
+test('late expiry and sign-out can only clear their own login cookie',async t=>{
+  const {adapter,uid}=require('../../scripts/stage3/interface-access');
+  const app=adapter(assets,'http://127.0.0.1:15169');
+  t.after(()=>app.gateway.close());
+  async function login(){
+    const {nonce}=JSON.parse((await app.handle(0,challenge())).body);
+    const reply=await app.handle(1,post('/session/login',{nonce}));
+    assert.equal(reply.status,200);
+    return reply.headers['set-cookie'].split(';')[0];
+  }
+  const context=cookie=>app.handle(0,post('/session/context',{},{cookie}));
+  const first=await login();
+  const firstScope=JSON.parse((await context(first)).body).scope;
+  app.gateway.revoke(uid);
+  const delayed=await app.handle(0,get('/',first));
+  assert.equal(delayed.headers['set-cookie'].split('=')[0],first.split('=')[0]);
+  app.gateway.invite(uid,{epoch:3});
+  const fresh=await login();
+  const current=JSON.parse((await context(fresh)).body);
+  assert(firstScope&&current.scope&&firstScope!==current.scope);
+  assert(first.split('=')[0]!==fresh.split('=')[0]);
+  for(const cookies of [[first,fresh],[fresh,first]]){
+    const r=await context(cookies.join('; '));
+    assert.equal(r.status,200);
+    assert(JSON.parse(r.body).scope===current.scope);
+  }
+  assert.equal((await context(first)).status,401);
+  assert.equal((await context(first.split('=')[0]+'='+fresh.split('=')[1])).status,401);
+  assert.equal((await context(fresh+'; '+fresh)).status,401);
+  const headers={cookie:fresh,'x-sandbox-csrf':current.csrf};
+  const request=command=>app.handle(1,post('/reader',{command},headers));
+  headers['x-sandbox-view']=JSON.parse((await request('identify')).body).view;
+  const exit=await request('exit');
+  const later=await login();
+  assert.equal(exit.status,200);
+  assert(exit.headers['set-cookie'].startsWith(fresh.split('=')[0]+'=;'));
+  assert(!exit.headers['set-cookie'].startsWith(later.split('=')[0]+'='));
+  assert.equal((await context(later)).status,200);
 });

@@ -1,3 +1,10 @@
+## 2026-12-31 - Delayed replies after a new Bilim sign-in
+
+[Stage 3Z](specs/tasks/D2-sandbox-late-responses.md) separates each
+simulated login's cookie and tab notifications. Delayed refusal, release
+and logout responses no longer interrupt a fresh draft. A disconnected
+tab checks its adoption again on reconnect. Sending remains explicit.
+
 ## 2026-12-31 - Returning Bilim visitors with an open tab
 
 [Stage 3Y](specs/tasks/D2-sandbox-return-browser.md) clears the previous

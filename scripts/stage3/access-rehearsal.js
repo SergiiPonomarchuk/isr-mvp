@@ -9,13 +9,14 @@ const {lifetime}=require('./candidate');
 const {MAX_STARTS,WATCH_MS}=require('./session-limits');
 const origin='https://bilim.invalid';
 const project='demo-isr-sandbox';
-const cookie='__Host-bilim';
+const cookie='__Host-bilim-';
 const shell='<!doctype html><title>Bilim rehearsal</title><p>Consent required before simulated sign-in.</p>';
 const headers={'cache-control':'no-store','referrer-policy':'no-referrer',
   'x-content-type-options':'nosniff','content-security-policy':"default-src 'none'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"};
 const json=(status,value={},extra={})=>({status,body:JSON.stringify(value),
   headers:{...headers,'content-type':'application/json',...extra}});
-const setCookie=(value,age)=>({'set-cookie':cookie+'='+value+'; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age='+age});
+// The non-secret suffix keeps a late expiry from deleting a newer cookie.
+const setCookie=(scope,value,age)=>({'set-cookie':cookie+scope+'='+value+'; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age='+age});
 const denied={error:'unauthenticated'};
 const privateCommands=new Set([...commands.participant,...commands.owner,...commands.reviewer]);
 
@@ -80,10 +81,11 @@ function rehearsal(assets,profile=null,reader=null){
        now-a.authenticatedAt>300000||!Number.isSafeInteger(grants.get(a.uid)?.epoch))return json(401);
     const subject=await auth.resolve(a,{},'identify',now);
     if(!subject||subject.epoch!==ticket.epoch)return json(401);
-    const s={subject,connection,key:id(),view:id(),csrf:id(),until:Math.min(subject.until,now+lifetime)};
+    for(const previous of sessions.values())if(previous.connection===connection)invalidate(previous);
+    const s={subject,connection,scope:id(),key:id(),view:id(),csrf:id(),until:Math.min(subject.until,now+lifetime)};
     sessions.set(s.key,s);
     if(!current(s)){invalidate(s);return json(401);}
-    return json(200,{csrf:s.csrf},setCookie(s.key,Math.floor((s.until-now)/1000)));
+    return json(200,{csrf:s.csrf},setCookie(s.scope,s.key,Math.floor((s.until-now)/1000)));
   }
   function watch(s){
     const uid=s.subject.uid;
@@ -151,7 +153,7 @@ function rehearsal(assets,profile=null,reader=null){
         try{
           if(kind!=='response')return port1.postMessage(await handle(s,kind,data,hooks));
           port1.close();
-          if(request.data.command==='exit'&&status===200)return resolve(json(200,{},setCookie('',0)));
+          if(request.data.command==='exit'&&status===200)return resolve(json(200,{},setCookie(s.scope,'',0)));
           await hooks.beforeDisclosure?.();
           if(!current(s)||(status===200&&privateCommands.has(request.data.command)&&!owns(s,request.data)))
             return resolve(json(401));
@@ -167,11 +169,22 @@ function rehearsal(assets,profile=null,reader=null){
     if(![0,1].includes(index)||!connections.has(connection)||req.origin!==origin||
        h.host!=='bilim.invalid'||h.forwarded!==undefined||
        Object.keys(h).some(k=>k.startsWith('x-forwarded-')))return json(403);
-    const match=/^__Host-bilim=([a-f0-9-]{36})$/.exec(h.cookie);
-    const s=match?sessions.get(match[1]):null;
-    const valid=current(s)&&s.connection===connection;
+    // A delayed logout can leave an invalid cookie beside the new one.
+    // Accept exactly one current session for this connection.
+    const supplied=String(h.cookie||'').split(/;\s*/).map(part=>
+      /^__Host-bilim-([a-f0-9-]{36})=([a-f0-9-]{36})$/.exec(part)).filter(Boolean);
+    const matches=[];
+    for(const [,scope,key] of supplied){
+      const row=sessions.get(key);
+      if(current(row)&&row.connection===connection&&row.scope===scope)matches.push(row);
+    }
+    const valid=matches.length===1;
+    const s=valid?matches[0]:null;
     if(method==='GET'){
-      if(!valid&&path==='/')return {status:200,body:shell,headers:{...headers,'content-type':'text/html'}};
+      if(!valid&&path==='/'){
+        const expire=supplied.length===1?setCookie(supplied[0][1],'',0):{};
+        return {status:200,body:shell,headers:{...headers,...expire,'content-type':'text/html'}};
+      }
       if(!valid||!routes.includes(path)||!assets.has(path))return json(403);
       // Return bytes for inspection only. No trial script executes on the mock origin.
       return {status:200,body:assets.get(path),headers:{...headers,'content-type':'application/octet-stream'}};
@@ -195,7 +208,7 @@ function rehearsal(assets,profile=null,reader=null){
     if(path==='/session/login'&&keys==='nonce,proof')return login(connection,data);
     if(!valid)return json(401);
     // A new top document can restore the in-memory CSRF value after reload.
-    if((profile||reader)&&path==='/session/context'&&keys==='')return json(200,{csrf:s.csrf});
+    if((profile||reader)&&path==='/session/context'&&keys==='')return json(200,{csrf:s.csrf,scope:s.scope});
     if(path!=='/reader'||typeof data.command!=='string')return json(403);
     if(h['x-sandbox-csrf']!==s.csrf)return json(403,{},{'x-sandbox-reset':'1'});
     const exit=data.command==='exit';
@@ -208,7 +221,7 @@ function rehearsal(assets,profile=null,reader=null){
       const result=await reader(s.subject.uid,data,h['x-sandbox-view'],s.subject.epoch,index);
       if(exit&&result.status===200){
         invalidate(s);
-        return json(200,{},setCookie('',0));
+        return json(200,{},setCookie(s.scope,'',0));
       }
       if(!current(s))return json(401);
       return json(result.status,result.value);
