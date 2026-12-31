@@ -1,3 +1,10 @@
+## 2026-12-31 - Returning Bilim visitors sign in again
+
+[Stage 3X](specs/tasks/D2-sandbox-reinvitation.md) prevents an old login
+from issuing new views after re-invitation. Both workers require a new
+sign-in tied to the current invitation. Operator retries preserve the
+new session and lease. Former privileges stay off.
+
 ## 2026-12-31 - Bilim withdrawal releases the matching profile
 
 [Stage 3W](specs/tasks/D2-sandbox-explicit-withdrawal.md) disables an

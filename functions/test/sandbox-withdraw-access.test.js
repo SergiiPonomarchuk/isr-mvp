@@ -5,7 +5,7 @@ const {randomUUID}=require('node:crypto');
 const path=require('node:path');
 process.env.NODE_PATH=[path.resolve(__dirname,'../node_modules'),process.env.NODE_PATH].filter(Boolean).join(path.delimiter);
 require('node:module').Module._initPaths();
-const {withdrawAccess}=require('../../scripts/stage3/withdraw-access');
+const {withdrawAccess,reinviteAccess}=require('../../scripts/stage3/withdraw-access');
 const {commands}=require('../../scripts/stage2/service');
 
 const uid='demo-visitor';
@@ -45,7 +45,7 @@ function fixture(retry){
           assert.equal(attempt.length,0);
           if(ref.owned)return {empty:!Object.entries(staged).some(([key,v])=>
             key.startsWith('sandboxProfileLeases/')&&v.uid===uid)};
-          return {data:()=>staged[ref]};
+          return {exists:Object.hasOwn(staged,ref),data:()=>staged[ref]};
         },
         update(ref,patch){Object.assign(staged[ref],patch);attempt.push(ref);},
         delete(ref){delete staged[ref];attempt.push(ref);}
@@ -147,4 +147,74 @@ test('withdrawal stays outside participant commands and refuses other targets an
   try{await assert.rejects(withdrawAccess(db,uid,1));}
   finally{process.env.FIRESTORE_EMULATOR_HOST=host;}
   assert.deepEqual(writes,[]);
+});
+
+test('re-invitation is operator-only, advances once and clears both roles',async()=>{
+  assert(!Object.values(commands).flat().includes('reinviteAccess'));
+  for(const outcome of ['released','unbound']){
+    const {db,withdraw,rows,writes}=fixture();
+    rows[policy].owner=true;
+    if(outcome==='unbound'){delete rows[binding];delete rows[lease];}
+    assert.equal((await withdraw()).outcome,outcome);
+    writes.length=0;
+    assert.deepEqual(await reinviteAccess(db,uid,2),{changed:true,outcome:'reinvited',epoch:3});
+    const grant=rows[policy];
+    assert(grant.enabled&&grant.invited&&grant.reinvitedAt&&grant.epoch===3);
+    assert.equal(grant.owner,false);
+    assert.equal(grant.reviewer,false);
+    assert.deepEqual(grant.withdrawal,{epoch:2,outcome});
+    assert.equal((await reinviteAccess(db,uid,2)).outcome,'stale');
+    assert.equal((await withdraw(1)).outcome,'stale');
+    assert.deepEqual(writes,[policy]);
+  }
+});
+
+test('re-invitation refuses unresolved withdrawals, leftover holdings and invalid targets',async()=>{
+  for(const change of [
+    r=>delete r[policy].withdrawal,r=>r[policy].withdrawal.epoch=1,
+    r=>r[policy].withdrawal.outcome='review',r=>r[policy].enabled=true,
+    r=>r[policy].invited=true,r=>r[binding]={},r=>r[lease]={uid}
+  ]){
+    const {db,withdraw,rows,writes}=fixture();
+    await withdraw();
+    change(rows);
+    writes.length=0;
+    assert.deepEqual(await reinviteAccess(db,uid,2),{changed:false,outcome:'review'});
+    assert.deepEqual(writes,[]);
+  }
+  const {db,rows,writes}=fixture();
+  delete rows[policy];
+  assert.equal((await reinviteAccess(db,uid,2)).outcome,'missing');
+  await assert.rejects(reinviteAccess({...db,projectId:'other'},uid,2));
+  await assert.rejects(reinviteAccess(db,uid,'2'));
+  await assert.rejects(reinviteAccess(db,'visitor',2));
+  assert.deepEqual(writes,[]);
+});
+
+test('only a trusted sign-in after the invitation boundary for this exact epoch is accepted',async()=>{
+  const {accountIdentity}=require('../../scripts/stage2/account');
+  const {logins}=require('../../scripts/stage3/candidate');
+  const {createHash,randomBytes}=require('node:crypto');
+  const cookie='bilim='+randomBytes(32).toString('hex');
+  const digest=createHash('sha256').update(cookie).digest('hex');
+  const issued=Date.now()-10;
+  const record={uid,digest,issued};
+  const req={headers:{cookie}};
+  const legacy=logins([record])(req);
+  assert.equal(legacy.invitationEpoch,1);
+  for(const invitationEpoch of [0,-1,'3',null])assert.throws(()=>logins([{...record,invitationEpoch}]));
+  const fresh=logins([{...record,invitationEpoch:3}])(req);
+  const policy={enabled:true,invited:true,epoch:3,withdrawal:{epoch:2,outcome:'released'},
+    reinvitedAt:{toMillis:()=>issued-1}};
+  const resolve=(proof,grant=policy)=>accountIdentity({verify:async()=>proof,access:async()=>grant,
+    logout:async()=>{},inviteOnly:true}).resolve(req,{},'identify',issued);
+  const visitor=await resolve(fresh);
+  assert(visitor&&visitor.epoch===3&&!visitor.owner&&!visitor.reviewer);
+  for(const patch of [{invitationEpoch:undefined},{invitationEpoch:1},{invitationEpoch:4},
+    {authenticatedAt:undefined},{authenticatedAt:issued-2},{authenticatedAt:issued-1},{authenticatedAt:issued+1}])
+    assert.equal(await resolve({...fresh,...patch}),null);
+  for(const patch of [{reinvitedAt:undefined},{withdrawal:undefined},
+    {withdrawal:{epoch:2,outcome:'review'}},{withdrawal:{epoch:3,outcome:'released'}}])
+    assert.equal(await resolve(fresh,{...policy,...patch}),null);
+  assert.equal(await resolve(legacy),null);
 });

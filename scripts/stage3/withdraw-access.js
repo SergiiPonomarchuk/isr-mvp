@@ -17,11 +17,15 @@ function matches(uid,binding,lease){
 
 // The request identifies a particular invitation generation. Never retry
 // a stale request with a refreshed epoch: it could target a new invitation.
-async function withdrawAccess(db,uid,expectedEpoch){
+function validate(db,uid,expectedEpoch){
   guard(db);
   assert.equal(db.databaseId,'(default)');
   assert(typeof uid==='string'&&/^demo-[a-z0-9]{1,24}$/.test(uid));
   assert(Number.isSafeInteger(expectedEpoch)&&expectedEpoch>=0&&Number.isSafeInteger(expectedEpoch+1));
+}
+
+async function withdrawAccess(db,uid,expectedEpoch){
+  validate(db,uid,expectedEpoch);
   const policy=db.collection('sandboxAccess').doc(uid);
   const adoption=db.collection('sandboxAdoptions').doc(uid);
   const leases=db.collection('sandboxProfileLeases');
@@ -56,4 +60,28 @@ async function withdrawAccess(db,uid,expectedEpoch){
     return {changed:true,outcome};
   });
 }
-module.exports={withdrawAccess};
+
+// Explicit operator action only. A retry cannot move the authentication
+// boundary or restore owner/reviewer access. Leave unresolved cases closed.
+async function reinviteAccess(db,uid,expectedEpoch){
+  validate(db,uid,expectedEpoch);
+  const {FieldValue}=require('firebase-admin/firestore');
+  const policy=db.collection('sandboxAccess').doc(uid);
+  return db.runTransaction(async tx=>{
+    const grant=(await tx.get(policy)).data();
+    if(!grant)return {changed:false,outcome:'missing'};
+    if(grant.epoch!==expectedEpoch)return {changed:false,outcome:'stale'};
+    if(grant.enabled!==false||grant.invited!==false||
+       grant.withdrawal?.epoch!==expectedEpoch||
+       !['released','unbound'].includes(grant.withdrawal.outcome))
+      return {changed:false,outcome:'review'};
+    const binding=await tx.get(db.collection('sandboxAdoptions').doc(uid));
+    const owned=await tx.get(db.collection('sandboxProfileLeases').where('uid','==',uid).limit(1));
+    if(binding.exists||!owned.empty)return {changed:false,outcome:'review'};
+    const epoch=expectedEpoch+1;
+    tx.update(policy,{epoch,enabled:true,invited:true,owner:false,reviewer:false,
+      reinvitedAt:FieldValue.serverTimestamp()});
+    return {changed:true,outcome:'reinvited',epoch};
+  });
+}
+module.exports={withdrawAccess,reinviteAccess};
