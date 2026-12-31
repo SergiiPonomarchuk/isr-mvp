@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3Q](tasks/D2-sandbox-hour.md) measures a six-person hour with two workers, rollback, login expiry, quota refusal and draft loss.
+
 [Stage 3P](tasks/D2-sandbox-privacy.md) tests participant withdrawal and backup recovery with a later edit, a missing receipt and a frozen result.
 
 [Stage 3O](tasks/D2-sandbox-package.md) verifies a standalone offline package with two workers, session expiry and round #53 through review.
