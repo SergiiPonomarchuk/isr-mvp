@@ -1,3 +1,10 @@
+## 2026-12-31 - Returning Bilim visitors with an open tab
+
+[Stage 3Y](specs/tasks/D2-sandbox-return-browser.md) clears the previous
+dashboard on fresh sign-in in the offline adapter and synchronizes the
+new adoption across tabs. The second visitor kept the former profile.
+All 24,953 original document paths and versions matched after the test.
+
 ## 2026-12-31 - Returning Bilim visitors sign in again
 
 [Stage 3X](specs/tasks/D2-sandbox-reinvitation.md) prevents an old login

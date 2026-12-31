@@ -15,7 +15,7 @@ const {newRound}=require('../../functions/sandbox/rounds');
 const {PROJECT}=require('../../functions/sandbox/operations');
 const {build}=require('./build');
 const {adapter}=require('./interface-access');
-const {withdrawAccess}=require('./withdraw-access');
+const {withdrawAccess,reinviteAccess}=require('./withdraw-access');
 const {origin}=require('./access-rehearsal');
 const {hash,ports,start,send,stopWorkers}=require('./trial-workers');
 const log=(...args)=>console.log(...args);
@@ -59,10 +59,13 @@ async function connect(browser,assets,from,v,race,faults){
   v.page.setDefaultTimeout(30000);
   context.on('serviceworker',()=>faults.push('worker'));
   v.page.on('pageerror',e=>faults.push(e.name));
-  v.app=adapter(assets,from,{uid:v.uid,async reader(uid,data,view){
+  v.app=adapter(assets,from,{uid:v.uid,async reader(uid,data,view,epoch,index){
     assert(uid===v.uid);
     if(data.command==='adopt'&&!v.raced){v.raced=true;await race();}
-    const result=await send(v,data,view);
+    // Only the gateway-authenticated invitation selects a worker login.
+    const worker=epoch===1?v:v.returning;
+    assert(worker&&(epoch===1||epoch===worker.epoch));
+    const result=await send(worker,data,view,ports[index]);
     if(data.command==='identify')v.view=result.value.view;
     if(data.command==='adopt')v.admitted=result.status;
     if(v.withdrawing&&data.command==='watch'&&result.status===401){
@@ -78,9 +81,10 @@ async function connect(browser,assets,from,v,race,faults){
     const req=route.request(),url=new URL(req.url());
     if(url.origin!==origin){faults.push('unexpected origin');return route.abort();}
     try{
-      const response=await v.app.handle(ports.indexOf(v.port),{
+      const index=req.frame().page()===v.page?ports.indexOf(v.port):1;
+      const response=await v.app.handle(index,{
         path:url.pathname+url.search,origin:url.origin,method:req.method(),
-        frameNavigation:req.isNavigationRequest()&&req.frame().parentFrame()===v.page.mainFrame(),
+        frameNavigation:req.isNavigationRequest()&&req.frame().parentFrame()===req.frame().page().mainFrame(),
         headers:{...await req.allHeaders(),host:url.host},raw:req.postData()||''
       });
       await route.fulfill(response);
@@ -332,9 +336,98 @@ async function exercise(db,browser,people,assets,from,ledger,claimant){
   assert.deepEqual(faults,[]);
 }
 
+// Same browser context for the old and returning tabs. The second holder
+// has separate browser storage, gateway and worker credentials.
+async function returnVisit(db,browser,people,assets,from,dirs,manifest,claims){
+  const [a,b]=people,faults=[];
+  const binding=v=>db.doc('sandboxAdoptions/'+v.uid).get();
+  const lease=db.doc('sandboxProfileLeases/4186');
+  const name=async id=>(await db.doc('users/'+id).get()).get('displayName');
+  async function dashboard(v,id){
+    await ready(v);
+    assert((await v.frame.locator('.menu-user-name').innerText())===await name(id));
+  }
+  await connect(browser,assets,from,a,async()=>{},faults);
+  await adopt(a,'4186');
+  await dashboard(a,'4186');
+  const prior=(await binding(a)).get('leaseId');
+  const old={cookie:a.cookie,view:a.view};
+  assert(prior&&old.view);
+  assert.equal((await withdrawAccess(db,a.uid,1)).outcome,'released');
+  a.app.gateway.revoke(a.uid);
+  const page=await a.page.context().newPage();
+  page.setDefaultTimeout(30000);
+  page.on('pageerror',e=>faults.push(e.name));
+  const returning={page,frame:page.frameLocator('#reader')};
+  await page.goto(origin+'/');
+  const signIn=async()=>{
+    await page.locator('#consent').check();
+    await page.locator('#continue').click();
+  };
+  await signIn();
+  await page.getByText('Sandbox access unavailable.').waitFor();
+  await connect(browser,assets,from,b,async()=>{},faults);
+  await adopt(b,'4186');
+  await dashboard(b,'4186');
+  const held=await lease.get(),second=await binding(b);
+  assert(held.get('uid')===b.uid&&held.get('leaseId')!==prior&&second.get('leaseId')===held.get('leaseId'));
+  await dashboard(a,'4186');
+  log('Old tab still open. Sign-in denied while withdrawn. Other visitor holds 4186.');
+
+  const result=await reinviteAccess(db,a.uid,2);
+  assert.equal(result.outcome,'reinvited');
+  const grant=(await db.doc('sandboxAccess/'+a.uid).get()).data();
+  // Retain both initial logins. The trial verifier reads its table once
+  // per process, so reload only the workers, leaving Chrome open.
+  await stopWorkers();
+  const cookie='bilim='+randomBytes(32).toString('hex');
+  const issued=Date.now();
+  assert(issued>grant.reinvitedAt.toMillis());
+  const records=[...claims,{uid:a.uid,digest:hash(cookie),issued,invitationEpoch:grant.epoch}];
+  for(const [i,port] of ports.entries())await start(dirs[i],port,manifest,records);
+  a.app.gateway.advance(Date.now()-a.app.gateway.now);
+  a.app.gateway.invite(a.uid,grant);
+  for(const port of ports){
+    assert.equal((await send(old,{command:'session'},old.view,port)).status,401);
+    assert.equal((await send(old,{command:'release',leaseId:prior},old.view,port)).status,401);
+  }
+  await dashboard(a,'4186');
+  a.returning={epoch:grant.epoch,cookie};
+  const refreshed=a.page.waitForResponse(r=>r.url()===origin+'/reader'&&
+    r.request().postDataJSON().command==='profiles');
+  await signIn();
+  const taken=page.locator('#profiles option[value="4186"]');
+  await taken.waitFor({state:'attached'});
+  assert(await taken.isDisabled()&&(await taken.textContent()).endsWith(' (adopted)'));
+  assert(!(await binding(a)).exists);
+  assert(a.view&&a.view!==old.view);
+  log('Fresh picker marks 4186 adopted and disabled. No inherited lease.');
+  assert.equal((await refreshed).status(),200);
+  const oldChoice=a.page.locator('#profiles option[value="4186"]');
+  await oldChoice.waitFor({state:'attached'});
+  assert(await oldChoice.isDisabled()&&await a.page.locator('#reader').count()===0);
+  log('The original tab cleared its dashboard and independently showed 4186 unavailable.');
+  await adopt(returning,'3976');
+  await dashboard(returning,'3976');
+  const alternate=await binding(a);
+  assert(alternate.get('profileId')==='3976'&&alternate.get('leaseId')!==prior);
+  await dashboard(a,'3976');
+  log('Both tabs show 3976 after one adoption without manual reload.');
+  await b.page.reload();
+  await dashboard(b,'4186');
+  await dashboard(returning,'3976');
+  assert((await lease.get()).updateTime.isEqual(held.updateTime));
+  assert((await binding(b)).updateTime.isEqual(second.updateTime));
+  assert((await binding(a)).updateTime.isEqual(alternate.updateTime));
+  assert.deepEqual(faults,[]);
+  log('Both bindings and the second lease stayed unchanged.');
+}
+
 async function run(){
   guard({projectId:PROJECT});
   const dirs=process.argv.slice(2);
+  const returning=dirs[0]==='--return';
+  if(returning)dirs.shift();
   assert.equal(dirs.length,2);
   assert.notEqual(fs.realpathSync(dirs[0]),fs.realpathSync(dirs[1]));
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'bilim-transfer-'));
@@ -342,7 +435,7 @@ async function run(){
   const people=ports.map((port,i)=>({port,uid:'demo-transfer'+(i?'b':'a'),
     cookie:'bilim='+randomBytes(32).toString('hex')}));
   const claimant={uid:'demo-claimant',port:ports[0],cookie:'bilim='+randomBytes(32).toString('hex')};
-  const accounts=[...people,claimant];
+  const accounts=returning?people:[...people,claimant];
   let browser;
   try{
     const out=path.join(temp,'trial');
@@ -380,7 +473,8 @@ async function run(){
     for(const [i,port] of ports.entries())await start(dirs[i],port,manifest,claims);
     browser=await chromium.launch({executablePath:process.env.STAGE_CHROME,
       args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
-    await exercise(db,browser,people,assets,m.origin,ledger,claimant);
+    if(returning)await returnVisit(db,browser,people,assets,m.origin,dirs,manifest,claims);
+    else await exercise(db,browser,people,assets,m.origin,ledger,claimant);
     const after=await inventory(db);
     for(const [key,time] of original)assert(after.get(key)===time,'History version changed');
     assert(!(await ledger.get()).get('closed'));

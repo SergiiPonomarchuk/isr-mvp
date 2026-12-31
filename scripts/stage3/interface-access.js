@@ -32,6 +32,11 @@ function interaction(){
     try{
       const {nonce}=await send('/session/challenge',{consent:true});
       await send('/session/login',{nonce});
+      // Cookies are shared across tabs, but the previous dashboard and
+      // its view are still in memory. Signal a reset without sharing data.
+      const changes=new BroadcastChannel('sandbox-stage6d');
+      changes.postMessage('signed-in');
+      changes.close();
       location.replace('/');
     }catch{
       consent.checked=false;
@@ -44,13 +49,20 @@ function adaptSession(source){
   const header="'X-Sandbox-View':user?.uid||''";
   const refused='if(res.status===401) reset();';
   const identified='      await observe(auth.currentUser);';
-  assert([init,header,refused,identified].every(fragment=>source.includes(fragment)));
+  const adopted='      adoption=selected;';
+  assert([init,header,refused,identified,adopted].every(fragment=>source.includes(fragment)));
   return source.replace(init,`    const bootstrap=await fetch('/session/context',{method:'POST',
       headers:{'Content-Type':'application/json'},body:'{}',redirect:'error'});
     if(!bootstrap.ok)return location.replace('/');
     const {csrf}=await bootstrap.json();
 `+init).replace(header,header+",'X-Sandbox-CSRF':csrf")
-    .replace(refused,"if(res.status===401){changes.postMessage('expired');reset();}")
+    .replace(refused,`if(res.status===401){changes.postMessage('expired');reset();}
+        // A sleeping tab may have missed sign-in. Reset only this tab on
+        // a replaced session. Ordinary permission denials stay local.
+        if(res.status===403&&res.headers.get('x-sandbox-reset')==='1')reset();`)
+    // Only a successful adoption signals sibling pickers. Resuming a
+    // session must not trigger a cycle of tab reloads.
+    .replace(adopted,adopted+"\n      if(data.command==='adopt')changes.postMessage('adopted');")
     // The original timer starts on adoption. Protect a picker left open too.
     .replace(identified,`      if(view)setTimeout(reset,Math.max(0,until-Date.now()));
 `+identified);
