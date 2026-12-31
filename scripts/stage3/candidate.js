@@ -70,10 +70,12 @@ async function run(){
   const {accountIdentity}=require('../stage2/account');
   const {service}=require('../stage2/service');
   const db=getFirestore(initializeApp({projectId:project}));
-  const rt=runtime(db,namespace,Date.now,false,{requirePolicy:true});
+  const rt=runtime(db,namespace,Date.now,false,{requirePolicy:true,packed:true});
   const [marker,ledger]=await db.getAll(rt.marker,rt.ledger());
-  assert(rt.shared&&rt.cleanup&&marker.get('version')===pinned);
-  assert(validLedger(ledger.data())&&ledger.get('closed')===false);
+  assert(validLedger(ledger.data()));
+  // Include both preflight reads and the bookkeeping operation itself.
+  assert(await rt.record(2,0,true));
+  assert(rt.shared&&rt.cleanup&&marker.get('version')===pinned&&!ledger.get('closed'));
   const authority=accountIdentity({verify,inviteOnly:true,
     async access(uid){
       const policy=(await db.collection('sandboxAccess').doc(uid).get()).data();

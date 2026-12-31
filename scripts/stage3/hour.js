@@ -25,7 +25,7 @@ const add=(a,b)=>a.map((v,i)=>v+b[i]);
 const sdk=[0,0,0];
 let boots=0,cpu=0,peak=0;
 const manifest=fs.readFileSync(path.join(root,'manifest.json'));
-// PR198 adds a rehearsal only. Demand byte-identical application manifests.
+// Switch between two independently installed builds of the same verified revision.
 assert(manifest.equals(fs.readFileSync(path.join(fallback,'manifest.json'))));
 const children=new Map();
 const origin=port=>'http://127.0.0.1:'+port;
@@ -185,11 +185,16 @@ async function run(db,browser){
   async function boot(){
     const before=await used();
     claims.length=0;
-    for(const v of people)v.cookie=login(v.uid);
+    for(const v of people){
+      if(generation===1)await wait(1000);
+      v.cookie=login(v.uid);
+    }
     expires=claims.at(-1).issued+lifetime;
     const rollback=generation===2;
     await Promise.all(ports.map(port=>start(port,rollback?fallback:root)));
-    assert.deepEqual(await used(),before);
+    const after=await used();
+    assert(after[0]>=before[0]+6&&after[1]===before[1]+2&&after[2]===before[2]);
+    assert.deepEqual(after,await sample());
     for(const v of people){
       const old=v.view;
       if(old)await call(v,'session',{},401);
@@ -225,9 +230,25 @@ async function run(db,browser){
   await stop(ports[1]);
   log('Previous installation startup passed');
   await boot();
+  // Closed admission before either worker has a cached roster. Check that
+  // the rejected request paid for its policy, session and view reads too.
+  await ledger.update({closed:true});
+  const before=await used();
+  await call(a,'profiles',{directory:true},429);
+  assert.deepEqual(await used(),add(before,[5,2,0]));
+  assert.deepEqual(await used(),await sample());
+  await call(a,'identify',{},429);
+  assert.deepEqual(await used(),add(before,[7,3,0]));
+  assert.deepEqual(await used(),await sample());
+  await ledger.update({closed:false});
+  await mark('Rejected cold request and denied view reconciled');
+  let directory;
   for(const v of people){
     const listing=await call(v,'profiles',{directory:true});
     assert.equal(listing.profiles.length,9150);
+    const signature=hash(JSON.stringify(listing.profiles));
+    directory??=signature;
+    assert.equal(signature,directory);
     if(v===a||v===b)await mark('Cold directory '+v.port);
   }
   for(const v of people){
@@ -237,11 +258,8 @@ async function run(db,browser){
   }
   const {topicId}=await call(a,'createFollowUp',{topicId:'53',...fresh(),title:'Bilim hour',
     description:'Library access',location:'Bilim',options:[]});
-  const {topicId:second}=await call(b,'createFollowUp',{topicId:'53',...fresh(),title:'Bilim routes',
-    description:'Access routes',location:'Bilim',options:[]});
-  // Two conversation groups. A shared-thread burst is a separate stress case.
   async function tabs(){
-    for(const v of people)await open(browser,v,v.port===b.port?topicId:second,generation===1&&v===f);
+    for(const v of people)await open(browser,v,topicId,generation===1&&v===f);
     await until(async()=>await active()===6,'six watches');
     await mark('Six active discussions');
   }
@@ -262,7 +280,8 @@ async function run(db,browser){
   await wait(2000);
   const post={...fresh(),topicId,text:'Library entrance'};
   const first=await call(a,'post',post);
-  for(const v of [b,d,f]){
+  assert.equal((await call(a,'post',post,200,b.port)).id,first.id);
+  for(const v of people){
     const card=v.frame.locator('#section-modal-body .topic-message-card').filter({hasText:post.text});
     await card.first().waitFor();
     assert.equal(await card.count(),1);
@@ -270,7 +289,7 @@ async function run(db,browser){
   assert(f.dropped);
   await until(async()=>await active()===6,'reconnect');
   await wait(1600);
-  assert.equal((await call(a,'post',post,200,b.port)).id,first.id);
+  assert.equal((await db.collection('sandboxActivity').where('operationId','==',post.operationId).get()).size,1);
   assert.equal(await f.input.inputValue(),draft);
   await f.input.fill('');
   await mark('Lost notification, replay and draft recovery');
@@ -356,13 +375,9 @@ async function run(db,browser){
     log('Longest heartbeat interval ms',maxGap);
     assert(duration>=3600&&Date.now()-started>=3600000&&maxGap<60000);
     assert(people.every(v=>v.deadline>v.original));
-    // Use the measured headroom for a real cold-load refusal when possible.
-    // Never fill, reset or replace the ledger to manufacture exhaustion.
-    const remaining=39800-(await used())[0];
-    if(remaining<8900){
-      await call(c,'profiles',{directory:true},429);
-      await mark('Cold roster refused');
-    }
+    assert(people.every(v=>v.renewed===4));
+    assert.equal((await call(c,'profiles',{directory:true})).profiles.length,9150);
+    await mark('Additional cold directory accepted');
   }
   clearInterval(timer);
   await f.input.fill(draft);
@@ -370,16 +385,37 @@ async function run(db,browser){
   const prior=(await messages.get()).size;
   assert.equal(prior,diagnostic?1:2);
   await ledger.update({closed:true});
+  const attempts=[];
+  f.page.on('request',r=>{
+    if(r.url()===origin(f.port)+'/reader'&&r.postDataJSON().command==='post')
+      attempts.push(r.postDataJSON().operationId);
+  });
   const refused=f.page.waitForResponse(r=>r.url()===origin(f.port)+'/reader'&&
     r.request().postDataJSON().command==='post'&&r.status()===429);
   await f.frame.locator('#section-modal-body .topic-send-btn').click();
   await refused;
   await wait(2000);
   const retained=await f.input.isVisible()&&await f.input.inputValue({timeout:1500}).catch(()=>null)===draft;
-  const guidance=await f.frame.getByText(/Action refused.*try again/).first().isVisible();
+  const guidance=await f.frame.getByText(/Request limit reached.*operator.*draft/).first().isVisible();
   const reload=await f.page.getByText(/Dashboard unavailable.*Reload/).first().isVisible();
   log('Refusal retained draft',retained,'retry guidance',guidance,'reload guidance',reload);
   assert.equal((await messages.get()).size,prior);
+  assert(retained&&guidance&&!reload,'Draft or retry guidance lost');
+  assert.equal(attempts.length,1);
+  await f.frame.getByRole('button',{name:'Refresh messages',exact:true}).click();
+  await f.frame.getByText(/Refresh unavailable/).first().waitFor();
+  assert.equal(await f.input.inputValue(),draft);
+  await ledger.update({closed:false});
+  await wait(1000);
+  assert.equal(attempts.length,1,'Unrequested replay');
+  await f.frame.locator('#section-modal-body .topic-send-btn').click();
+  await f.frame.locator('.topic-message-card').filter({hasText:draft}).first().waitFor();
+  assert.equal(await f.input.inputValue(),'');
+  assert.equal(attempts.length,2);
+  assert(attempts[0]&&attempts[0]===attempts[1]);
+  assert.equal((await messages.get()).size,prior+1);
+  await ledger.update({closed:true});
+  log('Manual retry retained the operation ID and saved exactly once');
   await f.page.close();
   await until(async()=>!await active(),'shutdown');
   await mark('Closed admission');
@@ -399,7 +435,7 @@ async function run(db,browser){
     peakSampledWorkerMiB:Math.round(peak/1048576),workerCpuSeconds:Math.round(cpu/1e6),
     stats,faults,watches:people.map(v=>v.watches),renewals:people.map(v=>v.renewed)}));
   assert.deepEqual(faults,[]);
-  assert(retained&&guidance,'Draft or retry guidance lost');
+  assert.deepEqual(charges,observed,'Unreconciled worker operations');
 }
 async function main(){
   guard({projectId:PROJECT});

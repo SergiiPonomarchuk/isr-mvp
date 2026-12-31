@@ -84,7 +84,9 @@ test('renewal recovery stops at refusal, replacement, expiry or three failed rea
   for(const status of [401,403,429,503]){
     const c=await client(()=>({ok:false,status}));
     await c.renew();
-    assert.equal(c.seen.length,status===503?4:1);
+    const expected=status===503?['renew','session','session','session']:
+      status===429?['renew','session']:['renew'];
+    assert.deepEqual(c.seen.map(x=>x.command),expected);
     assert.equal(c.resets(),1);
   }
   for(const adoption of [null,{leaseId:'two',expiresAt:Date.now()+600000},{leaseId:'one',expiresAt:1},{leaseId:'one'}]){
@@ -97,6 +99,34 @@ test('renewal recovery stops at refusal, replacement, expiry or three failed rea
   await c.renew();
   assert.equal(c.seen.length,1);
   assert.equal(c.resets(),0);
+});
+
+test('quota refusal checks the existing lease once and keeps only the same active view',async()=>{
+  for(const same of [true,false]){
+    const c=await client(n=>n===1?{ok:false,status:429}:
+      {ok:true,json:async()=>({adoption:{leaseId:same?'one':'other',expiresAt:c.expiresAt}})});
+    await c.renew();
+    assert.deepEqual(c.seen.map(x=>x.command),['renew','session']);
+    assert.equal(c.resets(),same?0:1);
+  }
+});
+test('temporary detail and post failures retain the current frame without resubmitting',async()=>{
+  for(const status of [429,503]){
+    const c=await client(()=>({ok:false,status}));
+    await c.send('post');
+    await c.send('detail');
+    assert.deepEqual(c.seen.map(x=>x.command),['post','detail']);
+    assert.equal(c.messages.length,2);
+    for(const {result} of c.messages){
+      assert(result.refused);
+      assert.equal(result.limited,status===429);
+      assert.equal(result.interrupted,status===503);
+    }
+    assert.equal(c.resets(),0);
+    assert(!c.elements[0].removed);
+    c.clear();
+    assert(c.elements[0].removed);
+  }
 });
 
 test('quota pause blocks focus bursts and double resume, checks the lease and retains the displayed version',async()=>{

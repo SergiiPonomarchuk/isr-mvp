@@ -4,6 +4,7 @@ import argparse
 import base64
 from collections import Counter
 import json
+import gzip
 from pathlib import Path
 import sys
 
@@ -72,13 +73,37 @@ def prepare(archive, cohort=False):
     return selected
 
 
-def run(archive, cohort=False):
+def roster_chunks(selected):
+    # Same field set and document-ID order as the eligible profile query.
+    fields = ("uid", "displayName", "birthDate", "skills", "geography",
+              "socialRelations", "features", "post", "sandboxEligible", "gender")
+    rows = [{k: data[k] for k in fields if k in data}
+            for path, data in sorted(selected.items()) if path.startswith("users/")]
+    recovery.require(len(rows) == 9150 and all(row["sandboxEligible"] is True for row in rows),
+                     "Unexpected profile cohort.")
+    chunks = {}
+    for i in range(0, len(rows), 100):
+        raw = json.dumps(rows[i:i+100], ensure_ascii=False, allow_nan=False,
+                         separators=(",", ":")).encode("utf-8")
+        body = base64.b64encode(gzip.compress(raw, compresslevel=4, mtime=0)).decode("ascii")
+        recovery.require(len(raw) <= 1048576 and len(body) < 200000, "Oversized roster chunk.")
+        chunks[f"sandboxRoster/{i//100:03d}"] = {"body": body}
+    return chunks
+
+
+def run(archive, cohort=False, roster=False):
     emulator = CohortEmulator() if cohort else Disposable()
     try:
         selected = prepare(archive, cohort)
         state = emulator.post("listCollectionIds", {"pageSize": 1})
         recovery.require(not state.get("collectionIds") and not state.get("nextPageToken"),
                          "Disposable sandbox must be empty.")
+        if roster:
+            recovery.require(cohort, "Roster requires a disposable cohort.")
+            chunks = roster_chunks(selected)
+            print("Verified roster source", len(chunks), "chunks",
+                  sum(len(chunk["body"]) for chunk in chunks.values()), "encoded bytes", flush=True)
+            selected.update(chunks)
         paths = sorted(selected)
         for start in range(0, len(paths), 30):
             docs, expected = [], {}
@@ -97,5 +122,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backup", type=Path, required=True)
     parser.add_argument("--cohort", action="store_true")
+    parser.add_argument("--roster", action="store_true")
     args = parser.parse_args()
-    run(args.backup, args.cohort)
+    run(args.backup, args.cohort, args.roster)

@@ -6,7 +6,7 @@ const {AsyncLocalStorage}=require('node:async_hooks');
 const joinBudget=require('./join-budget');
 const limits=require('./session-limits');
 const {meter}=require('./meter');
-const {projection}=require('./projection');
+const {projection,chunkCount}=require('./projection');
 const {pinned}=require('./generation');
 const {PROJECT,makeSandbox}=require('../../functions/sandbox/operations');
 const {readers}=require('../stage2/read');
@@ -37,17 +37,43 @@ function guard(db){
   assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18169');
   assert.equal(db.projectId,PROJECT);
 }
-// Reduce contention within one process. Only the Firestore transaction
-// arbitrates reservations across processes. Never replay a business request
-// on an uncertain ledger commit.
+// Queue local ledger work. Multi-document session issuance still needs
+// a transaction. Never replay a business request on an uncertain commit.
 let queue=Promise.resolve();
 function book(db,fn,maxAttempts=1){
   const entry=queue.then(()=>db.runTransaction(fn,{maxAttempts}));
   queue=entry.catch(()=>{});
   return entry.catch(error=>{
-    if([4,10,14].includes(error.code))throw busy();
+    if([4,10,14].includes(error.code))throw Object.assign(Error('Budget contention'),{code:'unavailable'});
     throw error;
   });
+}
+// Ledger-only edits have no business side effects. A timestamp precondition
+// avoids shared transaction locks upgrading concurrently. Only a rejected
+// precondition is safe to retry. Count every read on the winning attempt.
+function revise(ref,change){
+  const run=async()=>{
+    let extra=0;
+    for(let attempt=0;attempt<12;attempt++){
+      const snap=await ref.get();
+      const row=snap.data();
+      if(!validLedger(row)||!snap.updateTime)throw busy();
+      row.used[0]+=extra;
+      const {patch,result,reads=1}=await change(row);
+      try{
+        await ref.update(patch,{lastUpdateTime:snap.updateTime});
+        return result;
+      }catch(error){
+        if(error.code!==9)throw error;
+        extra+=reads;
+        await require('node:timers/promises').setTimeout(5+Math.random()*Math.min(120,10*(attempt+1)));
+      }
+    }
+    throw Object.assign(Error('Budget contention'),{code:'unavailable'});
+  };
+  const entry=queue.then(run);
+  queue=entry.catch(()=>{});
+  return entry;
 }
 // The worker exercise binds a request to a server-supplied policy generation.
 // A transaction read serializes a review with policy changes on the same row.
@@ -74,21 +100,30 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
   });
   // Creation is a short transaction. Book its policy lookup, session read,
   // ledger read and writes atomically instead of reserving and settling twice.
-  function issue(work){
+  async function issue(work){
     const ref=ledger();
     // Concurrent tabs can both read an empty session. Permit a bounded
     // retry only for issuance, reusing the same view ID. The transaction
     // creates that ID once. Count reads from earlier attempts too.
     let reads=1;
-    return book(db,async tx=>{
-      reads+=2;
+    const denied=Symbol();
+    const issued=await book(db,async tx=>{
+      reads++;
       const row=(await tx.get(ref)).data();
-      if(!validLedger(row)||ref.path!==ledger().path||row.closed||!allowed(row.used,[reads,3,0]))throw busy();
+      if(!validLedger(row)||ref.path!==ledger().path)throw busy();
+      if(row.closed||!allowed(row.used,[reads+1,3,0])){
+        const used=[row.used[0]+reads,row.used[1]+1,row.used[2]];
+        tx.update(ref,{used,closed:row.closed||used.some((n,i)=>n>ceiling[i])});
+        return denied;
+      }
+      reads++;
       let writes=1;
       const result=await work({get:r=>tx.get(r),create(r,value){writes++;tx.create(r,value);}});
       tx.update(ref,{used:[row.used[0]+reads,row.used[1]+writes,row.used[2]]});
       return result;
     },3);
+    if(issued===denied)throw busy();
+    return issued;
   }
   const shared=controls.requirePolicy?require('./coordination').coordination(db,reserve,counters,{...controls,leaseClock:clock},
     issue,auth=>handler(auth,{command:'session'})):null;
@@ -105,7 +140,7 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
     if(ref.path!==ledger().path)throw busy();
     return result;
   });
-  const cache=projection(measured,9150);
+  const cache=projection(measured,9150,controls.packed);
   const marker=db.collection('sandboxPopulationTests').doc(runId);
   let loadedDay;
   const trial={async open(tx,stamp,expected){
@@ -125,13 +160,12 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
   const ledger=()=>db.collection('sandboxCohortBudgets').doc(runId+'-'+day(budgetTime()));
   // Completed access checks and logout cannot be undone. Count both the
   // work and this transaction even if the ordinary admission gate is shut.
-  function record(reads,writes=0){
+  function record(reads,writes=0,startup=false){
     const ref=ledger();
-    return book(db,async tx=>{
-      const row=(await tx.get(ref)).data();
-      if(!validLedger(row))throw busy();
+    return revise(ref,row=>{
+      const admitted=!row.closed&&allowed(row.used,[reads+1,writes+1,0]);
       const used=[row.used[0]+reads+1,row.used[1]+writes+1,row.used[2]];
-      tx.update(ref,{used,closed:row.closed||used.some((n,i)=>n>ceiling[i])});
+      return {patch:{used,closed:row.closed||used.some((n,i)=>n>ceiling[i])},result:!startup||admitted};
     });
   }
   async function reserve(command,limit,work,auth,data){
@@ -145,13 +179,15 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
     let reserved,join;
     const inspect=shared&&command==='joinMr1'&&typeof data.topicId==='string'&&
       /^[A-Za-z0-9_-]{1,128}$/.test(data.topicId);
-    const approved=await book(db,async tx=>{
-      const row=(await tx.get(ref)).data();
-      if(!validLedger(row)||ref.path!==ledger().path)return false;
+    const maximum=limit;
+    const approved=await revise(ref,async row=>{
+      limit=maximum;
+      if(ref.path!==ledger().path)throw busy();
+      join=undefined;
       let extra=lookup;
       if(inspect&&!row.closed&&allowed(row.used,[lookup+2,1,0])){
         const round=db.collection('sandboxRounds').doc(data.topicId);
-        join={...joinBudget.plan(await tx.get(round),cost.joinMr1),ref:round};
+        join={...joinBudget.plan(await round.get(),cost.joinMr1),ref:round};
         extra++;
         limit=[join.limit[0]+lookup,...join.limit.slice(1)];
       }
@@ -159,11 +195,9 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
       if((row.closed&&!special)||!allowed(row.used,reserved,special)||
         (token&&!limits.claim(row,token,Date.now(),limits.windowMs(budgetTime(),day)))){
         const used=[row.used[0]+1+extra,row.used[1]+1,row.used[2]];
-        tx.update(ref,{used,closed:row.closed||used.some((n,i)=>n>ceiling[i])});
-        return false;
+        return {patch:{used,closed:row.closed||used.some((n,i)=>n>ceiling[i])},reads:join?2:1,result:false};
       }
-      tx.set(ref,{...row,used:row.used.map((v,i)=>v+reserved[i])});
-      return true;
+      return {patch:{...row,used:row.used.map((v,i)=>v+reserved[i])},reads:join?2:1,result:true};
     });
     if(!approved)throw busy();
     const spent={reads:0,writes:0,deletes:0};
@@ -192,12 +226,12 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
       // An interrupted RPC can have incurred work the client did not see.
       // Leave its allowance charged, as for a worker that never settled.
       const actual=uncertain?limit:[spent.reads,spent.writes,spent.deletes];
-      await book(db,async tx=>{
-        const row=(await tx.get(ref)).data();
-        if(!validLedger(row)||row.used.some((v,i)=>v<reserved[i]))throw busy();
+      await revise(ref,row=>{
+        if(row.used.some((v,i)=>v<reserved[i]))throw busy();
         const used=row.used.map((v,i)=>v-limit[i]+actual[i]);
         if(token)limits.release(row,token);
-        tx.update(ref,{used,...(token&&row.watches?{watches:row.watches}:{}),closed:Boolean(row.closed||actual.some((v,i)=>v>limit[i]))});
+        return {patch:{used,...(token&&row.watches?{watches:row.watches}:{}),
+          closed:row.closed||actual.some((v,i)=>v>limit[i])||used.some((v,i)=>v>ceiling[i])}};
       });
     }
     return result;
@@ -206,7 +240,7 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
   async function warm(){
     const stamp=new Date(clock()).toISOString();
     if(loadedDay===stamp.slice(0,10))return;
-    warming??=reserve('warm',cost.warm,async()=>{
+    warming??=reserve('warm',controls.packed?[chunkCount+2,0,0]:cost.warm,async()=>{
       await trial.open(null,stamp);
       loadedDay=stamp.slice(0,10);
     }).finally(()=>{warming=null;});
@@ -216,11 +250,17 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
     if(baseline){
       if(['checkMr1','createMr1'].includes(data.command)){if(shared)await record(3);throw busy();}
       if(data.command==='profiles')return reserve('profiles',[10200,0,0],()=>handler(auth,data),auth,data);
-    }else if(['profiles','checkMr1','createMr1'].includes(data.command))await warm();
+    }else if(['profiles','checkMr1','createMr1'].includes(data.command)){
+      try{await warm();}catch(error){
+        // Each waiting request already resolved policy, session and view.
+        if(shared&&!auth.accounted){auth.accounted=true;await record(3);}
+        throw error;
+      }
+    }
     const limit=shared&&recovery.includes(data.command)?[8,...cost[data.command].slice(1)]:
       cost[data.command]??[250,30,4];
     return reserve(data.command,limit,()=>handler(auth,data),auth,data);
   }
   return {dispatch,record,ledger,totals,warm,marker,shared,cleanup:shared?limits.cleanup(db,reserve,counters):null};
 }
-module.exports={day,allowed,ceiling,runtime,guard,cost,validLedger};
+module.exports={revise,day,allowed,ceiling,runtime,guard,cost,validLedger};
