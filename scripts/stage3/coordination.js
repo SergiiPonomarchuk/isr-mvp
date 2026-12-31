@@ -158,8 +158,8 @@ function coordination(db,reserve,counters,controls,issue=fn=>db.runTransaction(f
           });
         });
         if(res.destroyed)return false;
-        counters.reads++;
-        if(!await verify())throw denied();
+        // Expired credentials can fail before the policy lookup.
+        if(!await verify(()=>{counters.reads++;}))throw denied();
         const {adoption}=await sessionCheck(auth);
         if(adoption?.leaseId!==data.leaseId)throw denied();
         return changed;

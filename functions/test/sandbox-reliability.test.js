@@ -65,3 +65,39 @@ test('an uncertain ledger change is never replayed and malformed ledgers stay cl
   await assert.rejects(revise(ref,row=>({patch:row})),{code:'resource-exhausted'});
   assert.equal(attempts,1);
 });
+
+test('watch expiry charges the policy read only if account verification reaches Firestore',async()=>{
+  const {EventEmitter}=require('node:events');
+  const {coordination}=require('../../scripts/stage3/coordination');
+  const {accountIdentity}=require('../../scripts/stage2/account');
+  const project='demo-isr-sandbox';
+  const until=Date.now()+60000;
+  const session={uid:'demo-test',name:'Test',sessionId:'test',expiresAt:until,
+    audience:project,issuer:'https://securetoken.google.com/'+project,provider:'google.com',
+    verified:true,revoked:false,disabled:false};
+  const ref={collection(){return this;},doc(){return this;},
+    get:async()=>({get:()=>until}),
+    onSnapshot(fn){
+      queueMicrotask(()=>fn({get:()=>1}));
+      return ()=>{};
+    }};
+  const data={topicId:'topic',leaseId:'lease',version:0};
+  const visitor={ref,until};
+  for(const state of ['expired','revoked','authorized']){
+    let actual=0;
+    const counters={reads:0};
+    const identity=accountIdentity({
+      verify:()=>state==='expired'?null:session,
+      access:()=>{actual++;return {enabled:state==='authorized',epoch:1};},
+      logout:()=>{}
+    });
+    const shared=coordination(ref,(_cmd,_limit,work)=>work({deadline:until}),counters,{},null,
+      async()=>({adoption:{leaseId:data.leaseId}}));
+    const watch=shared.wait(new EventEmitter(),{visitor},data,async onRead=>
+      !!await identity.resolve({},null,'watch',Date.now(),onRead));
+    if(state==='authorized')assert.equal(await watch,true);
+    else await assert.rejects(watch,{code:'unauthenticated'});
+    assert.equal(actual,state==='expired'?0:1);
+    assert.equal(counters.reads,2+actual); // grant, changed topic and optional policy
+  }
+});

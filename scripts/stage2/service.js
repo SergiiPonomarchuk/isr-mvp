@@ -106,8 +106,8 @@ function service(db,files,origin,identity,runtime=null) {
         sandboxAccountOwner:moderator&&!subject.ref}};
       if(data.command==='watch'){
         if(shared){
-          const changed=await shared.wait(res,auth,data,async()=>{
-            const current=await identity.resolve(req,res,command,Date.now());
+          const changed=await shared.wait(res,auth,data,async onPolicyRead=>{
+            const current=await identity.resolve(req,res,command,Date.now(),onPolicyRead);
             return current?.key===key&&current.until>Date.now();
           });
           if(!res.destroyed)return end(200,encode(command,{changed}));
