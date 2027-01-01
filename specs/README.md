@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3AB](tasks/D2-sandbox-hosting-comparison.md) compares four hosting routes, updated costs and private access requirements. Activation remains on hold.
+
 [Stage 3AA](tasks/D2-sandbox-external-readiness.md) consolidates external-testing gates and resolves pointer navigation during sandbox refresh.
 
 [Stage 3Z](tasks/D2-sandbox-late-responses.md) protects a new session and its discussion draft from delayed replies in the offline browser rehearsal.
