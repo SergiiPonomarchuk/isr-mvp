@@ -246,3 +246,6 @@ The Windows suites passed 598 Node and 443 Python tests with seven and
 four skips respectively. Verified the active handoff links and preserved
 the historical archive. [PR215](https://github.com/SergiiPonomarchuk/isr-mvp/pull/215)
 is open on `codex/bilim-3ag`.
+
+2027-01-02. PR215 merged at 8948845. The owner authorized
+[Stage 3AH](D2-sandbox-read-recovery.md) offline. Infrastructure stays closed.

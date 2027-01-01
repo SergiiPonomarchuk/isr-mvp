@@ -86,12 +86,12 @@ async function save(db,dir){
   fs.writeFileSync(path.join(dir,'generation.json'),data,{flag:'wx'});
   console.log('Closed 25,121-document backup ready',pages.length,sha(data));
 }
-async function restore(db,dir,expected){
+async function restore(db,dir,expected,afterPage){
   guard(db);
   const data=fs.readFileSync(path.join(dir,'generation.json'));
   assert.equal(sha(data),expected);
   const {pages,collections}=JSON.parse(data);
-  assert.equal((await db.listCollections()).length,0);
+  assert.equal((await db.listCollections()).length,0,'Require an empty disposable emulator');
   const load=i=>{
     const raw=fs.readFileSync(filename(dir,i));
     assert.equal(sha(raw),pages[i]);
@@ -110,6 +110,7 @@ async function restore(db,dir,expected){
       total++;
     }
     await batch.commit();
+    await afterPage?.(i);
   }
   assert.equal(total,25121);
   assert.deepEqual(await signature(db),collections);

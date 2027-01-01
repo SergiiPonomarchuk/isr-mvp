@@ -134,8 +134,9 @@ function sandboxCommands(db, clock, previewReaders, trial) {
   }
 
   // Seeded topics use the public's issue_id, including discussion-only topics.
-  async function memberTopics(tx, profileId) {
-    const rows = await tx.get(memberships(profileId).select('microcommunity_id'));
+  async function membershipSnapshot(tx, profileId, full = false) {
+    const query = memberships(profileId);
+    const rows = await tx.get(full ? query : query.select('microcommunity_id'));
     const ids = new Set(rows.docs.map(row => String(row.get('microcommunity_id'))));
     const refs = [...ids].filter(id => matches(id, ID)).map(id => db.collection('microcommunities').doc(id));
     const publics = refs.length ? await tx.getAll(...refs) : [];
@@ -144,7 +145,11 @@ function sandboxCommands(db, clock, previewReaders, trial) {
       const id = String(doc.get('issue_id') ?? '');
       if (doc.exists && String(doc.get('microcommunity_id')) === doc.id && matches(id, ID)) topics.add(id);
     }
-    return topics;
+    return {topics, rows, publics};
+  }
+
+  async function memberTopics(tx, profileId) {
+    return (await membershipSnapshot(tx, profileId)).topics;
   }
 
   const decisions = rounds({trial, db, audit, clock, requireAdoption, memberTopics, fields, check, matches, ID, UUID});
@@ -388,7 +393,7 @@ function sandboxCommands(db, clock, previewReaders, trial) {
 
   // Only the separate UI preview supplies this adapter.
   const contribution=require('./contribution').handler({trial,db,clock,fields,check,requireAdoption,memberTopics,matches,UUID,ID});
-  const read = previewReaders?.({trial, db, clock, fields, check, matches, ID, UUID, requireAdoption, memberTopics, threads});
+  const read = previewReaders?.({trial, db, clock, fields, check, matches, ID, UUID, requireAdoption, memberTopics, membershipSnapshot, threads});
   return async (actor, data) => {
     const command = data?.command;
     if (read && ['contributionEvidence','reviewContribution'].includes(command))return contribution(actor,data);

@@ -102,12 +102,13 @@ async function contributionChanges(db, tx, id, round, members, docs) {
 }
 
 async function dashboard(ctx, tx, uid, actor) {
-  const {db,clock,memberTopics} = ctx;
-  const idList = [...await memberTopics(tx,uid)];
+  const {db,clock,membershipSnapshot} = ctx;
+  // Authorize and render from the same transaction. Never cache by visitor.
+  const {topics, rows:members, publics} = await membershipSnapshot(tx,uid,true);
+  const idList = [...topics];
   const docs = (name,mask)=>getAll(tx,idList.map(id=>db.collection(name).doc(id)),mask);
-  const [self, members, original, issues, closures, rounds, actions] = await Promise.all([
+  const [self, original, issues, closures, rounds, actions] = await Promise.all([
     tx.get(db.collection('users').doc(uid)),
-    tx.get(db.collection('microcommunity_members').where('user_id','in',[uid,Number(uid)])),
     docs('discussions','topic creator_uid created_at status ends independentSandbox last_message_timestamp last_message_text last_message_sender_uid last_message_sender_name message_count '+scoringFields),
     docs('issues','title submitter_id status ends options tasks votes description created_at '+scoringFields),
     docs('sandboxThreads','closedAt'),
@@ -115,10 +116,14 @@ async function dashboard(ctx, tx, uid, actor) {
     tx.get(db.collection('actions').where('uid','in',[uid,Number(uid)]))
   ]);
   ctx.check(self.get('sandboxEligible')===true,'permission-denied','Profile unavailable.');
-  const memberRows=members.docs.map(d=>member(d.data()));
-  const publics=await getAll(tx,memberRows.map(m=>db.collection('microcommunities').doc(String(m.microcommunity_id))),
-    'issue_id member_count');
-  const byTopic=new Map(publics.map((p,i)=>[String(p.get('issue_id')),{...memberRows[i],count:p.get('member_count')}]));
+  const byId=new Map(publics.map(doc=>[doc.id,doc]));
+  const byTopic=new Map();
+  for(const row of members.docs){
+    const m=member(row.data());
+    const doc=byId.get(String(m.microcommunity_id));
+    if(!doc?.exists||String(doc.get('microcommunity_id'))!==doc.id)continue;
+    byTopic.set(String(doc.get('issue_id')),{...m,count:doc.get('member_count')});
+  }
   const entries=[];
   const scoringById=new Map(issues.map((d,i)=>[d.id,{...pick(original[i].data(),scoringFields),...pick(d.data(),scoringFields)}]));
   for (const [i,d] of original.entries()) {
@@ -185,7 +190,6 @@ async function dashboard(ctx, tx, uid, actor) {
     else if (row.action_id) flat.push(action(row));
   }
   const actors=[...new Set([...grouped,...flat].flatMap(a=>a.marks.map(m=>String(m.uid))))].filter(x=>/^\d+$/.test(x));
-  const names=await getAll(tx,actors.map(id=>db.collection('users').doc(id)),'displayName');
   const overlay=await tx.get(db.collection('sandboxProfileEdits').doc(uid));
   const current=require('./profile').snapshot(self,overlay,profile);
   const today=todayIn(undefined,new Date(clock()));
@@ -193,8 +197,13 @@ async function dashboard(ctx, tx, uid, actor) {
   current.age=attributes(current,today).age;
   const ids=[...new Set(current.socialRelations.map(row=>String(row.relative))
     .filter(id=>/^[1-9]\d{0,8}$/.test(id)))];
-  const relatives=await getAll(tx,ids.map(id=>db.collection('users').doc(id)),
+  const required=new Set([...actors,...ids]);
+  required.delete(uid);
+  const contacts=await getAll(tx,[...required].map(id=>db.collection('users').doc(id)),
     'displayName birthDate sandboxEligible');
+  const peopleById=new Map([self,...contacts].map(d=>[d.id,d]));
+  const names=actors.map(id=>peopleById.get(id));
+  const relatives=ids.map(id=>peopleById.get(id));
   const people=new Map(relatives.filter(doc=>doc.exists && doc.get('sandboxEligible')===true)
     .map(doc=>[doc.id,attributes(doc.data(),today)]));
   for(const row of current.socialRelations){

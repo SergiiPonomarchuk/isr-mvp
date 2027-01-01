@@ -1,3 +1,14 @@
+## 2027-01-02 - Sandbox read reduction and durable recovery
+
+[Stage 3AH](specs/tasks/D2-sandbox-read-recovery.md) saved 479 reads on
+42 matching command pairs while retaining final authorization and quota
+controls. Restored the closed synthetic generation with an independently
+verified Windows-protected journal and withdrawal register. A missing
+page, stale decision or partial restore blocks admission. Both the initial
+and post-capture withdrawals survived fresh-process recovery. The
+[handoff](specs/HANDOFF.md) keeps the last full-hour measurement as the
+capacity reference. No external activation.
+
 ## 2027-01-02 - Full six-person sandbox hour and closed recovery
 
 [Stage 3AG](specs/tasks/D2-sandbox-revision-hour.md) passed after the
