@@ -1,4 +1,4 @@
-"""Stage 3B.2 only. Measure the pinned projection, then seed a disposable subset."""
+"""Measure the pinned projection and seed a disposable sandbox."""
 
 import argparse
 import base64
@@ -47,7 +47,7 @@ class CohortEmulator(SandboxEmulator):
     host = "127.0.0.1:18169"
 
 
-def prepare(archive, cohort=False):
+def prepare(archive, cohort=False, full=False):
     pinned = json.loads(PIN.read_bytes())
     sizes = Counter()
     selected = {}
@@ -57,9 +57,8 @@ def prepare(archive, cohort=False):
         fields = recovery.to_fields(data, root=ROOT)
         sizes[bucket] += 16 + sum(map(string_size, path.split("/"))) + fields_size(fields)
         if cohort:
-            # The offline scoring engine computes its own features. Keep the
-            # historical provider vectors out of the multi-user runtime.
-            if bucket != "user_vectors":
+            # Only full recovery rehearsals include historical vectors.
+            if full or bucket != "user_vectors":
                 selected[path] = data
         elif bucket == "users":
             selected[path] = data
@@ -67,7 +66,7 @@ def prepare(archive, cohort=False):
             selected[path] = {k: data[k] for k in ("topic",) if k in data}
 
     proof = preflight.prepare(archive, preflight.ROOT / "db/profiles.json", pinned["target"], visit=collect)
-    recovery.require(proof == pinned and len(selected) == (15803 if cohort else 9150 + 194), "Wrong sandbox snapshot.")
+    recovery.require(proof == pinned and len(selected) == (24953 if full else 15803 if cohort else 9150 + 194), "Wrong sandbox snapshot.")
     print(json.dumps({"pinned": pinned["selected_documents"], "document_bytes": sizes,
                       "total": sizes.total()}, sort_keys=True), flush=True)
     return selected
@@ -91,10 +90,11 @@ def roster_chunks(selected):
     return chunks
 
 
-def run(archive, cohort=False, roster=False):
+def run(archive, cohort=False, roster=False, full=False):
+    recovery.require(not full or (cohort and roster), "Full seed requires cohort and roster.")
     emulator = CohortEmulator() if cohort else Disposable()
     try:
-        selected = prepare(archive, cohort)
+        selected = prepare(archive, cohort, full)
         state = emulator.post("listCollectionIds", {"pageSize": 1})
         recovery.require(not state.get("collectionIds") and not state.get("nextPageToken"),
                          "Disposable sandbox must be empty.")
@@ -105,13 +105,19 @@ def run(archive, cohort=False, roster=False):
                   sum(len(chunk["body"]) for chunk in chunks.values()), "encoded bytes", flush=True)
             selected.update(chunks)
         paths = sorted(selected)
-        for start in range(0, len(paths), 30):
-            docs, expected = [], {}
-            for path in paths[start:start + 30]:
-                fields = recovery.to_fields(selected[path], root=ROOT)
-                docs.append({"name": ROOT + "/" + path, "fields": fields})
-                expected[path] = recovery.digest(fields)
-            recovery.require(len(recovery.wire_bytes(docs)) < recovery.LIMIT, "Batch size exceeded.")
+        docs, expected, size = [], {}, 2
+        for path in paths:
+            fields = recovery.to_fields(selected.pop(path), root=ROOT)
+            doc = {"name": ROOT + "/" + path, "fields": fields}
+            item = len(recovery.wire_bytes(doc)) + 2
+            recovery.require(item + 2 < recovery.LIMIT, "Document exceeds batch limit.")
+            if docs and (len(docs) == 30 or size + item >= recovery.LIMIT):
+                emulator.restore_batch(docs, expected)
+                docs, expected, size = [], {}, 2
+            docs.append(doc)
+            expected[path] = recovery.digest(fields)
+            size += item
+        if docs:
             emulator.restore_batch(docs, expected)
         print(f"Read back {len(paths)} documents including 9150 profiles.")
     finally:
@@ -123,5 +129,6 @@ if __name__ == "__main__":
     parser.add_argument("--backup", type=Path, required=True)
     parser.add_argument("--cohort", action="store_true")
     parser.add_argument("--roster", action="store_true")
+    parser.add_argument("--full", action="store_true")
     args = parser.parse_args()
-    run(args.backup, args.cohort, args.roster)
+    run(args.backup, args.cohort, args.roster, args.full)

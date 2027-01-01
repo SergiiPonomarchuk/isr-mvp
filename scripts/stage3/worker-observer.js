@@ -3,6 +3,7 @@
 // package. No document paths, request content or credentials leave the process.
 function observe(db,Query){
   const totals=[0,0,0];
+  let stale=0;
   const restore=[];
   function hook(obj,key,wrap){
     const original=obj[key];
@@ -33,7 +34,12 @@ function observe(db,Query){
   // Count only successful conditional updates. Stale snapshots still
   // increment getAll above, without writing a document.
   if(typeof doc.update==='function')hook(doc,'update',fn=>async function(...args){
-    const result=await fn.apply(this,args);
+    let result;
+    try{result=await fn.apply(this,args);}
+    catch(error){
+      if(this.firestore===db&&error.code===9)stale++;
+      throw error;
+    }
     if(this.firestore===db)totals[1]++;
     return result;
   });
@@ -51,7 +57,7 @@ function observe(db,Query){
       throw Error('Unexpected transaction method');
     }})),options);
   });
-  return {totals,close:()=>restore.reverse().forEach(f=>f())};
+  return {totals,get stale(){return stale;},close:()=>restore.reverse().forEach(f=>f())};
 }
 
 module.exports={observe};

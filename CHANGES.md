@@ -1,3 +1,14 @@
+## 2027-01-02 - Full six-person sandbox hour and closed recovery
+
+[Stage 3AG](specs/tasks/D2-sandbox-revision-hour.md) passed after the
+contention fix. Workers matched the shared ledger at 35,826 reads, 7,537
+writes and 121 deletes. Restored and verified the 25,121-record baseline
+twice, including the original 9,150 profiles and historical vectors.
+Replayed 277 retained journal entries after a targeted withdrawal.
+Verified later edits, 243 new weights and frozen voting results.
+The [handoff](specs/HANDOFF.md) records remaining read headroom and
+external access restrictions. No infrastructure was activated.
+
 ## 2027-01-01 - Sandbox ledger contention during Stage 3AG
 
 [Stage 3AG](specs/tasks/D2-sandbox-revision-hour.md) exposed a refused

@@ -3,9 +3,11 @@
 // Emulator-only implementation for post-pairing requests. The private
 // process harness supplies verified doubles separately from browser JSON.
 const {randomUUID: id, createHash} = require('node:crypto');
-const {target, consent, edge, loginOK, accountOK} = require('./identity-contract');
+const {target, consent, edge, loginOK, accountOK} = require('./proof-policy');
 const {pairedRuntime, validLedger} = require('./cohort-runtime');
 const {handle} = require('./entry-worker');
+const {admit} = require('./admission');
+const {EventEmitter} = require('node:events');
 const {pinned} = require('./generation');
 const {commands, authorized} = require('../stage2/service');
 
@@ -25,7 +27,7 @@ function active(policy, boundary, now) {
     typeof policy.owner === 'boolean' && typeof policy.reviewer === 'boolean';
 }
 
-function sharedEntry(db, clock, pause) {
+function connect(db, clock, pause, review) {
   if (db.databaseId !== target.database) throw Error('Unexpected sandbox database.');
   async function gate(tx, ledger, marker, allowClosed = false) {
     const row = (await tx.get(ledger)).data();
@@ -47,7 +49,7 @@ function sharedEntry(db, clock, pause) {
       client.runTransaction(tx => fn(tx, ledger, marker), {maxAttempts: 4}));
   }
 
-  async function request(boundary, req) {
+  async function request(boundary, req, connection = new EventEmitter()) {
     const {uid, context, iap} = boundary;
     if (!edge(iap, clock()) || !/^synthetic-[a-z0-9-]{1,80}$/.test(uid) ||
         typeof context !== 'string' || !context) return {status: 403};
@@ -157,7 +159,15 @@ function sharedEntry(db, clock, pause) {
       auth.actor = {uid, name: auth.policy.name, accountOwner: auth.policy.owner,
         moderator: auth.policy.owner || commands.reviewer.includes(command)};
       await pause?.('operation');
-      const value = await runtime.dispatch(auth, data.data);
+      const input = data.data;
+      // Wait rechecks the session transaction and policy before returning.
+      // The following disclosure check also revalidates the actual lease.
+      const value = command === 'watch' ?
+        {changed: await runtime.shared.wait(connection, auth, input, () => edge(iap, clock()))} :
+        await runtime.dispatch(auth, input);
+      if (command === 'support' && value.confirm) await runtime.shared.grant(auth, input, clock() + 120000);
+      if (command === 'todo' || (command === 'detail' && ['latest', 'posts'].includes(input.kind) && !input.after))
+        await runtime.shared.grant(auth, input, auth.visitor.until);
       if (data.leased && command !== 'release') held = data.data.leaseId;
       if (command === 'session') held = value.adoption?.leaseId;
       if (command === 'adopt') held = value.leaseId;
@@ -167,13 +177,16 @@ function sharedEntry(db, clock, pause) {
     try {
       if (req.path === '/reader' && typeof req.raw === 'string' && Buffer.byteLength(req.raw) <= 65536)
         command = JSON.parse(req.raw)?.command;
-      const result = await handle(req, call);
-      if (result.status === 200 && login && !exiting) {
-        await pause?.('disclosure');
-        await resolve(true);
-      }
-      if (credentials && result.status === 200) result.cookie = credentials;
-      return result;
+      const serve = async () => {
+        const result = await handle(req, call);
+        if (result.status === 200 && login && !exiting) {
+          await pause?.('disclosure');
+          await resolve(true);
+        }
+        if (credentials && result.status === 200) result.cookie = credentials;
+        return result;
+      };
+      return await (review ? admit(runtime.ledger, clock, iap.sub, command, serve) : serve());
     } catch (error) {
       const codes = {'resource-exhausted': 429, 'already-exists': 409, unauthenticated: 401,
         unavailable: 503, 'permission-denied': 403, 'invalid-argument': 400, 'failed-precondition': 403};
@@ -184,13 +197,23 @@ function sharedEntry(db, clock, pause) {
   // The operator invokes cleanup separately. Limit the work per invocation
   // and never accept a client-selected collection, expiry time or query.
   async function cleanup() {
-    return transact('cleanup', [192, 0, 192], async tx => {
+    return transact('cleanup', [288, 0, 288], async tx => {
       const refs = [], now = clock();
       for (const table of tables) {
         const docs = await tx.get(db.collection(table).where('until', '<=', now).limit(12));
         for (const doc of docs.docs) {
           requireAccess(/^[a-f0-9]{64}$/.test(doc.id) && Number.isSafeInteger(doc.get('until')));
           refs.push(doc.ref);
+        }
+      }
+      // Firestore does not cascade deletion of a session into its grants.
+      for (const group of ['topics', 'pending']) {
+        const page = await tx.get(db.collectionGroup(group).where('until', '<=', now).limit(12));
+        for (const doc of page.docs) {
+          const parts = doc.ref.path.split('/');
+          if (parts.length === 6 && parts[0] === tables[3] && parts[2] === 'views' &&
+              parts[4] === group && [1, 3, 5].every(i => /^[a-f0-9]{64}$/.test(parts[i])) &&
+              Number.isSafeInteger(doc.get('until')) && doc.get('until') <= now) refs.push(doc.ref);
         }
       }
       for (const ref of refs) tx.delete(ref);
@@ -200,4 +223,6 @@ function sharedEntry(db, clock, pause) {
   return {request, cleanup};
 }
 
-module.exports = {sharedEntry};
+const sharedEntry = (db, clock, pause) => connect(db, clock, pause, false);
+const reviewEntry = db => connect(db, Date.now, undefined, true);
+module.exports = {sharedEntry, reviewEntry};
