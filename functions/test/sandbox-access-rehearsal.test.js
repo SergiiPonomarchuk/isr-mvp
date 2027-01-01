@@ -430,3 +430,21 @@ test('late expiry and sign-out can only clear their own login cookie',async t=>{
   assert(!exit.headers['set-cookie'].startsWith(later.split('=')[0]+'='));
   assert.equal((await context(later)).status,200);
 });
+
+test('sandbox redraw updates all summary labels without replacing the buttons',()=>{
+  const js=assets.get('/main.js').toString();
+  const start=js.indexOf('const updateSummaryStrip =');
+  const end=js.indexOf('const updateTopicListContainer',start);
+  assert(start>=0&&end>start);
+  const buttons=new Map(['chat','voting','tasks'].map(key=>['.summary-link[data-section="'+key+'"]',{}]));
+  const strip=Object.freeze({querySelector:selector=>buttons.get(selector)});
+  const document={querySelector:selector=>selector==='.summary-strip'?strip:null};
+  const update=require('node:vm').runInNewContext(
+    '(discussionsCount,activeIssuesCount,todoCount)=>{'+js.slice(start,end)+'updateSummaryStrip();}',
+    {document,stage:{pending:()=>2}});
+  for(const count of [1,2]){
+    update(count,4,3);
+    assert.deepEqual([...buttons.values()].map(button=>button.textContent),
+      ['Discussions: '+count,'Active votes: 4 · Pending: 2','To Do: 3']);
+  }
+});

@@ -1,3 +1,10 @@
+## 2026-12-31 - Bilim pointer navigation and external readiness
+
+[Stage 3AA](specs/tasks/D2-sandbox-external-readiness.md) preserves the
+sandbox summary buttons when counts change. The Chrome rehearsal verifies
+a refresh during a click after reconnect. External access stays closed
+pending private routing, authenticated access and operational approvals.
+
 ## 2026-12-31 - Delayed replies after a new Bilim sign-in
 
 [Stage 3Z](specs/tasks/D2-sandbox-late-responses.md) separates each

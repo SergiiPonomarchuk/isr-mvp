@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3AA](tasks/D2-sandbox-external-readiness.md) consolidates external-testing gates and resolves pointer navigation during sandbox refresh.
+
 [Stage 3Z](tasks/D2-sandbox-late-responses.md) protects a new session and its discussion draft from delayed replies in the offline browser rehearsal.
 
 [Stage 3Y](tasks/D2-sandbox-return-browser.md) verifies re-invitation in the original interface while another visitor holds the former profile and an old tab stays open.
