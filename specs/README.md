@@ -2,6 +2,8 @@
 
 Start with the [active handoff](HANDOFF.md) for merge state, approvals and the next tasks. Update it with each change during January 1-5, 2027.
 
+[Stage 3AE](tasks/D2-sandbox-authenticated-entry.md) tests the original interface with paired synthetic accounts on two workers and two browser tabs. The 140 command decisions cover entry permissions.
+
 [Stage 3AD](tasks/D2-sandbox-identity-contract.md) tests the synthetic Option A target, paired identities, revocation and concurrent exchanges in memory.
 
 [Stage 3AC](tasks/D2-sandbox-option-a-plan.md) records direct IAP as the planning choice. Its [control review](tasks/D2-sandbox-option-a-controls.md) details access, indexes, costs and approval gates. Infrastructure stays closed.

@@ -23,7 +23,7 @@ function interaction(){
   async function send(path,data){
     const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(data),redirect:'error'});
-    if(!response.ok)throw Error();
+    if(!response.ok||!response.headers.get('content-type')?.startsWith('application/json'))throw Error();
     return response.json();
   }
   button.onclick=async()=>{
@@ -31,7 +31,13 @@ function interaction(){
     button.disabled=true;
     try{
       const {nonce}=await send('/session/challenge',{consent:true});
-      await send('/session/login',{nonce});
+      const result=await send('/session/login',{nonce});
+      if(result.pending){
+        consent.checked=false;
+        document.querySelector('[role=status]').textContent=
+          'Access pending. Contact the test organizer privately, then sign in again after confirmation.';
+        return;
+      }
       // Cookies are shared across tabs, but the previous dashboard and
       // its view are still in memory. Signal a reset without sharing data.
       const changes=new BroadcastChannel('sandbox-stage6d');
@@ -94,6 +100,28 @@ function adapter(assets,from,visitor=null){
   if(visitor)assert(/^demo-transfer[ab]$/.test(account)&&typeof visitor.reader==='function');
   const gateway=rehearsal(assets,visitor?null:profile,visitor?.reader),connection=gateway.connect();
   gateway.invite(account,{owner:!visitor});
+  async function handle(worker,req){
+    const path=req.path;
+    // Replace the simulated provider hop in the driver, never in a frame.
+    if(path==='/session/login'&&req.method==='POST'){
+      if(typeof req.raw!=='string'||Buffer.byteLength(req.raw)>65536)return {status:413};
+      let input;
+      try{input=JSON.parse(req.raw);}catch{return {status:400};}
+      if(!input||Object.keys(input).join(',')!=='nonce'||typeof input.nonce!=='string')
+        return {status:403};
+      const proof=gateway.proof(connection,input.nonce,account);
+      req={...req,raw:JSON.stringify({...input,proof})};
+    }
+    const r=await gateway.request(worker,connection,req);
+    return renderAsset(assets,from,req,r);
+  }
+  return {handle,gateway};
+}
+
+// Shared only by the intercepted rehearsals. The caller authorizes the
+// request before this function reads any asset or assembles a frame.
+function renderAsset(assets,from,req,r){
+  const path=req.path;
   const translate=path=>assets.get(path).toString().replaceAll(from,origin);
   // The opaque frame cannot send the top window's Strict cookie for its
   // subresources. Package only the manifest assets referenced by the
@@ -114,39 +142,24 @@ function adapter(assets,from,visitor=null){
     assert(!html.includes('src="/')&&!html.includes('href="/styles.css"'));
     return html;
   }
-  async function handle(worker,req){
-    const path=req.path;
-    // Replace the simulated provider hop in the driver, never in a frame.
-    if(path==='/session/login'&&req.method==='POST'){
-      if(typeof req.raw!=='string'||Buffer.byteLength(req.raw)>65536)return {status:413};
-      let input;
-      try{input=JSON.parse(req.raw);}catch{return {status:400};}
-      if(!input||Object.keys(input).join(',')!=='nonce'||typeof input.nonce!=='string')
-        return {status:403};
-      const proof=gateway.proof(connection,input.nonce,account);
-      req={...req,raw:JSON.stringify({...input,proof})};
-    }
-    const r=await gateway.request(worker,connection,req);
-    if(r.status!==200||req.method!=='GET')return r;
-    const nonce=randomBytes(18).toString('base64');
-    const render=(body,policy,type='text/html; charset=utf-8')=>({
-      ...r,body,headers:{...r.headers,'content-type':type,'content-security-policy':policy}
-    });
-    if(r.body===shell){
-      return render(signIn(nonce),base+
-        "frame-ancestors 'none'; connect-src 'self'; script-src 'nonce-"+nonce+"'");
-    }
-    if(path==='/frame'&&!req.frameNavigation)
-      return {...r,status:403,body:''};
-    if(path==='/')return render(translate(path),top);
-    if(path==='/frame')return render(dashboard(nonce),base+
-      "frame-ancestors 'self'; connect-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; img-src data:");
-    const type=types[path.split('.').pop()];
-    assert(type);
-    const body=path==='/session.js'?adaptSession(translate(path)):
-      type.startsWith('image/')?r.body:translate(path);
-    return render(body,base+"frame-ancestors 'none'",type);
+  if(r.status!==200||req.method!=='GET')return r;
+  const nonce=randomBytes(18).toString('base64');
+  const render=(body,policy,type='text/html; charset=utf-8')=>({
+    ...r,body,headers:{...r.headers,'content-type':type,'content-security-policy':policy}
+  });
+  if(r.body===shell){
+    return render(signIn(nonce),base+
+      "frame-ancestors 'none'; connect-src 'self'; script-src 'nonce-"+nonce+"'");
   }
-  return {handle,gateway};
+  if(path==='/frame'&&!req.frameNavigation)
+    return {...r,status:403,body:''};
+  if(path==='/')return render(translate(path),top);
+  if(path==='/frame')return render(dashboard(nonce),base+
+    "frame-ancestors 'self'; connect-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; img-src data:");
+  const type=types[path.split('.').pop()];
+  assert(type);
+  const body=path==='/session.js'?adaptSession(translate(path)):
+    type.startsWith('image/')?r.body:translate(path);
+  return render(body,base+"frame-ancestors 'none'",type);
 }
-module.exports={adapter,profile,uid};
+module.exports={adapter,profile,uid,renderAsset};

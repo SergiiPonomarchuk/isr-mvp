@@ -1,3 +1,12 @@
+## 2027-01-01 - Authenticated entry through the original Bilim interface
+
+[Stage 3AE](specs/tasks/D2-sandbox-authenticated-entry.md) connects the
+offline identity contract to the original picker and dashboard in two
+intercepted Chrome tabs. Two worker threads checked 25 asset routes and
+140 command permissions. Fixed stale cookie cleanup after a grant change.
+The [handoff](specs/HANDOFF.md) records the shared storage checks for
+3AF. The local package, normal mode and infrastructure remain unchanged.
+
 ## 2027-01-01 - Bilim offline identity checks and active handoff
 
 [Stage 3AD](specs/tasks/D2-sandbox-identity-contract.md) adds a synthetic
