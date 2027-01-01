@@ -21,7 +21,10 @@ const minute = 60000;
 const digest = value => createHash('sha256').update(value).digest('hex');
 const opaque = value => typeof value === 'string' && value.length > 0 && value.length <= 4096;
 const synthetic = value => typeof value === 'string' && /^synthetic-[a-z0-9_-]{1,80}$/.test(value);
-const roleAllowed = role => ['participant', 'owner', 'reviewer'].includes(role);
+// Both capabilities must be explicitly granted for the 3T coverage case.
+const roleAllowed = role => ['participant', 'owner', 'reviewer', 'owner+reviewer'].includes(role);
+const permits = (role, required) => roleAllowed(role) && roleAllowed(required) &&
+  (required === 'participant' || role === required || role === 'owner+reviewer');
 const seconds = n => Number.isSafeInteger(n) && n >= 0 && Number.isSafeInteger(n * 1000);
 
 // Neither a hosted target nor a fallback to environment defaults is supported.
@@ -99,6 +102,13 @@ function identityContract({configuration, clock, createVerifiers}) {
   function edge(iap, now) {
     return valid(iap, target.iapIssuer, target.iapAudience, now) && synthetic(iap.sub);
   }
+  // Check ingress independently of having an application session. Only
+  // the verified subject is returned, and only to the trusted adapter.
+  async function ingress(assertion) {
+    if (!opaque(assertion)) return null;
+    const iap = await verify.iap(assertion);
+    return edge(iap, time()) ? iap.sub : null;
+  }
   function accountOK(status, uid, authTime) {
     return status?.uid === uid && status.disabled === false && status.revoked === false &&
       seconds(status.validAfter) && authTime >= status.validAfter * 1000;
@@ -169,7 +179,7 @@ function identityContract({configuration, clock, createVerifiers}) {
     const key = digest(secret), s = sessions.get(key);
     if (!s || s.scope !== scope || s.until <= time()) return null;
     const g = s.grant;
-    if (required !== 'participant' && g.role !== required) return null;
+    if (!permits(g.role, required)) return null;
     const iap = {...await verify.iap(assertion)};
     if (!edge(iap, time()) || iap.sub !== g.subject) return null;
     const status = await verify.account(g.uid);
@@ -203,8 +213,8 @@ function identityContract({configuration, clock, createVerifiers}) {
     try { return await fn(...args); } catch { return null; }
   };
   return {operator: {enroll, confirm, change, sweep}, application: {
-    begin: closed(begin), exchange: closed(exchange), resolve: closed(resolve), exit: closed(exit)
+    ingress: closed(ingress), begin: closed(begin), exchange: closed(exchange), resolve: closed(resolve), exit: closed(exit)
   }};
 }
 
-module.exports = {identityContract, target, consent};
+module.exports = {identityContract, target, consent, permits};

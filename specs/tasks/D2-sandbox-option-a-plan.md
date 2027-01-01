@@ -169,3 +169,7 @@ planned work. Normal mode remained isolated and Values automation disabled.
 2027-01-01. PR211 merged at f2cd797. The owner authorized
 [Stage 3AD](D2-sandbox-identity-contract.md) offline. Later stages
 and all infrastructure changes remain separate decisions.
+
+2027-01-01. PR212 merged at 8b39b47. The owner authorized
+[3AE](D2-sandbox-authenticated-entry.md) offline. Shared storage and
+all infrastructure changes remain separate decisions.

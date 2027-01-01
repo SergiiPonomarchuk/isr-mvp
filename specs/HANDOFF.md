@@ -11,10 +11,11 @@ account data or keys in this document.
 
 ## Current position
 
-- Last verified base **origin/main at f2cd797** includes PR211.
-  [Stage 3AD](tasks/D2-sandbox-identity-contract.md) is implemented and
-  tested offline on `codex/bilim-3ad`. Check its PR before continuing.
-  The next decision is to merge that review and authorize **3AE offline**.
+- Last verified base **origin/main at 8b39b47** includes PR212 and the
+  [3AD identity contract](tasks/D2-sandbox-identity-contract.md).
+  [Stage 3AE](tasks/D2-sandbox-authenticated-entry.md) is implemented and
+  tested offline on `codex/bilim-3ae`. Check its PR before continuing.
+  The next decision is to merge that review and authorize **3AF offline**.
 - **Local sandbox only. External access is closed.** The owner selected
   [Option A](tasks/D2-sandbox-hosting-comparison.md) for planning.
   The proposed chain is direct IAP on a dedicated Cloud Run service,
@@ -60,17 +61,14 @@ contact, deletion terms, device checks and a measured release build remain open.
 Follow the [implementation plan](tasks/D2-sandbox-option-a-plan.md)
 and [control review](tasks/D2-sandbox-option-a-controls.md).
 
-1. **3AD review**. Confirm the synthetic target, first-use pairing,
-   challenge and session rules. The authority runs in one process.
-   Keep it out of the shipped package and replace its test doubles before
-   any real login. Shared storage and cross-worker races need separate tests.
-2. **3AE**. Build a separate request adapter using offline doubles. Check
-   two workers, two tabs, the consent shell, 25 assets and all 35 commands
-   across four roles (126 admissions and 14 denials at entry).
-3. **3AF**. Bind shared state in a disposable sandbox emulator. Prove
+1. **3AE review**. The original interface now runs behind the synthetic
+   account exchange in intercepted Chrome. Two worker threads use one
+   in-memory authority. The 140 command checks cover entry permissions.
+   The database and external sign-in still need separate evidence.
+2. **3AF**. Bind shared state in a disposable sandbox emulator. Prove
    storage isolation, permission checks at commit and disclosure, adoption,
    ISR parity and shared budget enforcement. Preserve existing target guards.
-4. **3AG**. Check two revisions, restoration and a measured six-person
+3. **3AG**. Check two revisions, restoration and a measured six-person
    hour on the full synthetic dataset. Compare actual usage to the ledger,
    then revisit permissions, indexes, costs, rollback and participant terms.
    The proposed load is 24,953 source records, 92 roster chunks and 76
@@ -82,33 +80,38 @@ Review the [activation checklist](tasks/D2-sandbox-activation-review.md#activati
 with the owner before any of them. A successful offline rehearsal grants
 no external access.
 
-## Where to start 3AE
+## Where to start 3AF
 
-- Use the [identity tests](../functions/test/sandbox-identity-contract.test.js)
-  for the pairing sequence and [access rehearsal](../scripts/stage3/access-rehearsal.js)
-  for the browser and worker scenarios.
-- Reuse the [command definitions](../scripts/stage2/service.js) and original
-  asset sources. Gate both private files and commands. Keep the
-  [local entry](../scripts/stage3/candidate.js) and [builder](../scripts/stage3/build.js)
-  restricted to loopback. No production flag or automatic fallback.
-- At review, show that a guest cannot gain owner or reviewer rights,
-  a stale tab cannot disclose data after exit and neither identity
-  crosses into the original interface. Record gaps in the task log.
+- Read the [entry evidence](tasks/D2-sandbox-authenticated-entry.md)
+  and [3AC code boundaries](tasks/D2-sandbox-option-a-plan.md#code-boundaries).
+  The [entry adapter](../scripts/stage3/authenticated-entry.js) and
+  [fixture](../scripts/stage3/entry-fixture.js) are offline test tools.
+  Replace the mock operation boundary with target-independent handlers
+  and shared sandbox storage on a **disposable** emulator.
+- Keep the [loopback entry](../scripts/stage3/candidate.js) and [build
+  restrictions](../scripts/stage3/build.js) intact. Use the
+  [coordinator](../scripts/stage3/coordination.js) and [meter](../scripts/stage3/meter.js)
+  as references for session and quota behavior. No new target in the
+  original entry points. No normal-mode or provider fallback.
+- Prove atomic challenge use, single adoption, cross-worker withdrawal,
+  grant rechecks at commit and disclosure, and the same membership and
+  ISR results. Count the added checks, cleanup and uncertain operations.
+  Keep the two-tab regression and scoped cookie deletion tests.
 
 ## Resume safely
 
 Read AGENTS.md and the relevant task in full. Keep the detached
 `C:\isr-mvp` preview in place. Use a feature worktree on drive A.
-The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3ad`.
+The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3ae`.
 Verify GitHub and local state before treating a change as merged.
 Start subsequent work from the latest reviewed origin/main.
 
 ```powershell
-Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3ad'
+Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3ae'
 git status -sb
 git fetch origin main
 git log -1 --oneline origin/main
-gh pr view codex/bilim-3ad --json state,mergeCommit,statusCheckRollup
+gh pr view codex/bilim-3ae --json state,mergeCommit,statusCheckRollup
 ```
 
 Run offline tests in a clean shell without emulator targets. On this
@@ -117,19 +120,26 @@ Do not run the older live commands in the archive.
 
 ```powershell
 $env:NODE_PATH = 'C:\isr-mvp\functions\node_modules'
-node --test functions/test/sandbox-identity-contract.test.js
+node --test functions/test/sandbox-identity-contract.test.js functions/test/sandbox-authenticated-entry.test.js
 Push-Location functions
 try { npm test } finally { Pop-Location }
 python -B -m unittest discover -s tests
 ```
 
+For the two-tab Chrome check, follow [3AE reproduction](tasks/D2-sandbox-authenticated-entry.md#reproduction).
 Use the [Stage 7 notes](tasks/D2-prototype-migration.md) for local
 recovery. Port 15118 was used for the integrated preview. Its runtime
-state was not checked during 3AD. Do not treat the installed preview as
+state was not checked during 3AE. Do not treat the installed preview as
 an up-to-date build. Restore only into a disposable copy for a rehearsal.
 
 ## Recent work
 
+- 2027-01-01. Merged PR212. Tested pending access, sign-in, role loss,
+  one adoption across two tabs and sign-out. Fixed stale cookie cleanup
+  and the test dependency path for the two workers on CI.
+  [3AE results](tasks/D2-sandbox-authenticated-entry.md#status-log) include
+  the browser and suite checks. Infrastructure remains closed and Values
+  automation remains disabled.
 - 2027-01-01. Merged PR211. Added the offline identity contract and
   14 passing focused tests. The loopback manifest still matches all
   25 assets and 56 server files. See the [test record](tasks/D2-sandbox-identity-contract.md#status-log)
