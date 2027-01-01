@@ -1,3 +1,12 @@
+## 2027-01-01 - Shared sandbox sessions and ISR parity
+
+[Stage 3AF](specs/tasks/D2-sandbox-shared-entry.md) tests paired synthetic
+sessions and the original business handlers across independent processes.
+Verified adoption, restart, revocation, withdrawal, quota reservations,
+cleanup and all Bilim and Andim weights. Fixed an excessive session
+reservation and guarded missing sandbox scoring inputs. The
+[handoff](specs/HANDOFF.md) records the remaining 3AG work.
+
 ## 2027-01-01 - Authenticated entry through the original Bilim interface
 
 [Stage 3AE](specs/tasks/D2-sandbox-authenticated-entry.md) connects the

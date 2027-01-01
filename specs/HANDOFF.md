@@ -11,11 +11,11 @@ account data or keys in this document.
 
 ## Current position
 
-- Last verified base **origin/main at 8b39b47** includes PR212 and the
-  [3AD identity contract](tasks/D2-sandbox-identity-contract.md).
-  [Stage 3AE](tasks/D2-sandbox-authenticated-entry.md) is implemented and
-  tested offline on `codex/bilim-3ae`. Check its PR before continuing.
-  The next decision is to merge that review and authorize **3AF offline**.
+- Last verified base **origin/main at 8a211f1** includes PR213 and the
+  [3AE interface test](tasks/D2-sandbox-authenticated-entry.md).
+  [Stage 3AF](tasks/D2-sandbox-shared-entry.md) is implemented and tested
+  on `codex/bilim-3af`. Check its PR before continuing. The next decision
+  is to merge that review and authorize **3AG offline**.
 - **Local sandbox only. External access is closed.** The owner selected
   [Option A](tasks/D2-sandbox-hosting-comparison.md) for planning.
   The proposed chain is direct IAP on a dedicated Cloud Run service,
@@ -61,16 +61,18 @@ contact, deletion terms, device checks and a measured release build remain open.
 Follow the [implementation plan](tasks/D2-sandbox-option-a-plan.md)
 and [control review](tasks/D2-sandbox-option-a-controls.md).
 
-1. **3AE review**. The original interface now runs behind the synthetic
-   account exchange in intercepted Chrome. Two worker threads use one
-   in-memory authority. The 140 command checks cover entry permissions.
-   The database and external sign-in still need separate evidence.
-2. **3AF**. Bind shared state in a disposable sandbox emulator. Prove
-   storage isolation, permission checks at commit and disclosure, adoption,
-   ISR parity and shared budget enforcement. Preserve existing target guards.
-3. **3AG**. Check two revisions, restoration and a measured six-person
-   hour on the full synthetic dataset. Compare actual usage to the ledger,
-   then revisit permissions, indexes, costs, rollback and participant terms.
+1. **3AF review**. Two independent workers used a disposable emulator.
+   The first pairing still uses doubles. The shared test starts from an
+   approved synthetic pair. A restart preserved login, one adoption won,
+   revoked work was withheld, and withdrawal preserved the next holder.
+   Direct and roster-backed ISR matched across 243 Bilim members, 244
+   after Join and all 4,994 Andim members.
+2. **3AG offline**. Assemble a review-only package and test two compatible
+   revisions against the same closed sandbox generation. Integrate the
+   browser and durable session checks. Verify backup, restoration and the
+   later journal. Repeat the measured six-person hour with all 9,150
+   profiles. Account for authorization, denied traffic and cleanup, then
+   revisit permissions, indexes, costs, rollback and participant terms.
    The proposed load is 24,953 source records, 92 roster chunks and 76
    round overlays. These 25,121 creates would need at least two closed days.
 
@@ -80,38 +82,37 @@ Review the [activation checklist](tasks/D2-sandbox-activation-review.md#activati
 with the owner before any of them. A successful offline rehearsal grants
 no external access.
 
-## Where to start 3AF
+## Where to start 3AG
 
-- Read the [entry evidence](tasks/D2-sandbox-authenticated-entry.md)
-  and [3AC code boundaries](tasks/D2-sandbox-option-a-plan.md#code-boundaries).
-  The [entry adapter](../scripts/stage3/authenticated-entry.js) and
-  [fixture](../scripts/stage3/entry-fixture.js) are offline test tools.
-  Replace the mock operation boundary with target-independent handlers
-  and shared sandbox storage on a **disposable** emulator.
-- Keep the [loopback entry](../scripts/stage3/candidate.js) and [build
-  restrictions](../scripts/stage3/build.js) intact. Use the
-  [coordinator](../scripts/stage3/coordination.js) and [meter](../scripts/stage3/meter.js)
-  as references for session and quota behavior. No new target in the
-  original entry points. No normal-mode or provider fallback.
-- Prove atomic challenge use, single adoption, cross-worker withdrawal,
-  grant rechecks at commit and disclosure, and the same membership and
-  ISR results. Count the added checks, cleanup and uncertain operations.
-  Keep the two-tab regression and scoped cookie deletion tests.
+- Read the [shared entry evidence](tasks/D2-sandbox-shared-entry.md)
+  and [operations gates](tasks/D2-sandbox-option-a-controls.md#acceptance-and-recovery).
+  The [driver](../scripts/stage3/shared-check.js) uses private IPC and a
+  preconfirmed synthetic pair. Its [adapter](../scripts/stage3/shared-entry.js)
+  is outside the trial package. Keep proof doubles and operator actions
+  out of any release image. Preserve the original loopback guards.
+- All 25 browser assets matched PR213. Four of 56 server files changed.
+  Preserve the [two-tab tests](tasks/D2-sandbox-authenticated-entry.md)
+  and test the complete browser path with shared storage, watch admission,
+  simultaneous revisions, recovery and withdrawal.
+- The measured 3AF subset reached 13,353 reads, 5,800 writes and 12 deletes
+  before artificial pressure and cleanup. The worker SDK observer agreed.
+  This is a different workload from the one-hour test. Do not sum the two
+  figures or assume they predict the hosted cost. Remeasure end to end.
 
 ## Resume safely
 
 Read AGENTS.md and the relevant task in full. Keep the detached
 `C:\isr-mvp` preview in place. Use a feature worktree on drive A.
-The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3ae`.
+The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3af`.
 Verify GitHub and local state before treating a change as merged.
 Start subsequent work from the latest reviewed origin/main.
 
 ```powershell
-Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3ae'
+Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3af'
 git status -sb
 git fetch origin main
 git log -1 --oneline origin/main
-gh pr view codex/bilim-3ae --json state,mergeCommit,statusCheckRollup
+gh pr view codex/bilim-3af --json state,mergeCommit,statusCheckRollup
 ```
 
 Run offline tests in a clean shell without emulator targets. On this
@@ -120,20 +121,27 @@ Do not run the older live commands in the archive.
 
 ```powershell
 $env:NODE_PATH = 'C:\isr-mvp\functions\node_modules'
-node --test functions/test/sandbox-identity-contract.test.js functions/test/sandbox-authenticated-entry.test.js
+node --test functions/test/sandbox-shared-entry.test.js functions/test/sandbox-authenticated-entry.test.js
 Push-Location functions
 try { npm test } finally { Pop-Location }
 python -B -m unittest discover -s tests
 ```
 
+For the emulator run, follow [3AF reproduction](tasks/D2-sandbox-shared-entry.md#reproduction).
 For the two-tab Chrome check, follow [3AE reproduction](tasks/D2-sandbox-authenticated-entry.md#reproduction).
 Use the [Stage 7 notes](tasks/D2-prototype-migration.md) for local
 recovery. Port 15118 was used for the integrated preview. Its runtime
-state was not checked during 3AE. Do not treat the installed preview as
+state was not checked during 3AF. Do not treat the installed preview as
 an up-to-date build. Restore only into a disposable copy for a rehearsal.
 
 ## Recent work
 
+- 2027-01-01. Merged PR213. Added the shared session and quota rehearsal.
+  Sized final authorization reads to the lease check, blocked missing
+  offline scoring inputs and verified bounded cleanup. See the
+  [3AF results](tasks/D2-sandbox-shared-entry.md#status-log). The Chrome
+  check, 591 Node tests and 443 Python tests passed. The temporary
+  emulator stopped without export. Values automation verified disabled.
 - 2027-01-01. Merged PR212. Tested pending access, sign-in, role loss,
   one adoption across two tabs and sign-out. Fixed stale cookie cleanup
   and the test dependency path for the two workers on CI.

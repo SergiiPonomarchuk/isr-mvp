@@ -80,6 +80,7 @@ async function joinIssue(db, input, timestamp, sandbox) {
     }
     const userSnap = await tx.get(db.collection("users").doc(uid));
     const space=issue.mr1_model?.embedding_space;
+    if (sandbox && !space) fail("Missing sandbox embedding space.");
     const offline=space ? require("./sandbox/mr1-offline") : null;
     if (offline && (!sandbox || space!==offline.SPACE)) fail("Unsupported sandbox embedding space.");
     if (offline) {

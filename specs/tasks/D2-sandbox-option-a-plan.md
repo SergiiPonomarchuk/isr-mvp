@@ -173,3 +173,7 @@ and all infrastructure changes remain separate decisions.
 2027-01-01. PR212 merged at 8b39b47. The owner authorized
 [3AE](D2-sandbox-authenticated-entry.md) offline. Shared storage and
 all infrastructure changes remain separate decisions.
+
+2027-01-01. PR213 merged at 8a211f1. The owner authorized
+[3AF](D2-sandbox-shared-entry.md) on a disposable emulator. Packaging,
+full-hour acceptance and activation remain separate decisions.

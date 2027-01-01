@@ -26,6 +26,19 @@ function validate(db,uid,expectedEpoch){
 
 async function withdrawAccess(db,uid,expectedEpoch){
   validate(db,uid,expectedEpoch);
+  return withdraw(db,uid,expectedEpoch);
+}
+
+// Separate operator binding for the pre-paired emulator fixture only.
+async function withdrawPaired(db,uid,expectedEpoch){
+  guard(db);
+  assert.equal(db.databaseId,'(default)');
+  assert(typeof uid==='string'&&/^synthetic-[a-z0-9]{1,24}$/.test(uid));
+  assert(Number.isSafeInteger(expectedEpoch)&&expectedEpoch>0&&Number.isSafeInteger(expectedEpoch+1));
+  return withdraw(db,uid,expectedEpoch);
+}
+
+async function withdraw(db,uid,expectedEpoch){
   const policy=db.collection('sandboxAccess').doc(uid);
   const adoption=db.collection('sandboxAdoptions').doc(uid);
   const leases=db.collection('sandboxProfileLeases');
@@ -84,4 +97,4 @@ async function reinviteAccess(db,uid,expectedEpoch){
     return {changed:true,outcome:'reinvited',epoch};
   });
 }
-module.exports={withdrawAccess,reinviteAccess};
+module.exports={withdrawAccess,reinviteAccess,withdrawPaired};

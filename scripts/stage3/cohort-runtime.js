@@ -8,7 +8,7 @@ const limits=require('./session-limits');
 const {meter}=require('./meter');
 const {projection,chunkCount}=require('./projection');
 const {pinned}=require('./generation');
-const {PROJECT,makeSandbox}=require('../../functions/sandbox/operations');
+const {PROJECT,makeSandbox,trustedSandboxCommands}=require('../../functions/sandbox/operations');
 const {readers}=require('../stage2/read');
 const {authorized}=require('../stage2/service');
 const day=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',
@@ -82,8 +82,20 @@ async function checkAccess(db,tx,auth,data){
   if(!Number.isSafeInteger(auth.epoch)||auth.epoch!==policy?.epoch||
     policy.enabled!==true||policy.invited!==true||!authorized(policy,data.command))
     throw Object.assign(Error('Access revoked'),{code:'permission-denied'});
+  return policy;
 }
 function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
+  return createRuntime(db,runId,clock,baseline,controls,null);
+}
+
+// A separate offline binding. Neither the caller nor the browser can choose
+// a budget namespace, generation, project or alternate scoring mode.
+const pairedId='bilim-paired-v1';
+function pairedRuntime(db,clock,policy,pause){
+  assert.equal(typeof policy,'function');
+  return createRuntime(db,pairedId,clock,false,{requirePolicy:true,packed:true,pause},policy);
+}
+function createRuntime(db,runId,clock,baseline,controls,paired){
   guard(db);
   const scope=new AsyncLocalStorage();
   const totals={reads:0,writes:0,deletes:0};
@@ -132,7 +144,8 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
     if(ref.path!==ledger().path)throw busy();
     if(auth&&shared){
       await shared.current(tx,auth.visitor);
-      await checkAccess(db,tx,auth,data);
+      const policy=await checkAccess(db,tx,auth,data);
+      if(paired)await paired(tx,auth,policy,ref,marker);
       if(join?.stamp&&!joinBudget.unchanged(join,await tx.get(join.ref)))throw busy();
     }
     const result=auth&&shared?await shared.transaction(tx,auth,data,fn):await fn(tx);
@@ -155,7 +168,8 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
     if(version!==pinned || (tx&&!expected))throw Error('Changed population.');
     return cache.open(version,stamp,expected);
   }};
-  const handler=makeSandbox(measured,clock,readers,trial);
+  const commands=paired?trustedSandboxCommands(measured,clock,readers,trial):null;
+  const handler=paired?(auth,data)=>commands(auth.actor,data):makeSandbox(measured,clock,readers,trial);
   const budgetTime=controls.budgetTime??clock;
   const ledger=()=>db.collection('sandboxCohortBudgets').doc(runId+'-'+day(budgetTime()));
   // Completed access checks and logout cannot be undone. Count both the
@@ -212,7 +226,8 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
         if(auth&&shared){
           const reader={get:doc=>{counters.reads++;return doc.get();}};
           await shared.current(reader,auth.visitor);
-          await checkAccess(db,reader,auth,data);
+          const policy=await checkAccess(db,reader,auth,data);
+          if(paired)await paired(reader,auth,policy,ref,marker);
         }
         return value;
       });
@@ -257,10 +272,12 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
         throw error;
       }
     }
-    const limit=shared&&recovery.includes(data.command)?[8,...cost[data.command].slice(1)]:
+    const limit=shared&&recovery.includes(data.command)?[paired?12:8,...cost[data.command].slice(1)]:
       cost[data.command]??[250,30,4];
     return reserve(data.command,limit,()=>handler(auth,data),auth,data);
   }
-  return {dispatch,record,ledger,totals,warm,marker,shared,cleanup:shared?limits.cleanup(db,reserve,counters):null};
+  // The same daily ledger and transaction meter cover session traffic.
+  const identity=paired?(kind,limit,work)=>reserve(kind,limit,()=>work(measured,ledger(),marker)):undefined;
+  return {dispatch,record,ledger,totals,warm,marker,shared,identity,cleanup:shared?limits.cleanup(db,reserve,counters):null};
 }
-module.exports={revise,day,allowed,ceiling,runtime,guard,cost,validLedger};
+module.exports={pairedRuntime,pairedId,revise,day,allowed,ceiling,runtime,guard,cost,validLedger};
