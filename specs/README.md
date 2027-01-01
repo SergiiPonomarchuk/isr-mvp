@@ -2,6 +2,8 @@
 
 Start with the [active handoff](HANDOFF.md) for merge state, approvals and the next tasks. Update it with each change during January 1-5, 2027.
 
+[Stage 3AH](tasks/D2-sandbox-read-recovery.md) compares sandbox reads and tests protected journal recovery with withdrawals after capture.
+
 [Stage 3AG](tasks/D2-sandbox-revision-hour.md) covers two offline revisions, a full synthetic restore and a six-person hour.
 
 [Stage 3AF](tasks/D2-sandbox-shared-entry.md) verifies shared sessions, adoption, quota pressure, revocation and ISR parity across two processes on a disposable sandbox emulator.

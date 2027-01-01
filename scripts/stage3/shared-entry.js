@@ -122,7 +122,8 @@ function connect(db, clock, pause, review) {
           s.authTime > policy.after && accountOK(policy, uid, s.authTime));
         if (disclose) {
           requireAccess(policy.epoch === auth.epoch && policy.owner === auth.policy.owner &&
-            policy.reviewer === auth.policy.reviewer);
+            policy.reviewer === auth.policy.reviewer && s.authTime === auth.authTime &&
+            s.until === auth.visitor.until && (!command || command === 'identify' || authorized(policy, command)));
           if (held) {
             const binding = (await tx.get(db.collection('sandboxAdoptions').doc(uid))).data();
             requireAccess(binding?.leaseId === held && binding.expiresAt > clock());
@@ -134,7 +135,7 @@ function connect(db, clock, pause, review) {
         login = {scope, until: s.until, csrf: digest('csrf:' + secret), view: digest('view:' + secret),
           owner: policy.owner, reviewer: policy.reviewer};
         auth = {uid, epoch: policy.epoch, boundary, policy, authTime: s.authTime, accounted: true,
-          recovery: recoveryRequest, visitor: {session: root, until: s.until,
+          finalDisclosure: review, recovery: recoveryRequest, visitor: {session: root, until: s.until,
             ref: root.collection('views').doc(login.view)}};
         return login;
       });

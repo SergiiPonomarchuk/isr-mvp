@@ -238,7 +238,12 @@ function createRuntime(db,runId,clock,baseline,controls,paired){
         counters.reads+=lookup;
         const value=await work(token);
         await controls.pause?.('committed');
-        if(auth&&shared){
+        // Review reads return only through shared-entry's final guarded
+        // transaction. Keep the intermediate check before issuing grants,
+        // on mutations and for every caller without that final boundary.
+        const guardedRead=paired&&auth?.finalDisclosure===true&&
+          ['session','profiles','dashboard','watch','grant'].includes(command);
+        if(auth&&shared&&!guardedRead){
           const reader={get:doc=>{counters.reads++;return doc.get();}};
           await shared.current(reader,auth.visitor);
           const policy=await checkAccess(db,reader,auth,data);

@@ -103,17 +103,17 @@ async function read(db,base,restored=false){
   return rows;
 }
 function purge(rows,actor){
-  // Withdrawal register for the rehearsal's reaction author. A different
-  // dependency shape requires a separate operator review.
+  // Only the two independently confirmed synthetic shapes are supported.
   const supported={},other={};
   for(const [k,v] of Object.entries(rows)){
     if(/^sandbox(?:Activity|Rounds|Threads|ProfileEdits|ContributionReviews|ContributionSnapshots)\//.test(k))
       supported[k]=v;
     else other[k]=v;
   }
-  assert.equal(actor,'synthetic-hour4');
+  assert(['synthetic-hour4','synthetic-hour5'].includes(actor));
+  const kind=actor==='synthetic-hour4'?'thread.reaction':'thread.post';
   const actions=Object.values(supported).filter(x=>x.accountUid===actor);
-  assert(actions.length<=1&&actions.every(x=>x.kind==='thread.reaction'));
+  assert(actions.length<=1&&actions.every(x=>x.kind===kind));
   const result={...other,...withdraw(supported,actor)};
   assert(!canonical(result).includes(actor));
   const changed=Object.keys(rows).filter(k=>!result[k]||fingerprint(result[k])!==fingerprint(rows[k]));
@@ -121,7 +121,11 @@ function purge(rows,actor){
   if(actions.length){
     const target=actions[0].targetPath;
     assert(changed.includes(target)&&changed.some(k=>k.startsWith('sandboxActivity/')));
-    assert.equal(result[target].marks.length,rows[target].marks.length-1);
+    if(kind==='thread.reaction')assert.equal(result[target].marks.length,rows[target].marks.length-1);
+    else{
+      assert.equal(result[target].removed,true);
+      assert.equal(result[target].text,'');
+    }
   }
   return result;
 }
@@ -190,4 +194,4 @@ if(require.main===module) run(...process.argv.slice(2)).catch(e=>{
   console.error('Recovery stopped',e.code||e.name,e.stack.split('\n').filter(x=>x.includes(' at ')).slice(0,3));
   process.exitCode=1;
 });
-module.exports={purge,rebase,baseline,read};
+module.exports={purge,rebase,baseline,read,isolated,replay,fingerprint};

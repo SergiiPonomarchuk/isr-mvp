@@ -11,6 +11,8 @@ const {initializeApp,deleteApp}=require('firebase-admin/app');
 const {getFirestore}=require('firebase-admin/firestore');
 const {guard,day}=require('./cohort-runtime');
 const review=process.argv.includes('--review');
+const compare=process.argv.includes('--compare');
+if(compare)assert(review&&process.argv.includes('--refusal-only'));
 const bridge=review?require('./review-transport'):null;
 const {lifetime}=require('./candidate');
 const namespace=review?require('./cohort-runtime').pairedId:require('./candidate').namespace;
@@ -350,6 +352,7 @@ async function run(db,browser){
   }
   const {topicId}=await call(a,'createFollowUp',{topicId:'53',...fresh(),title:'Bilim hour',
     description:'Library access',location:'Bilim',options:[]});
+  if(compare)await require('./compare-reads').compare({people,ports,topicId,call,used,sample,log});
   async function tabs(){
     for(const v of people)await open(browser,v,topicId,generation===1&&v===f);
     await until(async()=>await active()===6,'six watches');
@@ -415,6 +418,22 @@ async function run(db,browser){
     values:{values_description:'Synthetic later edit'}};
   assert((await call(d,'saveProfile',save)).saved);
   await mark('Save before rollback');
+  async function replyAndReact(){
+    const reply=await call(b,'post',{...fresh(),topicId,parentID:first.id,text:'Meeting confirmed'});
+    await d.frame.locator('.topic-message-card').filter({hasText:'Meeting confirmed'}).first().waitFor();
+    await wait(2500);
+    await call(e,'react',{...fresh(),topicId,messageId:reply.id,type:'good',add:true});
+    await wait(2000);
+    await mark('Reply and reaction');
+    if(compare){
+      // A transiently open slot alone cannot prove the tab refreshed.
+      await until(async()=>await active()===6,'watches after reaction');
+      await wait(2500);
+      await until(async()=>await active()===6,'settled watches');
+      await mark('Recovered discussion watches');
+    }
+  }
+  if(compare)await replyAndReact();
   const diagnostic=process.argv.includes('--refusal-only');
   if(diagnostic){
     log('Short refusal diagnostic only. No timing or expiry result.');
@@ -454,12 +473,7 @@ async function run(db,browser){
       }
       await tabs();
       if(generation===2){
-        const reply=await call(b,'post',{...fresh(),topicId,parentID:first.id,text:'Meeting confirmed'});
-        await d.frame.locator('.topic-message-card').filter({hasText:'Meeting confirmed'}).first().waitFor();
-        await wait(2500);
-        await call(e,'react',{...fresh(),topicId,messageId:reply.id,type:'good',add:true});
-        await wait(2000);
-        await mark('Reply and reaction');
+        await replyAndReact();
       }
     }
     await later(60*minute+100);
@@ -477,7 +491,7 @@ async function run(db,browser){
   await f.input.fill(draft);
   const messages=db.collection('sandboxThreads/'+topicId+'/posts');
   const prior=(await messages.get()).size;
-  assert.equal(prior,diagnostic?1:2);
+  assert.equal(prior,diagnostic&&!compare?1:2);
   await ledger.update({closed:true});
   const attempts=[];
   f.page.on('request',r=>{
