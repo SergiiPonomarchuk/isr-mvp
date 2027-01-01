@@ -165,3 +165,7 @@ commands. The Windows regression suites passed 564 Node and 443 Python
 tests with seven and four skips respectively. No hosted code, operator
 accounts or infrastructure were created. The new acceptance tests are
 planned work. Normal mode remained isolated and Values automation disabled.
+
+2027-01-01. PR211 merged at f2cd797. The owner authorized
+[Stage 3AD](D2-sandbox-identity-contract.md) offline. Later stages
+and all infrastructure changes remain separate decisions.

@@ -12,6 +12,7 @@ ISR MVP: an issue-specific weighted participation prototype. It uses Firebase/Fi
 2. State a short plan and proceed within the author's request or approved scope. Follow the handoff through implementation, tests, emulator checks, fixes, documentation and PR checks. Continue to the next ready step without waiting for another “go on”.
 3. Implement on a feature branch, never on main. Run the tests: `cd functions; npm test` and `python -m unittest discover -s tests`.
 4. Fill in the spec's Status log and write CHANGES.md (newest entry on top).
+   From January 1 through 5, 2027, also update the active section of [specs/HANDOFF.md](specs/HANDOFF.md) with every change, its checks and the next action.
 5. Make routine, reversible implementation decisions. Ask the author when a spec conflict or ambiguity affects intended behaviour, acceptance criteria, scope or budget. Continue independent work already in scope while waiting.
 6. Open pull requests with `gh`. Merge only when the author writes "merge PR N".
 

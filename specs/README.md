@@ -1,5 +1,9 @@
 # ISR MVP specification (index)
 
+Start with the [active handoff](HANDOFF.md) for merge state, approvals and the next tasks. Update it with each change during January 1-5, 2027.
+
+[Stage 3AD](tasks/D2-sandbox-identity-contract.md) tests the synthetic Option A target, paired identities, revocation and concurrent exchanges in memory.
+
 [Stage 3AC](tasks/D2-sandbox-option-a-plan.md) records direct IAP as the planning choice. Its [control review](tasks/D2-sandbox-option-a-controls.md) details access, indexes, costs and approval gates. Infrastructure stays closed.
 
 [Stage 3AB](tasks/D2-sandbox-hosting-comparison.md) compares four hosting routes, updated costs and private access requirements. Activation remains on hold.
