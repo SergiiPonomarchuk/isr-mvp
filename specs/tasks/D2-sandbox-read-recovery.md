@@ -211,3 +211,5 @@ Both restores verified the full 25,121-record baseline. All disposable
 emulators stopped without export. Windows passed 603 Node tests with
 seven skips and 443 Python tests with four skips. The installed preview
 and fallback are unchanged. No activation, live access or model calls.
+
+[PR216](https://github.com/SergiiPonomarchuk/isr-mvp/pull/216) is open for review.

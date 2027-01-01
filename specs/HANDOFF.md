@@ -14,8 +14,8 @@ account data or keys in this document.
 - Last verified base **origin/main at 8948845** includes PR215 and
   [Stage 3AG](tasks/D2-sandbox-revision-hour.md). The owner authorized
   [Stage 3AH](tasks/D2-sandbox-read-recovery.md) offline. The
-  `codex/bilim-3ah` branch is for review only. Merge and activation
-  require separate owner decisions.
+  `codex/bilim-3ah` branch is open as [PR216](https://github.com/SergiiPonomarchuk/isr-mvp/pull/216).
+  Merge and activation require separate owner decisions.
 - **Local sandbox only. External access is closed.** The owner selected
   [Option A](tasks/D2-sandbox-hosting-comparison.md) for planning.
   The proposed chain is direct IAP on a dedicated Cloud Run service,
