@@ -1,3 +1,10 @@
+## 2027-01-01 - Bilim hosting and private access
+
+[Stage 3AB](specs/tasks/D2-sandbox-hosting-comparison.md) recommends direct
+IAP for invited Google accounts if an internet-facing login is acceptable.
+It prices the alternatives and separates network privacy from application
+access. No infrastructure changes.
+
 ## 2026-12-31 - Bilim pointer navigation and external readiness
 
 [Stage 3AA](specs/tasks/D2-sandbox-external-readiness.md) preserves the
