@@ -14,8 +14,9 @@ account data or keys in this document.
 - Last verified base **origin/main at d348129** includes PR214 and the
   [3AF shared session test](tasks/D2-sandbox-shared-entry.md).
   [Stage 3AG](tasks/D2-sandbox-revision-hour.md) passed offline
-  on `codex/bilim-3ag`. Review the branch before merging. The owner
-  must request the merge. No further stage or activation is approved.
+  on `codex/bilim-3ag`. [PR215](https://github.com/SergiiPonomarchuk/isr-mvp/pull/215)
+  is open for review. The owner must request the merge. No further
+  stage or activation is approved.
 - **Local sandbox only. External access is closed.** The owner selected
   [Option A](tasks/D2-sandbox-hosting-comparison.md) for planning.
   The proposed chain is direct IAP on a dedicated Cloud Run service,

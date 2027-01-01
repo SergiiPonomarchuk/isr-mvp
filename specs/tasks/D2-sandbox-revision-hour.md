@@ -244,4 +244,5 @@ fallback and normal mode stayed separate. Values remained disabled.
 No infrastructure or real identity was activated.
 The Windows suites passed 598 Node and 443 Python tests with seven and
 four skips respectively. Verified the active handoff links and preserved
-the historical archive. The review branch is `codex/bilim-3ag`.
+the historical archive. [PR215](https://github.com/SergiiPonomarchuk/isr-mvp/pull/215)
+is open on `codex/bilim-3ag`.
