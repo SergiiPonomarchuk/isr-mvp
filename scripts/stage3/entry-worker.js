@@ -86,7 +86,9 @@ async function handle(req, call) {
   return ok(JSON.parse(encode(command, operation.value)));
 }
 
-parentPort.on('message', async ({req, port}) => {
+module.exports = {handle};
+
+if (require.main === module) parentPort.on('message', async ({req, port}) => {
   const call = (kind, data) => new Promise(resolve => {
     port.once('message', resolve);
     port.postMessage({kind, data});

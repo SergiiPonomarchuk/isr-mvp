@@ -27,6 +27,26 @@ const permits = (role, required) => roleAllowed(role) && roleAllowed(required) &
   (required === 'participant' || role === required || role === 'owner+reviewer');
 const seconds = n => Number.isSafeInteger(n) && n >= 0 && Number.isSafeInteger(n * 1000);
 
+function valid(proof, issuer, audience, now) {
+  return proof?.verified === true && proof.iss === issuer && proof.aud === audience &&
+    seconds(proof.iat) && seconds(proof.exp) && proof.iat * 1000 <= now && now < proof.exp * 1000;
+}
+function edge(iap, now) {
+  return valid(iap, target.iapIssuer, target.iapAudience, now) && synthetic(iap.sub);
+}
+function accountOK(status, uid, authTime) {
+  return status?.uid === uid && status.disabled === false && status.revoked === false &&
+    seconds(status.validAfter) && authTime >= status.validAfter * 1000;
+}
+function loginOK(fb, g, now) {
+  return valid(fb, target.authIssuer, target.authAudience, now) &&
+    fb.provider === 'google.com' && fb.disabled === false && fb.revoked === false &&
+    synthetic(fb.uid) && (g.state === 'new' || g.uid === fb.uid) &&
+    typeof fb.name === 'string' && fb.name.trim().length > 0 && fb.name.length <= 200 &&
+    seconds(fb.auth_time) && fb.auth_time <= fb.iat &&
+    fb.auth_time * 1000 > g.after && now - fb.auth_time * 1000 <= 5 * minute;
+}
+
 // Neither a hosted target nor a fallback to environment defaults is supported.
 function identityContract({configuration, clock, createVerifiers}) {
   if (!isDeepStrictEqual(configuration, target) || typeof clock !== 'function' ||
@@ -95,13 +115,6 @@ function identityContract({configuration, clock, createVerifiers}) {
     return true;
   }
 
-  function valid(proof, issuer, audience, now) {
-    return proof?.verified === true && proof.iss === issuer && proof.aud === audience &&
-      seconds(proof.iat) && seconds(proof.exp) && proof.iat * 1000 <= now && now < proof.exp * 1000;
-  }
-  function edge(iap, now) {
-    return valid(iap, target.iapIssuer, target.iapAudience, now) && synthetic(iap.sub);
-  }
   // Check ingress independently of having an application session. Only
   // the verified subject is returned, and only to the trusted adapter.
   async function ingress(assertion) {
@@ -109,19 +122,6 @@ function identityContract({configuration, clock, createVerifiers}) {
     const iap = await verify.iap(assertion);
     return edge(iap, time()) ? iap.sub : null;
   }
-  function accountOK(status, uid, authTime) {
-    return status?.uid === uid && status.disabled === false && status.revoked === false &&
-      seconds(status.validAfter) && authTime >= status.validAfter * 1000;
-  }
-  function loginOK(fb, g, now) {
-    return valid(fb, target.authIssuer, target.authAudience, now) &&
-      fb.provider === 'google.com' && fb.disabled === false && fb.revoked === false &&
-      synthetic(fb.uid) && (g.state === 'new' || g.uid === fb.uid) &&
-      typeof fb.name === 'string' && fb.name.trim().length > 0 && fb.name.length <= 200 &&
-      seconds(fb.auth_time) && fb.auth_time <= fb.iat &&
-      fb.auth_time * 1000 > g.after && now - fb.auth_time * 1000 <= 5 * minute;
-  }
-
   // The future trusted adapter supplies context and the opaque proof inputs.
   async function begin({origin, context, assertion, notice, reference}) {
     if (origin !== target.origin || !opaque(context) || !opaque(assertion) || notice !== consent)
@@ -217,4 +217,4 @@ function identityContract({configuration, clock, createVerifiers}) {
   }};
 }
 
-module.exports = {identityContract, target, consent, permits};
+module.exports = {identityContract, target, consent, permits, edge, accountOK, loginOK};

@@ -269,4 +269,4 @@ async function verifyRefusal(db,draftId,input){
   assert((await db.collection('microcommunity_members').where('microcommunity_id','==',id).limit(1).get()).empty);
 }
 
-module.exports={pinned,cases,inputFor,expected,verifyRefusal};
+module.exports={pinned,cases,inputFor,expected,verifyRefusal,review,verifyMembers,basis};

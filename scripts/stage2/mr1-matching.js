@@ -10,6 +10,7 @@ const version=Offline.SPACE;
 const capacity=(db,writes)=>checkCapacity(db,writes,Offline.MAX_COMMIT_BYTES);
 
 async function score(db,input,point,stamp,bundle=Offline.model(input),tx){
+  if(bundle?.embedding_space!==Offline.SPACE)throw Error('Expected sandbox offline scoring inputs.');
   const population=await Engine.population(db,bundle,point,stamp,tx);
   return {bundle,population,rows:population.members.map(m=>({
     uid:m.user_id,name:m.displayName,R:m.relevance_score,weight:m.isr_score,cohort:m.cohort

@@ -2,6 +2,8 @@
 
 Start with the [active handoff](HANDOFF.md) for merge state, approvals and the next tasks. Update it with each change during January 1-5, 2027.
 
+[Stage 3AF](tasks/D2-sandbox-shared-entry.md) verifies shared sessions, adoption, quota pressure, revocation and ISR parity across two processes on a disposable sandbox emulator.
+
 [Stage 3AE](tasks/D2-sandbox-authenticated-entry.md) tests the original interface with paired synthetic accounts on two workers and two browser tabs. The 140 command decisions cover entry permissions.
 
 [Stage 3AD](tasks/D2-sandbox-identity-contract.md) tests the synthetic Option A target, paired identities, revocation and concurrent exchanges in memory.

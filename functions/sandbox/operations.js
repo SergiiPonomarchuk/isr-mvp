@@ -63,6 +63,13 @@ function sameLease(binding, lease, uid, requestedLease) {
 }
 
 function makeSandbox(db, clock = Date.now, previewReaders = null, trial = null) {
+  const dispatch = sandboxCommands(db, clock, previewReaders, trial);
+  return async (auth, data) => dispatch(actorFrom(auth), data);
+}
+
+// Internal business operations. Each entry must authenticate and authorize
+// its own actor before calling this layer. Never accept one from request JSON.
+function sandboxCommands(db, clock, previewReaders, trial) {
   const users = db.collection('users');
   const bindings = db.collection('sandboxAdoptions');
   const leases = db.collection('sandboxProfileLeases');
@@ -382,8 +389,7 @@ function makeSandbox(db, clock = Date.now, previewReaders = null, trial = null) 
   // Only the separate UI preview supplies this adapter.
   const contribution=require('./contribution').handler({trial,db,clock,fields,check,requireAdoption,memberTopics,matches,UUID,ID});
   const read = previewReaders?.({trial, db, clock, fields, check, matches, ID, UUID, requireAdoption, memberTopics, threads});
-  return async (auth, data) => {
-    const actor = actorFrom(auth);
+  return async (actor, data) => {
     const command = data?.command;
     if (read && ['contributionEvidence','reviewContribution'].includes(command))return contribution(actor,data);
     if (read && ['moderationAudit','exportAudit','previewCorrection','applyCorrection'].includes(command))return read(actor,data);
@@ -563,4 +569,9 @@ function makeSandbox(db, clock = Date.now, previewReaders = null, trial = null) 
   };
 }
 
-module.exports = {PROJECT, ORIGIN, LEASE_MS, emulatedTarget, makeSandbox};
+function trustedSandboxCommands(db, clock, readers, trial) {
+  check(db?.projectId === PROJECT, 'failed-precondition', 'Unexpected sandbox target.');
+  return sandboxCommands(db, clock, readers, trial);
+}
+
+module.exports = {PROJECT, ORIGIN, LEASE_MS, emulatedTarget, makeSandbox, trustedSandboxCommands};
