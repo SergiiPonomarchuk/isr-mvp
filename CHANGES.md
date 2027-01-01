@@ -1,3 +1,11 @@
+## 2027-01-01 - Direct IAP implementation plan for Bilim
+
+[Stage 3AC](specs/tasks/D2-sandbox-option-a-plan.md) records the approved
+architecture for planning. It defines first-time account pairing,
+the offline implementation sequence and acceptance tests. The companion
+[control review](specs/tasks/D2-sandbox-option-a-controls.md) proposes
+permissions, indexes and cost limits. No activation or implementation.
+
 ## 2027-01-01 - Bilim hosting and private access
 
 [Stage 3AB](specs/tasks/D2-sandbox-hosting-comparison.md) recommends direct

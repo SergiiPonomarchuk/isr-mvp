@@ -1,5 +1,7 @@
 # ISR MVP specification (index)
 
+[Stage 3AC](tasks/D2-sandbox-option-a-plan.md) records direct IAP as the planning choice. Its [control review](tasks/D2-sandbox-option-a-controls.md) details access, indexes, costs and approval gates. Infrastructure stays closed.
+
 [Stage 3AB](tasks/D2-sandbox-hosting-comparison.md) compares four hosting routes, updated costs and private access requirements. Activation remains on hold.
 
 [Stage 3AA](tasks/D2-sandbox-external-readiness.md) consolidates external-testing gates and resolves pointer navigation during sandbox refresh.
