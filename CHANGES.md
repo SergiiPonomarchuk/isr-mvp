@@ -1,3 +1,12 @@
+## 2027-01-01 - Sandbox ledger contention during Stage 3AG
+
+[Stage 3AG](specs/tasks/D2-sandbox-revision-hour.md) exposed a refused
+discussion refresh during simultaneous activity across revisions. Allow
+a bounded longer backoff for stale ledger preconditions. The regression
+forces 13 conflicts and verifies all 28 reads for a two-read edit. Business
+commands and uncertain commits are never retried by this loop.
+See the [handoff](specs/HANDOFF.md) for the remaining closed rehearsal.
+
 ## 2027-01-01 - Shared sandbox sessions and ISR parity
 
 [Stage 3AF](specs/tasks/D2-sandbox-shared-entry.md) tests paired synthetic

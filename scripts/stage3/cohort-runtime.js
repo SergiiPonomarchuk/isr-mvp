@@ -54,7 +54,11 @@ function book(db,fn,maxAttempts=1){
 function revise(ref,change){
   const run=async()=>{
     let extra=0;
-    for(let attempt=0;attempt<12;attempt++){
+    // A six-tab refresh can outlast the old 12 short delays. Spread
+    // competing workers apart, including at the end of a release burst.
+    // Re-evaluate only the ledger edit after a rejected precondition.
+    const attempts=40;
+    for(let attempt=0;attempt<attempts;attempt++){
       const snap=await ref.get();
       const row=snap.data();
       if(!validLedger(row)||!snap.updateTime)throw busy();
@@ -66,7 +70,10 @@ function revise(ref,change){
       }catch(error){
         if(error.code!==9)throw error;
         extra+=reads;
-        await require('node:timers/promises').setTimeout(5+Math.random()*Math.min(120,10*(attempt+1)));
+        if(attempt+1<attempts){
+          const window=Math.min(500,10*2**attempt);
+          await require('node:timers/promises').setTimeout(10+Math.random()*window);
+        }
       }
     }
     throw Object.assign(Error('Budget contention'),{code:'unavailable'});

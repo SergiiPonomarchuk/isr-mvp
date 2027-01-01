@@ -177,3 +177,6 @@ all infrastructure changes remain separate decisions.
 2027-01-01. PR213 merged at 8a211f1. The owner authorized
 [3AF](D2-sandbox-shared-entry.md) on a disposable emulator. Packaging,
 full-hour acceptance and activation remain separate decisions.
+
+2027-01-01. Merged PR214 at d348129. The owner authorized
+[3AG](D2-sandbox-revision-hour.md) offline. Infrastructure stays on hold.

@@ -11,11 +11,10 @@ account data or keys in this document.
 
 ## Current position
 
-- Last verified base **origin/main at 8a211f1** includes PR213 and the
-  [3AE interface test](tasks/D2-sandbox-authenticated-entry.md).
-  [Stage 3AF](tasks/D2-sandbox-shared-entry.md) is implemented and tested
-  on `codex/bilim-3af`. Check its PR before continuing. The next decision
-  is to merge that review and authorize **3AG offline**.
+- Last verified base **origin/main at d348129** includes PR214 and the
+  [3AF shared session test](tasks/D2-sandbox-shared-entry.md).
+  [Stage 3AG](tasks/D2-sandbox-revision-hour.md) is authorized offline
+  on `codex/bilim-3ag`. Verify the review before continuing.
 - **Local sandbox only. External access is closed.** The owner selected
   [Option A](tasks/D2-sandbox-hosting-comparison.md) for planning.
   The proposed chain is direct IAP on a dedicated Cloud Run service,
@@ -103,16 +102,16 @@ no external access.
 
 Read AGENTS.md and the relevant task in full. Keep the detached
 `C:\isr-mvp` preview in place. Use a feature worktree on drive A.
-The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3af`.
+The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3ag`.
 Verify GitHub and local state before treating a change as merged.
 Start subsequent work from the latest reviewed origin/main.
 
 ```powershell
-Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3af'
+Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3ag'
 git status -sb
 git fetch origin main
 git log -1 --oneline origin/main
-gh pr view codex/bilim-3af --json state,mergeCommit,statusCheckRollup
+gh pr view codex/bilim-3ag --json state,mergeCommit,statusCheckRollup
 ```
 
 Run offline tests in a clean shell without emulator targets. On this
@@ -135,6 +134,12 @@ state was not checked during 3AF. Do not treat the installed preview as
 an up-to-date build. Restore only into a disposable copy for a rehearsal.
 
 ## Recent work
+
+- 2027-01-01. Merged PR214. Began [3AG](tasks/D2-sandbox-revision-hour.md)
+  with the full archive, byte-bounded batches, a review-only package and
+  a shared admission limit. The two-tab regression passed. A 503 on
+  the first multi-user attempt prompted longer bounded backoff for
+  stale ledger preconditions. Repeat the complete hour before acceptance.
 
 - 2027-01-01. Merged PR213. Added the shared session and quota rehearsal.
   Sized final authorization reads to the lease check, blocked missing
