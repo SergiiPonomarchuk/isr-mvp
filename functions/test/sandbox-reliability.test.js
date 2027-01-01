@@ -101,3 +101,20 @@ test('watch expiry charges the policy read only if account verification reaches 
     assert.equal(counters.reads,2+actual); // grant, changed topic and optional policy
   }
 });
+
+test('a sustained series of rejected versions pays every stale lookup without replaying a business command',async()=>{
+  const {revise}=require('../../scripts/stage3/cohort-runtime');
+  let attempts=0,paid;
+  const ref={
+    async get(){return {data:()=>({used:[10,10,0],closed:false}),updateTime:attempts+1};},
+    async update(patch,options){
+      assert.equal(options.lastUpdateTime,attempts+1);
+      if(++attempts<=13)throw Object.assign(Error('Lost version'),{code:9});
+      paid=patch.used;
+    }
+  };
+  const result=await revise(ref,row=>({reads:2,patch:{used:[row.used[0]+2,11,0]},result:'settled'}));
+  assert.equal(result,'settled');
+  assert.deepEqual(paid,[38,11,0]);
+  assert.equal(attempts,14);
+});

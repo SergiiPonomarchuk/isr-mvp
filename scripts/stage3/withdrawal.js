@@ -34,7 +34,7 @@ function journal(before,after){
 // In particular, a later edit may contain the withdrawn value as its undo image.
 function withdraw(input,uid){
   check(input);
-  assert(/^demo-[a-z]+$/.test(uid));
+  assert(/^demo-[a-z]+$/.test(uid)||uid==='synthetic-hour4');
   const rows=structuredClone(input);
   const events=Object.entries(rows).filter(([key])=>key.startsWith(audit));
   const owned=events.filter(([,e])=>e.accountUid===uid);

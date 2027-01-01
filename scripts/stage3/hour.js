@@ -10,7 +10,10 @@ const {chromium}=require('playwright');
 const {initializeApp,deleteApp}=require('firebase-admin/app');
 const {getFirestore}=require('firebase-admin/firestore');
 const {guard,day}=require('./cohort-runtime');
-const {namespace,lifetime}=require('./candidate');
+const review=process.argv.includes('--review');
+const bridge=review?require('./review-transport'):null;
+const {lifetime}=require('./candidate');
+const namespace=review?require('./cohort-runtime').pairedId:require('./candidate').namespace;
 const {pinned}=require('./generation');
 const {newRound}=require('../../functions/sandbox/rounds');
 const {PROJECT}=require('../../functions/sandbox/operations');
@@ -23,12 +26,13 @@ const elapsed=()=>Math.round(performance.now()/1000);
 const log=(...a)=>console.log(elapsed(),...a);
 const add=(a,b)=>a.map((v,i)=>v+b[i]);
 const sdk=[0,0,0];
-let boots=0,cpu=0,peak=0;
+let boots=0,cpu=0,peak=0,stale=0;
 const manifest=fs.readFileSync(path.join(root,'manifest.json'));
 // Switch between two independently installed builds of the same verified revision.
-assert(manifest.equals(fs.readFileSync(path.join(fallback,'manifest.json'))));
+if(review)require('./review-build').check(fallback,root);
+else assert(manifest.equals(fs.readFileSync(path.join(fallback,'manifest.json'))));
 const children=new Map();
-const origin=port=>'http://127.0.0.1:'+port;
+const origin=port=>review?bridge.origin:'http://127.0.0.1:'+port;
 const claims=[];
 function login(uid){
   const cookie='bilim='+randomBytes(32).toString('hex');
@@ -36,6 +40,11 @@ function login(uid){
   return cookie;
 }
 async function start(port,cwd){
+  if(review){
+    children.set(port,await bridge.start(cwd,Number(cwd===root)));
+    boots++;
+    return;
+  }
   const env={GCLOUD_PROJECT:PROJECT,FIRESTORE_EMULATOR_HOST:'127.0.0.1:18169',
     BILIM_HOUR_PROBE:'1',BILIM_DATABASE:'(default)',BILIM_PORT:String(port),BILIM_ORIGIN:origin(port),
     BILIM_RUNTIME:'trial',BILIM_MANIFEST:hash(manifest)};
@@ -54,7 +63,8 @@ async function start(port,cwd){
 }
 async function stop(port){
   const proc=children.get(port);
-  if(proc?.exitCode===null&&!proc.signalCode){
+  if(review)await proc?.stop();
+  else if(proc?.exitCode===null&&!proc.signalCode){
     const done=once(proc,'exit');
     proc.kill();
     await done;
@@ -73,14 +83,21 @@ async function send(port,cookie,view,command,data={},expected=200){
 async function sample(final=false){
   let total=sdk.slice(),rss=0;
   for(const proc of children.values()){
-    const report=once(proc,'message',{signal:AbortSignal.timeout(12000)});
-    proc.send('measure');
-    const [v]=await report;
+    let v;
+    if(review){
+      v=await proc.ask({stats:true});
+      assert.equal(v.refused,0);
+    }else{
+      const report=once(proc,'message',{signal:AbortSignal.timeout(12000)});
+      proc.send('measure');
+      [v]=await report;
+    }
     total=add(total,v.totals);
     rss+=v.rss;
     if(final){
       v.totals.forEach((x,i)=>sdk[i]+=x);
       cpu+=v.cpu.user+v.cpu.system;
+      stale+=v.stale||0;
     }
   }
   peak=Math.max(peak,rss);
@@ -91,7 +108,7 @@ function count(command,status){
   const key=command+'-'+status;
   stats[key]=(stats[key]||0)+1;
 }
-async function open(browser,v,topicId,interrupt){
+async function pageFor(browser,v,interrupt){
   // Playwright's serviceWorkers:block injects a navigator.serviceWorker
   // access that throws in the opaque frame. Preserve the frame restrictions
   // and check the package never starts a worker in the fresh context.
@@ -100,10 +117,33 @@ async function open(browser,v,topicId,interrupt){
   v.page=page;
   const url=origin(v.port);
   page.setDefaultTimeout(30000);
-  await page.context().addCookies([{name:'bilim',value:v.cookie.slice(6),url,httpOnly:true}]);
+  if(!review)await page.context().addCookies([{name:'bilim',value:v.cookie.slice(6),url,httpOnly:true}]);
   await page.context().route('**/*',async route=>{
     const req=route.request();
     if(new URL(req.url()).origin!==url){faults.push('remote');return route.abort();}
+    if(review){
+      try{
+        const alt=ports.find(p=>p!==v.port);
+        const worker=children.get(req.url().endsWith('/session/challenge')?alt:v.port);
+        const isWatch=req.url()===url+'/reader'&&req.postDataJSON().command==='watch';
+        if(isWatch)v.watches++;
+        const response=await bridge.route(worker,v,req);
+        if(isWatch&&interrupt&&response.status===200&&JSON.parse(response.body).changed){
+          interrupt=false;
+          v.dropped=true;
+          return route.abort('connectionreset');
+        }
+        if(![200,401,429].includes(response.status))log('Browser status',new URL(req.url()).pathname,response.status);
+        return await route.fulfill(response);
+      }catch(error){
+        if(!page.isClosed()){
+          log('Transport failure',new URL(req.url()).pathname,error.name);
+          faults.push('transport');
+          await route.abort().catch(()=>{});
+        }
+      }
+      return;
+    }
     if(req.url()===url+'/reader'){
       const cmd=req.postDataJSON().command;
       if(cmd==='watch'){
@@ -124,6 +164,7 @@ async function open(browser,v,topicId,interrupt){
     if(r.url()!==url+'/reader')return;
     const cmd=r.request().postDataJSON().command;
     count(cmd,r.status());
+    if(review&&r.status()>=500)faults.push('server refusal');
     if(!r.ok()&&r.status()!==401)log('Browser',v.port,cmd,r.status());
     if(cmd==='renew'&&r.ok())v.renewed++;
     if(cmd==='watch'&&r.ok())v.completed++;
@@ -138,7 +179,11 @@ async function open(browser,v,topicId,interrupt){
     if(!faults.includes(code))log('Page error',code);
     faults.push(code);
   });
-  await page.goto(url);
+  return page;
+}
+async function open(browser,v,topicId,interrupt){
+  const page=review?v.page:await pageFor(browser,v,interrupt);
+  if(!review||!v.returning)await page.goto(origin(v.port));
   const frame=page.frameLocator('#reader');
   await frame.locator('#sandbox-refresh').waitFor();
   await frame.locator('.dash-card[data-section=chat]').click();
@@ -158,7 +203,7 @@ const fresh=()=>({operationId:randomUUID()});
 async function run(db,browser){
   guard(db);
   const people=['4186','3976','3062','6277','6331','6930'].map((profileId,i)=>({
-    profileId,uid:'demo-hour'+i,port:ports[i%2],watches:0,completed:0,renewed:0
+    profileId,uid:(review?'synthetic-hour':'demo-hour')+i,port:ports[i%2],watches:0,completed:0,renewed:0
   }));
   const [a,b,c,d,e,f]=people;
   const [issue,topic]=await db.getAll(db.doc('issues/53'),db.doc('discussions/53'));
@@ -172,17 +217,53 @@ async function run(db,browser){
   const batch=db.batch();
   batch.create(marker,{version:pinned});
   batch.create(ledger,{used:[0,0,0],closed:false});
-  batch.create(round,newRound('53',scores,topic.get('topic'),issue.get('options').map(o=>o.label),Date.now()));
+  if(review){
+    assert.equal((await db.collection('sandboxRounds').get()).size,76);
+    assert.equal((await db.collection('user_vectors').select().get()).size,9150);
+    assert.equal((await db.collection('sandboxRoster').get()).size,92);
+    assert.deepEqual((await round.get()).get('weights'),scores);
+  }else batch.create(round,newRound('53',scores,topic.get('topic'),issue.get('options').map(o=>o.label),Date.now()));
   for(const v of people)batch.create(db.doc('sandboxAccess/'+v.uid),
-    {enabled:true,invited:true,epoch:1,reviewer:v===b,owner:v===a});
+    {...(review?bridge.pair(v.uid):{}),enabled:true,invited:true,epoch:1,reviewer:v===b,owner:v===a});
   await batch.commit();
   const used=async()=>(await ledger.get()).get('used');
   const active=async()=>Object.values((await ledger.get()).get('watches')||{}).reduce((n,x)=>n+x.open.filter(w=>w.until>Date.now()).length,0);
   const mark=async phase=>log(phase,await used(),'SDK',await sample(),'open',await active());
-  const call=(v,cmd,data={},status=200,port=v.port)=>send(port,v.cookie,v.view,cmd,
-    {...(!['session','profiles','identify','adopt','exit'].includes(cmd)?{leaseId:v.lease}:{}),...data},status);
+  const call=(v,cmd,data={},status=200,port=v.port)=>{
+    const input={...(!['session','profiles','identify','adopt','exit'].includes(cmd)?{leaseId:v.lease}:{}),...data};
+    return review?bridge.call(children.get(port),v,cmd,input,status):send(port,v.cookie,v.view,cmd,input,status);
+  };
   let generation=0,expires;
   async function boot(){
+    if(review){
+      // Mixed A/B, B/B rollout, A/A rollback, reverse mix, then B/B.
+      const plan=[[fallback,root],[root,root],[fallback,fallback],[root,fallback],[root,root]][generation];
+      await Promise.all(ports.map((p,i)=>start(p,plan[i])));
+      for(const v of people){
+        const old=v.view;
+        const other=ports.find(p=>p!==v.port);
+        if(old)await call(v,'session',{},401,other);
+        v.context=randomUUID();
+        v.returning=!!old;
+        const page=await pageFor(browser,v,generation===0&&v===f);
+        await page.goto(bridge.origin);
+        await page.locator('#consent').check();
+        const session=page.waitForResponse(r=>r.url()===bridge.origin+'/reader'&&
+          r.request().postDataJSON().command==='session'&&r.ok());
+        await page.locator('#continue').click();
+        await session;
+        await page.waitForLoadState('networkidle');
+        assert(v.cookie&&v.csrf&&v.view&&v.view!==old);
+        if(old){
+          const current=(await call(v,'session',{},200,other)).adoption;
+          assert(current.leaseId===v.lease&&current.expiresAt===v.deadline);
+        }
+      }
+      expires=Math.max(...people.map(v=>v.until));
+      generation++;
+      await mark('Paired logins '+generation+' '+plan.map(x=>x===root?'B':'A').join('/'));
+      return;
+    }
     const before=await used();
     claims.length=0;
     for(const v of people){
@@ -219,29 +300,40 @@ async function run(db,browser){
     }
     for(const v of people)await v.page.close();
     await until(async()=>!await active(),'settlement');
+    if(review){
+      const {removed}=await children.get(ports[0]).ask({cleanup:true});
+      log('Expired records removed',removed);
+    }
     await mark('Expired logins denied');
+    if(review)assert.deepEqual(await used(),await sample());
     await sample(true);
     await Promise.all(ports.map(stop));
   }
   // Verify the previous installation starts before investing an hour.
+  if(!review){
   claims.push({uid:'demo-probe',issued:Date.now(),digest:hash(randomBytes(32))});
   await start(ports[1],fallback);
   await sample(true);
   await stop(ports[1]);
   log('Previous installation startup passed');
+  }
   await boot();
   // Closed admission before either worker has a cached roster. Check that
   // the rejected request paid for its policy, session and view reads too.
   await ledger.update({closed:true});
   const before=await used();
   await call(a,'profiles',{directory:true},429);
-  assert.deepEqual(await used(),add(before,[5,2,0]));
+  assert.deepEqual(await used(),add(before,review?[1,1,0]:[5,2,0]));
   assert.deepEqual(await used(),await sample());
   await call(a,'identify',{},429);
-  assert.deepEqual(await used(),add(before,[7,3,0]));
+  assert.deepEqual(await used(),add(before,review?[2,2,0]:[7,3,0]));
   assert.deepEqual(await used(),await sample());
   await ledger.update({closed:false});
   await mark('Rejected cold request and denied view reconciled');
+  if(review){
+    await call(e,'exportAudit',{},403);
+    await call(a,'reviewContribution',{},403);
+  }
   let directory;
   for(const v of people){
     const listing=await call(v,'profiles',{directory:true});
@@ -264,6 +356,7 @@ async function run(db,browser){
     await mark('Six active discussions');
   }
   await tabs();
+  if(review)await call(a,'watch',{topicId,version:0},429,b.port);
   const startTime=performance.now(),started=Date.now();
   // A suspended workstation is an interruption, never evidence of a full hour.
   let last=started,maxGap=0;
@@ -322,7 +415,7 @@ async function run(db,browser){
     values:{values_description:'Synthetic later edit'}};
   assert((await call(d,'saveProfile',save)).saved);
   await mark('Save before rollback');
-  const diagnostic=process.argv[4]==='--refusal-only';
+  const diagnostic=process.argv.includes('--refusal-only');
   if(diagnostic){
     log('Short refusal diagnostic only. No timing or expiry result.');
     for(const v of people)if(v!==f)await v.page.close();
@@ -355,6 +448,7 @@ async function run(db,browser){
       }
       if(generation===5){
         // All six return via session. Only the draft probe needs a new page.
+        if(review)for(const v of people)if(v!==f)await v.page.close();
         await open(browser,f,topicId,false);
         break;
       }
@@ -431,7 +525,7 @@ async function run(db,browser){
   await mark('Released and signed out');
   const charges=await used();
   const observed=await sample(true);
-  log('Final',JSON.stringify({boots,charges,observed,overhead:observed.map((x,i)=>x-charges[i]),
+  log('Final',JSON.stringify({boots,stale,charges,observed,overhead:observed.map((x,i)=>x-charges[i]),
     peakSampledWorkerMiB:Math.round(peak/1048576),workerCpuSeconds:Math.round(cpu/1e6),
     stats,faults,watches:people.map(v=>v.watches),renewals:people.map(v=>v.renewed)}));
   assert.deepEqual(faults,[]);
@@ -442,7 +536,8 @@ async function main(){
   const app=initializeApp({projectId:PROJECT});
   let browser;
   try{
-    browser=await chromium.launch({executablePath:process.env.STAGE_CHROME});
+    browser=await chromium.launch({executablePath:process.env.STAGE_CHROME,
+      args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1']});
     await run(getFirestore(app),browser);
   }finally{
     await browser?.close();

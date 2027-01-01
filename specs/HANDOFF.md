@@ -1,6 +1,6 @@
 # ISR MVP | Active handoff
 
-**Updated 2027-01-01.** Start here. The earlier handoff below is archived.
+**Updated 2027-01-02.** Start here. The earlier handoff below is archived.
 Use [the task index](README.md) and [change log](../CHANGES.md) for intervening work.
 **January 1 through 5 inclusive, 2027** is the current handoff window.
 For every change during this window, update this summary and the dated
@@ -11,11 +11,12 @@ account data or keys in this document.
 
 ## Current position
 
-- Last verified base **origin/main at 8a211f1** includes PR213 and the
-  [3AE interface test](tasks/D2-sandbox-authenticated-entry.md).
-  [Stage 3AF](tasks/D2-sandbox-shared-entry.md) is implemented and tested
-  on `codex/bilim-3af`. Check its PR before continuing. The next decision
-  is to merge that review and authorize **3AG offline**.
+- Last verified base **origin/main at d348129** includes PR214 and the
+  [3AF shared session test](tasks/D2-sandbox-shared-entry.md).
+  [Stage 3AG](tasks/D2-sandbox-revision-hour.md) passed offline
+  on `codex/bilim-3ag`. [PR215](https://github.com/SergiiPonomarchuk/isr-mvp/pull/215)
+  is open for review. The owner must request the merge. No further
+  stage or activation is approved.
 - **Local sandbox only. External access is closed.** The owner selected
   [Option A](tasks/D2-sandbox-hosting-comparison.md) for planning.
   The proposed chain is direct IAP on a dedicated Cloud Run service,
@@ -61,20 +62,23 @@ contact, deletion terms, device checks and a measured release build remain open.
 Follow the [implementation plan](tasks/D2-sandbox-option-a-plan.md)
 and [control review](tasks/D2-sandbox-option-a-controls.md).
 
-1. **3AF review**. Two independent workers used a disposable emulator.
-   The first pairing still uses doubles. The shared test starts from an
-   approved synthetic pair. A restart preserved login, one adoption won,
-   revoked work was withheld, and withdrawal preserved the next holder.
-   Direct and roster-backed ISR matched across 243 Bilim members, 244
-   after Join and all 4,994 Andim members.
-2. **3AG offline**. Assemble a review-only package and test two compatible
-   revisions against the same closed sandbox generation. Integrate the
-   browser and durable session checks. Verify backup, restoration and the
-   later journal. Repeat the measured six-person hour with all 9,150
-   profiles. Account for authorization, denied traffic and cleanup, then
-   revisit permissions, indexes, costs, rollback and participant terms.
-   The proposed load is 24,953 source records, 92 roster chunks and 76
-   round overlays. These 25,121 creates would need at least two closed days.
+1. **Review 3AG.** PR214 included shared sessions and matching parity.
+   With both new review builds, the original interface used paired
+   simulated identities against a full restored population. All six
+   renewed four times. Rollback preserved the later profile edit, one
+   receipt and the frozen result. See the [measurements](tasks/D2-sandbox-revision-hour.md#results-on-january-2).
+2. **Proposed next step, offline only.** Review the highest read costs
+   with a per-command breakdown. Check whether repeated entry, dashboard
+   and watch checks can reuse a verified snapshot without weakening
+   revocation, expiry or pre-disclosure checks. Test rejection of stale
+   views and high contention on both revisions. Keep conservative holds
+   on uncertain commits. Do not increase the daily ceiling.
+3. **Before any external decision**, specify durable protection for the
+   later journal and withdrawal register, independent recovery evidence,
+   operator roles, retention, sign-in and participant notice. Rehearse
+   a missing journal page, a failed recovery and a withdrawn visitor
+   without exposing restored data. The proposed 25,121 initial creates
+   require at least two closed days. Recovery is separate work.
 
 Stop before external changes. Provisioning and billing, real authentication,
 deployment, access, imports and testing each require separate decisions.
@@ -82,37 +86,41 @@ Review the [activation checklist](tasks/D2-sandbox-activation-review.md#activati
 with the owner before any of them. A successful offline rehearsal grants
 no external access.
 
-## Where to start 3AG
+## Where to resume
 
-- Read the [shared entry evidence](tasks/D2-sandbox-shared-entry.md)
-  and [operations gates](tasks/D2-sandbox-option-a-controls.md#acceptance-and-recovery).
-  The [driver](../scripts/stage3/shared-check.js) uses private IPC and a
-  preconfirmed synthetic pair. Its [adapter](../scripts/stage3/shared-entry.js)
-  is outside the trial package. Keep proof doubles and operator actions
-  out of any release image. Preserve the original loopback guards.
-- All 25 browser assets matched PR213. Four of 56 server files changed.
-  Preserve the [two-tab tests](tasks/D2-sandbox-authenticated-entry.md)
-  and test the complete browser path with shared storage, watch admission,
-  simultaneous revisions, recovery and withdrawal.
-- The measured 3AF subset reached 13,353 reads, 5,800 writes and 12 deletes
-  before artificial pressure and cleanup. The worker SDK observer agreed.
-  This is a different workload from the one-hour test. Do not sum the two
-  figures or assume they predict the hosted cost. Remeasure end to end.
+- The [review packages](tasks/D2-sandbox-revision-hour.md#what-runs)
+  share a five-file adapter and the same ledger. A is the application
+  at `a7eb7e5` built with longer conditional retry backoff. B checks
+  malformed watch state too. Only these two revised builds passed the
+  full rehearsal. Keep the separate browser login, identity, worker
+  and privacy regression tests. The simulated authority and operator
+  driver must stay outside any release.
+- Worker counts matched at 35,826 reads, 7,537 writes and 121 deletes.
+  That leaves 3,974 ordinary reads after the recovery reserve. Do not
+  schedule another guided session or large Andim work on that day.
+  Operator setup, backups and recovery are separate workloads.
+- The [restore procedure](tasks/D2-sandbox-revision-hour.md#backup-and-restore)
+  uses bounded pages. Raw vector queries and native emulator export
+  exhausted a 1,900 MiB heap. The closed archive contains only synthetic
+  source and overlays. The later journal was memory-only. No visitor
+  sessions or real credentials are in the backup. Use fresh disposable
+  copies and the matching manifest digest. Keep the installed preview
+  and fallback unchanged.
 
 ## Resume safely
 
 Read AGENTS.md and the relevant task in full. Keep the detached
 `C:\isr-mvp` preview in place. Use a feature worktree on drive A.
-The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3af`.
+The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3ag`.
 Verify GitHub and local state before treating a change as merged.
 Start subsequent work from the latest reviewed origin/main.
 
 ```powershell
-Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3af'
+Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3ag'
 git status -sb
 git fetch origin main
 git log -1 --oneline origin/main
-gh pr view codex/bilim-3af --json state,mergeCommit,statusCheckRollup
+gh pr view codex/bilim-3ag --json state,mergeCommit,statusCheckRollup
 ```
 
 Run offline tests in a clean shell without emulator targets. On this
@@ -127,14 +135,30 @@ try { npm test } finally { Pop-Location }
 python -B -m unittest discover -s tests
 ```
 
-For the emulator run, follow [3AF reproduction](tasks/D2-sandbox-shared-entry.md#reproduction).
+For the full exercise, follow [3AG reproduction](tasks/D2-sandbox-revision-hour.md#reproduction).
 For the two-tab Chrome check, follow [3AE reproduction](tasks/D2-sandbox-authenticated-entry.md#reproduction).
 Use the [Stage 7 notes](tasks/D2-prototype-migration.md) for local
 recovery. Port 15118 was used for the integrated preview. Its runtime
-state was not checked during 3AF. Do not treat the installed preview as
+state was not checked during 3AG. Do not treat the installed preview as
 an up-to-date build. Restore only into a disposable copy for a rehearsal.
 
 ## Recent work
+
+- 2027-01-02. Rebuilt both review revisions and passed the measured
+  [3AG rehearsal](tasks/D2-sandbox-revision-hour.md) on a disposable
+  restore. The first attempt had one 503 and a workstation interruption
+  and is excluded. After the successful hour, restored all 25,121
+  baseline documents again and replayed the filtered later journal.
+  All 243 new weights, the saved edit and frozen result survived.
+  Repeating the targeted removal made zero further changes.
+  Windows tests passed 598 Node and 443 Python tests, with seven
+  and four skips. The Windows Values task remains disabled.
+
+- 2027-01-01. Merged PR214. Began [3AG](tasks/D2-sandbox-revision-hour.md)
+  with the full archive, byte-bounded batches, a review-only package and
+  a shared admission limit. The two-tab regression passed. A 503 on
+  the first multi-user attempt prompted longer bounded backoff for
+  stale ledger preconditions. Repeat the complete hour before acceptance.
 
 - 2027-01-01. Merged PR213. Added the shared session and quota rehearsal.
   Sized final authorization reads to the lease check, blocked missing

@@ -185,3 +185,6 @@ The two-tab Chrome regression and 13 focused Node tests passed. Full
 Windows suites passed 591 Node tests with seven skips and 443 Python
 tests with four skips. The final default-database guard was also checked
 against the actual disposable client before shutdown.
+
+2027-01-01. Merged PR214 at d348129. The owner authorized
+[3AG](D2-sandbox-revision-hour.md) offline. Infrastructure stays on hold.

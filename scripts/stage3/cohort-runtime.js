@@ -28,8 +28,16 @@ function allowed(used,amount,emergency=false){
   return ceiling.every((cap,i)=>Number.isSafeInteger(used[i])&&used[i]>=0&&
     Number.isSafeInteger(amount[i])&&amount[i]>=0&&used[i]+amount[i]<=cap-(emergency?0:200));
 }
+function validWatches(watches){
+  if(watches===undefined)return true;
+  if(!watches||typeof watches!=='object'||Array.isArray(watches))return false;
+  return Object.entries(watches).every(([key,w])=>/^[a-f0-9]{64}$/.test(key)&&
+    Array.isArray(w?.starts)&&w.starts.length<=12&&w.starts.every(Number.isSafeInteger)&&
+    Array.isArray(w.open)&&w.open.length<=3&&w.open.every(t=>typeof t?.id==='string'&&
+      t.id.length>0&&Number.isSafeInteger(t.until))&&new Set(w.open.map(t=>t.id)).size===w.open.length);
+}
 function validLedger(row){
-  return !!row&&typeof row.closed==='boolean'&&Array.isArray(row.used)&&row.used.length===3&&
+  return !!row&&validWatches(row.watches)&&typeof row.closed==='boolean'&&Array.isArray(row.used)&&row.used.length===3&&
     row.used.every(n=>Number.isSafeInteger(n)&&n>=0);
 }
 function guard(db){
@@ -54,7 +62,11 @@ function book(db,fn,maxAttempts=1){
 function revise(ref,change){
   const run=async()=>{
     let extra=0;
-    for(let attempt=0;attempt<12;attempt++){
+    // A six-tab refresh can outlast the old 12 short delays. Spread
+    // competing workers apart, including at the end of a release burst.
+    // Re-evaluate only the ledger edit after a rejected precondition.
+    const attempts=40;
+    for(let attempt=0;attempt<attempts;attempt++){
       const snap=await ref.get();
       const row=snap.data();
       if(!validLedger(row)||!snap.updateTime)throw busy();
@@ -66,7 +78,10 @@ function revise(ref,change){
       }catch(error){
         if(error.code!==9)throw error;
         extra+=reads;
-        await require('node:timers/promises').setTimeout(5+Math.random()*Math.min(120,10*(attempt+1)));
+        if(attempt+1<attempts){
+          const window=Math.min(500,10*2**attempt);
+          await require('node:timers/promises').setTimeout(10+Math.random()*window);
+        }
       }
     }
     throw Object.assign(Error('Budget contention'),{code:'unavailable'});

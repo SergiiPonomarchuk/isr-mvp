@@ -342,7 +342,8 @@ async function run(){
     }else await restore(db);
   }finally{await deleteApp(app);}
 }
-run().catch(error=>{
+module.exports={origins,inventory};
+if(require.main===module)run().catch(error=>{
   console.error('Closed rehearsal failed',error.code||error.name,
     error.stack.split('\n').filter(x=>x.includes(' at ')).slice(0,4));
   process.exitCode=1;

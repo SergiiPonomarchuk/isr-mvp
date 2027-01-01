@@ -390,6 +390,7 @@ async function main() {
     await deleteApp(app);
   }
 }
+module.exports = {restrictConnections};
 if (require.main === module) main().catch(error => {
   // Assertions only. Never print request data, principals or credentials.
   console.error('Shared test failed', error.name, error.code,

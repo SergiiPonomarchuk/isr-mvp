@@ -3,10 +3,10 @@
 // Offline entry point. Only the harness can supply a request port. No HTTP
 // listener, cloud SDK or access to the operator side of the authority.
 const {parentPort} = require('node:worker_threads');
-const {target} = require('./identity-contract');
+const {target} = require('./proof-policy');
 const {authorized, commands} = require('../stage2/service');
 const {encode} = require('../stage2/responses');
-const {routes} = require('./build');
+const {routes} = require('./routes');
 
 const fields = {
   profiles: 'directory search membersOnly votingOnly todoOnly issueTitle gender profession ageMin ageMax geo after',

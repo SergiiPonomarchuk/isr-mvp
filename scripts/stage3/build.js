@@ -5,12 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {createHash}=require('node:crypto');
 const {bundle}=require('../stage2/server');
 const root=path.resolve(__dirname,'../..');
-const routes=Object.freeze([
-  '/','/sandbox-mode.js','/picker.js','/main.js','/relevance.js','/values.js','/modals.js',
-  '/options.js','/isr.js','/lifecycle.js','/esc-order.js','/discussion-message.js','/styles.css',
-  '/sandbox.css','/isr-logo.png','/image/bilim.jpg','/session.js','/edit.js','/issue-ui.js',
-  '/contribution-ui.js','/tasks.js','/governance.js','/discussion.js','/frame','/frame.js'
-]);
+const {routes}=require('./routes');
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const candidateFiles=new Set(['candidate','cohort-runtime','meter','projection','generation','coordination','session-limits','join-budget']
   .map(name=>'scripts/stage3/'+name+'.js'));
