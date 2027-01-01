@@ -135,7 +135,8 @@ an up-to-date build. Restore only into a disposable copy for a rehearsal.
 ## Recent work
 
 - 2027-01-01. Merged PR212. Tested pending access, sign-in, role loss,
-  one adoption across two tabs and sign-out. Fixed stale cookie cleanup.
+  one adoption across two tabs and sign-out. Fixed stale cookie cleanup
+  and the test dependency path for the two workers on CI.
   [3AE results](tasks/D2-sandbox-authenticated-entry.md#status-log) include
   the browser and suite checks. Infrastructure remains closed and Values
   automation remains disabled.

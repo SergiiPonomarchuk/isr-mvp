@@ -1,5 +1,12 @@
 'use strict';
 
+// CI installs dependencies under functions. Stage scripts and worker threads
+// must resolve the same modules as the other offline access rehearsals.
+const paths = require('node:path');
+process.env.NODE_PATH = [paths.resolve(__dirname, '../node_modules'), process.env.NODE_PATH]
+  .filter(Boolean).join(paths.delimiter);
+require('node:module').Module._initPaths();
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {target: {origin}} = require('../../scripts/stage3/identity-contract');

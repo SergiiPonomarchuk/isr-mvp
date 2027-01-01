@@ -143,6 +143,12 @@ membership and ISR parity. Keep activation and real authentication closed.
 
 ## Status log
 
+2027-01-01. The first GitHub Node jobs could not load the existing
+Firestore module from Stage 2. The local shared NODE_PATH masked the
+missing test bootstrap. Aligned it with the 3T tests so CI and both
+worker threads can resolve dependencies installed under functions.
+No SDK client is constructed by this import.
+
 2027-01-01. Merged PR212 at 8b39b47. Eight focused tests and two consecutive
 final two-tab Chrome rehearsals passed. The previous 3U browser rehearsal
 also passed. Windows suites passed 586 Node tests with seven skips and
