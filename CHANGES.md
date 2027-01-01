@@ -1,3 +1,11 @@
+## 2027-01-01 - Bilim offline identity checks and active handoff
+
+[Stage 3AD](specs/tasks/D2-sandbox-identity-contract.md) adds a synthetic
+target and an in-memory pairing and session authority with 14 offline
+tests. The existing trial package is unchanged. No real access opened.
+The [active handoff](specs/HANDOFF.md) records the next stages, decision
+boundaries and update window through January 5. Earlier notes remain intact.
+
 ## 2027-01-01 - Direct IAP implementation plan for Bilim
 
 [Stage 3AC](specs/tasks/D2-sandbox-option-a-plan.md) records the approved

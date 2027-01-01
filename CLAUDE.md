@@ -8,6 +8,7 @@ ISR MVP: issue-specific weighted participation prototype (Firebase/Firestore, Cl
 2. Write a short plan and wait for approval (Ask mode).
 3. Implement on a feature branch, never on main. Run the tests.
 4. Fill in the spec's Status log and write CHANGES.md.
+   From January 1 through 5, 2027, also update the active section of [specs/HANDOFF.md](specs/HANDOFF.md) with every change, its checks and the next action.
 5. If the spec is ambiguous or conflicts with the code, stop and ask. Do not widen scope.
 
 ## Guardrails

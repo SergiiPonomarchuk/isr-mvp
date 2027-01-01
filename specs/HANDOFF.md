@@ -1,3 +1,148 @@
+# ISR MVP | Active handoff
+
+**Updated 2027-01-01.** Start here. The earlier handoff below is archived.
+Use [the task index](README.md) and [change log](../CHANGES.md) for intervening work.
+**January 1 through 5 inclusive, 2027** is the current handoff window.
+For every change during this window, update this summary and the dated
+log in the same branch as the change. Include the decision, implementation,
+test result or gap, merge state and next action. Keep the task status log
+and CHANGES.md in sync. Refresh the baseline after a merge. Never put
+account data or keys in this document.
+
+## Current position
+
+- Last verified base **origin/main at f2cd797** includes PR211.
+  [Stage 3AD](tasks/D2-sandbox-identity-contract.md) is implemented and
+  tested offline on `codex/bilim-3ad`. Check its PR before continuing.
+  The next decision is to merge that review and authorize **3AE offline**.
+- **Local sandbox only. External access is closed.** The owner selected
+  [Option A](tasks/D2-sandbox-hosting-comparison.md) for planning.
+  The proposed chain is direct IAP on a dedicated Cloud Run service,
+  Google-only Firebase Auth, then a private invitation bound to both
+  identities. An adopted profile is a separate fictional identity.
+  The existing local sign-in and trial build use simulations.
+- No provisioning, billing, real login, deploy, ingress, rules or IAM
+  changes, invitations, data load, live writes or model calls. Keep normal
+  mode and its Google Maps and database completely separate. Preserve the
+  local preview, fallback, imported history, later edits and frozen results.
+  The Windows task `ISR Values Free` stays disabled. Values vectorization
+  is manual under [protocol 1.1](../docs/ISR_Values_Vectorization_Protocol_v1_1.md).
+  Leave the 16 deferred profiles alone. A candidate vector does not authorize an import.
+
+## What works and what still needs proof
+
+The [sandbox](tasks/D2-prototype-migration.md) uses the original interface and 9,150 connected synthetic
+profiles in Bilim and Andim. Use the Bilim image, search and geo filters,
+adopt one available profile, then try Profile and Values editing, issue
+creation, Join, discussion, voting, To Do and moderation. Preserve the
+default MR1 Join eligibility, including zero relevance, and the cutoff at
+voting support. Reviewed 145-item Contribution affects future weights.
+Keep original vote results frozen. The owner cannot review by default.
+
+The [readiness review](tasks/D2-sandbox-external-readiness.md) records
+the pointer fix and local evidence. The [six-person rehearsal](tasks/D2-sandbox-reliability.md)
+measured 20,829 reads in one hour under the earlier workload. Hosted
+authentication and recovery still need measurement. A future approved
+two-person test would repeat [round #53](tasks/D2-sandbox-package.md)
+with #4186 and #3976. The offline run reached 36.7826% turnout against
+the 30% threshold. Leave Contribution pending when there is no independent
+reviewer. Preserve [withdrawal and recovery](tasks/D2-sandbox-privacy.md)
+across any change to identity or storage.
+
+For the proposed trial, budget one supervised hour per Pacific day.
+The higher cost estimate for 16 active instance-hours is $2.39 per month
+under the [planning assumptions](tasks/D2-sandbox-option-a-controls.md#cost-and-admission-policy).
+This is an estimate. Spending is still unapproved. Operator roles, private
+contact, deletion terms, device checks and a measured release build remain open.
+
+## Next tasks in order
+
+Follow the [implementation plan](tasks/D2-sandbox-option-a-plan.md)
+and [control review](tasks/D2-sandbox-option-a-controls.md).
+
+1. **3AD review**. Confirm the synthetic target, first-use pairing,
+   challenge and session rules. The authority runs in one process.
+   Keep it out of the shipped package and replace its test doubles before
+   any real login. Shared storage and cross-worker races need separate tests.
+2. **3AE**. Build a separate request adapter using offline doubles. Check
+   two workers, two tabs, the consent shell, 25 assets and all 35 commands
+   across four roles (126 admissions and 14 denials at entry).
+3. **3AF**. Bind shared state in a disposable sandbox emulator. Prove
+   storage isolation, permission checks at commit and disclosure, adoption,
+   ISR parity and shared budget enforcement. Preserve existing target guards.
+4. **3AG**. Check two revisions, restoration and a measured six-person
+   hour on the full synthetic dataset. Compare actual usage to the ledger,
+   then revisit permissions, indexes, costs, rollback and participant terms.
+   The proposed load is 24,953 source records, 92 roster chunks and 76
+   round overlays. These 25,121 creates would need at least two closed days.
+
+Stop before external changes. Provisioning and billing, real authentication,
+deployment, access, imports and testing each require separate decisions.
+Review the [activation checklist](tasks/D2-sandbox-activation-review.md#activation-checklist-in-order)
+with the owner before any of them. A successful offline rehearsal grants
+no external access.
+
+## Where to start 3AE
+
+- Use the [identity tests](../functions/test/sandbox-identity-contract.test.js)
+  for the pairing sequence and [access rehearsal](../scripts/stage3/access-rehearsal.js)
+  for the browser and worker scenarios.
+- Reuse the [command definitions](../scripts/stage2/service.js) and original
+  asset sources. Gate both private files and commands. Keep the
+  [local entry](../scripts/stage3/candidate.js) and [builder](../scripts/stage3/build.js)
+  restricted to loopback. No production flag or automatic fallback.
+- At review, show that a guest cannot gain owner or reviewer rights,
+  a stale tab cannot disclose data after exit and neither identity
+  crosses into the original interface. Record gaps in the task log.
+
+## Resume safely
+
+Read AGENTS.md and the relevant task in full. Keep the detached
+`C:\isr-mvp` preview in place. Use a feature worktree on drive A.
+The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3ad`.
+Verify GitHub and local state before treating a change as merged.
+Start subsequent work from the latest reviewed origin/main.
+
+```powershell
+Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3ad'
+git status -sb
+git fetch origin main
+git log -1 --oneline origin/main
+gh pr view codex/bilim-3ad --json state,mergeCommit,statusCheckRollup
+```
+
+Run offline tests in a clean shell without emulator targets. On this
+machine use the shared Node dependencies if the worktree has none.
+Do not run the older live commands in the archive.
+
+```powershell
+$env:NODE_PATH = 'C:\isr-mvp\functions\node_modules'
+node --test functions/test/sandbox-identity-contract.test.js
+Push-Location functions
+try { npm test } finally { Pop-Location }
+python -B -m unittest discover -s tests
+```
+
+Use the [Stage 7 notes](tasks/D2-prototype-migration.md) for local
+recovery. Port 15118 was used for the integrated preview. Its runtime
+state was not checked during 3AD. Do not treat the installed preview as
+an up-to-date build. Restore only into a disposable copy for a rehearsal.
+
+## Recent work
+
+- 2027-01-01. Merged PR211. Added the offline identity contract and
+  14 passing focused tests. The loopback manifest still matches all
+  25 assets and 56 server files. See the [test record](tasks/D2-sandbox-identity-contract.md#status-log)
+  for suite counts and limitations. Values automation verified disabled.
+- 2027-01-01. Resumed handoff updates and reviewed the closed Option A plan.
+
+---
+
+## Archived notes through 2026-12-04
+
+Historical context only. Old branch pointers, approvals and next steps
+are superseded by the active handoff above.
+
 # Handoff: state and next steps (2026-11-11)
 
 **2026-12-04 — [Development token counting](tasks/Contribution-count-only.md)** prepared with mock dispatch and verified receipts. Provider execution awaits approval.
