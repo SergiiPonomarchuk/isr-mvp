@@ -11,15 +11,13 @@ account data or keys in this document.
 
 ## Current position
 
-- Last verified base **origin/main at ad739a3** includes
-  [PR216](https://github.com/SergiiPonomarchuk/isr-mvp/pull/216)
-  and [Stage 3AH](tasks/D2-sandbox-read-recovery.md).
+- Last verified base **origin/main at 53072f4** includes
   [PR217](https://github.com/SergiiPonomarchuk/isr-mvp/pull/217)
-  contains the [3AI hour](tasks/D2-sandbox-optimized-hour.md).
-  The owner approved the [3AJ comparison](tasks/D2-sandbox-refresh-reads.md)
-  offline. [PR218](https://github.com/SergiiPonomarchuk/isr-mvp/pull/218)
-  is based on PR217 at 089b193. Both are open. Merge decisions
-  and activation are separate.
+  at a3f4927 and [PR218](https://github.com/SergiiPonomarchuk/isr-mvp/pull/218)
+  at 53072f4. Both merged trees passed CI on main.
+  The owner authorized the [3AK hour](tasks/D2-sandbox-refresh-hour.md)
+  offline. [PR219](https://github.com/SergiiPonomarchuk/isr-mvp/pull/219)
+  is open on `codex/bilim-3ak`. Merge and activation are separate decisions.
 - **Local sandbox only. External access is closed.** The owner selected
   [Option A](tasks/D2-sandbox-hosting-comparison.md) for planning.
   The proposed chain is direct IAP on a dedicated Cloud Run service,
@@ -65,19 +63,20 @@ contact, deletion terms, device checks and a measured release build remain open.
 Follow the [implementation plan](tasks/D2-sandbox-option-a-plan.md)
 and [control review](tasks/D2-sandbox-option-a-controls.md).
 
-1. **Review PR217 first, then PR218.** After the first merge,
-   verify PR218 targets main and rerun its checks if needed. The
-   [comparison](tasks/D2-sandbox-refresh-reads.md#measured-comparison)
-   saved 1,147 of 6,923 reads over 63 pairs with identical write
-   and delete counts. The [late denials](tasks/D2-sandbox-refresh-reads.md#access-changes-during-a-request)
-   cost 16 additional reads and ten additional writes across five
-   pending notifications. Keep the final authorization check.
-2. **Proposed next step, offline only.** Run the six-person hour
-   with the new 3AJ build pinned on both workers through all five
-   login cycles. Compare the settled ledger with 3AI. Capture denied
-   requests separately and retain the same 200-operation reserves,
-   daily ceilings and conservative charges for uncertain commits.
-   Keep the previous capacity reference until a full run passes.
+1. **Review 3AK.** The full six-person hour passed with the
+   [3AJ package](tasks/D2-sandbox-refresh-reads.md) on both workers.
+   The [outcome breakdown](tasks/D2-sandbox-refresh-hour.md#requests-by-outcome)
+   includes 107 rejected requests, including expiry and role probes.
+   There was one extra worker-side watch refusal. Closing admission
+   reproduced that response at two points. Both retries caught up.
+   The original timing remains unknown.
+2. **Proposed next step, offline only.** Consolidate the operator
+   runbook for one supervised session. Specify who checks the starting
+   balance, how to stop new requests and drain watches, how to preserve
+   drafts and how to verify sign-out, cleanup and backup. Separate
+   evidence from this emulator from decisions still required of the
+   owner. Keep the existing caps and reserves. No further increase
+   in daily sessions is justified by the new headroom.
 3. **Before any external decision**, require an independent recovery
    custodian, current withdrawal register with rollback protection,
    tested off-device key recovery, retention and disposal terms, operator
@@ -93,20 +92,21 @@ no external access.
 
 ## Where to resume
 
-- Use [3AI](tasks/D2-sandbox-optimized-hour.md#results-on-january-2)
-  for offline capacity planning. The worker ledger, SDK and request
-  categories agreed on 32,403 reads, 7,563 writes and 121 deletes.
-  The 40,000 / 16,000 / 16,000 internal ceilings leave **7,397 reads,
-  8,237 writes and 15,679 deletes** after reserving 200 each.
-  Reads fell by 3,423 from [3AG](tasks/D2-sandbox-revision-hour.md#results-on-january-2).
-  Operator work and actual hosted usage remain separate. Keep large
-  Andim work outside the supervised hour.
-- Use [3AJ reproduction](tasks/D2-sandbox-refresh-reads.md#reproduction)
-  to repeat the short comparison. On drive A the candidate is in
-  `stage3d-checks/refresh-3aj-f9e8283e-95b6-48bb-9912-e989d1839f0c`
-  under the backup project. Check the pinned digest. The existing
-  3AI `--optimized` command uses the previous build. Keep simulated
-  authorities and recovery tools out of any hosted build.
+- Use [3AK](tasks/D2-sandbox-refresh-hour.md#quota-headroom) for
+  offline planning. The ledger, worker SDK, categories and response
+  groups agreed on 29,667 reads, 7,603 writes and 121 deletes.
+  The internal 40,000 / 16,000 / 16,000 ceilings leave **10,133 reads,
+  8,197 writes and 15,679 deletes** after reserving 200 each. Reads
+  fell by 2,736 (8.4%) and writes rose by 40 compared with
+  [3AI](tasks/D2-sandbox-optimized-hour.md#results-on-january-2).
+  Use one supervised window per Pacific day. Operator work, large
+  Andim runs and actual hosted billing require separate assessment.
+- Follow [3AK reproduction](tasks/D2-sandbox-refresh-hour.md#reproduction).
+  The pinned candidate is under `A:\BackUp\isr-mvp\stage3d-checks`
+  in `refresh-3aj-f9e8283e-95b6-48bb-9912-e989d1839f0c`. Use
+  `--review --optimized --refresh` for both PR218 workers. Omitting
+  `--refresh` selects the older 3AI build. Keep simulated authorities
+  and recovery tools out of any hosted build.
 - The [durable recovery test](tasks/D2-sandbox-read-recovery.md#recovery-evidence)
   uses 493 baseline pages and 14 Windows-protected later pages.
   Only the matching Windows user can decrypt the test blocks using
@@ -122,16 +122,16 @@ no external access.
 
 Read AGENTS.md and the relevant task in full. Keep the detached
 `C:\isr-mvp` preview in place. Use a feature worktree on drive A.
-The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3aj`.
+The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3ak`.
 Verify GitHub and local state before treating a change as merged.
 Start subsequent work from the latest reviewed origin/main.
 
 ```powershell
-Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3aj'
+Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3ak'
 git status -sb
 git fetch origin main
 git log -1 --oneline origin/main
-gh pr view codex/bilim-3aj --json state,mergeCommit,statusCheckRollup
+gh pr view codex/bilim-3ak --json state,mergeCommit,statusCheckRollup
 ```
 
 Run offline tests in a clean shell without emulator targets. On this
@@ -150,10 +150,22 @@ For the matched exercise, follow [3AJ reproduction](tasks/D2-sandbox-refresh-rea
 For the two-tab Chrome check, follow [3AE reproduction](tasks/D2-sandbox-authenticated-entry.md#reproduction).
 Use the [Stage 7 notes](tasks/D2-prototype-migration.md) for local
 recovery. Port 15118 was used for the integrated preview. Its runtime
-state was not checked during 3AJ. Do not treat the installed preview as
+state was not checked during 3AK. Do not treat the installed preview as
 an up-to-date build. Restore only into a disposable copy for a rehearsal.
 
 ## Recent work
+
+- 2027-01-02. Merged PR217 and retargeted PR218 to the verified main
+  tree before merging it. Verified 25,121 restored records and passed
+  the [3AK hour](tasks/D2-sandbox-refresh-hour.md) in six independent
+  browser contexts. All four expiries and sign-out reconciled. Ten
+  process starts used PR218. All visitors renewed four times. Replay,
+  frozen results, later edits, draft retention and manual retry passed.
+  Added cost attribution by outcome and a separate watch closure
+  and recovery test. Windows passed 609 Node tests and 443 Python
+  tests with seven and four skips. Both disposable emulators stopped.
+  Values remains disabled, infrastructure on hold and normal mode
+  isolated. The local preview and fallback were untouched.
 
 - 2027-01-02. Completed the 3AJ dashboard and watch comparison
   from PR217. Grouped sparse reads in the existing snapshot.

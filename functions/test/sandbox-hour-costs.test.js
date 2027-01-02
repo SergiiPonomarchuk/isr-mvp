@@ -81,3 +81,41 @@ test('hour settlement sums all workers and protects the three recovery reserves'
     assert.throws(() => headroom({total:[1,...over]},over));
   }
 });
+
+test('late notifications and overlapping refusals accrue once to the settled status',async t=>{
+  let notify,release;
+  class Query { async get(){return {size:2};} }
+  class Doc {
+    constructor(firestore){this.firestore=firestore;}
+    onSnapshot(accept){notify=accept;}
+    async set(){}
+  }
+  const db={doc:()=>new Doc(db),getAll:async()=>[1,2],runTransaction:()=>{}};
+  const meter=observe(db,Query);
+  t.after(()=>meter.close());
+  const gate=new Promise(resolve=>{release=resolve;});
+  const old=meter.measure('watch',async()=>{
+    db.doc().onSnapshot(()=>{});
+    await gate;
+    await db.getAll();
+    return {status:401};
+  });
+  await meter.measure('watch',async()=>{
+    notify();
+    await db.doc().set();
+    return {status:200};
+  });
+  release();
+  assert.equal((await old).status,401);
+  await meter.measure('cleanup',async()=>{notify();return {removed:0};});
+  for(const status of [403,429,429])await meter.measure('detail',async()=>{
+    await db.getAll();
+    return {status};
+  });
+  assert.deepEqual({...meter.outcomes},{ok:[2,0,1,0],'watch-401':[1,4,0,0],
+    'detail-403':[1,2,0,0],'detail-429':[2,4,0,0]});
+  assert.deepEqual(meter.buckets.watch,[2,4,1,0]);
+  assert.deepEqual(headroom(meter.outcomes,meter.totals),headroom(meter.buckets,meter.totals));
+  await assert.rejects(meter.measure('session',async()=>{throw Error('transport');}),/transport/);
+  assert.deepEqual(meter.outcomes.unexpected,[1,0,0,0]);
+});

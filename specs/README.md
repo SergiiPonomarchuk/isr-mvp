@@ -2,6 +2,8 @@
 
 Start with the [active handoff](HANDOFF.md) for merge state, approvals and the next tasks. Update it with each change during January 1-5, 2027.
 
+[Stage 3AK](tasks/D2-sandbox-refresh-hour.md) measures the full hour on two PR218 workers, including denied requests and remaining capacity.
+
 [Stage 3AJ](tasks/D2-sandbox-refresh-reads.md) compares dashboard and watch reads under updates, reconnection and access changes.
 
 [Stage 3AI](tasks/D2-sandbox-optimized-hour.md) measures the full six-person hour on two optimized workers and verifies quota headroom and in-flight withdrawal.

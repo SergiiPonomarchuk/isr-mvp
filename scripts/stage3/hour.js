@@ -14,10 +14,11 @@ const review=process.argv.includes('--review');
 const compare=process.argv.includes('--compare');
 const optimized=process.argv.includes('--optimized');
 const refresh=process.argv.includes('--refresh');
-if(refresh)assert.deepEqual(process.argv.slice(4),['--review','--refusal-only','--compare','--refresh']);
-if(optimized)assert.deepEqual(process.argv.slice(3),['--review','--optimized']);
+if(refresh&&!optimized)assert.deepEqual(process.argv.slice(4),['--review','--refusal-only','--compare','--refresh']);
+if(optimized)assert.deepEqual(process.argv.slice(3),refresh?
+  ['--review','--optimized','--refresh']:['--review','--optimized']);
 const {collect,headroom}=require('./hour-costs');
-const report={};
+const report={},outcomes={};
 if(compare)assert(review&&process.argv.includes('--refusal-only'));
 const bridge=review?require('./review-transport'):null;
 const {lifetime}=require('./candidate');
@@ -38,8 +39,9 @@ let boots=0,cpu=0,peak=0,stale=0;
 const manifest=fs.readFileSync(path.join(root,'manifest.json'));
 // Pin both independent processes to the optimized review for all five cycles.
 if(optimized){
-  const {revision}=require('./review-build').inspect(root,1);
-  assert.equal(revision,'820d64e49d72880fed925bf1e2dcb27e37f44a7395e224fdd1843e52c61f5e44');
+  const {revision}=require('./review-build').inspect(root,refresh?2:1);
+  assert.equal(revision,refresh?'b78c13fcda7f720fb2b2e5371a860b9d58fe14265f7c5df3ad898c2916aaa477':
+    '820d64e49d72880fed925bf1e2dcb27e37f44a7395e224fdd1843e52c61f5e44');
   log('Optimized review',revision);
 }else if(review)require('./review-build').check(fallback,root,refresh);
 else assert(manifest.equals(fs.readFileSync(path.join(fallback,'manifest.json'))));
@@ -109,7 +111,10 @@ async function sample(final=false){
     if(final){
       v.totals.forEach((x,i)=>sdk[i]+=x);
       cpu+=v.cpu.user+v.cpu.system;
-      if(optimized)collect(report,v.buckets);
+      if(optimized){
+        collect(report,v.buckets);
+        collect(outcomes,v.outcomes);
+      }
       stale+=v.stale||0;
     }
   }
@@ -364,7 +369,7 @@ async function run(db,browser){
   const {topicId}=await call(a,'createFollowUp',{topicId:'53',...fresh(),title:'Bilim hour',
     description:'Library access',location:'Bilim',options:[]});
   if(compare)await require('./compare-reads').compare({people,ports,topicId,call,used,sample,log});
-  if(refresh)await require('./refresh-reads').refreshReads({people,ports,call,used,sample,log,active,
+  if(refresh&&!optimized)await require('./refresh-reads').refreshReads({people,ports,call,used,sample,log,active,
     worker:async i=>(await children.get(ports[i]).ask({stats:true})).totals});
   async function tabs(){
     for(const v of people)await open(browser,v,topicId,generation===1&&v===f);
@@ -560,7 +565,13 @@ async function run(db,browser){
   if(optimized){
     assert.equal(boots,10);
     log('Settled requests, reads, writes, deletes',JSON.stringify(report));
-    log('Daily capacity',JSON.stringify(headroom(report,observed)));
+    log('Request outcomes',JSON.stringify(outcomes));
+    const capacity=headroom(report,observed);
+    assert.deepEqual(headroom(outcomes,observed),capacity);
+    const calls=rows=>Object.values(rows).reduce((sum,row)=>sum+row[0],0);
+    assert.equal(calls(outcomes),calls(report));
+    assert(!outcomes.unexpected,'Unexpected worker response');
+    log('Daily capacity',JSON.stringify(capacity));
   }
 }
 async function main(){

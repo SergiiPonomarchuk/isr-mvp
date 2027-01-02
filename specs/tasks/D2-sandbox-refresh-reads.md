@@ -175,4 +175,6 @@ skips and 443 Python tests with four skips. All disposable emulators
 stopped without export. No provider use, external activation, access to
 normal mode or change to Values or either installed preview.
 [PR218](https://github.com/SergiiPonomarchuk/isr-mvp/pull/218)
-targets [PR217](https://github.com/SergiiPonomarchuk/isr-mvp/pull/217).
+was retargeted to main after [PR217](https://github.com/SergiiPonomarchuk/isr-mvp/pull/217)
+merged. PR218 merged at 53072f4 on January 2, 2027.
+See the [full 3AK hour](D2-sandbox-refresh-hour.md).

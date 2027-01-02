@@ -35,7 +35,7 @@ async function watchRaces(db,peer,reviewEntry,Query){
   };
   try{
     const cases=['logout','role','eligibility','lease','withdrawal'];
-    for(const [i,kind] of cases.entries()){
+    for(const [i,kind] of [...cases,'admission'].entries()){
       const uid='synthetic-watch'+i,profileId=String(2100+i);
       const cookie={secret:id(),scope:id()},context=id(),principal=pair(uid);
       const now=Date.now(),seconds=Math.floor(now/1000),until=now+120000;
@@ -54,6 +54,42 @@ async function watchRaces(db,peer,reviewEntry,Query){
         headers:{host:new URL(origin).host,origin,'content-type':'application/json',
           'x-sandbox-csrf':digest('csrf:'+cookie.secret),'x-sandbox-view':view},
         raw:JSON.stringify({command:'watch',topicId,leaseId,version:1})});
+      if(kind==='admission'){
+        // Separate from the hour. Exercise both sides of watch reservation
+        // with a second SDK client closing the disposable fixture.
+        console.log('Denied',cases.length,'changed watches after valid controls. SDK and ledger',meter.totals);
+        for(const point of ['session','notification']){
+          const transaction=db.runTransaction;
+          const prior=meter.totals.slice();
+          let closed=false;
+          const close=async()=>{
+            await ledger.update({closed:true});
+            closed=true;
+          };
+          if(point==='session'){
+            db.runTransaction=async(...args)=>{
+              const result=await transaction.apply(db,args);
+              if(!closed&&result?.view===view)await close();
+              return result;
+            };
+          }else hook=close;
+          let denied;
+          try{denied=await request();}
+          finally{db.runTransaction=transaction;}
+          assert(closed&&denied.status===429&&!denied.value&&!denied.cookie,point);
+          const state=(await ledger.get()).data();
+          assert(state.closed&&state.slots.length===0);
+          assert(Object.values(state.watches||{}).every(row=>row.open.length===0));
+          assert.deepEqual(state.used,before.map((n,j)=>n+meter.totals[j]));
+          console.log('Watch refused at',point,meter.totals.map((n,j)=>n-prior[j]));
+          await ledger.update({closed:false});
+          const resumed=await request();
+          assert(resumed.status===200&&resumed.value?.changed===true);
+          assert.deepEqual(await read(),before.map((n,j)=>n+meter.totals[j]));
+        }
+        console.log('Both reopenings caught up. Settled fixture totals',meter.totals);
+        continue;
+      }
       const control=await request();
       assert(control.status===200&&control.value?.changed===true);
       let changed=false;
@@ -72,7 +108,6 @@ async function watchRaces(db,peer,reviewEntry,Query){
       assert.deepEqual(await read(),before.map((n,j)=>n+meter.totals[j]));
     }
     console.log('Rejected watch operations',JSON.stringify(rejected));
-    console.log('Denied',cases.length,'changed watches after valid controls. SDK and ledger',meter.totals);
   }finally{
     doc.onSnapshot=listen;
     meter.close();
