@@ -3,6 +3,17 @@
 // package. No document paths, request content or credentials leave the process.
 function observe(db,Query){
   const totals=[0,0,0];
+  const scope=new (require('node:async_hooks').AsyncLocalStorage)();
+  const buckets=Object.create(null);
+  function measure(label,work){
+    const row=buckets[label]??=[0,0,0,0];
+    row[0]++;
+    return scope.run(row,work);
+  }
+  function charge(i,n=1,row=scope.getStore()){
+    totals[i]+=n;
+    if(row)row[i+1]+=n;
+  }
   let stale=0;
   const restore=[];
   function hook(obj,key,wrap){
@@ -14,21 +25,23 @@ function observe(db,Query){
   const doc=Object.getPrototypeOf(db.doc('sandboxAccess/example'));
   hook(db,'getAll',fn=>async function(...args){
     const rows=await fn.apply(this,args);
-    totals[0]+=rows.length;
+    charge(0,rows.length);
     return rows;
   });
   // Non-transactional directory scans use Query.get(). Ignore the separate
   // fixture client even though both clients share the same SDK prototypes.
   hook(Query.prototype,'get',fn=>async function(...args){
     const page=await fn.apply(this,args);
-    if(this.firestore===db)totals[0]+=Math.max(1,page.size);
+    if(this.firestore===db)charge(0,Math.max(1,page.size));
     return page;
   });
   hook(doc,'onSnapshot',fn=>function(accept,...rest){
-    return fn.call(this,row=>{if(this.firestore===db)totals[0]++;accept(row);},...rest);
+    // A notification can arrive in another request's async context.
+    const owner=scope.getStore();
+    return fn.call(this,row=>{if(this.firestore===db)charge(0,1,owner);accept(row);},...rest);
   });
   hook(doc,'set',fn=>function(...args){
-    if(this.firestore===db)totals[1]++;
+    if(this.firestore===db)charge(1);
     return fn.apply(this,args);
   });
   // Count only successful conditional updates. Stale snapshots still
@@ -40,24 +53,24 @@ function observe(db,Query){
       if(this.firestore===db&&error.code===9)stale++;
       throw error;
     }
-    if(this.firestore===db)totals[1]++;
+    if(this.firestore===db)charge(1);
     return result;
   });
   hook(db,'runTransaction',fn=>function(work,options){
     return fn.call(this,tx=>work(new Proxy(tx,{get(target,k){
       if(['get','getAll'].includes(k))return async(...args)=>{
         const rows=await target[k](...args);
-        totals[0]+=Array.isArray(rows)?rows.length:Math.max(1,rows.size??1);
+        charge(0,Array.isArray(rows)?rows.length:Math.max(1,rows.size??1));
         return rows;
       };
       if(['set','update','delete','create'].includes(k))return (...args)=>{
-        totals[k==='delete'?2:1]++;
+        charge(k==='delete'?2:1);
         return target[k](...args);
       };
       throw Error('Unexpected transaction method');
     }})),options);
   });
-  return {totals,get stale(){return stale;},close:()=>restore.reverse().forEach(f=>f())};
+  return {totals,buckets,measure,get stale(){return stale;},close:()=>restore.reverse().forEach(f=>f())};
 }
 
 module.exports={observe};

@@ -12,6 +12,10 @@ const {getFirestore}=require('firebase-admin/firestore');
 const {guard,day}=require('./cohort-runtime');
 const review=process.argv.includes('--review');
 const compare=process.argv.includes('--compare');
+const optimized=process.argv.includes('--optimized');
+if(optimized)assert.deepEqual(process.argv.slice(3),['--review','--optimized']);
+const {collect,headroom}=require('./hour-costs');
+const report={};
 if(compare)assert(review&&process.argv.includes('--refusal-only'));
 const bridge=review?require('./review-transport'):null;
 const {lifetime}=require('./candidate');
@@ -20,9 +24,9 @@ const {pinned}=require('./generation');
 const {newRound}=require('../../functions/sandbox/rounds');
 const {PROJECT}=require('../../functions/sandbox/operations');
 const hash=x=>createHash('sha256').update(x).digest('hex');
-const root=path.resolve(process.argv[2]),fallback=path.resolve(process.argv[3]);
+const root=path.resolve(process.argv[2]),fallback=optimized?root:path.resolve(process.argv[3]);
 const {inputFor,expected}=require('./population');
-assert.notEqual(root,fallback);
+if(!optimized)assert.notEqual(root,fallback);
 const ports=[15169,15170],minute=60000;
 const elapsed=()=>Math.round(performance.now()/1000);
 const log=(...a)=>console.log(elapsed(),...a);
@@ -30,8 +34,12 @@ const add=(a,b)=>a.map((v,i)=>v+b[i]);
 const sdk=[0,0,0];
 let boots=0,cpu=0,peak=0,stale=0;
 const manifest=fs.readFileSync(path.join(root,'manifest.json'));
-// Switch between two independently installed builds of the same verified revision.
-if(review)require('./review-build').check(fallback,root);
+// Pin both independent processes to the optimized review for all five cycles.
+if(optimized){
+  const {revision}=require('./review-build').inspect(root,1);
+  assert.equal(revision,'820d64e49d72880fed925bf1e2dcb27e37f44a7395e224fdd1843e52c61f5e44');
+  log('Optimized review',revision);
+}else if(review)require('./review-build').check(fallback,root);
 else assert(manifest.equals(fs.readFileSync(path.join(fallback,'manifest.json'))));
 const children=new Map();
 const origin=port=>review?bridge.origin:'http://127.0.0.1:'+port;
@@ -99,6 +107,7 @@ async function sample(final=false){
     if(final){
       v.totals.forEach((x,i)=>sdk[i]+=x);
       cpu+=v.cpu.user+v.cpu.system;
+      if(optimized)collect(report,v.buckets);
       stale+=v.stale||0;
     }
   }
@@ -239,7 +248,7 @@ async function run(db,browser){
   async function boot(){
     if(review){
       // Mixed A/B, B/B rollout, A/A rollback, reverse mix, then B/B.
-      const plan=[[fallback,root],[root,root],[fallback,fallback],[root,fallback],[root,root]][generation];
+      const plan=optimized?[root,root]:[[fallback,root],[root,root],[fallback,fallback],[root,fallback],[root,root]][generation];
       await Promise.all(ports.map((p,i)=>start(p,plan[i])));
       for(const v of people){
         const old=v.view;
@@ -417,7 +426,7 @@ async function run(db,browser){
   const save={...fresh(),revision:edit.revision,source:edit.source,group:'values',
     values:{values_description:'Synthetic later edit'}};
   assert((await call(d,'saveProfile',save)).saved);
-  await mark('Save before rollback');
+  await mark(optimized?'Save before restart':'Save before rollback');
   async function replyAndReact(){
     const reply=await call(b,'post',{...fresh(),topicId,parentID:first.id,text:'Meeting confirmed'});
     await d.frame.locator('.topic-message-card').filter({hasText:'Meeting confirmed'}).first().waitFor();
@@ -463,7 +472,7 @@ async function run(db,browser){
         assert.equal((await call(d,'dashboard')).profile.values_description,save.values.values_description);
         assert.equal((await db.collection('sandboxActivity').where('operationId','==',save.operationId).get()).size,1);
         assert.deepEqual((await round.get()).get('result'),frozen);
-        await mark('Rollback replay, later edit and frozen vote verified');
+        await mark((optimized?'Restart':'Rollback')+' replay, later edit and frozen vote verified');
       }
       if(generation===5){
         // All six return via session. Only the draft probe needs a new page.
@@ -544,6 +553,11 @@ async function run(db,browser){
     stats,faults,watches:people.map(v=>v.watches),renewals:people.map(v=>v.renewed)}));
   assert.deepEqual(faults,[]);
   assert.deepEqual(charges,observed,'Unreconciled worker operations');
+  if(optimized){
+    assert.equal(boots,10);
+    log('Settled requests, reads, writes, deletes',JSON.stringify(report));
+    log('Daily capacity',JSON.stringify(headroom(report,observed)));
+  }
 }
 async function main(){
   guard({projectId:PROJECT});

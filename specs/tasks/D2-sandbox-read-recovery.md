@@ -212,4 +212,6 @@ emulators stopped without export. Windows passed 603 Node tests with
 seven skips and 443 Python tests with four skips. The installed preview
 and fallback are unchanged. No activation, live access or model calls.
 
-[PR216](https://github.com/SergiiPonomarchuk/isr-mvp/pull/216) is open for review.
+2027-01-02. [PR216](https://github.com/SergiiPonomarchuk/isr-mvp/pull/216)
+merged at ad739a3. The [3AI follow-up](D2-sandbox-optimized-hour.md)
+measured the full hour with both workers optimized.

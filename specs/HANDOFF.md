@@ -11,10 +11,12 @@ account data or keys in this document.
 
 ## Current position
 
-- Last verified base **origin/main at 8948845** includes PR215 and
-  [Stage 3AG](tasks/D2-sandbox-revision-hour.md). The owner authorized
-  [Stage 3AH](tasks/D2-sandbox-read-recovery.md) offline. The
-  `codex/bilim-3ah` branch is open as [PR216](https://github.com/SergiiPonomarchuk/isr-mvp/pull/216).
+- Last verified base **origin/main at ad739a3** includes
+  [PR216](https://github.com/SergiiPonomarchuk/isr-mvp/pull/216)
+  and [Stage 3AH](tasks/D2-sandbox-read-recovery.md). The owner
+  authorized [Stage 3AI](tasks/D2-sandbox-optimized-hour.md) offline.
+  The `codex/bilim-3ai` branch is open as
+  [PR217](https://github.com/SergiiPonomarchuk/isr-mvp/pull/217).
   Merge and activation require separate owner decisions.
 - **Local sandbox only. External access is closed.** The owner selected
   [Option A](tasks/D2-sandbox-hosting-comparison.md) for planning.
@@ -61,17 +63,19 @@ contact, deletion terms, device checks and a measured release build remain open.
 Follow the [implementation plan](tasks/D2-sandbox-option-a-plan.md)
 and [control review](tasks/D2-sandbox-option-a-controls.md).
 
-1. **Review 3AH.** The [comparison](tasks/D2-sandbox-read-recovery.md#matched-read-comparison)
-   saved 479 of 2,804 reads for 42 matched request pairs. Same responses,
-   writes and deletes. The largest saving was 383 dashboard reads across
-   six people. Both revisions withheld data after seven kinds of
-   authorization change. The short stress run reconciled exactly.
-2. **Proposed next step, offline only.** Repeat the full measured hour
-   with the optimized code on both workers. Attribute reads separately
-   to sign-in, steady watching, reloads and cleanup. Repeat an in-flight
-   withdrawal and keep the existing daily ceiling, recovery reserve
-   and conservative charges for ambiguous commits. Do not estimate a
-   new hourly balance from the short comparison.
+1. **Review 3AI.** The [full optimized hour](tasks/D2-sandbox-optimized-hour.md#results-on-january-2)
+   passed on both workers through all five login cycles. The 9,150
+   profiles and the rest of the 25,121-record baseline were verified
+   before the run. All four expiries and final sign-out reconciled.
+   A separate in-flight withdrawal withheld the reply and preserved
+   a replacement lease on repeat.
+2. **Proposed next step, offline only.** Compare the reads for an
+   unchanged dashboard and an idle watch with a real change, a
+   reconnect and a revoked session. These two categories consumed
+   15,531 reads (47.9%). Check for repeated work without losing prompt
+   updates, final authorization, lease checks or quota accounting.
+   Keep the current ceiling, reserve and conservative charges for
+   ambiguous commits. No relaxation of the daily window.
 3. **Before any external decision**, require an independent recovery
    custodian, current withdrawal register with rollback protection,
    tested off-device key recovery, retention and disposal terms, operator
@@ -87,14 +91,18 @@ no external access.
 
 ## Where to resume
 
-- The [3AG hour](tasks/D2-sandbox-revision-hour.md#results-on-january-2)
-  remains the capacity reference. Its 35,826 reads left 3,974 ordinary
-  reads before the reserve. Retain one supervised window per Pacific
-  day and separate large Andim work.
-- Follow [3AH reproduction](tasks/D2-sandbox-read-recovery.md#reproduction-and-boundaries).
-  Use the installed 3AG B package as the previous revision. Identity
-  proofs are synthetic. Keep all simulated authorities and recovery
-  tools out of any hosted build.
+- Use [3AI](tasks/D2-sandbox-optimized-hour.md#results-on-january-2)
+  for offline capacity planning. The worker ledger, SDK and request
+  categories agreed on 32,403 reads, 7,563 writes and 121 deletes.
+  The 40,000 / 16,000 / 16,000 internal ceilings leave **7,397 reads,
+  8,237 writes and 15,679 deletes** after reserving 200 each.
+  Reads fell by 3,423 from [3AG](tasks/D2-sandbox-revision-hour.md#results-on-january-2).
+  Operator work and actual hosted usage remain separate. Keep large
+  Andim work outside the supervised hour.
+- Follow [3AI reproduction](tasks/D2-sandbox-optimized-hour.md#measurement-and-reproduction).
+  Use the installed 3AH candidate for both processes. It must match
+  the pinned review digest. Identity proofs are synthetic. Keep all
+  simulated authorities and recovery tools out of any hosted build.
 - The [durable recovery test](tasks/D2-sandbox-read-recovery.md#recovery-evidence)
   uses 493 baseline pages and 14 Windows-protected later pages.
   Only the matching Windows user can decrypt the test blocks using
@@ -110,16 +118,16 @@ no external access.
 
 Read AGENTS.md and the relevant task in full. Keep the detached
 `C:\isr-mvp` preview in place. Use a feature worktree on drive A.
-The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3ah`.
+The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3ai`.
 Verify GitHub and local state before treating a change as merged.
 Start subsequent work from the latest reviewed origin/main.
 
 ```powershell
-Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3ah'
+Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3ai'
 git status -sb
 git fetch origin main
 git log -1 --oneline origin/main
-gh pr view codex/bilim-3ah --json state,mergeCommit,statusCheckRollup
+gh pr view codex/bilim-3ai --json state,mergeCommit,statusCheckRollup
 ```
 
 Run offline tests in a clean shell without emulator targets. On this
@@ -128,7 +136,7 @@ Do not run the older live commands in the archive.
 
 ```powershell
 $env:NODE_PATH = 'C:\isr-mvp\functions\node_modules'
-node --test functions/test/sandbox-shared-entry.test.js functions/test/sandbox-read-recovery.test.js
+node --test functions/test/sandbox-hour-costs.test.js functions/test/sandbox-shared-entry.test.js functions/test/sandbox-read-recovery.test.js
 Push-Location functions
 try { npm test } finally { Pop-Location }
 python -B -m unittest discover -s tests
@@ -138,10 +146,21 @@ For the matched exercise, follow [3AH reproduction](tasks/D2-sandbox-read-recove
 For the two-tab Chrome check, follow [3AE reproduction](tasks/D2-sandbox-authenticated-entry.md#reproduction).
 Use the [Stage 7 notes](tasks/D2-prototype-migration.md) for local
 recovery. Port 15118 was used for the integrated preview. Its runtime
-state was not checked during 3AH. Do not treat the installed preview as
+state was not checked during 3AI. Do not treat the installed preview as
 an up-to-date build. Restore only into a disposable copy for a rehearsal.
 
 ## Recent work
+
+- 2027-01-02. Merged PR216 at ad739a3. Completed the full
+  [3AI hour](tasks/D2-sandbox-optimized-hour.md) in six independent
+  Chrome contexts. Both optimized workers restarted four times.
+  All six renewed four times. Draft recovery, manual retry, replay,
+  the later edit and frozen vote passed. The new Bilim public had
+  243 members. The separate disclosure test withheld all eight
+  changed replies. Windows passed 606 Node and 443 Python tests,
+  with seven and four skips. Both disposable emulators are stopped.
+  Normal mode and the installed previews were untouched. The Windows
+  Values task is disabled. External infrastructure is still on hold.
 
 - 2027-01-02. Merged PR215 at 8948845. The 3AH dashboard now reuses
   one membership snapshot and deduplicates contacts. The paired entry

@@ -2,6 +2,8 @@
 
 Start with the [active handoff](HANDOFF.md) for merge state, approvals and the next tasks. Update it with each change during January 1-5, 2027.
 
+[Stage 3AI](tasks/D2-sandbox-optimized-hour.md) measures the full six-person hour on two optimized workers and verifies quota headroom and in-flight withdrawal.
+
 [Stage 3AH](tasks/D2-sandbox-read-recovery.md) compares sandbox reads and tests protected journal recovery with withdrawals after capture.
 
 [Stage 3AG](tasks/D2-sandbox-revision-hour.md) covers two offline revisions, a full synthetic restore and a six-person hour.
