@@ -101,6 +101,19 @@ async function contributionChanges(db, tx, id, round, members, docs) {
   return changes;
 }
 
+// Most imported discussions have no closure and many have no issue.
+// Query only authorized IDs in the current transaction. A missing record
+// stays absent even when the service returns a different document order.
+async function sparseRows(tx, collection, ids, mask) {
+  const rows = new Map();
+  for (let i=0;i<ids.length;i+=30) {
+    const page = await tx.get(collection.where(FieldPath.documentId(),'in',ids.slice(i,i+30))
+      .select(...mask.split(' ')));
+    for (const doc of page.docs) rows.set(doc.id,doc.data());
+  }
+  return rows;
+}
+
 async function dashboard(ctx, tx, uid, actor) {
   const {db,clock,membershipSnapshot} = ctx;
   // Authorize and render from the same transaction. Never cache by visitor.
@@ -110,8 +123,8 @@ async function dashboard(ctx, tx, uid, actor) {
   const [self, original, issues, closures, rounds, actions] = await Promise.all([
     tx.get(db.collection('users').doc(uid)),
     docs('discussions','topic creator_uid created_at status ends independentSandbox last_message_timestamp last_message_text last_message_sender_uid last_message_sender_name message_count '+scoringFields),
-    docs('issues','title submitter_id status ends options tasks votes description created_at '+scoringFields),
-    docs('sandboxThreads','closedAt'),
+    sparseRows(tx,db.collection('issues'),idList,'title submitter_id status ends options tasks votes description created_at '+scoringFields),
+    sparseRows(tx,db.collection('sandboxThreads'),idList,'closedAt'),
     tx.get(db.collection('sandboxRounds').where('members','array-contains',uid)),
     tx.get(db.collection('actions').where('uid','in',[uid,Number(uid)]))
   ]);
@@ -125,14 +138,14 @@ async function dashboard(ctx, tx, uid, actor) {
     byTopic.set(String(doc.get('issue_id')),{...m,count:doc.get('member_count')});
   }
   const entries=[];
-  const scoringById=new Map(issues.map((d,i)=>[d.id,{...pick(original[i].data(),scoringFields),...pick(d.data(),scoringFields)}]));
-  for (const [i,d] of original.entries()) {
+  const scoringById=new Map(original.map(d=>[d.id,{...pick(d.data(),scoringFields),...pick(issues.get(d.id),scoringFields)}]));
+  for (const d of original) {
     if (!d.exists || !byTopic.has(d.id) || d.get('independentSandbox')===true) continue;
-    const issue=issues[i].data(), disc=d.data();
+    const issue=issues.get(d.id), disc=d.data(), closed=closures.has(d.id);
     const phase=phaseOf(disc,issue);
-    const open=activeChat(disc,issue,closures[i].exists,clock());
+    const open=activeChat(disc,issue,closed,clock());
     entries.push({id:d.id,sourceId:d.id,origin:'imported',member:byTopic.get(d.id),
-      phase:phase==='chat' && !open ? 'closed' : phase,closed:closures[i].exists,
+      phase:phase==='chat' && !open ? 'closed' : phase,closed,
       title:disc.topic || issue?.title || d.id,...scoringById.get(d.id),...pick(disc,'creator_uid created_at ends message_count '+
         'last_message_text last_message_timestamp last_message_sender_uid last_message_sender_name'),
       ...pick(issue,'description submitter_id'),options:list(issue?.options,'label score description budget'),
@@ -301,4 +314,4 @@ function readers(ctx) {
     },{readOnly:true});
   };
 }
-module.exports={readers,profile};
+module.exports={readers,profile,sparseRows};

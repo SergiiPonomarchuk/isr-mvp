@@ -13,6 +13,8 @@ const {guard,day}=require('./cohort-runtime');
 const review=process.argv.includes('--review');
 const compare=process.argv.includes('--compare');
 const optimized=process.argv.includes('--optimized');
+const refresh=process.argv.includes('--refresh');
+if(refresh)assert.deepEqual(process.argv.slice(4),['--review','--refusal-only','--compare','--refresh']);
 if(optimized)assert.deepEqual(process.argv.slice(3),['--review','--optimized']);
 const {collect,headroom}=require('./hour-costs');
 const report={};
@@ -39,7 +41,7 @@ if(optimized){
   const {revision}=require('./review-build').inspect(root,1);
   assert.equal(revision,'820d64e49d72880fed925bf1e2dcb27e37f44a7395e224fdd1843e52c61f5e44');
   log('Optimized review',revision);
-}else if(review)require('./review-build').check(fallback,root);
+}else if(review)require('./review-build').check(fallback,root,refresh);
 else assert(manifest.equals(fs.readFileSync(path.join(fallback,'manifest.json'))));
 const children=new Map();
 const origin=port=>review?bridge.origin:'http://127.0.0.1:'+port;
@@ -51,7 +53,7 @@ function login(uid){
 }
 async function start(port,cwd){
   if(review){
-    children.set(port,await bridge.start(cwd,Number(cwd===root)));
+    children.set(port,await bridge.start(cwd,Number(cwd===root)+Number(refresh)));
     boots++;
     return;
   }
@@ -362,6 +364,8 @@ async function run(db,browser){
   const {topicId}=await call(a,'createFollowUp',{topicId:'53',...fresh(),title:'Bilim hour',
     description:'Library access',location:'Bilim',options:[]});
   if(compare)await require('./compare-reads').compare({people,ports,topicId,call,used,sample,log});
+  if(refresh)await require('./refresh-reads').refreshReads({people,ports,call,used,sample,log,active,
+    worker:async i=>(await children.get(ports[i]).ask({stats:true})).totals});
   async function tabs(){
     for(const v of people)await open(browser,v,topicId,generation===1&&v===f);
     await until(async()=>await active()===6,'six watches');

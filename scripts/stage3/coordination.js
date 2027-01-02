@@ -160,8 +160,12 @@ function coordination(db,reserve,counters,controls,issue=fn=>db.runTransaction(f
         if(res.destroyed)return false;
         // Expired credentials can fail before the policy lookup.
         if(!await verify(()=>{counters.reads++;}))throw denied();
-        const {adoption}=await sessionCheck(auth);
-        if(adoption?.leaseId!==data.leaseId)throw denied();
+        // Only the paired review entry finishes with an atomic disclosure
+        // transaction covering the session, lease and profile together.
+        if(!controls.pairedEntry || auth.finalDisclosure!==true){
+          const {adoption}=await sessionCheck(auth);
+          if(adoption?.leaseId!==data.leaseId)throw denied();
+        }
         return changed;
       },auth,data);
     }finally{waiting--;}

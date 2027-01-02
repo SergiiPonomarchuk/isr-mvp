@@ -110,9 +110,11 @@ function connect(db, clock, pause, review) {
       if (typeof secret !== 'string' || !secret || typeof scope !== 'string') return null;
       const root = db.collection(tables[3]).doc(digest(secret));
       const recoveryRequest = recovery.has(command);
-      // Four reads per attempt for the ledger, marker, policy and session.
-      // Only a lease-bearing result requires the two additional lookups.
-      const limit = (disclose && held ? 6 : 4) * 4;
+      // A watch must validate the profile too. Perform that read under
+      // the same lock as the current policy, session and both lease rows.
+      const watch = disclose && review && command === 'watch';
+      if (watch) requireAccess(typeof held === 'string' && held.length > 0);
+      const limit = (watch ? 7 : disclose && held ? 6 : 4) * 4;
       return transact(recoveryRequest ? 'session' : 'resolve', [limit, 0, 0], async (tx, ledger, marker) => {
         await gate(tx, ledger, marker, recoveryRequest);
         const policy = await policyFor(tx);
@@ -129,6 +131,10 @@ function connect(db, clock, pause, review) {
             requireAccess(binding?.leaseId === held && binding.expiresAt > clock());
             const lease = (await tx.get(db.collection('sandboxProfileLeases').doc(binding.profileId))).data();
             requireAccess(lease?.leaseId === held && lease.uid === uid && lease.expiresAt === binding.expiresAt);
+            if (watch) {
+              const profile = await tx.get(db.collection('users').doc(binding.profileId));
+              requireAccess(profile.get('sandboxEligible') === true && binding.expiresAt > clock());
+            }
           }
           return true;
         }
@@ -161,8 +167,7 @@ function connect(db, clock, pause, review) {
         moderator: auth.policy.owner || commands.reviewer.includes(command)};
       await pause?.('operation');
       const input = data.data;
-      // Wait rechecks the session transaction and policy before returning.
-      // The following disclosure check also revalidates the actual lease.
+      // The final disclosure gate below completes paired review watches.
       const value = command === 'watch' ?
         {changed: await runtime.shared.wait(connection, auth, input, () => edge(iap, clock()))} :
         await runtime.dispatch(auth, input);

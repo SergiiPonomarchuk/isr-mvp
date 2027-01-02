@@ -108,7 +108,7 @@ function runtime(db,runId,clock=Date.now,baseline=false,controls={}){
 const pairedId='bilim-paired-v1';
 function pairedRuntime(db,clock,policy,pause){
   assert.equal(typeof policy,'function');
-  return createRuntime(db,pairedId,clock,false,{requirePolicy:true,packed:true,pause},policy);
+  return createRuntime(db,pairedId,clock,false,{requirePolicy:true,packed:true,pause,pairedEntry:true},policy);
 }
 function createRuntime(db,runId,clock,baseline,controls,paired){
   guard(db);
