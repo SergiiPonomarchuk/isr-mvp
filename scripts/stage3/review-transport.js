@@ -12,6 +12,7 @@ const {renderAsset} = require('./interface-access');
 const {shell} = require('./access-rehearsal');
 const {restrictConnections} = require('./shared-check');
 const {inspect} = require('./review-build');
+const {category} = require('./hour-costs');
 const {originalAssets} = require('./authenticated-entry');
 
 async function serve() {
@@ -28,8 +29,9 @@ async function serve() {
   const site = reviewEntry(db);
   process.on('message',async ({seq,req,trusted,stats,cleanup})=>{
     try {
-      const result = stats ? {totals:meter.totals,stale:meter.stale,refused:blocked(),cpu:process.cpuUsage(),rss:process.memoryUsage().rss} :
-        cleanup ? {removed:await site.cleanup()} : await site.request(trusted,req);
+      const result = stats ? {totals:meter.totals,buckets:meter.buckets,stale:meter.stale,refused:blocked(),cpu:process.cpuUsage(),rss:process.memoryUsage().rss} :
+        await meter.measure(category(req,cleanup),async () =>
+          cleanup ? {removed:await site.cleanup()} : site.request(trusted,req));
       process.send({seq,result});
     } catch { process.send({seq,fault:true}); }
   });

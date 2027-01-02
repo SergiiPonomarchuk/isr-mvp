@@ -1,3 +1,15 @@
+## 2027-01-02 - Full optimized sandbox hour and Firestore headroom
+
+[Stage 3AI](specs/tasks/D2-sandbox-optimized-hour.md) verified the
+full 25,121-record restore and ran six participants on two optimized
+workers. The ledger, SDK counters and 1,056 request classifications
+agreed on 32,403 reads, 7,563 writes and 121 deletes. This left
+7,397 ordinary reads, 3,423 more than the mixed-revision hour.
+A separate withdrawal blocked the pending reply and both stale clients.
+Repeated withdrawal preserved reassignment. The new test resolves
+dependencies from the functions directory in CI. Updated the
+[handoff](specs/HANDOFF.md). No activation or changes to either preview.
+
 ## 2027-01-02 - Sandbox read reduction and durable recovery
 
 [Stage 3AH](specs/tasks/D2-sandbox-read-recovery.md) saved 479 reads on
