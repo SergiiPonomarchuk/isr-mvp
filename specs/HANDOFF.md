@@ -158,7 +158,10 @@ an up-to-date build. Restore only into a disposable copy for a rehearsal.
   the later edit and frozen vote passed. The new Bilim public had
   243 members. The separate disclosure test withheld all eight
   changed replies. Windows passed 606 Node and 443 Python tests,
-  with seven and four skips. Both disposable emulators are stopped.
+  with seven and four skips. The first GitHub Node runs could not
+  resolve Firestore from the new test. Added the same functions
+  dependency path used by the other sandbox tests. Both disposable
+  emulators are stopped.
   Normal mode and the installed previews were untouched. The Windows
   Values task is disabled. External infrastructure is still on hold.
 

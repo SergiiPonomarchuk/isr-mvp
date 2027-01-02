@@ -189,3 +189,8 @@ emulators stopped without export. Windows passed 606 Node tests
 remains disabled. No activation, provider use, changes to either
 preview or access to normal mode. [PR217](https://github.com/SergiiPonomarchuk/isr-mvp/pull/217)
 is open for review.
+
+2027-01-02. The first push and PR runs failed to locate the Firestore
+SDK from the new Node test on Linux. Added the functions dependency
+directory to this test process using the existing sandbox test setup.
+The installed workers, rehearsal and quota measurements are unchanged.

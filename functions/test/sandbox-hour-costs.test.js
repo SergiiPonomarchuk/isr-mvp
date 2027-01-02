@@ -1,6 +1,10 @@
 'use strict';
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
+const path = require('node:path');
+process.env.NODE_PATH = [path.resolve(__dirname, '../node_modules'), process.env.NODE_PATH]
+  .filter(Boolean).join(path.delimiter);
+require('node:module').Module._initPaths();
 const {category, collect, headroom} = require('../../scripts/stage3/hour-costs');
 const {observe} = require('../../scripts/stage3/worker-observer');
 
