@@ -13,11 +13,13 @@ account data or keys in this document.
 
 - Last verified base **origin/main at ad739a3** includes
   [PR216](https://github.com/SergiiPonomarchuk/isr-mvp/pull/216)
-  and [Stage 3AH](tasks/D2-sandbox-read-recovery.md). The owner
-  authorized [Stage 3AI](tasks/D2-sandbox-optimized-hour.md) offline.
-  The `codex/bilim-3ai` branch is open as
-  [PR217](https://github.com/SergiiPonomarchuk/isr-mvp/pull/217).
-  Merge and activation require separate owner decisions.
+  and [Stage 3AH](tasks/D2-sandbox-read-recovery.md).
+  [PR217](https://github.com/SergiiPonomarchuk/isr-mvp/pull/217)
+  contains the [3AI hour](tasks/D2-sandbox-optimized-hour.md).
+  The owner approved the [3AJ comparison](tasks/D2-sandbox-refresh-reads.md)
+  offline. [PR218](https://github.com/SergiiPonomarchuk/isr-mvp/pull/218)
+  is based on PR217 at 089b193. Both are open. Merge decisions
+  and activation are separate.
 - **Local sandbox only. External access is closed.** The owner selected
   [Option A](tasks/D2-sandbox-hosting-comparison.md) for planning.
   The proposed chain is direct IAP on a dedicated Cloud Run service,
@@ -63,19 +65,19 @@ contact, deletion terms, device checks and a measured release build remain open.
 Follow the [implementation plan](tasks/D2-sandbox-option-a-plan.md)
 and [control review](tasks/D2-sandbox-option-a-controls.md).
 
-1. **Review 3AI.** The [full optimized hour](tasks/D2-sandbox-optimized-hour.md#results-on-january-2)
-   passed on both workers through all five login cycles. The 9,150
-   profiles and the rest of the 25,121-record baseline were verified
-   before the run. All four expiries and final sign-out reconciled.
-   A separate in-flight withdrawal withheld the reply and preserved
-   a replacement lease on repeat.
-2. **Proposed next step, offline only.** Compare the reads for an
-   unchanged dashboard and an idle watch with a real change, a
-   reconnect and a revoked session. These two categories consumed
-   15,531 reads (47.9%). Check for repeated work without losing prompt
-   updates, final authorization, lease checks or quota accounting.
-   Keep the current ceiling, reserve and conservative charges for
-   ambiguous commits. No relaxation of the daily window.
+1. **Review PR217 first, then PR218.** After the first merge,
+   verify PR218 targets main and rerun its checks if needed. The
+   [comparison](tasks/D2-sandbox-refresh-reads.md#measured-comparison)
+   saved 1,147 of 6,923 reads over 63 pairs with identical write
+   and delete counts. The [late denials](tasks/D2-sandbox-refresh-reads.md#access-changes-during-a-request)
+   cost 16 additional reads and ten additional writes across five
+   pending notifications. Keep the final authorization check.
+2. **Proposed next step, offline only.** Run the six-person hour
+   with the new 3AJ build pinned on both workers through all five
+   login cycles. Compare the settled ledger with 3AI. Capture denied
+   requests separately and retain the same 200-operation reserves,
+   daily ceilings and conservative charges for uncertain commits.
+   Keep the previous capacity reference until a full run passes.
 3. **Before any external decision**, require an independent recovery
    custodian, current withdrawal register with rollback protection,
    tested off-device key recovery, retention and disposal terms, operator
@@ -99,10 +101,12 @@ no external access.
   Reads fell by 3,423 from [3AG](tasks/D2-sandbox-revision-hour.md#results-on-january-2).
   Operator work and actual hosted usage remain separate. Keep large
   Andim work outside the supervised hour.
-- Follow [3AI reproduction](tasks/D2-sandbox-optimized-hour.md#measurement-and-reproduction).
-  Use the installed 3AH candidate for both processes. It must match
-  the pinned review digest. Identity proofs are synthetic. Keep all
-  simulated authorities and recovery tools out of any hosted build.
+- Use [3AJ reproduction](tasks/D2-sandbox-refresh-reads.md#reproduction)
+  to repeat the short comparison. On drive A the candidate is in
+  `stage3d-checks/refresh-3aj-f9e8283e-95b6-48bb-9912-e989d1839f0c`
+  under the backup project. Check the pinned digest. The existing
+  3AI `--optimized` command uses the previous build. Keep simulated
+  authorities and recovery tools out of any hosted build.
 - The [durable recovery test](tasks/D2-sandbox-read-recovery.md#recovery-evidence)
   uses 493 baseline pages and 14 Windows-protected later pages.
   Only the matching Windows user can decrypt the test blocks using
@@ -118,16 +122,16 @@ no external access.
 
 Read AGENTS.md and the relevant task in full. Keep the detached
 `C:\isr-mvp` preview in place. Use a feature worktree on drive A.
-The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3ai`.
+The current one is `A:\BackUp\isr-mvp\worktrees\wt-bilim-3aj`.
 Verify GitHub and local state before treating a change as merged.
 Start subsequent work from the latest reviewed origin/main.
 
 ```powershell
-Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3ai'
+Set-Location 'A:\BackUp\isr-mvp\worktrees\wt-bilim-3aj'
 git status -sb
 git fetch origin main
 git log -1 --oneline origin/main
-gh pr view codex/bilim-3ai --json state,mergeCommit,statusCheckRollup
+gh pr view codex/bilim-3aj --json state,mergeCommit,statusCheckRollup
 ```
 
 Run offline tests in a clean shell without emulator targets. On this
@@ -136,20 +140,31 @@ Do not run the older live commands in the archive.
 
 ```powershell
 $env:NODE_PATH = 'C:\isr-mvp\functions\node_modules'
-node --test functions/test/sandbox-hour-costs.test.js functions/test/sandbox-shared-entry.test.js functions/test/sandbox-read-recovery.test.js
+node --test functions/test/sandbox-refresh-reads.test.js functions/test/sandbox-hour-costs.test.js functions/test/sandbox-shared-entry.test.js functions/test/sandbox-read-recovery.test.js
 Push-Location functions
 try { npm test } finally { Pop-Location }
 python -B -m unittest discover -s tests
 ```
 
-For the matched exercise, follow [3AH reproduction](tasks/D2-sandbox-read-recovery.md#reproduction-and-boundaries).
+For the matched exercise, follow [3AJ reproduction](tasks/D2-sandbox-refresh-reads.md#reproduction).
 For the two-tab Chrome check, follow [3AE reproduction](tasks/D2-sandbox-authenticated-entry.md#reproduction).
 Use the [Stage 7 notes](tasks/D2-prototype-migration.md) for local
 recovery. Port 15118 was used for the integrated preview. Its runtime
-state was not checked during 3AI. Do not treat the installed preview as
+state was not checked during 3AJ. Do not treat the installed preview as
 an up-to-date build. Restore only into a disposable copy for a rehearsal.
 
 ## Recent work
+
+- 2027-01-02. Completed the 3AJ dashboard and watch comparison
+  from PR217. Grouped sparse reads in the existing snapshot.
+  Moved paired watch eligibility into final disclosure. The original
+  interface recovered after interruption and quota refusal. The
+  test ledger reconciled at 23,801 reads, 3,487 writes and 18 deletes
+  for the combined short run. Both revisions suppressed all eight
+  changed session replies and five changed watches. Windows passed
+  608 Node and 443 Python tests, with seven and four skips. All
+  disposable emulators stopped. The Values task is disabled, normal
+  mode and both previews are unchanged and activation remains on hold.
 
 - 2027-01-02. Merged PR216 at ad739a3. Completed the full
   [3AI hour](tasks/D2-sandbox-optimized-hour.md) in six independent

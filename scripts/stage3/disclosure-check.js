@@ -96,9 +96,9 @@ async function probe(db,reviewEntry,index,peer){
 async function main(dirs){
   guard({projectId:PROJECT});
   assert.equal(dirs.length,2);
-  if(dirs[1]==='--optimized'){
-    const {revision}=inspect(dirs[0],1);
-    assert.equal(revision,'820d64e49d72880fed925bf1e2dcb27e37f44a7395e224fdd1843e52c61f5e44');
+  const refresh=dirs[1]==='--refresh';
+  if(refresh||dirs[1]==='--optimized'){
+    inspect(dirs[0],refresh?2:1);
     const installed=createRequire(path.resolve(dirs[0],'package.json'));
     const {initializeApp,deleteApp}=installed('firebase-admin/app');
     const {getFirestore}=installed('firebase-admin/firestore');
@@ -107,6 +107,8 @@ async function main(dirs){
     try{
       const [left,right]=apps.map(app=>getFirestore(app));
       await probe(left,reviewEntry,0,right);
+      await require('./watch-disclosure').watchRaces(left,right,reviewEntry,
+        installed('firebase-admin/firestore').Query);
     }finally{await Promise.all(apps.map(app=>deleteApp(app)));}
     return;
   }

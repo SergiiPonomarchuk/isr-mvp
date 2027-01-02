@@ -1,3 +1,12 @@
+## 2027-01-02 - Dashboard and notification read costs
+
+[Stage 3AJ](specs/tasks/D2-sandbox-refresh-reads.md) grouped optional
+records within the dashboard transaction and combined paired watch
+eligibility with final authorization. The 63 matched pairs used 16.6%
+fewer reads. Five late denials required additional accounting. Both
+revisions withheld every changed response. The [handoff](specs/HANDOFF.md)
+retains the 3AI capacity reference and the one-hour limit.
+
 ## 2027-01-02 - Full optimized sandbox hour and Firestore headroom
 
 [Stage 3AI](specs/tasks/D2-sandbox-optimized-hour.md) verified the
