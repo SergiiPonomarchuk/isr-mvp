@@ -1,3 +1,11 @@
+## 2027-01-02 - Full sandbox hour with dashboard and watch improvements
+
+[Stage 3AK](specs/tasks/D2-sandbox-refresh-hour.md) measured 29,667
+reads, 7,603 writes and 121 deletes on two PR218 workers. This left
+10,133 ordinary reads after the reserve. Accounted for denials
+separately and verified that pending watches recover after reopening.
+Updated the [handoff](specs/HANDOFF.md). No external activation.
+
 ## 2027-01-02 - Dashboard and notification read costs
 
 [Stage 3AJ](specs/tasks/D2-sandbox-refresh-reads.md) grouped optional

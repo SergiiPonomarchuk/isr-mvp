@@ -5,14 +5,33 @@ function observe(db,Query){
   const totals=[0,0,0];
   const scope=new (require('node:async_hooks').AsyncLocalStorage)();
   const buckets=Object.create(null);
-  function measure(label,work){
+  const outcomes=Object.create(null);
+  async function measure(label,work){
     const row=buckets[label]??=[0,0,0,0];
     row[0]++;
-    return scope.run(row,work);
+    // The status is known only after all checks, including disclosure.
+    // Keep this request's counts separate until then, even under overlap.
+    const request={row,cost:[1,0,0,0]};
+    let result;
+    try{
+      result=await scope.run(request,work);
+      return result;
+    }finally{
+      const status=result?.status;
+      const ok=label==='cleanup'?Number.isInteger(result?.removed):status>=200&&status<300;
+      const key=ok?'ok':[401,403,429].includes(status)?label+'-'+status:'unexpected';
+      const group=outcomes[key]??=[0,0,0,0];
+      request.cost.forEach((n,i)=>group[i]+=n);
+      // Charge late listener deliveries to the settled request's group.
+      request.cost=group;
+    }
   }
-  function charge(i,n=1,row=scope.getStore()){
+  function charge(i,n=1,request=scope.getStore()){
     totals[i]+=n;
-    if(row)row[i+1]+=n;
+    if(request){
+      request.row[i+1]+=n;
+      request.cost[i+1]+=n;
+    }
   }
   let stale=0;
   const restore=[];
@@ -70,7 +89,7 @@ function observe(db,Query){
       throw Error('Unexpected transaction method');
     }})),options);
   });
-  return {totals,buckets,measure,get stale(){return stale;},close:()=>restore.reverse().forEach(f=>f())};
+  return {totals,buckets,outcomes,measure,get stale(){return stale;},close:()=>restore.reverse().forEach(f=>f())};
 }
 
 module.exports={observe};

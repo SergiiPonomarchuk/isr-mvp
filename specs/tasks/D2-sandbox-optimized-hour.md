@@ -188,7 +188,7 @@ emulators stopped without export. Windows passed 606 Node tests
 (seven skipped) and 443 Python tests (four skipped). The Values task
 remains disabled. No activation, provider use, changes to either
 preview or access to normal mode. [PR217](https://github.com/SergiiPonomarchuk/isr-mvp/pull/217)
-is open for review.
+merged at a3f4927 on January 2, 2027. See the [3AK comparison](D2-sandbox-refresh-hour.md).
 
 2027-01-02. The first push and PR runs failed to locate the Firestore
 SDK from the new Node test on Linux. Added the functions dependency

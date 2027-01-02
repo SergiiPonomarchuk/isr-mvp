@@ -29,7 +29,7 @@ async function serve() {
   const site = reviewEntry(db);
   process.on('message',async ({seq,req,trusted,stats,cleanup})=>{
     try {
-      const result = stats ? {totals:meter.totals,buckets:meter.buckets,stale:meter.stale,refused:blocked(),cpu:process.cpuUsage(),rss:process.memoryUsage().rss} :
+      const result = stats ? {totals:meter.totals,buckets:meter.buckets,outcomes:meter.outcomes,stale:meter.stale,refused:blocked(),cpu:process.cpuUsage(),rss:process.memoryUsage().rss} :
         await meter.measure(category(req,cleanup),async () =>
           cleanup ? {removed:await site.cleanup()} : site.request(trusted,req));
       process.send({seq,result});
